@@ -106,7 +106,17 @@ Semua respons memakai `Cache-Control: no-store`. Isi regulasi bisa berubah saat 
 
 - Endpoint di `openapi.yaml` punya uji Vitest pada handler-nya, **kecuali `GET` dan `POST /categories`**. Uji handler mencakup jalur berhasil dan jalur gagal sesuai endpoint. Operasi kategori yang punya uji handler: `GET`, `PATCH`, `DELETE /categories/{id}` dan `GET /categories/{id}/regulations`.
 - Untuk `GET` dan `POST /categories`, yang diuji hanya bagian pendukung: `getCategoryPage` (dengan Prisma tiruan), `skemaKueriKategori`, `bacaJson`, dan `galatValidasi`. `skemaKategoriBaru` (body `POST`) belum punya uji; `cakupan-guard.test.ts` hanya memeriksa bahwa route-nya terdaftar dan memanggil `jagaRoute(`.
-- Lapisan data ditiru di uji handler, sehingga uji tidak membutuhkan basis data dan memeriksa handler saja. Yang **tidak** dibuktikan uji ini adalah kueri ke basis data sungguhan. Untuk endpoint selain kategori, itu diperiksa dengan permintaan nyata ke server pengembangan; endpoint kategori **belum** diperiksa dengan cara itu.
+- Lapisan data ditiru di uji handler, sehingga uji tidak membutuhkan basis data dan memeriksa handler saja. Yang **tidak** dibuktikan uji ini adalah kueri ke basis data sungguhan. Untuk endpoint selain kategori, itu diperiksa dengan permintaan nyata ke server pengembangan. Endpoint kategori diperiksa dengan cara itu **hanya sebagian** (tabel di bawah).
+- Cakupan uji manual kategori dengan `curl.exe` pada 27 November 2026 ([modul-08-uji-manual.md](../praktikum/bukti/modul-08-uji-manual.md); angka dalam kurung adalah nomor kasus). Hasilnya tabel yang dilaporkan penguji, tanpa keluaran mentah. Yang tidak tercantum di kolom kedua **belum** dibuktikan dengan permintaan nyata:
+
+  | Operasi | Terbukti (nomor kasus) | Belum terbukti |
+  |---|---|---|
+  | `GET /categories` | Admin 200 (01), 400 `limit=51` (02); anonim 401 (03); Sivitas 403 (04) | 500 |
+  | `POST /categories` | Admin 201 (05), 409 (06), 422 field asing (07), 400 (08), 403 tanpa Origin (09) | 401, 403 peran, 500, 422 sebab lain |
+  | `GET /categories/{id}` | Admin 200 (10), 404 (11, 19) | 401, 403, 500 |
+  | `PATCH /categories/{id}` | Admin 200 (12), 422 body `{}` (13), 404 (14) | 400, 401, 403 (peran maupun tanpa Origin), 409, 500, 422 sebab lain |
+  | `DELETE /categories/{id}` | Admin 409 (17), 204 (18) | 401, 403 (peran maupun tanpa Origin), 404, 500 |
+  | `GET /categories/{id}/regulations` | Sivitas 200 (15), 400 (16) | 401, 404, 500, akses Admin |
 - Aturan versi berlaku diuji terpisah sebagai fungsi murni.
 - Spesifikasi diperiksa dengan `npx @redocly/cli lint docs/api/openapi.yaml` (keluarannya: `docs/api/bukti-lint-redocly.txt`).
 
