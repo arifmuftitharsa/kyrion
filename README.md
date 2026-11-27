@@ -374,7 +374,7 @@ Uji otomatis: `npm test` menjalankan **106 uji Vitest di 12 berkas** (semua lulu
 
 **Yang dibangun**
 
-- **API v1** dengan kontrak OpenAPI di [docs/api/openapi.yaml](docs/api/openapi.yaml) (catatan desain: [docs/api/catatan-desain.md](docs/api/catatan-desain.md)): daftar regulasi, detail, versi berlaku pada tanggal tertentu, pengesahan versi (Admin), daftar sesi, dan pencabutan sesi milik sendiri. Galat memakai `application/problem+json`.
+- **API v1** dengan kontrak OpenAPI di [docs/api/openapi.yaml](docs/api/openapi.yaml) (catatan desain: [docs/api/catatan-desain.md](docs/api/catatan-desain.md)): daftar regulasi, detail, versi berlaku pada tanggal tertentu, pengesahan versi (Admin), daftar sesi, pencabutan sesi milik sendiri, serta enam operasi kategori: daftar berpaginasi dan tambah (`GET`, `POST /categories`, khusus Admin); detail, ganti nama, dan hapus (`GET`, `PATCH`, `DELETE /categories/{id}`, khusus Admin); dan daftar regulasi per kategori (`GET /categories/{id}/regulations`, untuk pengguna yang sudah masuk). Galat memakai `application/problem+json`.
 - **Autentikasi OTP email akun kampus** (Better Auth), peran Sivitas dan Admin, dan sesi di basis data dengan kepemilikan sesi: pengguna hanya dapat melihat dan mencabut sesinya sendiri.
 - **Keamanan OWASP Top 10:2025**: kontrol akses di server pada halaman, Server Action, dan Route Handler; pemeriksaan Origin; allowlist endpoint auth; log audit. Kategori, kontrol, bukti, dan risiko sisa ada di [docs/keamanan.md](docs/keamanan.md).
 
