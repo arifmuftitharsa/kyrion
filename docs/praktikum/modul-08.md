@@ -213,7 +213,8 @@ Rincian per operasi ada di `docs/api/catatan-desain.md` bagian 10 dan
   pengambilan keputusan teknis) dan Claude Code (dijalankan di
   `C:\Projects\kyrion`, untuk menulis dan menguji kode).
 - **Perintah utama:** serangkaian prompt bertahap dan tersendiri per commit
-  (11 commit di branch `praktikum/modul-08`), masing-masing dibatasi satu
+  (11 commit di branch `praktikum/modul-08`, ditambah satu commit untuk
+  Dokumen Teknis ini (total 12 commit sampai `42f8f76`)), masing-masing dibatasi satu
   tugas, didahului investigasi kode yang sudah ada sebelum menulis kode baru.
 - **Bagian yang digunakan:** `lib/api/masalah.ts` (jenis galat 422 baru),
   `lib/api/masalah.test.ts`,
