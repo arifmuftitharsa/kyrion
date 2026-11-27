@@ -8,6 +8,8 @@ function buat(jenis: JenisMasalah, req: Request = request): Response {
   switch (jenis) {
     case "validation-error":
       return buatMasalah(jenis, req, { detail: "d", errors });
+    case "unprocessable-content":
+      return buatMasalah(jenis, req, { detail: "d", errors });
     case "internal-error":
       return buatMasalah(jenis, req);
     default:
@@ -21,6 +23,7 @@ const KASUS: [JenisMasalah, number, string][] = [
   ["forbidden", 403, "Tidak berwenang"],
   ["not-found", 404, "Tidak ditemukan"],
   ["state-conflict", 409, "Keadaan tidak mengizinkan"],
+  ["unprocessable-content", 422, "Isi tidak lolos validasi"],
   ["internal-error", 500, "Galat server"],
   ["service-unavailable", 503, "Layanan belum tersedia"],
 ];
@@ -41,12 +44,26 @@ describe("buatMasalah", () => {
     const body = await buat(jenis).json();
     const dasar = ["detail", "instance", "status", "title", "type"];
     const kunci = Object.keys(body).sort();
-    if (jenis === "validation-error") {
+    if (jenis === "validation-error" || jenis === "unprocessable-content") {
       expect(kunci).toEqual([...dasar, "errors"].sort());
       expect(body.errors).toEqual(errors);
     } else {
       expect(kunci).toEqual(dasar);
     }
+  });
+
+  it("unprocessable-content: 422 dengan bentuk Problem Details", async () => {
+    const res = buat("unprocessable-content");
+    expect(res.status).toBe(422);
+    expect(res.headers.get("Content-Type")).toBe("application/problem+json");
+    expect(await res.json()).toEqual({
+      type: "/problems/unprocessable-content",
+      title: "Isi tidak lolos validasi",
+      status: 422,
+      detail: "d",
+      instance: "/api/v1/regulations",
+      errors,
+    });
   });
 
   it("internal-error: detail persis kalimat tetap", async () => {
@@ -58,7 +75,7 @@ describe("buatMasalah", () => {
     // @ts-expect-error internal-error tidak menerima argumen ketiga
     const internal = await buatMasalah("internal-error", request, { detail: "x" }).json();
     expect(internal.detail).toBe(DETAIL_INTERNAL);
-    // @ts-expect-error errors hanya untuk validation-error
+    // @ts-expect-error errors hanya untuk validation-error dan unprocessable-content
     const lain = await buatMasalah("not-found", request, { detail: "x", errors }).json();
     expect("errors" in lain).toBe(false);
   });

@@ -29,6 +29,12 @@ export const skemaKategori = z.object({
 
 export const skemaIdKategori = z.uuid({ error: "ID kategori tidak valid" });
 
+// Ubah sebagian kategori: semua field opsional, tetapi minimal satu harus dikirim.
+// strictObject menolak field asing seperti slug.
+export const skemaKategoriUbah = z
+  .strictObject({ name: skemaKategori.shape.name.optional() })
+  .refine((o) => o.name !== undefined, { error: "Kirim minimal satu field untuk diubah" });
+
 const PESAN_HARI = "Tanggal harus angka 1 sampai 31";
 const PESAN_BULAN = "Pilih bulan";
 const PESAN_TAHUN = "Tahun harus antara 2000 dan 2100";

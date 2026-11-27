@@ -4,6 +4,7 @@ export type JenisMasalah =
   | "forbidden"
   | "not-found"
   | "state-conflict"
+  | "unprocessable-content"
   | "internal-error"
   | "service-unavailable";
 
@@ -15,6 +16,7 @@ const MASALAH: Record<JenisMasalah, { status: number; title: string }> = {
   forbidden: { status: 403, title: "Tidak berwenang" },
   "not-found": { status: 404, title: "Tidak ditemukan" },
   "state-conflict": { status: 409, title: "Keadaan tidak mengizinkan" },
+  "unprocessable-content": { status: 422, title: "Isi tidak lolos validasi" },
   "internal-error": { status: 500, title: "Galat server" },
   "service-unavailable": { status: 503, title: "Layanan belum tersedia" },
 };
@@ -22,11 +24,16 @@ const MASALAH: Record<JenisMasalah, { status: number; title: string }> = {
 /** Kalimat tetap; pesan galat asli tidak pernah masuk ke body. */
 export const DETAIL_INTERNAL = "Terjadi kesalahan pada server.";
 
-type JenisBiasa = Exclude<JenisMasalah, "validation-error" | "internal-error">;
+type JenisBiasa = Exclude<JenisMasalah, "validation-error" | "unprocessable-content" | "internal-error">;
 
 /** Bangun respons galat RFC 9457 (application/problem+json). */
 export function buatMasalah(
   jenis: "validation-error",
+  request: Request,
+  opsi: { detail: string; errors: GalatField[] },
+): Response;
+export function buatMasalah(
+  jenis: "unprocessable-content",
   request: Request,
   opsi: { detail: string; errors: GalatField[] },
 ): Response;
@@ -44,7 +51,7 @@ export function buatMasalah(
     status,
     detail: jenis === "internal-error" ? DETAIL_INTERNAL : opsi?.detail,
     instance: new URL(request.url).pathname,
-    ...(jenis === "validation-error" && { errors: opsi?.errors }),
+    ...((jenis === "validation-error" || jenis === "unprocessable-content") && { errors: opsi?.errors }),
   };
   return new Response(JSON.stringify(body), {
     status,
