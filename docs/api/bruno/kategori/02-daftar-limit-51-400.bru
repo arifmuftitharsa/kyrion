@@ -1,0 +1,30 @@
+meta {
+  name: 02 daftar limit 51 - 400
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/categories?limit=51
+  body: none
+  auth: none
+}
+
+params:query {
+  limit: 51
+}
+
+headers {
+  Cookie: {{cookieAdmin}}
+  Origin: {{origin}}
+}
+
+assert {
+  res.status: eq 400
+}
+
+tests {
+  test("errors menunjuk field limit", function () {
+    expect(res.getBody().errors.map((e) => e.field)).to.include("limit");
+  });
+}

@@ -1,0 +1,27 @@
+meta {
+  name: 01 daftar - 200
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/categories
+  body: none
+  auth: none
+}
+
+headers {
+  Cookie: {{cookieAdmin}}
+  Origin: {{origin}}
+}
+
+assert {
+  res.status: eq 200
+}
+
+tests {
+  test("memuat data dan meta", function () {
+    expect(res.getBody().data).to.be.an("array");
+    expect(res.getBody().meta).to.have.keys("page", "limit", "total");
+  });
+}

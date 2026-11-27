@@ -1,0 +1,27 @@
+meta {
+  name: 06 tambah nama sama - 409
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/categories
+  body: json
+  auth: none
+}
+
+headers {
+  Cookie: {{cookieAdmin}}
+  Origin: {{origin}}
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "name": "Kategori Uji Bruno"
+  }
+}
+
+assert {
+  res.status: eq 409
+}

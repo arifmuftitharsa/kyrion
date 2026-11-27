@@ -1,0 +1,20 @@
+meta {
+  name: 19 detail sesudah dihapus - 404
+  type: http
+  seq: 19
+}
+
+get {
+  url: {{baseUrl}}/categories/{{categoryId}}
+  body: none
+  auth: none
+}
+
+headers {
+  Cookie: {{cookieAdmin}}
+  Origin: {{origin}}
+}
+
+assert {
+  res.status: eq 404
+}

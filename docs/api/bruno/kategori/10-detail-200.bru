@@ -1,0 +1,26 @@
+meta {
+  name: 10 detail - 200
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{baseUrl}}/categories/{{categoryId}}
+  body: none
+  auth: none
+}
+
+headers {
+  Cookie: {{cookieAdmin}}
+  Origin: {{origin}}
+}
+
+assert {
+  res.status: eq 200
+}
+
+tests {
+  test("hanya id, name, slug", function () {
+    expect(res.getBody().data).to.have.keys("id", "name", "slug");
+  });
+}

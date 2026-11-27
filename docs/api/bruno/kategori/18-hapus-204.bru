@@ -1,0 +1,20 @@
+meta {
+  name: 18 hapus kategori uji - 204
+  type: http
+  seq: 18
+}
+
+delete {
+  url: {{baseUrl}}/categories/{{categoryId}}
+  body: none
+  auth: none
+}
+
+headers {
+  Cookie: {{cookieAdmin}}
+  Origin: {{origin}}
+}
+
+assert {
+  res.status: eq 204
+}

@@ -1,0 +1,20 @@
+meta {
+  name: 04 daftar sivitas - 403
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/categories
+  body: none
+  auth: none
+}
+
+headers {
+  Cookie: {{cookieSivitas}}
+  Origin: {{origin}}
+}
+
+assert {
+  res.status: eq 403
+}
