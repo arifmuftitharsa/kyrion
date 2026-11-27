@@ -4,12 +4,12 @@ info:
   version: 0.3.0
   description: |
     API Kyrion untuk membaca regulasi beserta versinya, mengesahkan versi (Admin),
-    dan mengelola sesi milik sendiri.
+    mengelola kategori (Admin), dan mengelola sesi milik sendiri.
 
     **Autentikasi** memakai cookie sesi (lihat skema `cookieSesi`), bukan token
     bearer. Tanpa sesi, endpoint menjawab 401.
 
-    **Pemeriksaan Origin.** Permintaan `POST` dan `DELETE` wajib membawa header
+    **Pemeriksaan Origin.** Permintaan `POST`, `PATCH`, dan `DELETE` wajib membawa header
     `Origin` yang sama persis dengan origin aplikasi; tanpa header itu, atau bila
     berbeda, jawabannya 403. Pemeriksaan ini dilakukan sebelum pemeriksaan sesi,
     sehingga permintaan anonim dengan Origin salah pun dijawab 403, bukan 401.
@@ -43,6 +43,8 @@ tags:
     description: Pengesahan versi regulasi (khusus Admin).
   - name: Sesi
     description: Sesi aktif milik pengguna yang sedang masuk.
+  - name: Kategori
+    description: Kategori regulasi. Khusus Admin, kecuali daftar regulasi per kategori.
 paths:
   /regulations:
     get:
@@ -181,6 +183,170 @@ paths:
           $ref: "#/components/responses/Galat404"
         "500":
           $ref: "#/components/responses/Galat500"
+  /categories:
+    get:
+      tags: [Kategori]
+      operationId: daftarKategori
+      summary: Daftar kategori berpaginasi (khusus Admin)
+      description: |
+        Semua kategori, termasuk yang belum punya regulasi, terurut menurut nama
+        (menaik) lalu ID. `meta.total` adalah jumlah seluruh kategori. Daftar dan
+        `total` dibaca dalam satu transaksi dengan isolasi bawaan basis data,
+        sehingga `total` bisa sesaat tidak sinkron bila ada penulisan bersamaan.
+        Halaman di luar jangkauan menghasilkan `data: []`. Parameter query yang
+        tidak dikenal, diulang, atau di luar rentang ditolak dengan 400.
+      parameters:
+        - $ref: "#/components/parameters/Halaman"
+        - $ref: "#/components/parameters/Batas"
+      responses:
+        "200":
+          $ref: "#/components/responses/DaftarKategori200"
+        "400":
+          $ref: "#/components/responses/Galat400"
+        "401":
+          $ref: "#/components/responses/Galat401"
+        "403":
+          $ref: "#/components/responses/Galat403"
+        "500":
+          $ref: "#/components/responses/Galat500"
+    post:
+      tags: [Kategori]
+      operationId: tambahKategori
+      summary: Menambah kategori (khusus Admin)
+      description: |
+        `Origin` wajib sama dengan origin aplikasi (403 bila tidak). Body yang bukan
+        JSON dijawab 400. Field selain `name`, nama yang tidak sah, atau nama tanpa
+        huruf maupun angka dijawab 422. Slug dibentuk server dari nama; slug yang
+        sudah dipakai dijawab 409. Bila kategori tersimpan tetapi gagal dibaca ulang,
+        jawabannya 500, dan permintaan ulang dijawab 409. Parameter query diabaikan.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/KategoriBaru"
+            example:
+              name: Kategori Contoh
+      responses:
+        "201":
+          $ref: "#/components/responses/KategoriDibuat201"
+        "400":
+          $ref: "#/components/responses/Galat400Body"
+        "401":
+          $ref: "#/components/responses/Galat401"
+        "403":
+          $ref: "#/components/responses/Galat403"
+        "409":
+          $ref: "#/components/responses/Galat409Kategori"
+        "422":
+          $ref: "#/components/responses/Galat422"
+        "500":
+          $ref: "#/components/responses/Galat500"
+  /categories/{id}:
+    parameters:
+      - $ref: "#/components/parameters/IdKategori"
+    get:
+      tags: [Kategori]
+      operationId: detailKategori
+      summary: Detail satu kategori (khusus Admin)
+      description: |
+        `id` yang bukan UUID diperlakukan sama dengan kategori yang tidak ada (404).
+        Parameter query diabaikan, tidak ditolak.
+      responses:
+        "200":
+          $ref: "#/components/responses/Kategori200"
+        "401":
+          $ref: "#/components/responses/Galat401"
+        "403":
+          $ref: "#/components/responses/Galat403"
+        "404":
+          $ref: "#/components/responses/Galat404"
+        "500":
+          $ref: "#/components/responses/Galat500"
+    patch:
+      tags: [Kategori]
+      operationId: ubahKategori
+      summary: Mengganti nama kategori (khusus Admin)
+      description: |
+        `Origin` wajib sama dengan origin aplikasi (403 bila tidak). Keberadaan
+        kategori diperiksa sebelum body, sehingga `id` yang tidak ada dijawab 404
+        apa pun isi body-nya. Body yang bukan JSON dijawab 400; body kosong, field
+        selain `name`, atau nama tidak sah dijawab 422. Slug ikut berubah mengikuti
+        nama; slug milik kategori lain dijawab 409. Bila kategori terhapus oleh
+        permintaan lain sebelum dibaca ulang, jawabannya 404. Bila pembacaan ulang
+        gagal karena sebab lain, jawabannya 500 meskipun nama sudah berubah.
+        Parameter query diabaikan.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/KategoriUbah"
+            example:
+              name: Kategori Contoh
+      responses:
+        "200":
+          $ref: "#/components/responses/Kategori200"
+        "400":
+          $ref: "#/components/responses/Galat400Body"
+        "401":
+          $ref: "#/components/responses/Galat401"
+        "403":
+          $ref: "#/components/responses/Galat403"
+        "404":
+          $ref: "#/components/responses/Galat404"
+        "409":
+          $ref: "#/components/responses/Galat409Kategori"
+        "422":
+          $ref: "#/components/responses/Galat422"
+        "500":
+          $ref: "#/components/responses/Galat500"
+    delete:
+      tags: [Kategori]
+      operationId: hapusKategori
+      summary: Menghapus kategori kosong (khusus Admin)
+      description: |
+        Hanya kategori tanpa regulasi yang boleh dihapus; selain itu 409. `Origin`
+        wajib sama dengan origin aplikasi (403 bila tidak). `id` yang bukan UUID dan
+        kategori yang tidak ada sama-sama 404. Parameter query diabaikan.
+      responses:
+        "204":
+          $ref: "#/components/responses/Tanpa204"
+        "401":
+          $ref: "#/components/responses/Galat401"
+        "403":
+          $ref: "#/components/responses/Galat403"
+        "404":
+          $ref: "#/components/responses/Galat404"
+        "409":
+          $ref: "#/components/responses/Galat409Kategori"
+        "500":
+          $ref: "#/components/responses/Galat500"
+  /categories/{id}/regulations:
+    parameters:
+      - $ref: "#/components/parameters/IdKategori"
+    get:
+      tags: [Kategori]
+      operationId: daftarRegulasiKategori
+      summary: Daftar regulasi pada satu kategori beserta versi yang berlaku hari ini
+      description: |
+        Untuk semua pengguna yang sudah masuk, tidak khusus Admin. Bentuk item sama
+        dengan `GET /regulations`, tanpa paginasi. Kategori tanpa regulasi
+        menghasilkan `data: []`. `id` yang bukan UUID atau tidak ada menghasilkan
+        404. Parameter query apa pun ditolak dengan 400; format `id` diperiksa
+        sebelum query, sedangkan keberadaan kategori diperiksa sesudahnya. Bila
+        nama kategori diganti saat permintaan diproses, hasilnya bisa sesaat kosong.
+      responses:
+        "200":
+          $ref: "#/components/responses/DaftarRegulasi200"
+        "400":
+          $ref: "#/components/responses/Galat400"
+        "401":
+          $ref: "#/components/responses/Galat401"
+        "404":
+          $ref: "#/components/responses/Galat404"
+        "500":
+          $ref: "#/components/responses/Galat500"
 components:
   securitySchemes:
     cookieSesi:
@@ -229,6 +395,34 @@ components:
       description: Tanggal acuan (YYYY-MM-DD, tanggal kalender yang sah). Bawaan hari ini menurut WIB.
       schema:
         $ref: "#/components/schemas/TanggalIso"
+    IdKategori:
+      name: id
+      in: path
+      required: true
+      description: ID kategori (UUID).
+      schema:
+        type: string
+        format: uuid
+    Halaman:
+      name: page
+      in: query
+      required: false
+      description: Nomor halaman.
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 10000
+        default: 1
+    Batas:
+      name: limit
+      in: query
+      required: false
+      description: Jumlah item per halaman.
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 50
+        default: 10
   headers:
     CacheControl:
       description: Selalu `no-store`.
@@ -379,7 +573,9 @@ components:
       properties:
         field:
           type: string
-          description: Nama parameter query; `query` bila galat tidak terkait satu parameter.
+          description: |
+            Nama parameter query atau field body. Bila galat tidak terkait satu nama,
+            nilainya `query` (galat query) atau `body` (galat body).
         message:
           type: string
     Masalah:
@@ -410,7 +606,183 @@ components:
               type: array
               items:
                 $ref: "#/components/schemas/GalatField"
+    Kategori:
+      type: object
+      required: [id, name, slug]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        slug:
+          $ref: "#/components/schemas/Slug"
+    NamaKategori:
+      type: string
+      minLength: 3
+      maxLength: 50
+      description: |
+        Server memangkas spasi di awal dan akhir **sebelum** memeriksa panjang; hal
+        ini tidak dapat dinyatakan skema. Nama juga harus mengandung huruf atau angka.
+    KategoriBaru:
+      type: object
+      additionalProperties: false
+      required: [name]
+      properties:
+        name:
+          $ref: "#/components/schemas/NamaKategori"
+    KategoriUbah:
+      type: object
+      description: "`name` wajib karena satu-satunya field yang bisa diubah dan body kosong ditolak."
+      additionalProperties: false
+      required: [name]
+      properties:
+        name:
+          $ref: "#/components/schemas/NamaKategori"
+    KategoriResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: "#/components/schemas/Kategori"
+    MetaPaginasi:
+      type: object
+      required: [page, limit, total]
+      properties:
+        page:
+          type: integer
+        limit:
+          type: integer
+        total:
+          type: integer
+          description: Jumlah seluruh item pada semua halaman.
+    DaftarKategoriResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Kategori"
+        meta:
+          $ref: "#/components/schemas/MetaPaginasi"
   responses:
+    DaftarKategori200:
+      description: Satu halaman kategori (contoh sintetis).
+      headers:
+        Cache-Control:
+          $ref: "#/components/headers/CacheControl"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/DaftarKategoriResponse"
+          example:
+            data:
+              - id: 00000000-0000-7000-8000-0000000000c1
+                name: Kategori Contoh
+                slug: kategori-contoh
+            meta:
+              page: 1
+              limit: 10
+              total: 1
+    Kategori200:
+      description: Satu kategori (contoh sintetis).
+      headers:
+        Cache-Control:
+          $ref: "#/components/headers/CacheControl"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/KategoriResponse"
+          example:
+            data:
+              id: 00000000-0000-7000-8000-0000000000c1
+              name: Kategori Contoh
+              slug: kategori-contoh
+    KategoriDibuat201:
+      description: Kategori berhasil dibuat (contoh sintetis).
+      headers:
+        Cache-Control:
+          $ref: "#/components/headers/CacheControl"
+        Location:
+          description: Path kategori baru, `/api/v1/categories/{id}`.
+          schema:
+            type: string
+            format: uri-reference
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/KategoriResponse"
+          example:
+            data:
+              id: 00000000-0000-7000-8000-0000000000c1
+              name: Kategori Contoh
+              slug: kategori-contoh
+    Galat400Body:
+      description: Badan permintaan bukan JSON yang valid.
+      headers:
+        Cache-Control:
+          $ref: "#/components/headers/CacheControl"
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/MasalahValidasi"
+          example:
+            type: /problems/validation-error
+            title: Masukan tidak valid
+            status: 400
+            detail: Body harus JSON yang valid.
+            instance: /api/v1/categories
+            errors:
+              - field: body
+                message: Body harus JSON yang valid.
+    Galat409Kategori:
+      description: |
+        Keadaan kategori tidak mengizinkan (`state-conflict`): nama serupa sudah ada
+        (tambah dan ubah), atau kategori masih dipakai regulasi (hapus; `detail`
+        memuat jumlahnya).
+      headers:
+        Cache-Control:
+          $ref: "#/components/headers/CacheControl"
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Masalah"
+          examples:
+            namaSerupa:
+              summary: Nama serupa sudah ada
+              value:
+                type: /problems/state-conflict
+                title: Keadaan tidak mengizinkan
+                status: 409
+                detail: Kategori dengan nama serupa sudah ada.
+                instance: /api/v1/categories
+            masihDipakai:
+              summary: Kategori masih dipakai regulasi
+              value:
+                type: /problems/state-conflict
+                title: Keadaan tidak mengizinkan
+                status: 409
+                detail: Kategori ini dipakai 2 regulasi dan tidak dapat dihapus. Hanya kategori tanpa regulasi yang dapat dihapus.
+                instance: /api/v1/categories/00000000-0000-7000-8000-0000000000c1
+    Galat422:
+      description: Badan permintaan berupa JSON sah tetapi tidak lolos validasi.
+      headers:
+        Cache-Control:
+          $ref: "#/components/headers/CacheControl"
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/MasalahValidasi"
+          example:
+            type: /problems/unprocessable-content
+            title: Isi tidak lolos validasi
+            status: 422
+            detail: Isi permintaan tidak lolos validasi.
+            instance: /api/v1/categories
+            errors:
+              - field: name
+                message: Nama kategori minimal 3 karakter
     DaftarRegulasi200:
       description: Daftar regulasi (contoh sintetis).
       headers:
@@ -539,8 +911,9 @@ components:
             instance: /api/v1/sessions
     Galat403:
       description: |
-        Ditolak. Dua sebab pada dokumen ini: peran bukan Admin (endpoint pengesahan),
-        atau header `Origin` tidak sama dengan origin aplikasi (`POST` dan `DELETE`).
+        Ditolak. Dua sebab pada dokumen ini: peran bukan Admin (endpoint pengesahan
+        dan pengelolaan kategori), atau header `Origin` tidak sama dengan origin
+        aplikasi (`POST`, `PATCH`, dan `DELETE`).
       headers:
         Cache-Control:
           $ref: "#/components/headers/CacheControl"
@@ -623,7 +996,8 @@ components:
       description: |
         Sumber daya tidak ditemukan. Untuk regulasi dan versi, termasuk slug atau ID
         berformat salah. Untuk sesi, `id` bukan UUID, sesi tidak ada, dan sesi milik
-        pengguna lain sengaja tidak dibedakan.
+        pengguna lain sengaja tidak dibedakan. Untuk kategori, termasuk `id` yang
+        bukan UUID.
       headers:
         Cache-Control:
           $ref: "#/components/headers/CacheControl"
@@ -656,6 +1030,14 @@ components:
                 status: 404
                 detail: Sesi tidak ditemukan.
                 instance: /api/v1/sessions/00000000-0000-7000-8000-000000000009
+            kategori:
+              summary: Kategori tidak ditemukan
+              value:
+                type: /problems/not-found
+                title: Tidak ditemukan
+                status: 404
+                detail: Kategori tidak ditemukan.
+                instance: /api/v1/categories/00000000-0000-7000-8000-000000000009
     Galat500:
       description: Galat server. Pesan galat asli tidak pernah dikirim.
       headers:
