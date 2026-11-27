@@ -1,5 +1,29 @@
 import { describe, expect, it } from "vitest";
-import { skemaKategoriUbah } from "@/lib/skema";
+import { skemaKategoriUbah, skemaKueriKategori } from "@/lib/skema";
+
+describe("skemaKueriKategori", () => {
+  it("memberi default page 1 dan limit 10", () => {
+    expect(skemaKueriKategori.safeParse({}).data).toEqual({ page: 1, limit: 10 });
+  });
+
+  it("mengubah string query menjadi angka, termasuk nilai batas", () => {
+    expect(skemaKueriKategori.safeParse({ page: "10000", limit: "50" }).data).toEqual({ page: 10000, limit: 50 });
+  });
+
+  it.each([
+    { limit: "51" },
+    { limit: "0" },
+    { limit: "" },
+    { limit: "2.5" },
+    { limit: "abc" },
+    { limit: ["1", "2"] },
+    { page: "0" },
+    { page: "10001" },
+    { halaman: "1" },
+  ])("menolak %o", (masukan) => {
+    expect(skemaKueriKategori.safeParse(masukan).success).toBe(false);
+  });
+});
 
 describe("skemaKategoriUbah", () => {
   it("menolak objek kosong dengan pesan jelas", () => {

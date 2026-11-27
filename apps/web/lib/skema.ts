@@ -125,6 +125,15 @@ export const skemaQueryRegulasi = z.strictObject({
     .optional(),
 });
 
+const PESAN_PAGE = "page harus bilangan bulat 1 sampai 10000";
+const PESAN_LIMIT = "limit harus bilangan bulat 1 sampai 50";
+
+// Query GET /api/v1/categories. Batas atas page mencegah skip raksasa sampai ke database.
+export const skemaKueriKategori = z.strictObject({
+  page: angkaDalamRentang(1, 10000, PESAN_PAGE).default(1),
+  limit: angkaDalamRentang(1, 50, PESAN_LIMIT).default(10),
+});
+
 // GET /api/v1/regulations/{slug} (F-02): slug di path dan query yang harus kosong.
 export const skemaSlugRegulasi = z.string().regex(POLA_SLUG);
 export const skemaQueryTanpaParam = z.strictObject({});

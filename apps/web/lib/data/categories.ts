@@ -51,6 +51,26 @@ export async function getPublicCategories(): Promise<PublicCategory[]> {
   });
 }
 
+/** Satu halaman semua kategori (termasuk yang kosong) untuk API; total mencakup semua halaman. */
+export async function getCategoryPage(
+  page: number,
+  limit: number,
+): Promise<{ data: { id: string; name: string; slug: string }[]; total: number }> {
+  await connection();
+  const prisma = getPrisma();
+  const [data, total] = await prisma.$transaction([
+    prisma.category.findMany({
+      select: { id: true, name: true, slug: true },
+      // id sebagai penentu seri agar urutan antarhalaman stabil.
+      orderBy: [{ name: "asc" }, { id: "asc" }],
+      skip: (page - 1) * limit,
+      take: limit,
+    }),
+    prisma.category.count(),
+  ]);
+  return { data, total };
+}
+
 /** Semua kategori untuk pilihan di formulir regulasi. */
 export async function getCategoryOptions(): Promise<CategoryOption[]> {
   await connection();
