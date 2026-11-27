@@ -59,6 +59,7 @@ const INVENTARIS_RUTE = [
   "admin/regulasi/[slug]/versi/[versionId]/berkas/route.ts",
   "api/[[...jalur]]/route.ts",
   "api/auth/[...all]/route.ts",
+  "api/v1/categories/route.ts",
   "api/v1/regulations/[slug]/current-version/route.ts",
   "api/v1/regulations/[slug]/route.ts",
   "api/v1/regulations/[slug]/versions/[versionId]/approval/route.ts",

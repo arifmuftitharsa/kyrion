@@ -29,6 +29,9 @@ export const skemaKategori = z.object({
 
 export const skemaIdKategori = z.uuid({ error: "ID kategori tidak valid" });
 
+// Body POST API: field tak dikenal ditolak (N-04).
+export const skemaKategoriBaru = z.strictObject({ name: skemaKategori.shape.name });
+
 // Ubah sebagian kategori: semua field opsional, tetapi minimal satu harus dikirim.
 // strictObject menolak field asing seperti slug.
 export const skemaKategoriUbah = z
