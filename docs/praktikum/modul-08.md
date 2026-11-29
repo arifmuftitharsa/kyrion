@@ -114,6 +114,9 @@ errors:
 - Keluaran lint (`npx @redocly/cli@2.83.0 lint docs/api/openapi.yaml`):
   valid, 2 peringatan (`info-license`, `no-server-example.com`) — sama dengan
   sebelum Modul 8, tidak ada peringatan atau galat baru.
+
+  ![Hasil lint Redocly](img/modul-08-02-lint-openapi.png)
+
 - Selisih yang ditemukan dan keputusan:
   - `info.version` tetap `0.3.0`, tidak dinaikkan ke `0.4.0`, karena Kyrion tidak
     memiliki konvensi tag rilis `v0.4` (hanya `v0.1`–`v0.3`, lalu `v1.0`).
@@ -156,6 +159,12 @@ Ringkasannya:
 | 17 | DELETE /categories/{id} (berisi) | 409 | 409 | Lulus |
 | 18 | DELETE /categories/{id} (kosong) | 204 | 204 | Lulus |
 | 19 | GET /categories/{id} (sesudah hapus) | 404 | 404 | Lulus |
+
+Tangkapan layar verifikasi tambahan (DELETE kategori yang masih punya
+regulasi, dijalankan ulang 29 November 2026 untuk didokumentasikan secara
+visual):
+
+![Hasil curl DELETE kategori ditolak 409](img/modul-08-01-curl-delete.png)
 
 **Persentase lulus: 19/19 (100%)**, melebihi target minimal 90%. Koleksi Bruno
 (`docs/api/bruno/`, commit `4e1d641`) dibuat untuk 19 kasus yang sama, tetapi
