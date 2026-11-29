@@ -1,0 +1,36 @@
+meta {
+  name: 09 tambah tanpa Origin - 403
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/categories
+  body: json
+  auth: none
+}
+
+headers {
+  Cookie: {{cookieAdmin}}
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "name": "Kategori Uji Bruno Tanpa Origin"
+  }
+}
+
+assert {
+  res.status: eq 403
+}
+
+tests {
+  test("ditolak karena Origin", function () {
+    expect(res.getBody().detail).to.equal("Origin tidak diizinkan.");
+  });
+}
+
+docs {
+  Sengaja tanpa header Origin.
+}

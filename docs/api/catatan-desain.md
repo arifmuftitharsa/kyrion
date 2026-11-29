@@ -2,7 +2,7 @@
 
 Dokumen ini menjelaskan **alasan** di balik desain API Kyrion. Bentuk persisnya (path, parameter, skema, contoh) ada di [`openapi.yaml`](./openapi.yaml); dokumen ini tidak mengulanginya.
 
-Status: mencakup semua endpoint di `openapi.yaml`: tiga endpoint baca regulasi, pengesahan versi (POST), dan dua endpoint sesi milik sendiri (GET, DELETE), ditambah route catch-all untuk jalur `/api` yang tidak dikenal. Autentikasi memakai cookie sesi (bagian 12).
+Status: mencakup semua endpoint di `openapi.yaml`: tiga endpoint baca regulasi, pengesahan versi (POST), dua endpoint sesi milik sendiri (GET, DELETE), dan enam operasi kategori (GET dan POST `/categories`; GET, PATCH, dan DELETE `/categories/{id}`; GET `/categories/{id}/regulations`), ditambah route catch-all untuk jalur `/api` yang tidak dikenal. Autentikasi memakai cookie sesi (bagian 12).
 
 ## 1. Dari kebutuhan ke resource
 
@@ -13,8 +13,10 @@ API diturunkan dari kebutuhan produk, bukan dari tabel basis data.
 | F-01 | Regulasi apa saja yang ada, dan versi mana yang berlaku sekarang? | `GET /api/v1/regulations` |
 | F-02 | Bagaimana riwayat versi satu regulasi? | `GET /api/v1/regulations/{slug}` |
 | F-03 | Versi mana yang berlaku pada tanggal tertentu? | `GET /api/v1/regulations/{slug}/current-version` |
+| F-01 | Regulasi apa saja yang ada pada satu kategori? | `GET /api/v1/categories/{id}/regulations` |
+| F-10 | Bagaimana Admin mengelola kategori? | `GET`, `POST /api/v1/categories`; `GET`, `PATCH`, `DELETE /api/v1/categories/{id}` |
 
-Resource utamanya **regulasi**. Versi tidak dijadikan resource tingkat atas karena versi tidak bermakna tanpa regulasinya, sehingga ia muncul sebagai bagian dari regulasi.
+Resource utama untuk pembacaan **regulasi**; **kategori** adalah resource kedua, terutama untuk pengelolaan. Versi tidak dijadikan resource tingkat atas karena versi tidak bermakna tanpa regulasinya, sehingga ia muncul sebagai bagian dari regulasi.
 
 `current-version` dimodelkan sebagai sub-resource, bukan sebagai filter pada daftar versi, karena jawabannya selalu **paling banyak satu** versi dan ditentukan oleh aturan bisnis, bukan oleh penyaringan sederhana.
 
@@ -22,20 +24,24 @@ Resource utamanya **regulasi**. Versi tidak dijadikan resource tingkat atas kare
 
 - Path memakai kata benda jamak berbahasa Inggris (`regulations`), sedangkan rute halaman memakai bahasa Indonesia (`/regulasi`). Keduanya sengaja dibedakan: halaman untuk manusia, API untuk program.
 - Regulasi dikenali lewat `slug`, bukan ID basis data. Slug stabil, terbaca, dan sama dengan yang tampil di alamat halaman.
+- Kategori, berbeda dari regulasi, dikenali lewat `id` (UUID). Slug kategori dibentuk ulang setiap nama diganti, sehingga tidak stabil sebagai pengenal.
 - Awalan `/api/v1` memberi ruang untuk perubahan yang tidak kompatibel di kemudian hari tanpa mematahkan klien lama.
 
 ## 3. Metode dan kode status
 
-Tiga endpoint regulasi hanya membaca, jadi semuanya `GET`: aman dan idempoten. Pengesahan memakai `POST`, pencabutan sesi memakai `DELETE`, dan daftar sesi memakai `GET`.
+Tiga endpoint regulasi hanya membaca, jadi semuanya `GET`: aman dan idempoten. Pengesahan memakai `POST`, pencabutan sesi memakai `DELETE`, dan daftar sesi memakai `GET`. Kategori memakai `GET` untuk membaca, `POST` untuk menambah, `PATCH` untuk mengganti nama, dan `DELETE` untuk menghapus.
 
 | Status | Kapan | Alasan |
 |---|---|---|
 | 200 | Permintaan sah, termasuk bila hasilnya kosong | Daftar kosong dan "belum ada versi berlaku" adalah jawaban yang sah, bukan galat |
-| 400 | Parameter query tidak sah, tidak dikenal, atau diulang | Kesalahan ada pada bentuk permintaan |
+| 201 | Kategori berhasil dibuat; header `Location` menunjuk `/api/v1/categories/{id}` | Resource baru terbentuk |
+| 204 | Sesi dicabut atau kategori dihapus | Berhasil dan tidak ada yang perlu dikirim |
+| 400 | Parameter query tidak sah, tidak dikenal, atau diulang (pada endpoint yang memvalidasi query), atau body bukan JSON | Kesalahan ada pada bentuk permintaan |
 | 401 | Tidak ada sesi yang sah | Pengguna belum masuk |
-| 403 | Peran bukan Admin (pengesahan), atau header `Origin` tidak sama dengan origin aplikasi (`POST` dan `DELETE`) | Pengguna dikenal tetapi tidak berwenang, atau asal permintaan ditolak |
-| 404 | Regulasi tidak ada, atau slug berformat salah | Resource yang dituju tidak ada |
-| 409 | Versi tidak dapat disahkan: bukan Draf atau sudah berubah, belum punya berkas PDF lengkap, atau tanggal berlaku sudah dipakai versi sah lain | Permintaan sah, tetapi keadaan versi tidak mengizinkan |
+| 403 | Peran tidak cukup (pengesahan dan pengelolaan kategori khusus Admin), atau header `Origin` tidak sama dengan origin aplikasi (`POST`, `PATCH`, dan `DELETE`) | Pengguna dikenal tetapi tidak berwenang, atau asal permintaan ditolak |
+| 404 | Regulasi, versi, sesi, atau kategori tidak ada, atau slug maupun ID di path berformat salah | Resource yang dituju tidak ada |
+| 409 | Versi tidak dapat disahkan (bukan Draf atau sudah berubah, belum punya berkas PDF lengkap, atau tanggal berlaku sudah dipakai versi sah lain); nama kategori serupa sudah ada; atau kategori yang akan dihapus masih dipakai regulasi | Permintaan sah, tetapi keadaan data tidak mengizinkan |
+| 422 | Body berupa JSON sah tetapi tidak lolos validasi: field tak dikenal, nama tidak sah, atau (pada `PATCH`) tidak ada field yang diubah | Bentuk permintaan terbaca, tetapi isinya ditolak |
 | 500 | Galat tak terduga di server | Rincian disimpan di log server, tidak dikirim |
 | 503 | Penandatangan belum siap saat pengesahan | Masalah konfigurasi sisi operator, bukan kesalahan permintaan |
 
@@ -51,14 +57,18 @@ Semua galat memakai Problem Details (RFC 9457) dengan `Content-Type: application
 
 - **Satu pembuat respons galat** (`lib/api/masalah.ts`) dipakai semua endpoint, sehingga bentuknya tidak bisa berbeda antarendpoint. Status HTTP dan `status` di body dibaca dari satu tabel.
 - **`type` berbentuk path relatif penuh** (`/problems/<jenis>`). RFC 9457 menganjurkan URI absolut bila memungkinkan, dan bila relatif, memakai path penuh. Kyrion belum punya domain produksi yang tetap, dan mengganti `type` kelak berarti perubahan yang tidak kompatibel, jadi dipilih bentuk yang tidak bergantung pada domain.
-- **`errors` hanya ada pada galat validasi**, berisi satu butir per parameter yang bermasalah, supaya klien bisa menunjukkan letak kesalahannya.
+- **`errors` hanya ada pada galat validasi**, yaitu 400 `validation-error` dan 422 `unprocessable-content`. Bentuknya `GalatField[]` (`field`, `message`): `field` berisi nama parameter query atau field body, supaya klien bisa menunjukkan letak kesalahannya. Galat Zod tanpa nama diberi `query` atau `body`.
 - **Galat 500 selalu berisi kalimat umum yang tetap.** Fungsi pembuat galat tidak menerima objek galat sama sekali, sehingga pesan, nama, atau jejak tumpukan tidak mungkin terkirim. Log server hanya mencatat nama galat.
 - **`instance` hanya memuat path**, tanpa query string, supaya nilai yang dikirim klien tidak dipantulkan kembali.
 
 ## 5. Validasi masukan
 
-- Semua parameter divalidasi di server dengan Zod sebelum menyentuh data.
-- **Skema bersifat ketat**: parameter yang tidak dikenal ditolak, tidak diabaikan. Salah ketik nama parameter langsung ketahuan, dan perilaku API tidak bergantung pada masukan yang tidak terdokumentasi.
+- Parameter path, parameter query yang dipakai, dan body divalidasi di server dengan Zod sebelum dipakai.
+- **Skema bersifat ketat**: parameter query dan field body yang tidak dikenal ditolak, tidak diabaikan. Salah ketik nama langsung ketahuan, dan perilaku API tidak bergantung pada masukan yang tidak terdokumentasi.
+- **Pengecualian (keterbatasan N-04 yang belum tertutup):** `GET /categories/{id}`, `POST /categories`, `PATCH` dan `DELETE /categories/{id}`, pengesahan versi, `GET /sessions`, dan `DELETE /sessions/{id}` tidak memeriksa query; parameternya diabaikan.
+- **Body** dibaca lewat `bacaJson` (`lib/api/validasi.ts`): body yang bukan JSON dijawab 400 dengan `errors` pada field `body`. JSON yang ditolak skema dijawab 422 lewat `galatValidasi`, yang memakai pemetaan galat yang sama dengan validasi query (`susunGalatField`) dengan nama bawaan `body`. Untuk field tak dikenal, pesannya masih "Parameter tidak dikenal".
+- **Ukuran body dan `Content-Type` tidak diperiksa** oleh `bacaJson`.
+- Nama kategori yang tidak menghasilkan slug (tanpa huruf atau angka) lolos skema, lalu dijawab 422 oleh Route Handler.
 - **Parameter yang diulang ditolak.** Tanpa aturan ini, `?date=A&date=B` bisa ditafsirkan berbeda oleh lapisan yang berbeda.
 - **Kunci `__proto__` diperlakukan sebagai parameter biasa** dan ikut ditolak. Objek query disusun dengan `Object.fromEntries`, yang selalu membuat properti biasa.
 - **Tanggal harus tanggal kalender yang sah** berformat `YYYY-MM-DD`; `2026-02-30` ditolak.
@@ -88,14 +98,25 @@ Semua respons memakai `Cache-Control: no-store`. Isi regulasi bisa berubah saat 
 
 | Hal | Keadaan | Rencana |
 |---|---|---|
-| Paginasi daftar | Tidak ada | Belum dibutuhkan pada jumlah regulasi saat ini; pembungkus `data` memungkinkan penambahan kelak |
+| Paginasi daftar regulasi | Tidak ada, termasuk daftar regulasi per kategori. Yang berpaginasi hanya `GET /categories`: `page` (bawaan 1, maksimum 10000), `limit` (bawaan 10, maksimum 50), dan `meta: { page, limit, total }`. `total` bisa sesaat tidak sinkron dengan `data` saat ada penulisan bersamaan (isolasi bawaan basis data; belum direproduksi). | Untuk daftar regulasi belum dibutuhkan (YAGNI); pembungkus `data` memungkinkan penambahan kelak |
 | Penentu seri dua versi bertanggal sama | Sisi tulis: pengesahan ditolak bila ada versi lain pada regulasi yang sama berstatus SAH atau DIGANTIKAN dengan tanggal berlaku sama. Pemeriksaannya di `isiTransaksiSahkan` (`lib/data/pengesahan.ts`), di dalam transaksi pengesahan; hasilnya `VersionEffectiveDateTakenError`, dijawab 409 (API) atau `PESAN_TANGGAL_KEMBAR` (UI). UI juga punya pra-cek (`alasanTolakSahkan`) untuk pesan cepat. Sisi baca: tetap mengikuti urutan dari lapisan data, masih sementara. | Perlindungan terhadap dua pengesahan bersamaan atas tanggal yang sama belum diuji. |
 | Lisensi dan URL produksi di spesifikasi | Belum ada; dua peringatan Redocly dibiarkan | Diisi saat berkas lisensi dan deployment tersedia |
 
 ## 10. Pengujian
 
-- Setiap endpoint punya uji Vitest pada handler-nya, mencakup jalur berhasil dan jalur gagal (400, 401, 403, 404, 409, 500, 503, sesuai endpoint).
-- Lapisan data ditiru di uji handler, sehingga uji tidak membutuhkan basis data dan memeriksa handler saja. Yang **tidak** dibuktikan uji ini adalah kueri ke basis data sungguhan; itu diperiksa dengan permintaan nyata ke server pengembangan.
+- Endpoint di `openapi.yaml` punya uji Vitest pada handler-nya, **kecuali `GET` dan `POST /categories`**. Uji handler mencakup jalur berhasil dan jalur gagal sesuai endpoint. Operasi kategori yang punya uji handler: `GET`, `PATCH`, `DELETE /categories/{id}` dan `GET /categories/{id}/regulations`.
+- Untuk `GET` dan `POST /categories`, yang diuji hanya bagian pendukung: `getCategoryPage` (dengan Prisma tiruan), `skemaKueriKategori`, `bacaJson`, dan `galatValidasi`. `skemaKategoriBaru` (body `POST`) belum punya uji; `cakupan-guard.test.ts` hanya memeriksa bahwa route-nya terdaftar dan memanggil `jagaRoute(`.
+- Lapisan data ditiru di uji handler, sehingga uji tidak membutuhkan basis data dan memeriksa handler saja. Yang **tidak** dibuktikan uji ini adalah kueri ke basis data sungguhan. Untuk endpoint selain kategori, itu diperiksa dengan permintaan nyata ke server pengembangan. Endpoint kategori diperiksa dengan cara itu **hanya sebagian** (tabel di bawah).
+- Cakupan uji manual kategori dengan `curl.exe` pada 27 November 2026 ([modul-08-uji-manual.md](../praktikum/bukti/modul-08-uji-manual.md); angka dalam kurung adalah nomor kasus). Hasilnya tabel yang dilaporkan penguji, tanpa keluaran mentah. Yang tidak tercantum di kolom kedua **belum** dibuktikan dengan permintaan nyata:
+
+  | Operasi | Terbukti (nomor kasus) | Belum terbukti |
+  |---|---|---|
+  | `GET /categories` | Admin 200 (01), 400 `limit=51` (02); anonim 401 (03); Sivitas 403 (04) | 500 |
+  | `POST /categories` | Admin 201 (05), 409 (06), 422 field asing (07), 400 (08), 403 tanpa Origin (09) | 401, 403 peran, 500, 422 sebab lain |
+  | `GET /categories/{id}` | Admin 200 (10), 404 (11, 19) | 401, 403, 500 |
+  | `PATCH /categories/{id}` | Admin 200 (12), 422 body `{}` (13), 404 (14) | 400, 401, 403 (peran maupun tanpa Origin), 409, 500, 422 sebab lain |
+  | `DELETE /categories/{id}` | Admin 409 (17), 204 (18) | 401, 403 (peran maupun tanpa Origin), 404, 500 |
+  | `GET /categories/{id}/regulations` | Sivitas 200 (15), 400 (16) | 401, 404, 500, akses Admin |
 - Aturan versi berlaku diuji terpisah sebagai fungsi murni.
 - Spesifikasi diperiksa dengan `npx @redocly/cli lint docs/api/openapi.yaml` (keluarannya: `docs/api/bukti-lint-redocly.txt`).
 
@@ -116,7 +137,8 @@ Autentikasi memakai cookie sesi (skema `cookieSesi` di `openapi.yaml`), bukan to
 - **Tanpa sesi: 401.** `putuskanAkses` mengembalikan "masuk" bila sesi kosong; `jagaRoute` menjawab `/problems/unauthenticated` dengan `detail` "Perlu masuk.".
 - **Peran tidak cukup: 403.** Peran ADMIN selalu diizinkan, SIVITAS hanya untuk syarat "masuk", dan peran lain, termasuk yang tidak dikenal, ditolak (deny by default). Jawabannya `/problems/forbidden` dengan `detail` "Tidak diizinkan.".
 - **Pengesahan khusus Admin.** Handler `POST` di `app/api/v1/regulations/[slug]/versions/[versionId]/approval/route.ts` memanggil `jagaRoute("admin", ...)`, sehingga peran selain ADMIN dijawab 403.
-- **Origin.** `periksaOrigin` (`lib/api/origin.ts`) dipakai rute berbasis cookie (`POST`, `DELETE`), karena Next.js hanya memeriksa Origin untuk Server Action. Origin yang diizinkan adalah origin `BETTER_AUTH_URL`; permintaan tanpa header `Origin` ditolak (tanpa fallback `Referer`) dengan 403 dan `detail` "Origin tidak diizinkan.". Pada endpoint pengesahan, pemeriksaan ini dipanggil sebelum `jagaRoute`, sehingga permintaan anonim dengan Origin salah dijawab 403, bukan 401.
+- **Akses kategori.** Lima operasi pengelolaan (`GET` dan `POST /categories`; `GET`, `PATCH`, dan `DELETE /categories/{id}`) memanggil `jagaRoute("admin", ...)`, sehingga khusus Admin. `GET /categories/{id}/regulations` memakai `jagaRoute("masuk", ...)`, jadi terbuka untuk Admin dan Sivitas yang sudah masuk. Bedanya disengaja: operasi itu membaca daftar regulasi (F-01), bukan mengelola kategori. Karena daftar kategori khusus Admin dan `GET /regulations` tidak memuat `id` kategori, Sivitas tidak memperoleh `id` itu dari kedua endpoint tersebut; mereka tetap bisa menyaring dengan `GET /regulations?category={slug}`.
+- **Origin.** `periksaOrigin` (`lib/api/origin.ts`) dipakai rute berbasis cookie (`POST`, `PATCH`, `DELETE`), karena Next.js hanya memeriksa Origin untuk Server Action. Origin yang diizinkan adalah origin `BETTER_AUTH_URL`; permintaan tanpa header `Origin` ditolak (tanpa fallback `Referer`) dengan 403 dan `detail` "Origin tidak diizinkan.". Pada endpoint pengesahan, pemeriksaan ini dipanggil sebelum `jagaRoute`, sehingga permintaan anonim dengan Origin salah dijawab 403, bukan 401.
 
 ## 13. Penandatangan belum siap (503)
 

@@ -1,0 +1,43 @@
+meta {
+  name: 05 tambah - 201
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/categories
+  body: json
+  auth: none
+}
+
+headers {
+  Cookie: {{cookieAdmin}}
+  Origin: {{origin}}
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "name": "Kategori Uji Bruno"
+  }
+}
+
+assert {
+  res.status: eq 201
+}
+
+script:pre-request {
+  bru.deleteVar("categoryId");
+}
+
+script:post-response {
+  if (res.getStatus() === 201) {
+    bru.setVar("categoryId", res.getBody().data.id);
+  }
+}
+
+tests {
+  test("Location menunjuk id baru", function () {
+    expect(res.getHeader("location")).to.equal("/api/v1/categories/" + res.getBody().data.id);
+  });
+}

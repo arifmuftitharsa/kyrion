@@ -24,13 +24,13 @@ export function bacaQueryRegulasi(params: URLSearchParams) {
   return skemaQueryRegulasi.safeParse(kumpulkanQuery(params));
 }
 
-/** Satu GalatField per masalah; field selalu string ("query" bila tak ada path). */
-export function susunGalatField(error: z.ZodError): GalatField[] {
+/** Satu GalatField per masalah; field selalu string (fallbackField bila tak ada path). */
+export function susunGalatField(error: z.ZodError, fallbackField: string = "query"): GalatField[] {
   return error.issues.flatMap((issue): GalatField[] => {
     if (issue.code === "unrecognized_keys") {
       return issue.keys.map((key) => ({ field: key, message: "Parameter tidak dikenal" }));
     }
-    return [{ field: String(issue.path[0] ?? "query"), message: issue.message }];
+    return [{ field: String(issue.path[0] ?? fallbackField), message: issue.message }];
   });
 }
 

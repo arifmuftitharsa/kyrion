@@ -1,0 +1,31 @@
+meta {
+  name: 17 hapus kategori berisi - 409
+  type: http
+  seq: 17
+}
+
+delete {
+  url: {{baseUrl}}/categories/{{usedCategoryId}}
+  body: none
+  auth: none
+}
+
+headers {
+  Cookie: {{cookieAdmin}}
+  Origin: {{origin}}
+}
+
+assert {
+  res.status: eq 409
+}
+
+tests {
+  test("pesan memuat alasan penolakan", function () {
+    expect(res.getBody().detail).to.contain("regulasi dan tidak dapat dihapus");
+  });
+}
+
+docs {
+  PERINGATAN: bila usedCategoryId menunjuk kategori kosong, kategori itu benar-benar
+  terhapus. Jalankan hanya setelah request 15 lolos.
+}

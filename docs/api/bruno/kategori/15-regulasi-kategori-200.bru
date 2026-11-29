@@ -1,0 +1,26 @@
+meta {
+  name: 15 regulasi per kategori - 200
+  type: http
+  seq: 15
+}
+
+get {
+  url: {{baseUrl}}/categories/{{usedCategoryId}}/regulations
+  body: none
+  auth: none
+}
+
+headers {
+  Cookie: {{cookieSivitas}}
+  Origin: {{origin}}
+}
+
+assert {
+  res.status: eq 200
+}
+
+tests {
+  test("daftar regulasi tidak kosong", function () {
+    expect(res.getBody().data).to.be.an("array").that.is.not.empty;
+  });
+}

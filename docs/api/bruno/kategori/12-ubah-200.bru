@@ -1,0 +1,34 @@
+meta {
+  name: 12 ganti nama - 200
+  type: http
+  seq: 12
+}
+
+patch {
+  url: {{baseUrl}}/categories/{{categoryId}}
+  body: json
+  auth: none
+}
+
+headers {
+  Cookie: {{cookieAdmin}}
+  Origin: {{origin}}
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "name": "Kategori Uji Bruno Diubah"
+  }
+}
+
+assert {
+  res.status: eq 200
+}
+
+tests {
+  test("nama dan slug ikut berubah", function () {
+    expect(res.getBody().data.name).to.equal("Kategori Uji Bruno Diubah");
+    expect(res.getBody().data.slug).to.equal("kategori-uji-bruno-diubah");
+  });
+}

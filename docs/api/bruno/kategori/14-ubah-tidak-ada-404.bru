@@ -1,0 +1,27 @@
+meta {
+  name: 14 ubah id tidak ada - 404
+  type: http
+  seq: 14
+}
+
+patch {
+  url: {{baseUrl}}/categories/00000000-0000-7000-8000-000000000009
+  body: json
+  auth: none
+}
+
+headers {
+  Cookie: {{cookieAdmin}}
+  Origin: {{origin}}
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "name": "Kategori Uji Bruno Hantu"
+  }
+}
+
+assert {
+  res.status: eq 404
+}

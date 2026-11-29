@@ -1,0 +1,31 @@
+meta {
+  name: 08 tambah body rusak - 400
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/categories
+  body: text
+  auth: none
+}
+
+headers {
+  Cookie: {{cookieAdmin}}
+  Origin: {{origin}}
+  Content-Type: application/json
+}
+
+body:text {
+  {rusak
+}
+
+assert {
+  res.status: eq 400
+}
+
+tests {
+  test("errors menunjuk field body", function () {
+    expect(res.getBody().errors.map((e) => e.field)).to.include("body");
+  });
+}

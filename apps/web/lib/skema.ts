@@ -29,6 +29,15 @@ export const skemaKategori = z.object({
 
 export const skemaIdKategori = z.uuid({ error: "ID kategori tidak valid" });
 
+// Body POST API: field tak dikenal ditolak (N-04).
+export const skemaKategoriBaru = z.strictObject({ name: skemaKategori.shape.name });
+
+// Ubah sebagian kategori: semua field opsional, tetapi minimal satu harus dikirim.
+// strictObject menolak field asing seperti slug.
+export const skemaKategoriUbah = z
+  .strictObject({ name: skemaKategori.shape.name.optional() })
+  .refine((o) => o.name !== undefined, { error: "Kirim minimal satu field untuk diubah" });
+
 const PESAN_HARI = "Tanggal harus angka 1 sampai 31";
 const PESAN_BULAN = "Pilih bulan";
 const PESAN_TAHUN = "Tahun harus antara 2000 dan 2100";
@@ -117,6 +126,15 @@ export const skemaQueryRegulasi = z.strictObject({
   category: z.string({ error: "Kategori harus berupa satu nilai" })
     .regex(POLA_SLUG, "Format slug kategori tidak valid")
     .optional(),
+});
+
+const PESAN_PAGE = "page harus bilangan bulat 1 sampai 10000";
+const PESAN_LIMIT = "limit harus bilangan bulat 1 sampai 50";
+
+// Query GET /api/v1/categories. Batas atas page mencegah skip raksasa sampai ke database.
+export const skemaKueriKategori = z.strictObject({
+  page: angkaDalamRentang(1, 10000, PESAN_PAGE).default(1),
+  limit: angkaDalamRentang(1, 50, PESAN_LIMIT).default(10),
 });
 
 // GET /api/v1/regulations/{slug} (F-02): slug di path dan query yang harus kosong.
