@@ -179,3 +179,7 @@ Log penggunaan AI dalam pengembangan produk Kyrion.
 - Tautan unduhan ISO dan versi ISO yang diberikan AI keliru, dan sintaks `hostonlynet` untuk VirtualBox di Windows tidak valid; keduanya saya laporkan dan diganti.
 - Dugaan awal AI tentang penyebab SSH yang putus-putus sebagian salah; log kernel menunjukkan VM mengalami henti sementara dari sisi host.
 - Saya memeriksa bahwa pemindaian "sebelum" dan "sesudah" memakai filter keparahan yang sama sebelum membandingkannya, dan bukti pemindaian diambil ulang karena image dibangun ulang setelah pemindaian pertama.
+
+### Praktikum Modul 8
+
+Dari keluaran AI pada modul ini, saya mengoreksi bagian draf dokumen teknis yang memuat klaim verifikasi berlebihan serta contoh respons pengujian yang tidak sesuai dengan eksekusi nyata, sekaligus mengalihkan metode pengujian dari koleksi Bruno ke curl.exe karena aplikasi Bruno tidak terpasang di perangkat saya. Melalui proses verifikasi mandiri terhadap seluruh endpoint kategori, saya mempelajari bahwa setiap kode dan dokumentasi hasil generasi AI tetap wajib divalidasi langsung di lingkungan lokal, termasuk dalam mengatasi kendala quoting JSON pada PowerShell dengan menyimpan payload ke berkas terpisah serta memastikan format kredensial dan keutuhan cookie sesi agar pengujian API berjalan akurat.
