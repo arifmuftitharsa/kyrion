@@ -2,6 +2,7 @@ import { revalidatePath } from "next/cache";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { jagaRoute } from "@/lib/akses/jaga-route";
 import { buatMasalah } from "@/lib/api/masalah";
+import { invalidasiKategori } from "@/lib/cache/kategori";
 import {
   createCategory,
   getAdminCategoryBySlug,
@@ -14,6 +15,7 @@ import { GET, POST } from "./route";
 // Lapisan data ditiru: modul asli (Prisma, next/server, server-only) tidak pernah dimuat.
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/akses/jaga-route", () => ({ jagaRoute: vi.fn() }));
+vi.mock("@/lib/cache/kategori", () => ({ invalidasiKategori: vi.fn() }));
 vi.mock("@/lib/data/categories", () => ({
   createCategory: vi.fn(),
   getAdminCategoryBySlug: vi.fn(),
@@ -228,6 +230,7 @@ describe("POST /api/v1/categories: berhasil", () => {
     expect(buatMock).toHaveBeenCalledWith("Energi", "energi");
     expect(bacaUlangMock).toHaveBeenCalledWith("energi");
     expect(revalidatePath).toHaveBeenCalledWith("/", "layout");
+    expect(invalidasiKategori).toHaveBeenCalledTimes(1);
   });
 });
 

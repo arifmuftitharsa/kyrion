@@ -12,7 +12,7 @@ import {
 import { DELETE, GET, PATCH } from "./route";
 
 // Lapisan data ditiru: modul asli (Prisma, next/server, server-only) tidak pernah dimuat.
-vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn(), revalidateTag: vi.fn() }));
 vi.mock("@/lib/akses/jaga-route", () => ({ jagaRoute: vi.fn() }));
 vi.mock("@/lib/data/categories", () => ({
   deleteEmptyCategory: vi.fn(),
