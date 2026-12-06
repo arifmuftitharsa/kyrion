@@ -25,6 +25,9 @@ assert {
 }
 
 tests {
+  test("Content-Type problem+json", function () {
+    expect(res.getHeader("content-type")).to.equal("application/problem+json");
+  });
   test("errors menunjuk field body", function () {
     expect(res.getBody().errors.map((e) => e.field)).to.include("body");
   });

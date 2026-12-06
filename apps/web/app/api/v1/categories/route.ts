@@ -2,6 +2,7 @@ import { revalidatePath } from "next/cache";
 import { jagaRoute } from "@/lib/akses/jaga-route";
 import { kumpulkanQuery, susunGalatField } from "@/lib/api/daftar-regulasi";
 import { buatMasalah } from "@/lib/api/masalah";
+import { invalidasiKategori } from "@/lib/cache/kategori";
 import { periksaOrigin } from "@/lib/api/origin";
 import { bacaJson, galatValidasi } from "@/lib/api/validasi";
 import {
@@ -75,6 +76,7 @@ export async function POST(request: Request): Promise<Response> {
 
     // Sama dengan Server Action kategori; dipanggil segera setelah tulis berhasil.
     revalidatePath("/", "layout");
+    invalidasiKategori();
     const kategori = await getAdminCategoryBySlug(slug);
     if (!kategori) throw new Error("Kategori baru tidak ditemukan.");
     const { id } = kategori;

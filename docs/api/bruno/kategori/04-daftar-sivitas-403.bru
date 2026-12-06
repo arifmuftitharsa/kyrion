@@ -18,3 +18,9 @@ headers {
 assert {
   res.status: eq 403
 }
+
+tests {
+  test("Content-Type problem+json", function () {
+    expect(res.getHeader("content-type")).to.equal("application/problem+json");
+  });
+}

@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { invalidasiKategori } from "@/lib/cache/kategori";
 import {
   createCategory,
   deleteEmptyCategory,
@@ -81,6 +82,7 @@ export async function simpanKategori(
 
   // redirect() melempar, jadi sengaja di luar try.
   revalidatePath("/", "layout");
+  invalidasiKategori();
   redirect("/admin/kategori");
 }
 
@@ -108,6 +110,7 @@ export async function gantiNamaKategori(
   }
 
   revalidatePath("/", "layout");
+  invalidasiKategori();
   redirect("/admin/kategori");
 }
 
@@ -139,5 +142,6 @@ export async function hapusKategori(id: string): Promise<StatusForm> {
   }
 
   revalidatePath("/", "layout");
+  invalidasiKategori();
   redirect("/admin/kategori");
 }

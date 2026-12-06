@@ -13,7 +13,7 @@ post {
 headers {
   Cookie: {{cookieAdmin}}
   Origin: {{origin}}
-  Content-Type: application/json
+  Content-Type: text/plain
 }
 
 body:text {
@@ -25,7 +25,14 @@ assert {
 }
 
 tests {
+  test("Content-Type problem+json", function () {
+    expect(res.getHeader("content-type")).to.equal("application/problem+json");
+  });
   test("errors menunjuk field body", function () {
     expect(res.getBody().errors.map((e) => e.field)).to.include("body");
   });
+}
+
+docs {
+  Content-Type sengaja text/plain: Bruno CLI membungkus body bertipe JSON menjadi string JSON valid, sehingga {rusak tidak sampai ke server apa adanya. Server memakai request.json() tanpa memeriksa Content-Type.
 }

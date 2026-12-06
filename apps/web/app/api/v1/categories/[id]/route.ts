@@ -2,6 +2,7 @@ import { revalidatePath } from "next/cache";
 import { jagaRoute } from "@/lib/akses/jaga-route";
 import { buatMasalah } from "@/lib/api/masalah";
 import { periksaOrigin } from "@/lib/api/origin";
+import { invalidasiKategori } from "@/lib/cache/kategori";
 import { bacaJson, galatValidasi } from "@/lib/api/validasi";
 import {
   type AdminCategory,
@@ -93,6 +94,7 @@ export async function PATCH(request: Request, { params }: Konteks): Promise<Resp
     }
 
     revalidatePath("/", "layout");
+    invalidasiKategori();
     const terbaru = await findCategoryById(id.data);
     return terbaru ? kirimKategori(terbaru) : tidakDitemukan(request);
   } catch (error) {
@@ -128,6 +130,7 @@ export async function DELETE(request: Request, { params }: Konteks): Promise<Res
     }
 
     revalidatePath("/", "layout");
+    invalidasiKategori();
     return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     return galatInternal(request, "Galat hapus kategori", error);

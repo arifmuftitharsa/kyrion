@@ -26,6 +26,9 @@ assert {
 }
 
 tests {
+  test("Content-Type problem+json", function () {
+    expect(res.getHeader("content-type")).to.equal("application/problem+json");
+  });
   test("ditolak karena Origin", function () {
     expect(res.getBody().detail).to.equal("Origin tidak diizinkan.");
   });

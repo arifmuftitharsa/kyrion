@@ -1,6 +1,8 @@
 import "server-only";
+import { unstable_cache } from "next/cache";
 import { connection } from "next/server";
 import { Prisma } from "@/generated/prisma/client";
+import { TAG_KATEGORI } from "@/lib/cache/kategori";
 import {
   CategoryHasRegulationsError,
   CategoryNotFoundError,
@@ -71,13 +73,23 @@ export async function getCategoryPage(
   return { data, total };
 }
 
-/** Semua kategori untuk pilihan di formulir regulasi. */
+// Tanpa cookies/headers/connection/revalidate* di dalam: syarat unstable_cache.
+const bacaOpsiKategori = unstable_cache(
+  async (): Promise<CategoryOption[]> => {
+    console.log("[cache] kategori diambil pukul", new Date().toISOString());
+    return getPrisma().category.findMany({
+      select: { id: true, name: true },
+      orderBy: { name: "asc" },
+    });
+  },
+  ["kategori-opsi"],
+  { tags: [TAG_KATEGORI], revalidate: 3600 },
+);
+
+/** Semua kategori untuk pilihan di formulir regulasi. Di-cache; dibuang oleh invalidasiKategori(). */
 export async function getCategoryOptions(): Promise<CategoryOption[]> {
   await connection();
-  return getPrisma().category.findMany({
-    select: { id: true, name: true },
-    orderBy: { name: "asc" },
-  });
+  return bacaOpsiKategori();
 }
 
 export async function getAdminCategories(): Promise<AdminCategory[]> {
