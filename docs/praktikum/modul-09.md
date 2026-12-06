@@ -291,8 +291,6 @@ AssertionError: expected 200 to be 400 // Object.is equality
 Dikembalikan: git checkout -- lib/skema.ts
  Test Files  71 passed (71)
       Tests  997 passed | 3 skipped (1000)
-## praktikum/modul-09
-?? ../../docs/praktikum/modul-09.md
 ```
 
 ## 5. Keputusan Teknis
