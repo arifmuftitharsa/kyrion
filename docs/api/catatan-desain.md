@@ -104,8 +104,8 @@ Semua respons memakai `Cache-Control: no-store`. Isi regulasi bisa berubah saat 
 
 ## 10. Pengujian
 
-- Endpoint di `openapi.yaml` punya uji Vitest pada handler-nya, **kecuali `GET` dan `POST /categories`**. Uji handler mencakup jalur berhasil dan jalur gagal sesuai endpoint. Operasi kategori yang punya uji handler: `GET`, `PATCH`, `DELETE /categories/{id}` dan `GET /categories/{id}/regulations`.
-- Untuk `GET` dan `POST /categories`, yang diuji hanya bagian pendukung: `getCategoryPage` (dengan Prisma tiruan), `skemaKueriKategori`, `bacaJson`, dan `galatValidasi`. `skemaKategoriBaru` (body `POST`) belum punya uji; `cakupan-guard.test.ts` hanya memeriksa bahwa route-nya terdaftar dan memanggil `jagaRoute(`.
+- Endpoint di `openapi.yaml` punya uji Vitest pada handler-nya. Uji handler mencakup jalur berhasil dan jalur gagal sesuai endpoint: `GET` dan `POST /categories` (`app/api/v1/categories/route.test.ts`), `GET`, `PATCH`, `DELETE /categories/{id}`, dan `GET /categories/{id}/regulations`.
+- `skemaKategoriBaru` (body `POST /categories`) tidak punya uji sendiri, tetapi dijalankan lewat uji handler `POST` (nama kosong, terlalu pendek, bukan string, tanpa huruf atau angka, dan field asing). `cakupan-guard.test.ts` memeriksa bahwa route-nya terdaftar dan memanggil `jagaRoute(`.
 - Lapisan data ditiru di uji handler, sehingga uji tidak membutuhkan basis data dan memeriksa handler saja. Yang **tidak** dibuktikan uji ini adalah kueri ke basis data sungguhan. Untuk endpoint selain kategori, itu diperiksa dengan permintaan nyata ke server pengembangan. Endpoint kategori diperiksa dengan cara itu **hanya sebagian** (tabel di bawah).
 - Cakupan uji manual kategori dengan `curl.exe` pada 27 November 2026 ([modul-08-uji-manual.md](../praktikum/bukti/modul-08-uji-manual.md); angka dalam kurung adalah nomor kasus). Hasilnya tabel yang dilaporkan penguji, tanpa keluaran mentah. Yang tidak tercantum di kolom kedua **belum** dibuktikan dengan permintaan nyata:
 
