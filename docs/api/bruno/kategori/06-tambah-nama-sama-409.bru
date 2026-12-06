@@ -25,3 +25,9 @@ body:json {
 assert {
   res.status: eq 409
 }
+
+tests {
+  test("Content-Type problem+json", function () {
+    expect(res.getHeader("content-type")).to.equal("application/problem+json");
+  });
+}

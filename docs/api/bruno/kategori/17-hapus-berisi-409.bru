@@ -20,6 +20,9 @@ assert {
 }
 
 tests {
+  test("Content-Type problem+json", function () {
+    expect(res.getHeader("content-type")).to.equal("application/problem+json");
+  });
   test("pesan memuat alasan penolakan", function () {
     expect(res.getBody().detail).to.contain("regulasi dan tidak dapat dihapus");
   });

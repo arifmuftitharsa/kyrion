@@ -18,6 +18,12 @@ assert {
   res.status: eq 401
 }
 
+tests {
+  test("Content-Type problem+json", function () {
+    expect(res.getHeader("content-type")).to.equal("application/problem+json");
+  });
+}
+
 docs {
   Sengaja tanpa header Cookie. Cookie jar harus kosong atau dimatikan.
 }

@@ -1,14 +1,19 @@
 # Koleksi Bruno: API kategori
 
-> **Format belum diverifikasi dengan Bruno sungguhan.** Versi Bruno yang akan dipakai
-> belum dikonfirmasi. Berkas `.bru` di folder ini belum pernah dibuka atau dijalankan di
-> Bruno (aplikasi maupun CLI), sehingga sintaks, pembacaan `process.env` lewat variabel
-> lingkungan, skrip, dan asersinya belum diperiksa. Koleksi ini **bukan bukti pengujian**.
+> **Catatan verifikasi (6 Desember 2026).** Koleksi dijalankan dengan Bruno CLI 4.4.0
+> (`npx @usebruno/cli run kategori --env lokal --env-var usedCategoryId=<id kategori berisi>`)
+> terhadap server produksi lokal (`next start`): 19 request lulus, 24 dari 24 tes, 19 dari
+> 19 assertion.
 >
-> Verifikasi aktual 19 kasus dilakukan Arif pada 27 November 2026 lewat `curl.exe` di
-> PowerShell, **bukan** lewat aplikasi Bruno (belum terpasang). Hasilnya ada di
-> [modul-08-uji-manual.md](../../praktikum/bukti/modul-08-uji-manual.md). Hasil itu tidak
-> memverifikasi berkas `.bru`, skripnya, maupun asersinya.
+> Percobaan pertama lulus 18 dari 19: request 08 mengembalikan 422, bukan 400. Server
+> menjawab 400 untuk JSON rusak yang dikirim dengan `curl.exe`. Setelah header
+> `Content-Type` request 08 diubah menjadi `text/plain`, request 08 mengembalikan 400. Yang
+> teramati: dengan `Content-Type` `application/json`, Bruno CLI tidak mengirim isi `{rusak`
+> apa adanya.
+>
+> Setiap request galat kini juga memeriksa `Content-Type` `application/problem+json`.
+> Cookie tetap dari variabel lingkungan `KY_COOKIE_ADMIN` dan `KY_COOKIE_SIVITAS`; nilainya
+> tidak ditulis ke repositori.
 
 19 request uji manual untuk enam operasi kategori. Kontraknya ada di
 [../openapi.yaml](../openapi.yaml).
