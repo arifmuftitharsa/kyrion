@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# Izin minimal: CI hanya perlu membaca kode, jadi token tidak bisa menulis apa pun
+# bila ada langkah atau dependensi yang disusupi.
+permissions:
+  contents: read
+
+# Satu proses per ref. Run lama dibatalkan hanya untuk pull request; run di main
+# dibiarkan selesai agar setiap commit di main punya hasil uji lengkap.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/web
+    # Nilai TIRUAN, sama dengan tahap build di apps/web/Dockerfile. Bukan rahasia dan
+    # tidak dipakai runtime; hanya agar prisma generate dan next build bisa memvalidasi
+    # konfigurasi. Sengaja tanpa secrets GitHub.
+    env:
+      DATABASE_URL: postgresql://build:build@localhost:5432/build
+      BETTER_AUTH_SECRET: build-only-dummy-secret-not-for-runtime-0000
+      BETTER_AUTH_URL: http://localhost:3000
+    steps:
+      # Action di-pin ke hash commit, bukan tag: tag bisa dipindah ke kode lain
+      # (risiko rantai pasok), hash tidak. persist-credentials: false agar token
+      # tidak tertinggal di .git/config untuk langkah berikutnya.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+
+      - run: npm ci
+      # Client Prisma ada di /generated (di-ignore git), jadi harus dibuat sebelum lint/tsc/test.
+      - run: npx prisma generate
+      # Membuat next-env.d.ts dan tipe rute di mesin bersih supaya tsc tidak bergantung
+      # pada berkas lokal yang di-ignore git.
+      - run: npx next typegen
+      - run: npm run lint
+      - run: npx tsc --noEmit
+      - run: npm test
+      - run: npm run build
