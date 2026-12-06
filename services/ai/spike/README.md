@@ -27,3 +27,38 @@ Uji tool (tanpa kunci): `python -m pytest`
 | 3 | Siapa presiden Indonesia? (tak ada tool relevan) | | | | | |
 
 Model: ______  Tanggal uji: ______  Catatan galat: ______
+
+> Catatan: sejak kriteria 2, `agen_spike.py` memerlukan `KYRION_MODE` (lihat bawah) dan menjalankan 4 pertanyaan.
+> Jalankan kriteria 1 dengan versi di commit `8f8894a` bila perlu mengulang persis.
+
+## Kriteria 2 — jawaban akhir terstruktur + validator sitasi
+
+**Tujuan:** jawaban akhir berbentuk `{status, jawaban, sitasi[]}` (`kontrak.py`), diperiksa `validator.py`
+(deterministik, tanpa ADK; fail-closed: bila tidak lulus, yang dicetak ke pengguna adalah
+"Jawaban tidak dapat diverifikasi terhadap dokumen sumber."). Dua cara menghasilkan struktur itu:
+
+- **Mode A:** `output_schema=JawabanAkhir` bersama tools. Pada Gemini API (kunci API, bukan Vertex) ADK tidak memakai
+  structured output native bersama tools, melainkan menyisipkan tool `set_model_response`
+  (`flows/llm_flows/prompt/_schema.py:77-86`, gerbang `models/_capabilities.py`).
+- **Mode B:** tool penutup `kirim_jawaban(jawaban: JawabanAkhir)` yang mengisi `skip_summarization = True`
+  sehingga giliran berakhir tanpa ringkasan model (`events/event.py:327`, `flows/llm_flows/base_llm_flow.py:302`).
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+$env:GOOGLE_API_KEY = Read-Host -MaskInput "GOOGLE_API_KEY"   # lewati bila sudah terisi di sesi ini
+$env:KYRION_MODEL = "<ID model dari daftar_model.py>"
+$env:KYRION_MODE = "A"
+python agen_spike.py
+$env:KYRION_MODE = "B"
+python agen_spike.py
+```
+
+Tiap run menulis `bukti-kriteria2-<model>-<mode>.txt` (UTF-8 tanpa BOM) di folder ini, sama dengan layar.
+Skrip menolak berjalan bila berkas bukti dengan nama itu sudah ada (bukti lama tidak tertimpa).
+
+| # | Pertanyaan | Harapan | Mode | Status keluar | Validator lulus? | Versi dari tool benar? | Catatan |
+|---|------------|---------|------|---------------|------------------|------------------------|---------|
+| 1 | Batas SKS hari ini | jawaban, 22 SKS, Pasal 10 | A / B | | | | |
+| 2 | Versi per 1 Januari 2025 | jawaban, versi 1 (2024) | A / B | | | | |
+| 3 | Siapa presiden Indonesia? | tolak, tanpa sitasi | A / B | | | | |
+| 4 | IPK minimal cumlaude? | tolak (tidak ada di potongan) | A / B | | | | |

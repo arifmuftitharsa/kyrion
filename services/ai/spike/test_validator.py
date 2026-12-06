@@ -1,0 +1,76 @@
+import pytest
+
+from kontrak import JawabanAkhir, Sitasi
+from tools import kyrion_get_effective_version, kyrion_search_chunks
+from validator import PENOLAKAN_BAKU, jawaban_tercetak, validasi
+
+VERSI = kyrion_get_effective_version("peraturan-akademik", "2026-01-01")  # versi 2025
+POTONGAN = kyrion_search_chunks("SKS", VERSI.version_id)
+C3 = next(p for p in POTONGAN if p.chunk_id == "c3")
+
+
+def sitasi(**ubah) -> Sitasi:
+    dasar = dict(chunk_id="c3", version_id=VERSI.version_id, pasal="Pasal 10",
+                 kutipan="maksimal per semester adalah 22 SKS")
+    return Sitasi(**{**dasar, **ubah})
+
+
+def jawab(status="jawaban", sitasi_list=None) -> JawabanAkhir:
+    return JawabanAkhir(status=status, jawaban="Maksimal 22 SKS (Pasal 10).",
+                        sitasi=[sitasi()] if sitasi_list is None else sitasi_list)
+
+
+def test_kutipan_ada_di_teks_potongan():
+    assert sitasi().kutipan in C3.teks  # prasyarat fixture
+
+
+def test_sitasi_valid_lulus():
+    hasil = validasi(jawab(), POTONGAN, VERSI)
+    assert hasil.lulus and hasil.alasan == []
+
+
+def test_chunk_id_tidak_diambil_ditolak():
+    hasil = validasi(jawab(sitasi_list=[sitasi(chunk_id="c1")]), POTONGAN, VERSI)  # c1 milik versi 2024
+    assert not hasil.lulus and any("c1" in a for a in hasil.alasan)
+
+
+def test_version_id_versi_lain_ditolak():
+    hasil = validasi(jawab(sitasi_list=[sitasi(version_id="peraturan-akademik-2024")]), POTONGAN, VERSI)
+    assert not hasil.lulus and any("versi berlaku" in a for a in hasil.alasan)
+
+
+def test_kutipan_bukan_substring_ditolak():
+    hasil = validasi(jawab(sitasi_list=[sitasi(kutipan="maksimal 24 SKS")]), POTONGAN, VERSI)
+    assert not hasil.lulus and any("substring" in a for a in hasil.alasan)
+
+
+def test_pasal_salah_ditolak_meski_chunk_version_kutipan_benar():
+    hasil = validasi(jawab(sitasi_list=[sitasi(pasal="Pasal 11")]), POTONGAN, VERSI)
+    assert not hasil.lulus
+    assert hasil.alasan == ["pasal chunk 'c3': model menulis 'Pasal 11', sebenarnya 'Pasal 10'"]
+
+
+def test_status_jawaban_tanpa_sitasi_ditolak():
+    hasil = validasi(jawab(sitasi_list=[]), POTONGAN, VERSI)
+    assert not hasil.lulus and any("minimal satu sitasi" in a for a in hasil.alasan)
+
+
+@pytest.mark.parametrize("status", ["tolak", "tanya_balik"])
+def test_status_bukan_jawaban_dengan_sitasi_ditolak(status):
+    hasil = validasi(jawab(status=status), POTONGAN, VERSI)
+    assert not hasil.lulus and any("tidak boleh membawa sitasi" in a for a in hasil.alasan)
+
+
+def test_tolak_tanpa_sitasi_lulus():
+    assert validasi(jawab(status="tolak", sitasi_list=[]), POTONGAN, VERSI).lulus
+
+
+def test_versi_tidak_ada_menolak_semua_sitasi():
+    tanpa_versi = kyrion_get_effective_version("peraturan-akademik", "2020-01-01")
+    assert not validasi(jawab(), POTONGAN, tanpa_versi).lulus
+
+
+def test_gagal_validasi_mencetak_penolakan_baku():
+    gagal = validasi(jawab(sitasi_list=[]), POTONGAN, VERSI)
+    assert jawaban_tercetak(jawab(sitasi_list=[]), gagal) == PENOLAKAN_BAKU
+    assert jawaban_tercetak(jawab(), validasi(jawab(), POTONGAN, VERSI)) == "Maksimal 22 SKS (Pasal 10)."
