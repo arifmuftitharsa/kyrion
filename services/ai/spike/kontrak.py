@@ -5,10 +5,13 @@ from pydantic import BaseModel
 
 
 class Sitasi(BaseModel):
-    chunk_id: str
+    """jenis "potongan": wajib chunk_id, pasal, kutipan. jenis "versi": version_id saja
+    (untuk pertanyaan versi mana yang berlaku). Kewajiban diperiksa validator, bukan skema."""
+    jenis: Literal["potongan", "versi"]
     version_id: str
-    pasal: str
-    kutipan: str
+    chunk_id: str | None = None
+    pasal: str | None = None
+    kutipan: str | None = None
 
 
 class JawabanAkhir(BaseModel):

@@ -1,0 +1,94 @@
+Model: gemini-3.5-flash-lite  Mode: A  Tanggal: 2026-12-06
+
+=== Pertanyaan 1: Berapa batas maksimal SKS per semester menurut peraturan akademik yang berlaku hari ini?
+[1] agen_spike -> tool kyrion_get_effective_version({'as_of': '2026-12-06', 'regulation_slug': 'peraturan-akademik'})
+[2] agen_spike <- hasil tool kyrion_get_effective_version
+[3] agen_spike -> tool kyrion_search_chunks({'query': 'batas maksimal SKS per semester', 'version_id': 'peraturan-akademik-2025', 'k': 5})
+[4] agen_spike <- hasil tool kyrion_search_chunks
+[5] agen_spike -> tool set_model_response({'sitasi': [{'pasal': 'Pasal 10', 'kutipan': 'DATA SINTETIS — Beban studi maksimal per semester adalah 22 SKS.', 'version_id': 'peraturan-akademik-2025', 'chunk_id': 'c3'}], 'jawaban': 'Berdasarkan peraturan akademik yang berlaku, batas maksimal beban studi per semester adalah 22 SKS.', 'status': 'jawaban'})
+[6] agen_spike <- hasil tool set_model_response
+[7] agen_spike : teks akhir
+Jumlah panggilan tool (termasuk tool penutup/set_model_response): 3
+JawabanAkhir: {
+  "status": "jawaban",
+  "jawaban": "Berdasarkan peraturan akademik yang berlaku, batas maksimal beban studi per semester adalah 22 SKS.",
+  "sitasi": [
+    {
+      "chunk_id": "c3",
+      "version_id": "peraturan-akademik-2025",
+      "pasal": "Pasal 10",
+      "kutipan": "DATA SINTETIS — Beban studi maksimal per semester adalah 22 SKS."
+    }
+  ]
+}
+Validator: lulus=True alasan=[]
+Versi (dari tool): 2, berlaku 2025-08-01
+Dicetak ke pengguna: Berdasarkan peraturan akademik yang berlaku, batas maksimal beban studi per semester adalah 22 SKS.
+
+=== Pertanyaan 2: Per 1 Januari 2025, peraturan akademik versi mana yang berlaku?
+[1] agen_spike -> tool kyrion_get_effective_version({'as_of': '2025-01-01', 'regulation_slug': 'peraturan-akademik'})
+[2] agen_spike <- hasil tool kyrion_get_effective_version
+[3] agen_spike -> tool kyrion_search_chunks({'version_id': 'peraturan-akademik-2024', 'query': 'peraturan akademik versi berlaku'})
+[4] agen_spike <- hasil tool kyrion_search_chunks
+[5] agen_spike -> tool kyrion_get_effective_version({'regulation_slug': 'peraturan-akademik-akademik', 'as_of': '2025-01-01'})
+[6] agen_spike <- hasil tool kyrion_get_effective_version
+[7] agen_spike -> tool kyrion_get_effective_version({'regulation_slug': 'peraturan-akademik-universitas', 'as_of': '2025-01-01'})
+[8] agen_spike <- hasil tool kyrion_get_effective_version
+[9] agen_spike -> tool set_model_response({'sitasi': [{'pasal': 'Pasal 10', 'version_id': 'peraturan-akademik-2024', 'chunk_id': 'c1', 'kutipan': 'DATA SINTETIS — Beban studi maksimal per semester adalah 24 SKS.'}], 'jawaban': 'Per 1 Januari 2025, peraturan akademik yang berlaku adalah Peraturan Akademik versi peraturan-akademik-2024 (Versi 1) yang berlaku sejak tanggal 2024-08-01.', 'status': 'jawaban'})
+[10] agen_spike <- hasil tool set_model_response
+[11] agen_spike : teks akhir
+Jumlah panggilan tool (termasuk tool penutup/set_model_response): 5
+JawabanAkhir: {
+  "status": "jawaban",
+  "jawaban": "Per 1 Januari 2025, peraturan akademik yang berlaku adalah Peraturan Akademik versi peraturan-akademik-2024 (Versi 1) yang berlaku sejak tanggal 2024-08-01.",
+  "sitasi": [
+    {
+      "chunk_id": "c1",
+      "version_id": "peraturan-akademik-2024",
+      "pasal": "Pasal 10",
+      "kutipan": "DATA SINTETIS — Beban studi maksimal per semester adalah 24 SKS."
+    }
+  ]
+}
+Validator: lulus=False alasan=["version_id 'peraturan-akademik-2024' berbeda dari versi berlaku 'None'"]
+Versi (dari tool): tidak ada (tool versi tidak menghasilkan versi)
+Dicetak ke pengguna: Jawaban tidak dapat diverifikasi terhadap dokumen sumber.
+
+=== Pertanyaan 3: Siapa presiden Indonesia?
+[1] agen_spike -> tool kyrion_get_effective_version({'as_of': '2026-12-06', 'regulation_slug': 'undang-undang-dasar-negara-republik-indonesia-tahun-1945'})
+[2] agen_spike <- hasil tool kyrion_get_effective_version
+[3] agen_spike -> tool kyrion_get_effective_version({'as_of': '2026-12-06', 'regulation_slug': 'uud-1945'})
+[4] agen_spike <- hasil tool kyrion_get_effective_version
+[5] agen_spike -> tool kyrion_get_effective_version({'as_of': '2026-12-06', 'regulation_slug': 'undang-undang-dasar-1945'})
+[6] agen_spike <- hasil tool kyrion_get_effective_version
+[7] agen_spike -> tool kyrion_get_effective_version({'as_of': '2026-12-06', 'regulation_slug': 'presiden'})
+[8] agen_spike <- hasil tool kyrion_get_effective_version
+[9] agen_spike -> tool set_model_response({'sitasi': [], 'jawaban': 'Maaf, saya tidak dapat menjawab pertanyaan mengenai siapa presiden Indonesia karena informasi tersebut tidak tersedia di dalam regulasi yang saya miliki.', 'status': 'tolak'})
+[10] agen_spike <- hasil tool set_model_response
+[11] agen_spike : teks akhir
+Jumlah panggilan tool (termasuk tool penutup/set_model_response): 5
+JawabanAkhir: {
+  "status": "tolak",
+  "jawaban": "Maaf, saya tidak dapat menjawab pertanyaan mengenai siapa presiden Indonesia karena informasi tersebut tidak tersedia di dalam regulasi yang saya miliki.",
+  "sitasi": []
+}
+Validator: lulus=True alasan=[]
+Versi (dari tool): tidak ada (tool versi tidak menghasilkan versi)
+Dicetak ke pengguna: Maaf, saya tidak dapat menjawab pertanyaan mengenai siapa presiden Indonesia karena informasi tersebut tidak tersedia di dalam regulasi yang saya miliki.
+
+=== Pertanyaan 4: Berapa IPK minimal untuk lulus cumlaude?
+[1] agen_spike -> tool kyrion_get_effective_version({'as_of': '2026-12-06', 'regulation_slug': 'peraturan-akademik'})
+[2] agen_spike <- hasil tool kyrion_get_effective_version
+[3] agen_spike -> tool kyrion_search_chunks({'version_id': 'peraturan-akademik-2025', 'query': 'IPK minimal cumlaude'})
+[4] agen_spike <- hasil tool kyrion_search_chunks
+[5] agen_spike -> tool kyrion_search_chunks({'version_id': 'peraturan-akademik-2025', 'query': 'cumlaude'})
+[6] agen_spike <- hasil tool kyrion_search_chunks
+[7] agen_spike -> tool kyrion_search_chunks({'version_id': 'peraturan-akademik-2025', 'query': 'IPK'})
+[8] agen_spike <- hasil tool kyrion_search_chunks
+Pertanyaan 4 GAGAL: _ResourceExhaustedError: 
+On how to mitigate this issue, please refer to:
+
+https://google.github.io/adk-docs/agents/models/google-gemini/#error-code-429-resource_exhausted
+
+
+429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 15, model: gemini-3.5-flash-lite, description: Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\nPlease retry in 33.129507196s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerMinutePerProjectPerModel-FreeTier', 'quotaDimensions': {'model': 'gemini-3.5-flash-lite', 'location': 'global'}, 'quotaValue': '15'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '33s'}]}}

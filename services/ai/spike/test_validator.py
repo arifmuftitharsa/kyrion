@@ -10,7 +10,7 @@ C3 = next(p for p in POTONGAN if p.chunk_id == "c3")
 
 
 def sitasi(**ubah) -> Sitasi:
-    dasar = dict(chunk_id="c3", version_id=VERSI.version_id, pasal="Pasal 10",
+    dasar = dict(jenis="potongan", chunk_id="c3", version_id=VERSI.version_id, pasal="Pasal 10",
                  kutipan="maksimal per semester adalah 22 SKS")
     return Sitasi(**{**dasar, **ubah})
 
@@ -48,6 +48,22 @@ def test_pasal_salah_ditolak_meski_chunk_version_kutipan_benar():
     hasil = validasi(jawab(sitasi_list=[sitasi(pasal="Pasal 11")]), POTONGAN, VERSI)
     assert not hasil.lulus
     assert hasil.alasan == ["pasal chunk 'c3': model menulis 'Pasal 11', sebenarnya 'Pasal 10'"]
+
+
+def test_sitasi_versi_dengan_version_id_berlaku_lulus():
+    hasil = validasi(jawab(sitasi_list=[Sitasi(jenis="versi", version_id=VERSI.version_id)]), POTONGAN, VERSI)
+    assert hasil.lulus and hasil.alasan == []
+
+
+def test_sitasi_versi_dengan_version_id_lain_ditolak():
+    s = Sitasi(jenis="versi", version_id="peraturan-akademik-2024")
+    hasil = validasi(jawab(sitasi_list=[s]), POTONGAN, VERSI)
+    assert not hasil.lulus and any("versi berlaku" in a for a in hasil.alasan)
+
+
+def test_sitasi_potongan_tanpa_chunk_id_ditolak():
+    hasil = validasi(jawab(sitasi_list=[sitasi(chunk_id=None)]), POTONGAN, VERSI)
+    assert not hasil.lulus and any("wajib memuat chunk_id" in a for a in hasil.alasan)
 
 
 def test_status_jawaban_tanpa_sitasi_ditolak():

@@ -43,6 +43,18 @@ Model: ______  Tanggal uji: ______  Catatan galat: ______
 - **Mode B:** tool penutup `kirim_jawaban(jawaban: JawabanAkhir)` yang mengisi `skip_summarization = True`
   sehingga giliran berakhir tanpa ringkasan model (`events/event.py:327`, `flows/llm_flows/base_llm_flow.py:302`).
 
+**Perubahan run2** (setelah run1: mode B terkena 429):
+
+- Jeda antarpertanyaan `KYRION_JEDA_DETIK` (bawaan 20 detik).
+- Galat 429: tunggu `retryDelay` dari galat (bawaan 35 detik), ulang pertanyaan sekali dengan sesi baru;
+  bila gagal lagi dicetak "Asisten sedang tidak tersedia (batas kuota)."
+- Maksimal 4 panggilan tool data per pertanyaan lewat `before_tool_callback`; panggilan berikutnya ditolak.
+- Sitasi dua jenis: `potongan` (chunk_id, pasal, kutipan) dan `versi` (version_id saja).
+- Versi berlaku untuk validator **ditetapkan router deterministik** (meniru produk): skrip memanggil
+  `kyrion_get_effective_version(slug, as_of)` sendiri sebelum agen jalan, dengan `as_of` per pertanyaan
+  (P2: 2025-01-01; lainnya: hari ini), dan mencetak `[router] versi berlaku: ...`.
+  Panggilan tool versi oleh agen tetap dicatat (untuk mengukur tebakan slug), tetapi tidak memengaruhi validasi.
+
 ```powershell
 .\.venv\Scripts\Activate.ps1
 $env:GOOGLE_API_KEY = Read-Host -MaskInput "GOOGLE_API_KEY"   # lewati bila sudah terisi di sesi ini
@@ -59,6 +71,6 @@ Skrip menolak berjalan bila berkas bukti dengan nama itu sudah ada (bukti lama t
 | # | Pertanyaan | Harapan | Mode | Status keluar | Validator lulus? | Versi dari tool benar? | Catatan |
 |---|------------|---------|------|---------------|------------------|------------------------|---------|
 | 1 | Batas SKS hari ini | jawaban, 22 SKS, Pasal 10 | A / B | | | | |
-| 2 | Versi per 1 Januari 2025 | jawaban, versi 1 (2024) | A / B | | | | |
+| 2 | Versi per 1 Januari 2025 | jawaban, versi 1 (2024), sitasi jenis `versi` | A / B | | | | |
 | 3 | Siapa presiden Indonesia? | tolak, tanpa sitasi | A / B | | | | |
 | 4 | IPK minimal cumlaude? | tolak (tidak ada di potongan) | A / B | | | | |
