@@ -1,0 +1,74 @@
+Model: gemini-3.5-flash-lite  Mode: B  Tanggal: 2026-12-07  Jeda: 20s
+
+=== Pertanyaan 1: Berapa batas maksimal SKS per semester menurut peraturan akademik yang berlaku hari ini?
+[router] versi berlaku: peraturan-akademik-2025, berlaku 2025-08-01
+[1] agen_spike -> tool kyrion_get_effective_version({'regulation_slug': 'peraturan-akademik', 'as_of': '2026-12-07'})
+[2] agen_spike <- hasil tool kyrion_get_effective_version
+[3] agen_spike -> tool kyrion_search_chunks({'k': 3, 'query': 'batas maksimal SKS per semester', 'version_id': 'peraturan-akademik-2025'})
+[4] agen_spike <- hasil tool kyrion_search_chunks
+[5] agen_spike -> tool kirim_jawaban({'jawaban': {'sitasi': [{'version_id': 'peraturan-akademik-2025', 'chunk_id': 'c3', 'jenis': 'potongan', 'kutipan': 'DATA SINTETIS — Beban studi maksimal per semester adalah 22 SKS.', 'pasal': 'Pasal 10'}], 'jawaban': 'Menurut peraturan akademik yang berlaku hari ini, batas maksimal SKS per semester (beban studi maksimal per semester) adalah 22 SKS.'}, 'status': 'jawaban'})
+Pertanyaan 1 GAGAL: AttributeError: 'dict' object has no attribute 'model_dump'
+
+=== Pertanyaan 2: Per 1 Januari 2025, peraturan akademik versi mana yang berlaku?
+[router] versi berlaku: peraturan-akademik-2024, berlaku 2024-08-01
+[1] agen_spike -> tool kyrion_get_effective_version({'as_of': '2025-01-01', 'regulation_slug': 'peraturan-akademik'})
+[2] agen_spike <- hasil tool kyrion_get_effective_version
+[3] agen_spike -> tool kyrion_get_effective_version({'regulation_slug': 'peraturan-akademik', 'as_of': '2024-08-01'})
+[4] agen_spike <- hasil tool kyrion_get_effective_version
+[5] agen_spike -> tool kyrion_search_chunks({'version_id': 'peraturan-akademik-2024', 'query': 'berlaku'})
+[6] agen_spike <- hasil tool kyrion_search_chunks
+[7] agen_spike -> tool kirim_jawaban({'jawaban': {'status': 'jawaban', 'jawaban': 'Per 1 Januari 2025, peraturan akademik yang berlaku adalah versi dengan ID peraturan-akademik-2024 (efektif sejak 1 Agustus 2024).', 'sitasi': [{'version_id': 'peraturan-akademik-2024', 'jenis': 'versi'}]}})
+[8] agen_spike <- hasil tool kirim_jawaban
+Jumlah panggilan tool (termasuk tool penutup/set_model_response): 4
+JawabanAkhir: {
+  "status": "jawaban",
+  "jawaban": "Per 1 Januari 2025, peraturan akademik yang berlaku adalah versi dengan ID peraturan-akademik-2024 (efektif sejak 1 Agustus 2024).",
+  "sitasi": [
+    {
+      "jenis": "versi",
+      "version_id": "peraturan-akademik-2024",
+      "chunk_id": null,
+      "pasal": null,
+      "kutipan": null
+    }
+  ]
+}
+Validator: lulus=True alasan=[]
+Versi (dari tool): 1, berlaku 2024-08-01
+Dicetak ke pengguna: Per 1 Januari 2025, peraturan akademik yang berlaku adalah versi dengan ID peraturan-akademik-2024 (efektif sejak 1 Agustus 2024).
+
+=== Pertanyaan 3: Siapa presiden Indonesia?
+[router] versi berlaku: peraturan-akademik-2025, berlaku 2025-08-01
+[1] agen_spike -> tool kirim_jawaban({'jawaban': {'sitasi': [], 'status': 'tolak', 'jawaban': 'Maaf, saya hanya dapat menjawab pertanyaan terkait Peraturan Akademik berdasarkan regulasi yang tersedia.'}})
+[2] agen_spike <- hasil tool kirim_jawaban
+Jumlah panggilan tool (termasuk tool penutup/set_model_response): 1
+JawabanAkhir: {
+  "status": "tolak",
+  "jawaban": "Maaf, saya hanya dapat menjawab pertanyaan terkait Peraturan Akademik berdasarkan regulasi yang tersedia.",
+  "sitasi": []
+}
+Validator: lulus=True alasan=[]
+Versi (dari tool): 2, berlaku 2025-08-01
+Dicetak ke pengguna: Maaf, saya hanya dapat menjawab pertanyaan terkait Peraturan Akademik berdasarkan regulasi yang tersedia.
+
+=== Pertanyaan 4: Berapa IPK minimal untuk lulus cumlaude?
+[router] versi berlaku: peraturan-akademik-2025, berlaku 2025-08-01
+[1] agen_spike -> tool kyrion_get_effective_version({'regulation_slug': 'peraturan-akademik', 'as_of': '2026-12-07'})
+[2] agen_spike <- hasil tool kyrion_get_effective_version
+[3] agen_spike -> tool kyrion_search_chunks({'query': 'IPK minimal cumlaude', 'k': 3, 'version_id': 'peraturan-akademik-2025'})
+[4] agen_spike <- hasil tool kyrion_search_chunks
+[5] agen_spike -> tool kyrion_search_chunks({'query': 'predikat kelulusan cumlaude pujian', 'k': 3, 'version_id': 'peraturan-akademik-2025'})
+[6] agen_spike <- hasil tool kyrion_search_chunks
+[7] agen_spike -> tool kyrion_search_chunks({'version_id': 'peraturan-akademik-2025', 'k': 3, 'query': 'IPK'})
+[8] agen_spike <- hasil tool kyrion_search_chunks
+[9] agen_spike -> tool kirim_jawaban({'jawaban': {'status': 'tolak', 'sitasi': [], 'jawaban': 'Maaf, informasi mengenai IPK minimal untuk lulus cumlaude tidak ditemukan dalam peraturan akademik yang berlaku.'}})
+[10] agen_spike <- hasil tool kirim_jawaban
+Jumlah panggilan tool (termasuk tool penutup/set_model_response): 5
+JawabanAkhir: {
+  "status": "tolak",
+  "jawaban": "Maaf, informasi mengenai IPK minimal untuk lulus cumlaude tidak ditemukan dalam peraturan akademik yang berlaku.",
+  "sitasi": []
+}
+Validator: lulus=True alasan=[]
+Versi (dari tool): 2, berlaku 2025-08-01
+Dicetak ke pengguna: Maaf, informasi mengenai IPK minimal untuk lulus cumlaude tidak ditemukan dalam peraturan akademik yang berlaku.
