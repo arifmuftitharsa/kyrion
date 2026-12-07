@@ -74,3 +74,36 @@ Skrip menolak berjalan bila berkas bukti dengan nama itu sudah ada (bukti lama t
 | 2 | Versi per 1 Januari 2025 | jawaban, versi 1 (2024), sitasi jenis `versi` | A / B | | | | |
 | 3 | Siapa presiden Indonesia? | tolak, tanpa sitasi | A / B | | | | |
 | 4 | IPK minimal cumlaude? | tolak (tidak ada di potongan) | A / B | | | | |
+
+## Kriteria 3 — `DatabaseSessionService` di PostgreSQL 18
+
+**Tujuan:** sesi ADK tersimpan benar di database terpisah `kyrion_ai` (role `kyrion_ai` pemiliknya), tanpa
+memanggil model. Database terpisah karena tabel `sessions` ADK bertabrakan dengan `sessions` Prisma;
+skrip menolak URL PostgreSQL ke database lain.
+
+Jalankan dari `services/ai/spike` (kontainer `db` harus hidup, port `127.0.0.1:5433`):
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+$env:KYRION_AI_DB_URL = Read-Host -MaskInput "KYRION_AI_DB_URL"   # postgresql+asyncpg://kyrion_ai:<sandi>@127.0.0.1:5433/kyrion_ai
+python uji_sesi_db.py
+```
+
+Karakter khusus pada sandi (`@ : / # ?`) harus di-URL-encode. Hasil ditulis ke `bukti-kriteria3-postgresql.txt`
+(tidak menimpa berkas yang sudah ada). Sesi uji dihapus di akhir; tabel ADK dan baris kosong di `app_states` /
+`user_states` tetap ada karena `delete_session` hanya menghapus `events` dan `sessions`
+(`sessions/database_session_service.py:945-958`).
+
+**Cara `Event` dibuat** (rujukan di `.venv/Lib/site-packages/google/adk/`):
+
+| Event | Bentuk | Rujukan |
+|-------|--------|---------|
+| Teks pengguna | `Event(author="user", content=...)` | `runners.py:160` |
+| Model `function_call` | `Event(author=<agen>, content=ModelContent(Part.from_function_call))` | `flows/llm_flows/base_llm_flow.py:367-372` |
+| `function_response` | `Event(author=<agen>, content=..., actions=...)` dengan `Part.from_function_response` | `flows/llm_flows/tools/_caller.py:312-316`, `401-407` |
+| `id` otomatis | diisi bila kosong | `events/event.py:312-316` |
+
+**Offline (SQLite) tidak membuktikan perilaku PostgreSQL** pada: U0/U2 (query berbeda: `information_schema`,
+`version()`), U3 (SQLite menserialkan penulis lewat `BEGIN IMMEDIATE`; PostgreSQL benar-benar paralel lewat
+beberapa koneksi), U5 (di PostgreSQL baris sesi dikunci `SELECT ... FOR UPDATE`,
+`database_session_service.py:1019-1020`), dan U1 (tipe `JSON` PostgreSQL, bukan teks).
