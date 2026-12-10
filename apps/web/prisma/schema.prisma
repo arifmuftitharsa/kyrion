@@ -28,6 +28,7 @@ enum AuditAction {
   PENGESAHAN
   PEMBATALAN
   PENGHAPUSAN
+  GAGAL_VERIFIKASI
 
   @@map("audit_action")
 }
@@ -58,6 +59,7 @@ model User {
   logAudit      AuditLog[]
   sessions      Session[]
   accounts      Account[]
+  conversations Conversation[]
 
   @@map("users")
 }
@@ -126,6 +128,8 @@ model Version {
   // Restrict: kunci yang pernah menandatangani versi tidak bisa dihapus.
   signingKey     SigningKey?   @relation(fields: [signingKeyId], references: [id], onDelete: Restrict)
   changes        Change[]
+  chunks         DocumentChunk[]
+  indexJob       IndexJob?
 
   @@unique([regulationId, versionNumber])
   @@map("versions")
@@ -174,7 +178,8 @@ model Change {
 model AuditLog {
   id         String      @id @default(dbgenerated("uuidv7()")) @db.Uuid
   // Restrict: pengguna yang tercatat di log tidak bisa dihapus.
-  actorId    String      @map("actor_id") @db.Uuid
+  // Null hanya untuk aksi sistem GAGAL_VERIFIKASI (indexer); dijaga CHECK di migrasi.
+  actorId    String?     @map("actor_id") @db.Uuid
   action     AuditAction
   // Nilai awal hanya "version".
   objectType String      @map("object_type")
@@ -183,10 +188,115 @@ model AuditLog {
   // Teks pendek non-rahasia, mis. nama regulasi dan nomor versi.
   keterangan String?
   createdAt  DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
-  actor      User        @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  actor      User?       @relation(fields: [actorId], references: [id], onDelete: Restrict)
 
   @@index([objectType, objectId])
   @@map("audit_logs")
+}
+
+enum MessageRole {
+  PENGGUNA
+  ASISTEN
+
+  @@map("message_role")
+}
+
+enum ResponseType {
+  JAWABAN
+  TANYA_BALIK
+  TOLAK
+
+  @@map("response_type")
+}
+
+// Percakapan asisten (F-43). Hanya apps/web yang menulis; hapus lunak lewat deletedAt.
+model Conversation {
+  id        String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  ownerId   String    @map("owner_id") @db.Uuid
+  // Dipotong 120 karakter (CHECK di migrasi).
+  title     String?
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  // Restrict: pengguna yang punya percakapan tidak bisa dihapus.
+  owner     User      @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  messages  Message[]
+
+  // Indeks parsial (owner_id, updated_at DESC) WHERE deleted_at IS NULL dibuat manual di migrasi.
+  @@map("conversations")
+}
+
+// Pesan percakapan; hanya ditambah (tanpa ubah/hapus). responseType hanya untuk pesan ASISTEN (CHECK di migrasi).
+model Message {
+  id             String        @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  conversationId String        @map("conversation_id") @db.Uuid
+  role           MessageRole
+  responseType   ResponseType? @map("response_type")
+  content        String
+  // Larik sitasi terstruktur; bentuk elemen divalidasi Zod di apps/web, DB hanya menjaga bahwa ini larik.
+  citations      Json          @default("[]") @db.JsonB
+  // Waktu respons asisten (ms); null untuk pesan pengguna.
+  responseMs     Int?          @map("response_ms")
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  // Restrict: percakapan tidak pernah dihapus keras.
+  conversation   Conversation  @relation(fields: [conversationId], references: [id], onDelete: Restrict)
+
+  @@index([conversationId, createdAt])
+  @@map("messages")
+}
+
+enum IndexJobStatus {
+  MENUNGGU
+  BERJALAN
+  SELESAI
+  GAGAL
+
+  @@map("index_job_status")
+}
+
+// Antrean indeks (F-44): satu baris per versi, dibuat dalam transaksi pengesahan.
+// apps/web hanya menambah dan membaca; indexer yang mengubah status.
+model IndexJob {
+  id            String         @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  versionId     String         @unique @map("version_id") @db.Uuid
+  status        IndexJobStatus @default(MENUNGGU)
+  // Kode pendek non-rahasia, mis. "tag-integritas-tidak-cocok"; terisi tepat bila status GAGAL (CHECK di migrasi).
+  failureReason String?        @map("failure_reason")
+  attempts      Int            @default(0)
+  startedAt     DateTime?      @map("started_at") @db.Timestamptz(3)
+  finishedAt    DateTime?      @map("finished_at") @db.Timestamptz(3)
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime       @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  // Restrict: versi Sah tidak bisa dihapus.
+  version       Version        @relation(fields: [versionId], references: [id], onDelete: Restrict)
+
+  // Pengambilan pekerjaan indexer: status MENUNGGU tertua lebih dulu.
+  @@index([status, createdAt])
+  @@map("index_jobs")
+}
+
+// Potongan teks versi Sah beserta embedding (F-44). Ditulis hanya oleh indexer (Python); apps/web tidak
+// mengakses tabel ini (hak kyrion_app dicabut). Prisma Client tidak bisa menulis kolom Unsupported.
+model DocumentChunk {
+  id             String                 @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  versionId      String                 @map("version_id") @db.Uuid
+  ordinal        Int
+  content        String
+  pageStart      Int                    @map("page_start")
+  pageEnd        Int                    @map("page_end")
+  // Judul bab atau pasal tempat potongan berada; opsional.
+  heading        String?
+  // SHA-256 hex atas content (UTF-8); dijaga CHECK di migrasi.
+  chunkHash      String                 @map("chunk_hash") @db.Char(64)
+  // Pencarian eksak (<=>) tanpa indeks ANN. Ekstensi vector dibuat roles.sql dan baris pertama migrasi.
+  embedding      Unsupported("vector(768)")
+  embeddingModel String                 @map("embedding_model")
+  createdAt      DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  // Restrict: versi Sah tidak bisa dihapus; versi Draf tidak punya potongan.
+  version        Version                @relation(fields: [versionId], references: [id], onDelete: Restrict)
+
+  @@unique([versionId, ordinal])
+  @@map("document_chunks")
 }
 
 // Tabel inti Better Auth 1.x. Nama model dan field harus persis ini (dipakai adapter Prisma).

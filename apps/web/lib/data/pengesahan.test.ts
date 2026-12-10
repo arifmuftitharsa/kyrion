@@ -35,19 +35,28 @@ const p = {
 };
 
 function buatTx(
-  o: { baca?: unknown; kembar?: unknown; kunci?: unknown; count?: number; audit?: ReturnType<typeof vi.fn> } = {},
+  o: {
+    baca?: unknown;
+    kembar?: unknown;
+    kunci?: unknown;
+    count?: number;
+    audit?: ReturnType<typeof vi.fn>;
+    antrean?: ReturnType<typeof vi.fn>;
+  } = {},
 ) {
   const findFirst = vi.fn();
   findFirst.mockResolvedValueOnce("baca" in o ? o.baca : berkas).mockResolvedValueOnce(o.kembar ?? null);
   const kunciFindFirst = vi.fn().mockResolvedValue("kunci" in o ? o.kunci : { id: penandatangan.idKunci });
   const updateMany = vi.fn().mockResolvedValue({ count: o.count ?? 1 });
   const create = o.audit ?? vi.fn().mockResolvedValue({});
+  const antreanCreate = o.antrean ?? vi.fn().mockResolvedValue({});
   const tx = {
     version: { findFirst, updateMany },
     signingKey: { findFirst: kunciFindFirst },
     auditLog: { create },
+    indexJob: { create: antreanCreate },
   } as unknown as Prisma.TransactionClient;
-  return { tx, findFirst, updateMany, create, kunciFindFirst };
+  return { tx, findFirst, updateMany, create, kunciFindFirst, antreanCreate };
 }
 
 describe("isiTransaksiSahkan", () => {
@@ -68,6 +77,31 @@ describe("isiTransaksiSahkan", () => {
     expect(create).toHaveBeenCalledWith({
       data: { actorId: UID, action: "PENGESAHAN", objectType: "version", objectId: VID, keterangan: p.keterangan },
     });
+  });
+
+  it("memasukkan versi ke antrean indeks sekali, sesudah audit, di tx yang sama (F-44)", async () => {
+    const urutan: string[] = [];
+    const { tx, antreanCreate } = buatTx({
+      audit: vi.fn().mockImplementation(async () => void urutan.push("audit")),
+      antrean: vi.fn().mockImplementation(async () => void urutan.push("antrean")),
+    });
+    await isiTransaksiSahkan(tx, p);
+    expect(antreanCreate).toHaveBeenCalledTimes(1);
+    expect(antreanCreate).toHaveBeenCalledWith({ data: { versionId: VID } });
+    expect(urutan).toEqual(["audit", "antrean"]);
+  });
+
+  it("galat pembuatan antrean merambat (transaksi pemanggil dibatalkan)", async () => {
+    const { tx } = buatTx({ antrean: vi.fn().mockRejectedValue(new Error("antrean gagal")) });
+    await expect(isiTransaksiSahkan(tx, p)).rejects.toThrow("antrean gagal");
+  });
+
+  it("tidak ada antrean bila pengesahan ditolak (count 0, tanggal kembar, tanpa berkas)", async () => {
+    for (const o of [{ count: 0 }, { kembar: { id: "v9" } }, { baca: { ...berkas, fileSha256: null } }]) {
+      const { tx, antreanCreate } = buatTx(o);
+      await expect(isiTransaksiSahkan(tx, p)).rejects.toThrow();
+      expect(antreanCreate).not.toHaveBeenCalled();
+    }
   });
 
   describe("tanda tangan", () => {
@@ -172,9 +206,10 @@ describe("isiTransaksiSahkan", () => {
 });
 
 describe("isiTransaksiBatalkan", () => {
-  it("mengisi DIBATALKAN tanpa approved* dan mencatat audit", async () => {
-    const { tx, updateMany, create } = buatTx();
+  it("mengisi DIBATALKAN tanpa approved* dan mencatat audit, tanpa antrean indeks", async () => {
+    const { tx, updateMany, create, antreanCreate } = buatTx();
     await isiTransaksiBatalkan(tx, p);
+    expect(antreanCreate).not.toHaveBeenCalled();
     expect(updateMany).toHaveBeenCalledWith({
       where: { id: VID, regulationId: RID, status: "DRAF" },
       data: { status: "DIBATALKAN" },

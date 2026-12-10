@@ -1,0 +1,82 @@
+{
+  "versi": 1,
+  "catatan": "Data sintetis. Dipakai Vitest (apps/web) dan pytest (services/ai) untuk menjaga fungsi TS findEffectiveVersion setara dengan fungsi SQL versi_berlaku_pada (F-03). 'harapan' = id versi berlaku atau null. Versi dipetakan dari daftar terurut effectiveDate desc, createdAt desc seperti lib/data.",
+  "kasus": [
+    {
+      "nama": "1. T sebelum versi pertama: tidak ada versi berlaku",
+      "versi": [
+        {"id": "A", "status": "DIGANTIKAN", "effective_date": "2024-08-01", "created_at": "2024-07-01T00:00:00Z"},
+        {"id": "B", "status": "DIGANTIKAN", "effective_date": "2025-08-01", "created_at": "2025-07-01T00:00:00Z"},
+        {"id": "C", "status": "SAH", "effective_date": "2026-08-01", "created_at": "2026-07-01T00:00:00Z"}
+      ],
+      "tanggal": "2024-07-31",
+      "harapan": null
+    },
+    {
+      "nama": "2. T tepat di tanggal berlaku: versi itu sudah berlaku",
+      "versi": [
+        {"id": "A", "status": "DIGANTIKAN", "effective_date": "2024-08-01", "created_at": "2024-07-01T00:00:00Z"},
+        {"id": "B", "status": "DIGANTIKAN", "effective_date": "2025-08-01", "created_at": "2025-07-01T00:00:00Z"},
+        {"id": "C", "status": "SAH", "effective_date": "2026-08-01", "created_at": "2026-07-01T00:00:00Z"}
+      ],
+      "tanggal": "2025-08-01",
+      "harapan": "B"
+    },
+    {
+      "nama": "3. T di antara dua versi: versi lama yang kini Digantikan",
+      "versi": [
+        {"id": "A", "status": "DIGANTIKAN", "effective_date": "2024-08-01", "created_at": "2024-07-01T00:00:00Z"},
+        {"id": "B", "status": "DIGANTIKAN", "effective_date": "2025-08-01", "created_at": "2025-07-01T00:00:00Z"},
+        {"id": "C", "status": "SAH", "effective_date": "2026-08-01", "created_at": "2026-07-01T00:00:00Z"}
+      ],
+      "tanggal": "2026-02-15",
+      "harapan": "B"
+    },
+    {
+      "nama": "4. T setelah versi terakhir: versi terakhir",
+      "versi": [
+        {"id": "A", "status": "DIGANTIKAN", "effective_date": "2024-08-01", "created_at": "2024-07-01T00:00:00Z"},
+        {"id": "B", "status": "DIGANTIKAN", "effective_date": "2025-08-01", "created_at": "2025-07-01T00:00:00Z"},
+        {"id": "C", "status": "SAH", "effective_date": "2026-08-01", "created_at": "2026-07-01T00:00:00Z"}
+      ],
+      "tanggal": "2030-01-01",
+      "harapan": "C"
+    },
+    {
+      "nama": "5. Draf dan Dibatalkan diabaikan",
+      "versi": [
+        {"id": "A", "status": "SAH", "effective_date": "2024-08-01", "created_at": "2024-07-01T00:00:00Z"},
+        {"id": "B", "status": "SAH", "effective_date": "2025-08-01", "created_at": "2025-07-01T00:00:00Z"},
+        {"id": "C", "status": "SAH", "effective_date": "2026-08-01", "created_at": "2026-07-01T00:00:00Z"},
+        {"id": "D", "status": "DRAF", "effective_date": "2027-08-01", "created_at": "2027-07-01T00:00:00Z"},
+        {"id": "E", "status": "DIBATALKAN", "effective_date": "2026-09-01", "created_at": "2026-08-15T00:00:00Z"}
+      ],
+      "tanggal": "2028-01-01",
+      "harapan": "C"
+    },
+    {
+      "nama": "6. Tidak ada versi sama sekali",
+      "versi": [],
+      "tanggal": "2026-10-24",
+      "harapan": null
+    },
+    {
+      "nama": "7. Hanya Draf dan Dibatalkan: tidak ada versi berlaku",
+      "versi": [
+        {"id": "D", "status": "DRAF", "effective_date": "2025-01-01", "created_at": "2024-12-01T00:00:00Z"},
+        {"id": "E", "status": "DIBATALKAN", "effective_date": "2025-02-01", "created_at": "2025-01-15T00:00:00Z"}
+      ],
+      "tanggal": "2026-01-01",
+      "harapan": null
+    },
+    {
+      "nama": "8. Tanggal berlaku sama: created_at terbaru menang",
+      "versi": [
+        {"id": "lama", "status": "DIGANTIKAN", "effective_date": "2025-08-01", "created_at": "2025-07-01T00:00:00Z"},
+        {"id": "baru", "status": "SAH", "effective_date": "2025-08-01", "created_at": "2025-07-02T00:00:00Z"}
+      ],
+      "tanggal": "2025-08-01",
+      "harapan": "baru"
+    }
+  ]
+}

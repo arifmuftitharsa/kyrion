@@ -3,8 +3,8 @@ import type { AuditAction, Prisma } from "@/generated/prisma/client";
 // Tanpa "server-only": berkas ini hanya mengimpor tipe dan selalu menerima tx dari pemanggil.
 // Log audit hanya ditambah: sengaja tidak ada fungsi ubah atau hapus.
 
-/** Jenis objek yang dikenal; nilai awal hanya versi. */
-export type ObjectTypeAudit = "version";
+/** Jenis objek yang dikenal (kolom object_type berupa teks bebas di DB). */
+export type ObjectTypeAudit = "version" | "regulation" | "category";
 
 export interface EntriAudit {
   actorId: string;

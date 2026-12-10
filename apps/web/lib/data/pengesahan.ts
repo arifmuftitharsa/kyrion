@@ -10,6 +10,7 @@ import {
   VersionNotEditableError,
   VersionWithoutFileError,
 } from "../domain/versi-admin";
+import { enqueueIndeks } from "./antrean-indeks";
 import { catatAudit } from "./audit";
 
 // Tanpa "server-only": berkas ini hanya mengimpor tipe Prisma dan selalu menerima tx dari
@@ -97,6 +98,7 @@ export async function isiTransaksiSahkan(tx: Prisma.TransactionClient, p: ParamS
     objectId: p.versionId,
     keterangan: p.keterangan,
   });
+  await enqueueIndeks(tx, p.versionId);
 }
 
 /** Isi transaksi batalkan: berkas tidak dihapus, approved* tidak diisi. */

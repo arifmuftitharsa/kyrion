@@ -2,7 +2,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { PERNAH_DISAHKAN } from "@/lib/domain/versi";
 import { getPrisma } from "@/lib/prisma";
 import type { Regulation } from "@/lib/types";
-import { getRegulationBySlug, getRegulations, getRegulationsByCategory } from "./regulations";
+import { Prisma } from "@/generated/prisma/client";
+import { RegulationHasVersionsError, RegulationNotFoundError } from "@/lib/domain/regulasi";
+import { deleteRegulation, getRegulationBySlug, getRegulations, getRegulationsByCategory } from "./regulations";
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/server", () => ({ connection: vi.fn(async () => {}) }));
@@ -111,5 +113,27 @@ describe("getRegulationsByCategory", () => {
     expect(findMany.mock.calls[0][0].where).toEqual({ category: { slug: "akademik" } });
     await getRegulationsByCategory();
     expect(findMany.mock.calls[1][0].where).toEqual({});
+  });
+});
+
+describe("deleteRegulation (perilaku galat tetap setelah ditambah audit)", () => {
+  const audit = { actorId: "u1", keterangan: "Pedoman Akademik" };
+  const galatPrisma = (code: string) => Object.assign(new (Prisma.PrismaClientKnownRequestError as unknown as new () => Error)(), { code });
+  const pakaiTransaksi = (hasil: () => Promise<unknown>) =>
+    vi.mocked(getPrisma).mockReturnValue({ $transaction: vi.fn(hasil) } as unknown as ReturnType<typeof getPrisma>);
+
+  it("P2003 menjadi RegulationHasVersionsError", async () => {
+    pakaiTransaksi(() => Promise.reject(galatPrisma("P2003")));
+    await expect(deleteRegulation("r1", audit)).rejects.toBeInstanceOf(RegulationHasVersionsError);
+  });
+
+  it("P2025 menjadi RegulationNotFoundError", async () => {
+    pakaiTransaksi(() => Promise.reject(galatPrisma("P2025")));
+    await expect(deleteRegulation("r1", audit)).rejects.toBeInstanceOf(RegulationNotFoundError);
+  });
+
+  it("sukses: selesai tanpa galat", async () => {
+    pakaiTransaksi(() => Promise.resolve(undefined));
+    await expect(deleteRegulation("r1", audit)).resolves.toBeUndefined();
   });
 });

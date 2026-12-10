@@ -42,8 +42,14 @@ describe("catatAudit", () => {
   });
 
   it("objectType di luar nilai yang dikenal ditolak kompilator", () => {
-    // @ts-expect-error "regulation" bukan ObjectTypeAudit
-    const salah: EntriAudit = { ...entri, objectType: "regulation" };
+    // @ts-expect-error "sesi" bukan ObjectTypeAudit
+    const salah: EntriAudit = { ...entri, objectType: "sesi" };
     expect(salah).toBeDefined();
+  });
+
+  it.each(["version", "regulation", "category"] as const)("objectType %s diterima", async (objectType) => {
+    const { tx, create } = buatTx();
+    await catatAudit(tx, { ...entri, objectType });
+    expect(create).toHaveBeenCalledWith({ data: { ...entri, objectType } });
   });
 });

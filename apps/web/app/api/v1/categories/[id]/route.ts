@@ -118,7 +118,7 @@ export async function DELETE(request: Request, { params }: Konteks): Promise<Res
     }
 
     try {
-      await deleteEmptyCategory(id.data);
+      await deleteEmptyCategory(id.data, { actorId: jaga.sesi.userId, keterangan: kategori.name });
     } catch (e) {
       // Regulasi bisa ditambahkan, atau kategori dihapus, oleh request lain setelah pra-cek.
       if (e instanceof CategoryHasRegulationsError) {
