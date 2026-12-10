@@ -28,6 +28,7 @@ enum AuditAction {
   PENGESAHAN
   PEMBATALAN
   PENGHAPUSAN
+  GAGAL_VERIFIKASI
 
   @@map("audit_action")
 }
@@ -177,7 +178,8 @@ model Change {
 model AuditLog {
   id         String      @id @default(dbgenerated("uuidv7()")) @db.Uuid
   // Restrict: pengguna yang tercatat di log tidak bisa dihapus.
-  actorId    String      @map("actor_id") @db.Uuid
+  // Null hanya untuk aksi sistem GAGAL_VERIFIKASI (indexer); dijaga CHECK di migrasi.
+  actorId    String?     @map("actor_id") @db.Uuid
   action     AuditAction
   // Nilai awal hanya "version".
   objectType String      @map("object_type")
@@ -186,7 +188,7 @@ model AuditLog {
   // Teks pendek non-rahasia, mis. nama regulasi dan nomor versi.
   keterangan String?
   createdAt  DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
-  actor      User        @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  actor      User?       @relation(fields: [actorId], references: [id], onDelete: Restrict)
 
   @@index([objectType, objectId])
   @@map("audit_logs")
