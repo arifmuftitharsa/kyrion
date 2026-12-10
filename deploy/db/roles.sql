@@ -46,6 +46,10 @@ ALTER SCHEMA public OWNER TO kyrion_ddl;
 REVOKE ALL ON SCHEMA public FROM kyrion_app;
 GRANT USAGE ON SCHEMA public TO kyrion_app;
 
+-- 2b. Ekstensi pgvector (kolom embedding). Dibuat di sini oleh superuser: kyrion_ddl tidak punya CREATE pada database.
+--     Harus ada sebelum prisma migrate deploy.
+CREATE EXTENSION IF NOT EXISTS vector SCHEMA public;
+
 -- 3. Kepemilikan: semua tabel, sequence, view, dan enum di public dipindah ke kyrion_ddl
 --    (termasuk _prisma_migrations). Data tidak tersentuh.
 DO $$
