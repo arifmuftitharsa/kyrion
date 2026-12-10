@@ -58,6 +58,7 @@ model User {
   logAudit      AuditLog[]
   sessions      Session[]
   accounts      Account[]
+  conversations Conversation[]
 
   @@map("users")
 }
@@ -187,6 +188,57 @@ model AuditLog {
 
   @@index([objectType, objectId])
   @@map("audit_logs")
+}
+
+enum MessageRole {
+  PENGGUNA
+  ASISTEN
+
+  @@map("message_role")
+}
+
+enum ResponseType {
+  JAWABAN
+  TANYA_BALIK
+  TOLAK
+
+  @@map("response_type")
+}
+
+// Percakapan asisten (F-43). Hanya apps/web yang menulis; hapus lunak lewat deletedAt.
+model Conversation {
+  id        String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  ownerId   String    @map("owner_id") @db.Uuid
+  // Dipotong 120 karakter (CHECK di migrasi).
+  title     String?
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  // Restrict: pengguna yang punya percakapan tidak bisa dihapus.
+  owner     User      @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  messages  Message[]
+
+  // Indeks parsial (owner_id, updated_at DESC) WHERE deleted_at IS NULL dibuat manual di migrasi.
+  @@map("conversations")
+}
+
+// Pesan percakapan; hanya ditambah (tanpa ubah/hapus). responseType hanya untuk pesan ASISTEN (CHECK di migrasi).
+model Message {
+  id             String        @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  conversationId String        @map("conversation_id") @db.Uuid
+  role           MessageRole
+  responseType   ResponseType? @map("response_type")
+  content        String
+  // Larik sitasi terstruktur; bentuk elemen divalidasi Zod di apps/web, DB hanya menjaga bahwa ini larik.
+  citations      Json          @default("[]") @db.JsonB
+  // Waktu respons asisten (ms); null untuk pesan pengguna.
+  responseMs     Int?          @map("response_ms")
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  // Restrict: percakapan tidak pernah dihapus keras.
+  conversation   Conversation  @relation(fields: [conversationId], references: [id], onDelete: Restrict)
+
+  @@index([conversationId, createdAt])
+  @@map("messages")
 }
 
 // Tabel inti Better Auth 1.x. Nama model dan field harus persis ini (dipakai adapter Prisma).
