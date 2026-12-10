@@ -1,0 +1,127 @@
+Uji peran DB, mulai 2026-12-10T08:35:18Z (UTC)
+[2026-12-10T08:35:18Z] Menerapkan roles.sql sebagai superuser bootstrap
+psql:<stdin>:77: NOTICE:  extension "vector" already exists, skipping
+[2026-12-10T08:35:19Z] roles.sql selesai, kode keluar 0
+== Atribut peran ==
+[2026-12-10T08:35:20Z] LULUS  jumlah peran kyrion_ddl, kyrion_app, kyrion_agent, kyrion_indexer = 4
+[2026-12-10T08:35:20Z] LULUS  peran dengan superuser/createrole/createdb/replication/bypassrls = 0
+[2026-12-10T08:35:20Z] LULUS  tabel public yang pemiliknya bukan kyrion_ddl = 0
+[2026-12-10T08:35:20Z] Hak per tabel (tingkat tabel) (sebagai kyrion_app)
+  grantee   |  table_name   |             hak             
+------------+---------------+-----------------------------
+ kyrion_app | accounts      | DELETE,INSERT,SELECT,UPDATE
+ kyrion_app | audit_logs    | INSERT,SELECT
+ kyrion_app | categories    | DELETE,INSERT,SELECT,UPDATE
+ kyrion_app | changes       | DELETE,INSERT,SELECT,UPDATE
+ kyrion_app | conversations | INSERT,SELECT
+ kyrion_app | index_jobs    | INSERT,SELECT
+ kyrion_app | messages      | INSERT,SELECT
+ kyrion_app | regulations   | DELETE,INSERT,SELECT,UPDATE
+ kyrion_app | sessions      | DELETE,INSERT,SELECT,UPDATE
+ kyrion_app | signing_keys  | SELECT
+ kyrion_app | users         | INSERT,SELECT,UPDATE
+ kyrion_app | verifications | DELETE,INSERT,SELECT,UPDATE
+ kyrion_app | versions      | DELETE,INSERT,SELECT,UPDATE
+(13 rows)
+
+[2026-12-10T08:35:20Z] Hak per kolom (UPDATE, SELECT tingkat kolom) (sebagai kyrion_app)
+  grantee   |  table_name   | privilege_type |                                                                                                         kolom                                                                                                          
+------------+---------------+----------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ kyrion_app | conversations | SELECT         | created_at,deleted_at,id,owner_id,title,updated_at
+ kyrion_app | conversations | UPDATE         | deleted_at,title,updated_at
+ kyrion_app | index_jobs    | SELECT         | attempts,created_at,failure_reason,finished_at,id,started_at,status,updated_at,version_id
+ kyrion_app | versions      | SELECT         | approved_at,approved_by_id,change_summary,created_at,effective_date,file_key,file_name,file_sha256,file_size,file_uploaded_at,id,integrity_tag,regulation_id,signature,signing_key_id,status,updated_at,version_number
+ kyrion_app | versions      | UPDATE         | approved_at,approved_by_id,change_summary,created_at,effective_date,file_key,file_name,file_sha256,file_size,file_uploaded_at,id,integrity_tag,regulation_id,signature,signing_key_id,status,updated_at,version_number
+(5 rows)
+
+[2026-12-10T08:35:20Z] Peran non-sistem (sebagai kyrion_app)
+    rolname     | rolsuper | rolcreaterole | rolcreatedb | rolreplication | rolbypassrls | rolcanlogin 
+----------------+----------+---------------+-------------+----------------+--------------+-------------
+ kyrion_agent   | f        | f             | f           | f              | f            | t
+ kyrion_app     | f        | f             | f           | f              | f            | t
+ kyrion_ddl     | f        | f             | f           | f              | f            | t
+ kyrion_indexer | f        | f             | f           | f              | f            | t
+ uji_super      | t        | t             | t           | t              | t            | t
+(5 rows)
+
+== kyrion_app: yang harus ditolak ==
+[2026-12-10T08:35:21Z] LULUS  kyrion_app ditolak: CREATE TABLE | psql:<stdin>:1: ERROR:  permission denied for schema public
+[2026-12-10T08:35:21Z] LULUS  kyrion_app ditolak: CREATE ROLE | psql:<stdin>:1: ERROR:  permission denied to create role
+[2026-12-10T08:35:21Z] LULUS  kyrion_app ditolak: UPDATE audit_logs | psql:<stdin>:1: ERROR:  permission denied for table audit_logs
+[2026-12-10T08:35:22Z] LULUS  kyrion_app ditolak: DELETE audit_logs | psql:<stdin>:1: ERROR:  permission denied for table audit_logs
+[2026-12-10T08:35:22Z] LULUS  kyrion_app ditolak: TRUNCATE audit_logs | psql:<stdin>:1: ERROR:  permission denied for table audit_logs
+[2026-12-10T08:35:22Z] LULUS  kyrion_app ditolak: DELETE signing_keys | psql:<stdin>:1: ERROR:  permission denied for table signing_keys
+[2026-12-10T08:35:23Z] LULUS  kyrion_app ditolak: SELECT _prisma_migrations | psql:<stdin>:1: ERROR:  permission denied for table _prisma_migrations
+[2026-12-10T08:35:23Z] LULUS  kyrion_app ditolak: SELECT document_chunks | psql:<stdin>:1: ERROR:  permission denied for table document_chunks
+[2026-12-10T08:35:23Z] LULUS  kyrion_app ditolak: INSERT document_chunks | psql:<stdin>:1: ERROR:  permission denied for table document_chunks
+[2026-12-10T08:35:23Z] LULUS  kyrion_app ditolak: UPDATE document_chunks | psql:<stdin>:1: ERROR:  permission denied for table document_chunks
+[2026-12-10T08:35:24Z] LULUS  kyrion_app ditolak: DELETE document_chunks | psql:<stdin>:1: ERROR:  permission denied for table document_chunks
+[2026-12-10T08:35:24Z] LULUS  kyrion_app ditolak: TRUNCATE document_chunks | psql:<stdin>:1: ERROR:  permission denied for table document_chunks
+[2026-12-10T08:35:24Z] LULUS  kyrion_app ditolak: UPDATE index_jobs | psql:<stdin>:1: ERROR:  permission denied for table index_jobs
+[2026-12-10T08:35:24Z] LULUS  kyrion_app ditolak: DELETE index_jobs | psql:<stdin>:1: ERROR:  permission denied for table index_jobs
+[2026-12-10T08:35:25Z] LULUS  kyrion_app ditolak: DELETE conversations | psql:<stdin>:1: ERROR:  permission denied for table conversations
+[2026-12-10T08:35:25Z] LULUS  kyrion_app ditolak: UPDATE conversations.owner_id | psql:<stdin>:1: ERROR:  permission denied for table conversations
+[2026-12-10T08:35:25Z] LULUS  kyrion_app ditolak: UPDATE messages | psql:<stdin>:1: ERROR:  permission denied for table messages
+[2026-12-10T08:35:26Z] LULUS  kyrion_app ditolak: DELETE messages | psql:<stdin>:1: ERROR:  permission denied for table messages
+[2026-12-10T08:35:26Z] LULUS  kyrion_app ditolak: EXECUTE versi_berlaku_pada | psql:<stdin>:1: ERROR:  permission denied for function versi_berlaku_pada
+== kyrion_app: yang harus berhasil ==
+[2026-12-10T08:35:26Z] LULUS  kyrion_app berhasil: SELECT conversations, messages, index_jobs
+[2026-12-10T08:35:26Z] LULUS  kyrion_app berhasil: INSERT percakapan dan pesan, UPDATE title/deleted_at/updated_at (dibatalkan)
+[2026-12-10T08:35:26Z] LULUS  kyrion_app berhasil: INSERT index_jobs lewat rantai kategori, regulasi, versi (dibatalkan)
+[2026-12-10T08:35:27Z] LULUS  kyrion_app berhasil: SELECT audit_logs
+[2026-12-10T08:35:27Z] LULUS  kyrion_app berhasil: SELECT signing_keys
+    users sebelum=0 sesudah=0, audit_logs sebelum=0 sesudah=0
+[2026-12-10T08:35:27Z] LULUS  kyrion_app berhasil: INSERT audit_logs (users sintetis bila kosong, dibatalkan, tanpa baris tersisa)
+[2026-12-10T08:35:27Z] LULUS  kyrion_app berhasil: DML normal pada categories (INSERT, UPDATE, DELETE, dibatalkan)
+== kyrion_agent: yang harus ditolak ==
+[2026-12-10T08:35:28Z] LULUS  kyrion_agent ditolak: SELECT conversations | psql:<stdin>:1: ERROR:  permission denied for table conversations
+[2026-12-10T08:35:28Z] LULUS  kyrion_agent ditolak: INSERT conversations | psql:<stdin>:1: ERROR:  permission denied for table conversations
+[2026-12-10T08:35:28Z] LULUS  kyrion_agent ditolak: SELECT messages | psql:<stdin>:1: ERROR:  permission denied for table messages
+[2026-12-10T08:35:29Z] LULUS  kyrion_agent ditolak: INSERT messages | psql:<stdin>:1: ERROR:  permission denied for table messages
+[2026-12-10T08:35:29Z] LULUS  kyrion_agent ditolak: UPDATE messages | psql:<stdin>:1: ERROR:  permission denied for table messages
+[2026-12-10T08:35:29Z] LULUS  kyrion_agent ditolak: DELETE messages | psql:<stdin>:1: ERROR:  permission denied for table messages
+[2026-12-10T08:35:29Z] LULUS  kyrion_agent ditolak: INSERT document_chunks | psql:<stdin>:1: ERROR:  permission denied for table document_chunks
+[2026-12-10T08:35:30Z] LULUS  kyrion_agent ditolak: UPDATE document_chunks | psql:<stdin>:1: ERROR:  permission denied for table document_chunks
+[2026-12-10T08:35:30Z] LULUS  kyrion_agent ditolak: INSERT index_jobs | psql:<stdin>:1: ERROR:  permission denied for table index_jobs
+[2026-12-10T08:35:30Z] LULUS  kyrion_agent ditolak: UPDATE index_jobs | psql:<stdin>:1: ERROR:  permission denied for table index_jobs
+[2026-12-10T08:35:30Z] LULUS  kyrion_agent ditolak: SELECT audit_logs | psql:<stdin>:1: ERROR:  permission denied for table audit_logs
+[2026-12-10T08:35:31Z] LULUS  kyrion_agent ditolak: INSERT audit_logs | psql:<stdin>:1: ERROR:  permission denied for table audit_logs
+[2026-12-10T08:35:31Z] LULUS  kyrion_agent ditolak: SELECT users | psql:<stdin>:1: ERROR:  permission denied for table users
+[2026-12-10T08:35:31Z] LULUS  kyrion_agent ditolak: SELECT sessions | psql:<stdin>:1: ERROR:  permission denied for table sessions
+[2026-12-10T08:35:32Z] LULUS  kyrion_agent ditolak: SELECT accounts | psql:<stdin>:1: ERROR:  permission denied for table accounts
+[2026-12-10T08:35:32Z] LULUS  kyrion_agent ditolak: SELECT versions.signature | psql:<stdin>:1: ERROR:  permission denied for table versions
+[2026-12-10T08:35:32Z] LULUS  kyrion_agent ditolak: SELECT versions.file_key | psql:<stdin>:1: ERROR:  permission denied for table versions
+[2026-12-10T08:35:32Z] LULUS  kyrion_agent ditolak: CREATE TABLE | psql:<stdin>:1: ERROR:  permission denied for schema public
+== kyrion_agent: yang harus berhasil ==
+[2026-12-10T08:35:33Z] LULUS  kyrion_agent berhasil: SELECT categories, regulations, document_chunks, index_jobs
+[2026-12-10T08:35:33Z] LULUS  kyrion_agent berhasil: SELECT kolom versions yang diizinkan
+[2026-12-10T08:35:33Z] LULUS  kyrion_agent berhasil: EXECUTE versi_berlaku_pada
+[2026-12-10T08:35:33Z] LULUS  kyrion_agent berhasil: pencarian eksak embedding <=> (tanpa indeks ANN)
+== kyrion_indexer: yang harus ditolak ==
+[2026-12-10T08:35:34Z] LULUS  kyrion_indexer ditolak: UPDATE document_chunks | psql:<stdin>:1: ERROR:  permission denied for table document_chunks
+[2026-12-10T08:35:34Z] LULUS  kyrion_indexer ditolak: INSERT index_jobs | psql:<stdin>:1: ERROR:  permission denied for table index_jobs
+[2026-12-10T08:35:34Z] LULUS  kyrion_indexer ditolak: DELETE index_jobs | psql:<stdin>:1: ERROR:  permission denied for table index_jobs
+[2026-12-10T08:35:34Z] LULUS  kyrion_indexer ditolak: UPDATE index_jobs.version_id | psql:<stdin>:1: ERROR:  permission denied for table index_jobs
+[2026-12-10T08:35:35Z] LULUS  kyrion_indexer ditolak: SELECT conversations | psql:<stdin>:1: ERROR:  permission denied for table conversations
+[2026-12-10T08:35:35Z] LULUS  kyrion_indexer ditolak: SELECT messages | psql:<stdin>:1: ERROR:  permission denied for table messages
+[2026-12-10T08:35:35Z] LULUS  kyrion_indexer ditolak: INSERT messages | psql:<stdin>:1: ERROR:  permission denied for table messages
+[2026-12-10T08:35:35Z] LULUS  kyrion_indexer ditolak: SELECT users | psql:<stdin>:1: ERROR:  permission denied for table users
+[2026-12-10T08:35:36Z] LULUS  kyrion_indexer ditolak: SELECT audit_logs | psql:<stdin>:1: ERROR:  permission denied for table audit_logs
+[2026-12-10T08:35:36Z] LULUS  kyrion_indexer ditolak: UPDATE audit_logs | psql:<stdin>:1: ERROR:  permission denied for table audit_logs
+[2026-12-10T08:35:36Z] LULUS  kyrion_indexer ditolak: DELETE audit_logs | psql:<stdin>:1: ERROR:  permission denied for table audit_logs
+[2026-12-10T08:35:37Z] LULUS  kyrion_indexer ditolak: UPDATE versions | psql:<stdin>:1: ERROR:  permission denied for table versions
+[2026-12-10T08:35:37Z] LULUS  kyrion_indexer ditolak: EXECUTE versi_berlaku_pada | psql:<stdin>:1: ERROR:  permission denied for function versi_berlaku_pada
+[2026-12-10T08:35:37Z] LULUS  kyrion_indexer ditolak: CREATE TABLE | psql:<stdin>:1: ERROR:  permission denied for schema public
+== kyrion_indexer: yang harus berhasil ==
+[2026-12-10T08:35:37Z] LULUS  kyrion_indexer berhasil: SELECT kolom verifikasi versions (termasuk signature), signing_keys, document_chunks, index_jobs
+[2026-12-10T08:35:38Z] LULUS  kyrion_indexer berhasil: DELETE document_chunks dan UPDATE kolom status index_jobs
+[2026-12-10T08:35:38Z] LULUS  kyrion_indexer berhasil: INSERT audit_logs GAGAL_VERIFIKASI tanpa pelaku (dibatalkan)
+[2026-12-10T08:35:38Z] LULUS  kyrion_indexer ditolak (audit_logs_actor_check): INSERT audit_logs tanpa pelaku untuk aksi lain | psql:<stdin>:1: ERROR:  new row for relation "audit_logs" violates check constraint "audit_logs_actor_check"
+== kyrion_ddl ==
+[2026-12-10T08:35:38Z] LULUS  kyrion_ddl berhasil: CREATE EXTENSION IF NOT EXISTS vector saat ekstensi sudah ada (menjawab [CEK] rencana 4a)
+[2026-12-10T08:35:38Z] LULUS  kyrion_ddl berhasil: login dan SELECT users
+[2026-12-10T08:35:39Z] LULUS  kyrion_ddl berhasil: DDL: CREATE, ALTER (tabel yang ada), DROP (dibatalkan)
+[2026-12-10T08:35:39Z] LULUS  kyrion_ddl ditolak: CREATE ROLE (bukan CREATEROLE) | psql:<stdin>:1: ERROR:  permission denied to create role
+
+Ringkasan: 73 lulus, 0 gagal, selesai 2026-12-10T08:35:39Z (UTC)
+Belum diuji di skrip ini: alur aplikasi sebagai kyrion_app, layanan agen, dan indexer nyata. prisma migrate deploy sebagai kyrion_ddl diuji oleh deploy/db/uji-kontainer-sementara.sh.
