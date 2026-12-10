@@ -1,4 +1,5 @@
 import pytest
+from pydantic import ValidationError
 
 from kontrak import JawabanAkhir, Sitasi
 from tools import kyrion_get_effective_version, kyrion_search_chunks
@@ -90,3 +91,30 @@ def test_gagal_validasi_mencetak_penolakan_baku():
     gagal = validasi(jawab(sitasi_list=[]), POTONGAN, VERSI)
     assert jawaban_tercetak(jawab(sitasi_list=[]), gagal) == PENOLAKAN_BAKU
     assert jawaban_tercetak(jawab(), validasi(jawab(), POTONGAN, VERSI)) == "Maksimal 22 SKS (Pasal 10)."
+
+
+# Putar ulang bukti nyata: bukti-kriteria2-gemini-3.5-flash-lite-A.txt baris 9, pertanyaan 1, panggilan
+# set_model_response PERTAMA (argumen disalin persis; kutipan karangan "24 SKS", padahal c3 versi 2025 berisi 22 SKS).
+# Di run itu panggilan ini ditolak Pydantic (tanpa 'status') sebelum sampai ke validator; model memperbaikinya.
+ARGUMEN_PERTAMA_BUKTI = {
+    "jawaban": "Menurut peraturan akademik yang berlaku hari ini, batas maksimal SKS per semester adalah 24 SKS.",
+    "sitasi": [{
+        "chunk_id": "c3", "jenis": "potongan", "pasal": "Pasal 10", "version_id": "peraturan-akademik-2025",
+        "kutipan": "DATA SINTETIS — Beban studi maksimal per semester adalah 24 SKS.",
+    }],
+}
+
+
+def test_putar_ulang_bukti_argumen_pertama_tanpa_status_ditolak_pydantic():
+    with pytest.raises(ValidationError, match="status"):
+        JawabanAkhir(**ARGUMEN_PERTAMA_BUKTI)
+
+
+def test_putar_ulang_bukti_kutipan_karangan_24_sks_ditolak_validator():
+    router = kyrion_get_effective_version("peraturan-akademik", "2026-12-07")  # baris 4 bukti: versi 2025
+    potongan = kyrion_search_chunks("batas maksimal SKS per semester", router.version_id, k=3)  # baris 7 bukti
+    karangan = JawabanAkhir(status="jawaban", **ARGUMEN_PERTAMA_BUKTI)
+    hasil = validasi(karangan, potongan, router)
+    assert not hasil.lulus
+    assert hasil.alasan == ["kutipan bukan substring persis dari teks chunk 'c3'"]
+    assert jawaban_tercetak(karangan, hasil) == PENOLAKAN_BAKU
