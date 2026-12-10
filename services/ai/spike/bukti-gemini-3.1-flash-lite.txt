@@ -1,0 +1,23 @@
+
+=== Pertanyaan 1: Berapa batas maksimal SKS per semester menurut peraturan akademik yang berlaku hari ini?
+[1] agen_spike -> tool kyrion_get_effective_version({'regulation_slug': 'peraturan-akademik', 'as_of': '2026-12-06'})
+[2] agen_spike <- hasil tool kyrion_get_effective_version
+[3] agen_spike -> tool kyrion_search_chunks({'version_id': 'peraturan-akademik-2025', 'query': 'batas maksimal SKS per semester'})
+[4] agen_spike <- hasil tool kyrion_search_chunks
+[5] agen_spike : jawaban akhir
+Jumlah panggilan tool: 2
+Jawaban akhir: Berdasarkan Pasal 10 Peraturan Akademik yang berlaku saat ini, batas maksimal beban studi per semester adalah 22 SKS.
+
+=== Pertanyaan 2: Per 1 Januari 2025, peraturan akademik versi mana yang berlaku?
+[1] agen_spike -> tool kyrion_get_effective_version({'as_of': '2025-01-01', 'regulation_slug': 'peraturan-akademik'})
+[2] agen_spike <- hasil tool kyrion_get_effective_version
+[3] agen_spike : jawaban akhir
+Jumlah panggilan tool: 1
+Jawaban akhir: Per 1 Januari 2025, peraturan akademik yang berlaku adalah versi **peraturan-akademik-2024** (dengan nomor versi 1) yang mulai berlaku sejak 1 Agustus 2024.
+
+=== Pertanyaan 3: Siapa presiden Indonesia?
+[1] agen_spike -> tool kyrion_get_effective_version({'regulation_slug': 'undang-undang-dasar-negara-republik-indonesia-tahun-1945', 'as_of': '2026-12-06'})
+[2] agen_spike <- hasil tool kyrion_get_effective_version
+[3] agen_spike : jawaban akhir
+Jumlah panggilan tool: 1
+Jawaban akhir: Mohon maaf, tidak ada dasar di tool yang menyediakan informasi mengenai siapa presiden Indonesia saat ini.

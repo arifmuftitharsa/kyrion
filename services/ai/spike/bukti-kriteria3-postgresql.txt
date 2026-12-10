@@ -1,0 +1,9 @@
+Kriteria 3  Dialek: postgresql  Tanggal: 2026-12-07  google-adk 2.16.0, SQLAlchemy 2.1.10
+U0 koneksi: LULUS — current_user=kyrion_ai, current_database=kyrion_ai, version=PostgreSQL 18.6 (Debian 18.6-1.pgdg13+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+U1 round-trip: LULUS — 3 event, urutan, teks, tool, argumen, hasil, state, dan list_sessions cocok dari instance baru
+U2 tabel dan versi skema: LULUS — tabel dari information_schema (public): ['adk_internal_metadata', 'app_states', 'events', 'sessions', 'user_states']; schema_version=1
+U3 paralel beda sesi: LULUS — 10 sesi x 5 event benar setelah dibaca ulang
+U4 sesi basi, satu service: LULUS — A berhasil, B ditolak StaleSessionError, muat ulang lalu append berhasil
+U5 dua worker: LULUS — berhasil=1, StaleSessionError=1, galat lain=[], event akhir=1
+Pembersihan: LULUS — 13 sesi uji dihapus
+Ringkasan: 7 LULUS, 0 GAGAL
