@@ -127,6 +127,7 @@ model Version {
   // Restrict: kunci yang pernah menandatangani versi tidak bisa dihapus.
   signingKey     SigningKey?   @relation(fields: [signingKeyId], references: [id], onDelete: Restrict)
   changes        Change[]
+  chunks         DocumentChunk[]
 
   @@unique([regulationId, versionNumber])
   @@map("versions")
@@ -239,6 +240,30 @@ model Message {
 
   @@index([conversationId, createdAt])
   @@map("messages")
+}
+
+// Potongan teks versi Sah beserta embedding (F-44). Ditulis hanya oleh indexer (Python); apps/web tidak
+// mengakses tabel ini (hak kyrion_app dicabut). Prisma Client tidak bisa menulis kolom Unsupported.
+model DocumentChunk {
+  id             String                 @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  versionId      String                 @map("version_id") @db.Uuid
+  ordinal        Int
+  content        String
+  pageStart      Int                    @map("page_start")
+  pageEnd        Int                    @map("page_end")
+  // Judul bab atau pasal tempat potongan berada; opsional.
+  heading        String?
+  // SHA-256 hex atas content (UTF-8); dijaga CHECK di migrasi.
+  chunkHash      String                 @map("chunk_hash") @db.Char(64)
+  // Pencarian eksak (<=>) tanpa indeks ANN. Ekstensi vector dibuat roles.sql dan baris pertama migrasi.
+  embedding      Unsupported("vector(768)")
+  embeddingModel String                 @map("embedding_model")
+  createdAt      DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  // Restrict: versi Sah tidak bisa dihapus; versi Draf tidak punya potongan.
+  version        Version                @relation(fields: [versionId], references: [id], onDelete: Restrict)
+
+  @@unique([versionId, ordinal])
+  @@map("document_chunks")
 }
 
 // Tabel inti Better Auth 1.x. Nama model dan field harus persis ini (dipakai adapter Prisma).
