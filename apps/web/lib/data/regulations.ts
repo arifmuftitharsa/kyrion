@@ -11,6 +11,8 @@ import { todayInJakarta } from "@/lib/domain/tanggal";
 import { PERNAH_DISAHKAN, terapkanStatusTurunan } from "@/lib/domain/versi";
 import { getPrisma } from "@/lib/prisma";
 import type { MasukanRegulasi } from "@/lib/skema";
+import { isiTransaksiHapusRegulasi } from "./penghapusan";
+import type { PelakuAudit } from "./versi-tulis";
 import type { Regulation } from "@/lib/types";
 
 // Hanya versi yang pernah disahkan yang keluar dari lapisan data (F-02), agar
@@ -214,9 +216,9 @@ export async function updateRegulation(
   }
 }
 
-export async function deleteRegulation(id: string): Promise<void> {
+export async function deleteRegulation(id: string, audit: PelakuAudit): Promise<void> {
   try {
-    await getPrisma().regulation.delete({ where: { id } });
+    await getPrisma().$transaction((tx) => isiTransaksiHapusRegulasi(tx, id, audit));
   } catch (error) {
     throw toDomainError(error, masihPunyaVersi);
   }

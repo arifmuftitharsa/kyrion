@@ -200,7 +200,7 @@ describe("DELETE /api/v1/categories/{id}", () => {
     expect(respons.status).toBe(204);
     expect(await respons.text()).toBe("");
     expect(respons.headers.get("Cache-Control")).toBe("no-store");
-    expect(hapusMock).toHaveBeenCalledWith(ID);
+    expect(hapusMock).toHaveBeenCalledWith(ID, { actorId: "u1", keterangan: expect.any(String) });
     expect(revalidatePath).toHaveBeenCalledWith("/", "layout");
   });
 

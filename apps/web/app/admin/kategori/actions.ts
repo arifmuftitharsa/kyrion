@@ -116,7 +116,7 @@ export async function gantiNamaKategori(
 
 // Dipakai lewat useActionState; status sebelumnya dan FormData tidak dibutuhkan.
 export async function hapusKategori(id: string): Promise<StatusForm> {
-  await wajibAdmin();
+  const admin = await wajibAdmin();
 
   const idValid = skemaIdKategori.safeParse(id);
   if (!idValid.success) return { pesan: PESAN_TIDAK_DITEMUKAN };
@@ -129,7 +129,7 @@ export async function hapusKategori(id: string): Promise<StatusForm> {
   }
 
   try {
-    await deleteEmptyCategory(idValid.data);
+    await deleteEmptyCategory(idValid.data, { actorId: admin.id, keterangan: kategori.name });
   } catch (e) {
     // Regulasi bisa ditambahkan request lain setelah pra-cek.
     if (e instanceof CategoryHasRegulationsError) {

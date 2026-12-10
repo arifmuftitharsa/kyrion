@@ -127,7 +127,7 @@ export async function ubahRegulasi(
 
 // Dipakai lewat useActionState; status sebelumnya dan FormData tidak dibutuhkan.
 export async function hapusRegulasi(id: string): Promise<StatusForm> {
-  await wajibAdmin();
+  const admin = await wajibAdmin();
 
   const idValid = skemaIdRegulasi.safeParse(id);
   if (!idValid.success) return { pesan: PESAN_TIDAK_DITEMUKAN };
@@ -140,7 +140,7 @@ export async function hapusRegulasi(id: string): Promise<StatusForm> {
   }
 
   try {
-    await deleteRegulation(idValid.data);
+    await deleteRegulation(idValid.data, { actorId: admin.id, keterangan: regulasi.name });
   } catch (e) {
     // Versi bisa ditambahkan request lain setelah pra-cek; Restrict di DB menolak.
     if (e instanceof RegulationHasVersionsError) {

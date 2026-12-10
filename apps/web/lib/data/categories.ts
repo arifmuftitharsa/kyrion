@@ -9,6 +9,8 @@ import {
   CategorySlugTakenError,
 } from "@/lib/domain/kategori";
 import { getPrisma } from "@/lib/prisma";
+import { isiTransaksiHapusKategoriKosong } from "./penghapusan";
+import type { PelakuAudit } from "./versi-tulis";
 
 // Repositori kategori (PRD F-10). Galat Prisma diterjemahkan ke galat domain
 // sehingga Server Action tidak bergantung pada tipe Prisma.
@@ -158,16 +160,14 @@ export async function renameCategory(id: string, name: string, slug: string): Pr
  * Hapus hanya bila kategori masih kosong pada saat query. Bila regulasi baru
  * masuk di tengah jalan, FK Restrict menolak (P2003) sebagai lapis kedua.
  */
-export async function deleteEmptyCategory(id: string): Promise<void> {
-  let count: number;
+export async function deleteEmptyCategory(id: string, audit: PelakuAudit): Promise<void> {
+  let terhapus: boolean;
   try {
-    ({ count } = await getPrisma().category.deleteMany({
-      where: { id, regulations: { none: {} } },
-    }));
+    terhapus = await getPrisma().$transaction((tx) => isiTransaksiHapusKategoriKosong(tx, id, audit));
   } catch (error) {
     throw toDomainError(error);
   }
-  if (count > 0) return;
+  if (terhapus) return;
   // Tidak ada baris terhapus: bedakan "tidak ada" dari "masih dipakai".
   const terbaru = await findCategoryById(id);
   throw terbaru
