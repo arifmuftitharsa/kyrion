@@ -1,0 +1,85 @@
+# ADR-0002: Model LLM dan embedding (Gemini API free tier)
+
+- Status: Diterima (sementara; diuji ulang pada set evaluasi v1.0)
+- Tanggal: 2026-12-10
+- Terkait: docs/kebutuhan.md: F-40 (Menjawab pertanyaan isi, versi, dan perubahan dengan sitasi), F-41 (Inferensi versi berlaku), F-42 (Menolak bila tidak ada konteks), F-45 (Pembatasan laju dan biaya), F-46 (Tanya balik untuk pertanyaan ambigu), N-05 (Rahasia), N-06 (Privasi; ke layanan model hanya dikirim pertanyaan dan potongan dokumen, tanpa identitas pengguna), N-11 (Ketersediaan; fitur inti tetap berjalan saat layanan asisten mati). Framework: [ADR-0001](0001-framework-agen-adk.md).
+
+## Konteks
+
+Asisten Kyrion memanggil model untuk memilih tool, menyusun jawaban terstruktur, dan (nanti) membuat embedding
+potongan dokumen. Kyrion berjalan tanpa dana model berbayar dan tanpa GPU di VM deployment. Spike di
+`services/ai/spike/` menguji dua model lewat Gemini API dengan kunci API AI Studio (free tier).
+
+## Keputusan
+
+- Model utama: `gemini-3.5-flash-lite`. Model cadangan: `gemini-3.1-flash-lite` (kuota terpisah per model).
+- Layanan: Gemini API free tier (AI Studio). Embedding: `gemini-embedding-2` sebagai pilihan awal berdasarkan
+  pertimbangan (satu vendor dengan model LLM), bukan hasil uji: belum diuji di spike.
+- Batas free tier yang dipakai: 15 RPM, 250K TPM, 500 RPD per model, tercatat di halaman rate limit AI Studio
+  proyek kyrion, 6 Des 2026. Batas embedding belum tercatat. Bukti uji: pesan 429 di
+  `bukti-kriteria2-gemini-3.5-flash-lite-B-run1-429.txt` memuat `limit: 15` untuk `gemini-3.5-flash-lite`
+  (metrik `generate_content_free_tier_requests`, per model per menit).
+- Status diterima sementara: diuji ulang pada set evaluasi (60 soal) sebelum v1.0.
+
+## Alternatif yang dipertimbangkan
+
+| Alternatif | Alasan ditolak | Jenis |
+|---|---|---|
+| Model Flash non-Lite | Batas free tier di halaman rate limit AI Studio (6 Des 2026): 5 RPM dan 20 RPD. Terlalu kecil untuk beberapa permintaan model per pertanyaan (belum diukur). Tidak diuji di spike. | Pertimbangan |
+| Gemma 4 | Batas 16K TPM menurut halaman rate limit yang sama; tidak diuji di spike. | Pertimbangan |
+| Live API | Antarmuka berbeda (bidirectional streaming) dari alur tanya-jawab per giliran yang diuji. | Pertimbangan |
+| LLM lokal | Tidak tersedia di VM tanpa GPU. | Pertimbangan |
+
+Kedua model terpilih memang diuji di kriteria 1; hanya model utama yang diuji di kriteria 2.
+
+## Konsekuensi
+
+Positif:
+- Tanpa biaya; dua model dengan kuota terpisah memberi cadangan.
+- Tool calling native Gemini berjalan di ADK tanpa LiteLlm (kriteria 1).
+
+Negatif dan batasan:
+- **Privasi:** free tier memakai konten untuk perbaikan produk Google. Korpus hanya dokumen publik atau sintetis,
+  dan antarmuka `/tanya` wajib menampilkan peringatan agar pengguna tidak memasukkan data pribadi. Ke layanan
+  model hanya dikirim pertanyaan dan potongan dokumen, tanpa identitas pengguna (N-06).
+- **Kuota:** satu pertanyaan memakai beberapa permintaan model. Pada run2 mode A jumlah panggilan tool per
+  pertanyaan adalah 4, 4, 1, dan 5 (termasuk `set_model_response`); jumlah permintaan model per pertanyaan belum
+  diukur langsung. Perlu jeda antarpermintaan dan antrean. Run1 mode B menunjukkan 4 dari 4 pertanyaan gagal
+  429 saat dijalankan berurutan tanpa jeda; run2 memakai jeda 20 detik (`KYRION_JEDA_DETIK`) dan satu
+  pengulangan setelah `retryDelay`.
+- **429 ke pengguna:** bila masih gagal setelah satu pengulangan, antarmuka menampilkan
+  "asisten sedang tidak tersedia" (di spike: "Asisten sedang tidak tersedia (batas kuota).").
+  Fitur inti tetap berjalan (N-11).
+- Batas 500 RPD per model membatasi ukuran satu putaran evaluasi 60 soal; jumlah permintaan per soal perlu
+  diukur sebelum menjadwalkan putaran penuh.
+
+Dampak ke mata kuliah lain:
+- **KKS:** pengiriman konten ke layanan pihak ketiga (free tier memakai konten untuk perbaikan produk) masuk
+  inventaris aset dan penilaian risiko; korpus dibatasi dokumen publik atau sintetis.
+- **Kriptografi:** tidak ada dampak langsung; kunci API model termasuk rahasia dan mengikuti aturan N-05.
+
+## Bukti
+
+Berkas di `services/ai/spike/`; commit pada branch `spike/adk`.
+
+| Bukti | Berkas | Commit |
+|---|---|---|
+| Kriteria 1: kedua model memanggil `kyrion_get_effective_version` lalu `kyrion_search_chunks` dengan `version_id` benar (`peraturan-akademik-2025`) pada pertanyaan 1; pada pertanyaan 2 keduanya menjawab versi `peraturan-akademik-2024` dari tool versi dengan `as_of` 2025-01-01; pertanyaan 3 (di luar cakupan) dijawab penolakan | `bukti-gemini-3.5-flash-lite.txt`, `bukti-gemini-3.1-flash-lite.txt` | `de4c27a`, UTF-8 di `8f8894a` |
+| Kriteria 2 run1: mode B terkena 429 (limit 15 per menit) pada 4 dari 4 pertanyaan | `bukti-kriteria2-gemini-3.5-flash-lite-B-run1-429.txt` | diganti nama di `cf34564` |
+| Kriteria 2 run2: jeda 20 detik, router versi, mode A lulus validator 4 dari 4 | `bukti-kriteria2-gemini-3.5-flash-lite-A.txt` | `cf34564` (kode), `c49ee15` (bukti) |
+
+Catatan dari bukti kriteria 1: pada pertanyaan 3 model `gemini-3.1-flash-lite` memanggil tool versi dengan slug
+tebakan (`undang-undang-dasar-negara-republik-indonesia-tahun-1945`) sebelum menolak, sedangkan
+`gemini-3.5-flash-lite` menolak tanpa memanggil tool. Pada pertanyaan 1 `gemini-3.5-flash-lite` menulis
+"6 Desember 2025" padahal tanggal acuan adalah 2026-12-06; angka SKS dan pasalnya benar.
+
+## Ditunda / pertanyaan terbuka
+
+- Batas kuota embedding `gemini-embedding-2` belum tercatat.
+- Dimensi vektor dan kualitas retrieval `gemini-embedding-2` untuk teks bahasa Indonesia; diuji di paket indexer.
+- `gemini-3.1-flash-lite` belum diuji untuk kriteria 2 (jawaban terstruktur dan validator).
+- Angka 250K TPM dan 500 RPD, serta batas model alternatif, berasal dari halaman rate limit AI Studio dan belum
+  dibuktikan oleh uji di spike (bukti uji hanya memuat batas 15 per menit).
+- Jumlah permintaan model per pertanyaan perlu diukur di runner evaluasi.
+- Evaluasi ulang model pada set evaluasi 60 soal (F-40 sampai F-42, F-46); ganti atau naikkan tier bila target
+  tidak tercapai atau bila kuota terlalu sempit.
