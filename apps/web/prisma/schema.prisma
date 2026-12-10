@@ -128,6 +128,7 @@ model Version {
   signingKey     SigningKey?   @relation(fields: [signingKeyId], references: [id], onDelete: Restrict)
   changes        Change[]
   chunks         DocumentChunk[]
+  indexJob       IndexJob?
 
   @@unique([regulationId, versionNumber])
   @@map("versions")
@@ -240,6 +241,36 @@ model Message {
 
   @@index([conversationId, createdAt])
   @@map("messages")
+}
+
+enum IndexJobStatus {
+  MENUNGGU
+  BERJALAN
+  SELESAI
+  GAGAL
+
+  @@map("index_job_status")
+}
+
+// Antrean indeks (F-44): satu baris per versi, dibuat dalam transaksi pengesahan.
+// apps/web hanya menambah dan membaca; indexer yang mengubah status.
+model IndexJob {
+  id            String         @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  versionId     String         @unique @map("version_id") @db.Uuid
+  status        IndexJobStatus @default(MENUNGGU)
+  // Kode pendek non-rahasia, mis. "tag-integritas-tidak-cocok"; terisi tepat bila status GAGAL (CHECK di migrasi).
+  failureReason String?        @map("failure_reason")
+  attempts      Int            @default(0)
+  startedAt     DateTime?      @map("started_at") @db.Timestamptz(3)
+  finishedAt    DateTime?      @map("finished_at") @db.Timestamptz(3)
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime       @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  // Restrict: versi Sah tidak bisa dihapus.
+  version       Version        @relation(fields: [versionId], references: [id], onDelete: Restrict)
+
+  // Pengambilan pekerjaan indexer: status MENUNGGU tertua lebih dulu.
+  @@index([status, createdAt])
+  @@map("index_jobs")
 }
 
 // Potongan teks versi Sah beserta embedding (F-44). Ditulis hanya oleh indexer (Python); apps/web tidak
