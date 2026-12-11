@@ -413,3 +413,53 @@ Bagian A = F-32 (tanda tangan pengesahan). Bagian B = F-33 (verifikasi berkas) d
 | B4 Uji fitur | `docs/kriptografi/tabel-skenario-krip-0.3.md` bagian 1 (B-01 sampai B-09), bagian 2 (uji manual), bagian 4 (batas tingkat bukti); berkas di `docs/kriptografi/bukti/` |
 
 Batas bukti: tidak ada uji ujung ke ujung 'cabut lalu verifikasi' dan 'pengesahan baru memakai kunci baru' (tabel-skenario-krip-0.3.md bagian 4; rancangan-fitur-f33.md bagian 6.4).
+
+## 11. v1.0: verifikasi di indexer (Paket 4b)
+
+Penomoran melanjutkan K-11. Bagian ini hanya memuat keputusan kriptografi yang timbul dari F-44 (indexing otomatis);
+keputusan model dan embedding ada di [ADR-0002](docs/adr/0002-model-llm-gemini.md).
+
+| # | Keputusan | Pilihan |
+|---|---|---|
+| K-12 | Kunci yang dipegang indexer untuk verifikasi sebelum indeks | Kunci induk HMAC sebagai berkas secret baca-saja, ditambah keyring; indexer memeriksa sidik (F-30), HMAC (F-31), dan Ed25519 (F-32) |
+
+### 11.1 Keputusan K-12: indexer memegang kunci induk (baca-saja)
+
+**Konteks.** F-44 butir 2 mensyaratkan sidik, tag integritas, dan tanda tangan diverifikasi sebelum versi diindeks.
+Indexer (`services/ai/kyrion_indexer`) berjalan sebagai proses Python terpisah dengan peran DB `kyrion_indexer`.
+Peran itu hanya bisa membaca kolom verifikasi `versions` dan tabel `signing_keys`; kunci induk HMAC dan keyring
+adalah berkas di luar basis data, jadi indexer hanya bisa memeriksa tag integritas bila berkas itu diberikan kepadanya.
+
+| Alternatif | Akibat |
+|---|---|
+| (a) Indexer memegang kunci induk sebagai secret baca-saja dan memeriksa ketiganya | Hasil sama dengan F-33: versi diindeks hanya bila dua kunci berbeda (kunci induk HMAC dan kunci publik Ed25519) sama-sama lolos |
+| (b) Indexer hanya memeriksa sidik dan Ed25519 (tanpa kunci induk) | Tidak ada rahasia tambahan di indexer, tetapi kalimat F-44 butir 2 ("tag integritas") tidak terpenuhi, dan hasilnya bisa berbeda dari F-33 untuk versi yang tag HMAC-nya rusak tetapi tanda tangannya sah |
+| (c) Verifikasi hanya di web app (saat pengesahan dan unduh); indexer memercayai isi antrean | Indexer tidak punya pertahanan sendiri bila antrean atau berkas storage diubah sesudah pengesahan; kegagalan verifikasi tidak tercatat di sisi indexer |
+
+**Keputusan.** (a). Indexer memeriksa dengan urutan yang sama dengan `verifikasi-pengesahan.ts:130-145`
+(integritas: sidik dan HMAC; kelengkapan tanda tangan; keyring dan `kunciSinkron`; `kunciBolehMemverifikasi`;
+Ed25519), gagal tertutup di tiap langkah, dengan kode alasan yang sama dengan sisi TypeScript. Implementasi:
+`services/ai/kyrion_indexer/verifikasi.py` dan `kanonis.py`. Kunci induk dibaca dari berkas yang lokasinya di
+`KYRION_MASTER_KEY_FILE` (storage dan keyring dipasang baca-saja), isinya tidak pernah dicatat, dan `repr`
+konfigurasi tidak memuatnya. Verifikasi gagal berarti pekerjaan `GAGAL` dan satu baris audit `GAGAL_VERIFIKASI`
+(pelaku NULL; `keterangan` hanya kode alasan), tanpa percobaan ulang dan tanpa potongan.
+
+**Peninjauan dan bukti K-12.**
+
+- **Ditinjau ulang bila:** indexer dipindah ke host lain dari web app; atau F-34 dikerjakan; atau kunci induk dipindah
+  ke secret manager.
+- **Konsekuensi:**
+  - Kunci induk ada di dua proses (web app dan indexer). Proses indexer mem-parse PDF dan memanggil API luar, jadi
+    kompromi indexer membuka kunci induk HMAC. Kunci privat tanda tangan tidak ada di indexer, sehingga indexer
+    tidak bisa membuat pengesahan, hanya memeriksanya.
+  - Kanonikalisasi dan HKDF ada dua implementasi (TypeScript dan Python). Kesamaannya dijaga uji vektor lintas bahasa:
+    `apps/web/lib/crypto/vektor-lintas-bahasa.test.ts` membangkitkan dan membandingkan
+    `services/ai/tests/vektor/pengesahan-v1.json` (commit `42124b3`), dan `services/ai/tests/test_vektor_lintas_bahasa.py`
+    memeriksa Python terhadap berkas yang sama. Kunci di vektor sintetis, bukan kunci asli.
+  - Commit `ef3a244` menambah pemanggilan `enqueueIndeks` di `isiTransaksiSahkan` (`apps/web/lib/data/pengesahan.ts`;
+    dua baris tambahan: satu impor, satu pemanggilan). Bukti uji kriptografi di `docs/kriptografi/bukti/` dibuat
+    sebelum perubahan itu; menjalankannya ulang belum dilakukan [CEK: dijalankan Arif].
+- **Bukti:** `services/ai/tests/test_verifikasi.py`, `test_vektor_lintas_bahasa.py`, dan `test_pipeline.py`
+  (kasus tolak dari vektor TypeScript, termasuk kunci tidak sinkron, kunci dicabut, dan berkas diubah satu bita; versi
+  gagal verifikasi menghasilkan `GAGAL` dan audit dalam satu transaksi). Commit `eaa15a9` (verifikasi) dan `653697f` (pipeline).
+  Uji integrasi dengan PostgreSQL nyata dijalankan Arif di basis sementara (angka di `AI_LOG.md`).

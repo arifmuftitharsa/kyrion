@@ -83,3 +83,32 @@ tebakan (`undang-undang-dasar-negara-republik-indonesia-tahun-1945`) sebelum men
 - Jumlah permintaan model per pertanyaan perlu diukur di runner evaluasi.
 - Evaluasi ulang model pada set evaluasi 60 soal (F-40 sampai F-42, F-46); ganti atau naikkan tier bila target
   tidak tercapai atau bila kuota terlalu sempit.
+
+## Addendum 2026-12-11: paket indexer (F-44)
+
+Tambahan dari implementasi `services/ai/kyrion_indexer`. Keputusan di atas tidak diubah; butir (g) menyimpang dari
+kalimat "Korpus hanya dokumen publik atau sintetis" di bagian Konsekuensi dan dicatat di sini.
+
+- **(a) Awalan teks embedding.** `gemini-embedding-2` tidak memakai `task_type`; tugas diberikan lewat teks. Potongan
+  dokumen dikirim sebagai `title: {heading atau none} | text: {isi}`. Kueri dari agen wajib memakai
+  `task: search result | query: {isi}` (fungsi untuk keduanya ada di `services/ai/kyrion_indexer/embedding.py`).
+  Paket agen harus memakai awalan kueri yang sama, kalau tidak vektor kueri dan dokumen tidak sebanding.
+  Dimensi vektor 768 (`output_dimensionality`).
+- **(b) Jebakan resmi: satu Content per potongan.** Untuk `gemini-embedding-2`, beberapa input dalam satu `contents`
+  digabung menjadi **satu** vektor. Indexer membungkus tiap potongan dalam `types.Content` sendiri dan menolak hasil
+  bila jumlah vektor tidak sama dengan jumlah potongan.
+- **(c) Batas laju free tier embedding belum diverifikasi [CEK].** Angka tidak ada di dokumentasi resmi yang dibaca;
+  Arif mengeceknya di AI Studio untuk proyek kyrion. Nilai bawaan `KYRION_EMBED_RPM` (10) dan `KYRION_EMBED_BATCH` (16)
+  adalah tebakan konservatif, bukan angka resmi; batas jumlah Content per panggilan juga belum diketahui [CEK].
+- **(d) Sitasi memakai nomor halaman fisik PDF.** `page_start` dan `page_end` di `document_chunks` adalah indeks
+  halaman fisik mulai dari 1. Untuk dua peraturan akademik yang diukur, nomor di footer "Halaman X dari Y" sama dengan
+  halaman fisik; footer itu dibuang sebelum pemotongan.
+- **(e) Tabel berbentuk gambar tidak diindeks.** Tidak ada OCR. Indexer hanya mencatat log `halaman_minim_teks`
+  (nomor halaman) untuk halaman hampir tanpa teks; pekerjaan tidak digagalkan. Jumlah halaman bergambar belum diukur [CEK].
+- **(f) Lisensi pustaka PDF.** `pdfplumber` (MIT) dipilih dibanding PyMuPDF (AGPL atau lisensi komersial). Teks yang
+  dihasilkan setara pada dokumen yang diukur, jadi tidak ada alasan menanggung AGPL. Lisensi pustaka turunannya
+  (pdfminer.six, pypdfium2, Pillow) belum diperiksa satu per satu [CEK].
+- **(g) Risiko privasi diterima.** Arif menerima mengirim korpus kampus (5 dokumen umum sivitas, tanpa data pribadi,
+  tidak dapat ditemukan publik) ke Gemini free tier, yang memakai konten untuk perbaikan produk. Dokumen itu tidak
+  disalin ke repository dan tidak dipakai sebagai fixture; semua uji otomatis memakai PDF sintetis dan klien embedding
+  tiruan. Yang dikirim ke Gemini hanya awalan judul dan isi potongan, tanpa identitas pengguna (N-06).

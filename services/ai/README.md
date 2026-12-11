@@ -1,0 +1,135 @@
+# services/ai: indexer Kyrion (F-44)
+
+Proses Python terpisah yang mengubah versi regulasi yang sudah disahkan menjadi potongan teks berembedding
+(`document_chunks`). Direktori `spike/` adalah kode buangan percobaan ADK (ADR-0001, ADR-0002) dan bukan bagian indexer.
+
+```mermaid
+flowchart LR
+  A[index_jobs MENUNGGU] -->|klaim FOR UPDATE SKIP LOCKED| B[BERJALAN]
+  B --> C{verifikasi: sidik, HMAC, Ed25519}
+  C -->|gagal| G[GAGAL + audit GAGAL_VERIFIKASI]
+  C -->|lolos| D[ekstraksi PDF, potong, embedding]
+  D -->|satu transaksi: hapus lama, sisip baru| S[SELESAI]
+  D -->|galat sementara| A
+```
+
+Keputusan terkait: [KEPUTUSAN.md](../../KEPUTUSAN.md) bagian 11 (K-12), [ADR-0002](../../docs/adr/0002-model-llm-gemini.md)
+(addendum 2026-12-11), [peran-kunci.md](../../docs/kriptografi/peran-kunci.md) bagian 4.
+
+## Menjalankan
+
+Python 3.14. Semua perintah dari folder ini. Dependensi dikunci dengan hash.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install --require-hashes -r requirements.lock -r requirements-dev.lock
+```
+
+Memperbarui kunci setelah mengubah `requirements*.in`:
+
+```powershell
+uv pip compile requirements.in --generate-hashes --python-version 3.14 -o requirements.lock
+```
+
+### Variabel lingkungan
+
+Indexer tidak membaca berkas `.env`; isi variabel sendiri di sesi (atau lewat secret). Dua rahasia boleh diberikan
+lewat berkas dengan akhiran `_FILE` (isi salah satu, bukan keduanya). Pesan galat hanya menyebut nama variabel.
+
+| Variabel | Wajib | Isi |
+|---|---|---|
+| `KYRION_INDEXER_DB_URL` (atau `KYRION_INDEXER_DB_URL_FILE`) | ya | URL PostgreSQL untuk peran `kyrion_indexer` (skema `postgresql://`) |
+| `GOOGLE_API_KEY` (atau `GOOGLE_API_KEY_FILE`) | ya | Kunci API Gemini |
+| `KYRION_STORAGE_DIR` | ya | Folder berkas PDF; sama dengan yang dipakai web app. Pasang **baca-saja** untuk indexer |
+| `KYRION_KEYRING_FILE` | ya | Berkas keyring (kunci publik tanda tangan) |
+| `KYRION_MASTER_KEY_FILE` | ya | Berkas kunci induk HMAC, dibaca saja (K-12) |
+| `KYRION_EMBED_RPM` | tidak | Permintaan embedding per menit. Bawaan 10, rentang 1-1000. Tebakan konservatif [CEK] |
+| `KYRION_EMBED_BATCH` | tidak | Potongan per panggilan embedding. Bawaan 16, rentang 1-100. Tebakan [CEK] |
+| `KYRION_POLLING_DETIK` | tidak | Selang antar siklus untuk `polling`. Bawaan 10, rentang 1-3600; efektif minimal 5 detik |
+
+### Perintah
+
+Proses antrean sampai kosong lalu keluar (`--maks N` membatasi jumlah pekerjaan):
+
+```powershell
+python -m kyrion_indexer sekali
+```
+
+Ulangi terus sampai Ctrl+C (`--selang DETIK` menimpa `KYRION_POLLING_DETIK`, minimal 5):
+
+```powershell
+python -m kyrion_indexer polling
+```
+
+### Kode keluar
+
+| Kode | Arti |
+|---|---|
+| 0 | Selesai (antrean kosong, atau siklus berhenti setelah galat sementara embedding) |
+| 1 | Galat tak dikenal; pekerjaan yang sedang jalan dikembalikan ke `MENUNGGU` tanpa mengurangi percobaan |
+| 2 | Konfigurasi tidak valid, atau keyring, kunci induk, atau storage tidak tersedia; pekerjaan dikembalikan, jatah percobaan dikembalikan |
+| 3 | Kunci API Gemini ditolak (401/403); pekerjaan dikembalikan, jatah percobaan dikembalikan |
+| 130 | Dihentikan Ctrl+C |
+
+Log berupa JSON per baris ke stderr: id pekerjaan, id versi, kode, jumlah potongan. Isi dokumen, kunci API, dan URL
+basis data tidak pernah dicatat.
+
+### Uji
+
+```powershell
+python -m pytest
+```
+
+Tanpa basis data dan tanpa kunci API: PDF sintetis dan klien embedding tiruan. Uji integrasi PostgreSQL (`-m integrasi`)
+dilewati kecuali `KYRION_INDEXER_DB_URL` (peran `kyrion_indexer`) dan `KYRION_UJI_DB_URL` (peran pemilik, untuk data
+sintetis) diisi, dan harus mengarah ke basis sementara, bukan basis dev yang berisi data nyata. Uji integrasi tidak
+dijalankan otomatis.
+
+## Pemulihan manual (SQL sebagai `kyrion_ddl`)
+
+Indexer tidak pernah mengulang pekerjaan `GAGAL` dan `kyrion_app` hanya punya `SELECT, INSERT` pada `index_jobs`; pemulihan dilakukan operator dengan peran
+`kyrion_ddl`, setelah penyebabnya diperbaiki. Lihat dulu pekerjaan yang gagal:
+
+```sql
+SELECT id, version_id, status, attempts, failure_reason, started_at, finished_at
+FROM index_jobs
+WHERE status = 'GAGAL'
+ORDER BY updated_at DESC;
+```
+
+- **`BERJALAN` basi.** Tidak perlu SQL: tiap siklus indexer memulihkan pekerjaan `BERJALAN` yang `started_at`-nya lebih
+  dari 15 menit. Bila `attempts` masih di bawah 3 pekerjaan kembali ke `MENUNGGU`; bila sudah 3 menjadi `GAGAL` dengan
+  `failure_reason = 'percobaan-habis'`.
+- **`GAGAL` karena galat sementara** (`percobaan-habis`, mis. kuota Gemini habis), setelah penyebabnya pulih:
+
+```sql
+UPDATE index_jobs
+   SET status = 'MENUNGGU', attempts = 0, started_at = NULL, finished_at = NULL,
+       failure_reason = NULL, updated_at = now()
+ WHERE id = '<id pekerjaan>' AND status = 'GAGAL' AND failure_reason = 'percobaan-habis';
+```
+
+- **`GAGAL` karena verifikasi** (versi punya baris audit `GAGAL_VERIFIKASI`): jangan direset dengan SQL. Penyebabnya
+  berkas, tag, atau tanda tangan yang tidak sah; perbaiki lewat pengesahan versi yang sah.
+- **Kode lain** (`ekstraksi-gagal`, `ekstraksi-kosong`, `potongan-kosong`, `embedding-tidak-valid`) akan gagal lagi dengan
+  berkas yang sama; reset hanya bila kode atau berkasnya sudah diperbaiki.
+
+Potongan lama tidak perlu dihapus manual: penulisan akhir mengganti seluruh potongan versi itu dalam satu transaksi.
+
+## Perilaku yang diketahui
+
+- **Ctrl+C di tengah pekerjaan** menutup koneksi tanpa mengembalikan pekerjaan; statusnya tertinggal `BERJALAN` sampai
+  dipulihkan sebagai basi (15 menit, `BASI_MENIT` di `kyrion_indexer/antrean.py`).
+- **Satu berkas dengan izin rusak dapat menahan antrean.** Galat I/O selain "tidak ada" saat membuka berkas storage
+  (izin ditolak, mount rusak) dianggap masalah lingkungan: pekerjaan dikembalikan dan proses berhenti dengan kode 2, jadi
+  pekerjaan itu diklaim lagi di setiap jalan berikutnya sampai izinnya diperbaiki. Berkas yang hanya tidak ada, terlalu
+  besar (> 10 MiB), atau kuncinya tidak valid menandai versi itu `GAGAL` dengan audit, tanpa menghentikan proses.
+- **Galat sementara embedding menghentikan siklus.** Pekerjaan dikembalikan ke `MENUNGGU` tanpa mengurangi percobaan, lalu
+  siklus itu berhenti (kode keluar 0) agar pekerjaan tidak diklaim ulang seketika; siklus `polling` berikutnya
+  melanjutkan. Bila `attempts` melebihi 3 saat diklaim, pekerjaan menjadi `GAGAL` (`percobaan-habis`).
+- **`MAX_ATTEMPTS` (3) dipegang `kyrion_indexer/antrean.py`**; `konfigurasi.py` dan `pipeline.py` tidak punya salinan.
+- **Tabel berbentuk gambar tidak diindeks** (tanpa OCR); halaman hampir tanpa teks dicatat sebagai `halaman_minim_teks`.
+- **Batas laju embedding free tier belum diverifikasi** [CEK]; nilai bawaan `KYRION_EMBED_RPM` dan `KYRION_EMBED_BATCH`
+  hanya tebakan konservatif.
+- **Uji ujung ke ujung dengan Gemini nyata dan korpus kampus** dijalankan Arif sendiri; belum ada hasilnya di repository [CEK].
