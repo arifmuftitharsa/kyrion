@@ -8,7 +8,7 @@ kode ditulis "tidak ada di kode". Dokumen ini tidak memuat hasil uji; lihat
 ## 1. Tabel peran kunci
 
 Empat baris: dua kunci rahasia simetris dari F-31 (krip-0.2), satu kunci privat dan satu kunci
-publik dari F-32 dan F-33 (krip-0.3).
+publik dari F-32 dan F-33 (krip-0.3). Pemakai baru di v1.0 (indexer F-44) ada di bagian 4.
 
 | Kunci | Jenis | Tujuan | Dibangkitkan oleh | Disimpan di | Dipakai oleh | Siklus hidup | Bila hilang | Bila bocor |
 |---|---|---|---|---|---|---|---|---|
@@ -49,3 +49,26 @@ Tiap kunci di atas dipakai untuk satu tujuan saja.
 | `KYRION_KEYRING_FILE` | Lokasi berkas keyring (kunci publik saja) | `lib/data/penandatangan-env.ts`, `lib/data/verifikasi-env.ts`, `prisma/kelola-kunci.ts` |
 
 Variabel hanya menyimpan lokasi, bukan isi kunci.
+
+## 4. Peran basis data dan kunci induk di sisi indexer (v1.0, F-44)
+
+Dua peran login baru dari `deploy/db/roles.sql` (bagian 4b dan 4c). Hak di bawah disalin dari berkas itu.
+
+| Peran | Dipakai oleh | Hak (persis dari `roles.sql`) |
+|---|---|---|
+| `kyrion_agent` | Layanan tanya-jawab (`services/ai`), hanya membaca | `SELECT` pada `categories`, `regulations`, `document_chunks`, `index_jobs`; `SELECT (id, regulation_id, version_number, effective_date, status, created_at)` pada `versions`; `EXECUTE` pada fungsi `versi_berlaku_pada(uuid, date)`. Tanpa hak apa pun pada `conversations`, `messages`, `users`, `sessions`, `audit_logs`. Tidak membaca kolom `file_key`, `file_sha256`, `integrity_tag`, `signature` |
+| `kyrion_indexer` | Indexer (`services/ai/kyrion_indexer`) | `SELECT` pada `categories`, `regulations`, `signing_keys`; `SELECT (id, regulation_id, version_number, effective_date, status, file_key, file_name, file_size, file_sha256, integrity_tag, signature, signing_key_id, approved_by_id, approved_at)` pada `versions`; `SELECT, INSERT, DELETE` pada `document_chunks`; `SELECT` dan `UPDATE (status, failure_reason, attempts, started_at, finished_at, updated_at)` pada `index_jobs`; hanya `INSERT` pada `audit_logs` (kegagalan verifikasi, pelaku NULL). Tanpa `UPDATE` pada `versions` dan tanpa `SELECT` pada `audit_logs` |
+
+**Kunci induk di sisi indexer (K-12).** Indexer membaca berkas kunci induk HMAC (`KYRION_MASTER_KEY_FILE`) sebagai
+secret baca-saja untuk memverifikasi tag integritas (F-31), selain keyring (`KYRION_KEYRING_FILE`) untuk tanda tangan
+Ed25519 (F-32). Jadi kunci induk kini ada di dua proses (web app dan indexer); kunci privat tanda tangan tetap hanya di
+web app, dan indexer tidak bisa membuat pengesahan. Alasan dan alternatif: KEPUTUSAN.md bagian 11. Kunci MAC diturunkan
+dengan HKDF-SHA256 dan `info` yang sama dengan bagian 1; kesamaannya dengan kode TypeScript dijaga vektor uji lintas
+bahasa (`services/ai/tests/vektor/pengesahan-v1.json`).
+
+Variabel lingkungan indexer yang berkaitan dengan kunci:
+
+| Variabel | Isi | Dibaca di |
+|---|---|---|
+| `KYRION_MASTER_KEY_FILE` | Lokasi berkas kunci induk HMAC (baca-saja) | `services/ai/kyrion_indexer/konfigurasi.py`, `verifikasi.py` (`baca_kunci_induk`) |
+| `KYRION_KEYRING_FILE` | Lokasi berkas keyring (kunci publik saja) | `konfigurasi.py`, `verifikasi.py` (`baca_keyring`) |
