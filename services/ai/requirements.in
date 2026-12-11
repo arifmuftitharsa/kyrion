@@ -1,0 +1,5 @@
+# Dependensi langsung runtime. Kunci berhash: requirements.lock (lihat README commit 11 untuk cara memperbarui).
+pdfplumber
+asyncpg
+cryptography
+google-genai
