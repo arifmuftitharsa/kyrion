@@ -4,7 +4,7 @@ import pytest
 
 from kyrion_indexer.ekstraksi import ekstrak
 from kyrion_indexer.normalisasi import normalisasi
-from kyrion_indexer.potong import FormatTidakDikenal, potong
+from kyrion_indexer.potong import potong
 from kyrion_indexer.potong_peraturan import MAKS_KARAKTER
 from pdf_sintetis import buat_pdf
 
@@ -165,6 +165,6 @@ def test_content_sudah_ternormalisasi_dan_tidak_kosong():
         assert 1 <= p.page_start <= p.page_end
 
 
-def test_dokumen_tanpa_tiga_pasal_tidak_dikenal():
-    with pytest.raises(FormatTidakDikenal):
-        potong(ekstrak(buat_pdf([["Pasal 1", "A", "1. Satu."], ["Pasal 2", "B", "1. Dua."]], tanda=False)))
+def test_dokumen_dengan_kurang_dari_tiga_pasal_jatuh_ke_pemotong_umum():
+    hasil = potong(ekstrak(buat_pdf([["Pasal 1", "A", "1. Satu."], ["Pasal 2", "B", "1. Dua."]], tanda=False)))
+    assert [p.heading for p in hasil] == [None]

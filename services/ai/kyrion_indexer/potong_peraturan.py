@@ -1,6 +1,6 @@
 """Pemotong dokumen peraturan: BAB, Pasal, butir (ayat).
 
-Footer "Halaman X dari Y" dibuang lebih dulu sehingga butir yang terpotong footer tersambung kembali;
+Footer "Halaman X dari Y" sudah dibuang dispatcher (potong.py) sehingga butir yang terpotong footer tersambung;
 halaman tiap baris tetap tercatat, jadi rentang halaman potongan mencakup halaman yang disambung.
 Satuan potong = satu Pasal; Pasal yang melebihi MAKS_KARAKTER dipecah di batas butir, lalu kalimat,
 lalu jendela keras. Tiap potongan diawali "Pasal N Judul" agar berdiri sendiri.
@@ -17,7 +17,6 @@ from .potong import Potongan
 # shortcut: 1800 karakter (sekitar 450 token) tebakan kualitas retrieval; setel setelah evaluasi 60 soal.
 MAKS_KARAKTER = 1800
 
-_FOOTER = re.compile(r"Halaman [0-9]+ dari [0-9]+")
 _BAB = re.compile(r"BAB ([0-9]+|[IVXLCDM]+)")
 _PASAL = re.compile(r"Pasal ([0-9]+)")
 _BUTIR = re.compile(r"(?:([0-9]+)\.|\(([0-9]+)\))\s+.*")
@@ -198,9 +197,8 @@ def _potong_satuan(s: _Satuan) -> list[tuple[str, int, int]]:
 
 
 def potong_peraturan(baris: list[Baris]) -> list[Potongan]:
-    tanpa_footer = [b for b in baris if not _FOOTER.fullmatch(b.teks)]
     hasil: list[Potongan] = []
-    for satuan in _urai(tanpa_footer):
+    for satuan in _urai(baris):
         for content, awal, akhir in _potong_satuan(satuan):
             hasil.append(Potongan(len(hasil), content, satuan.heading, awal, akhir))
     return hasil
