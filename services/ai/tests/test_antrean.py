@@ -217,7 +217,6 @@ integrasi = pytest.mark.skipif(
     reason="uji integrasi DB dilewati: set KYRION_INDEXER_DB_URL (peran kyrion_indexer) dan "
            "KYRION_UJI_DB_URL (peran pemilik, untuk data sintetis) pada basis uji; bukan basis dev berisi data nyata",
 )
-pytestmark_integrasi = [pytest.mark.integrasi, integrasi]
 
 
 class Basis:

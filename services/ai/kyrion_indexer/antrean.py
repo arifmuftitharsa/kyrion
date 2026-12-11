@@ -24,7 +24,7 @@ from .embedding import DIMENSI, MODEL
 from .normalisasi import chunk_hash
 from .potong import Potongan
 
-MAX_ATTEMPTS = 3
+MAX_ATTEMPTS = 3  # satu-satunya sumber (F-44): galat sementara dicoba ulang selama attempts < 3
 BASI_MENIT = 15  # shortcut: BERJALAN lebih dari 15 menit dianggap indexer mati; setel bila embedding sah lebih lama
 ALASAN_PERCOBAAN_HABIS = "percobaan-habis"
 

@@ -11,9 +11,6 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 
-# F-44: galat sementara (API embedding) dicoba ulang selama attempts < 3.
-MAX_ATTEMPTS = 3
-
 _SKEMA_DB = re.compile(r"^postgres(ql)?://")
 
 
