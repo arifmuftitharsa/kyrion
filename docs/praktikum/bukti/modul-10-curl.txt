@@ -1,0 +1,221 @@
+﻿### C1 tanpa cookie: GET /api/v1/sessions
+HTTP/1.1 401 Unauthorized
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=()
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+cache-control: no-store
+content-type: application/problem+json
+Date: Fri, 11 Dec 2026 07:47:49 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"type":"/problems/unauthenticated","title":"Belum masuk","status":401,"detail":"Perlu masuk.","instance":"/api/v1/sessions"}
+### C3 cookie Admin: GET /api/v1/categories
+HTTP/1.1 200 OK
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=()
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+cache-control: no-store
+content-type: application/json
+Date: Fri, 11 Dec 2026 07:48:55 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"data":[{"id":"01a17097-f889-7f09-8ef9-7910b18166c2","name":"Akademik","slug":"akademik"},{"id":"01a17097-f88a-710b-8e2b-65657ac341c5","name":"Kemahasiswaan","slug":"kemahasiswaan"}],"meta":{"page":1,"limit":10,"total":2}}
+### C2 cookie Sivitas: GET /api/v1/categories
+HTTP/1.1 403 Forbidden
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=()
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+cache-control: no-store
+content-type: application/problem+json
+Date: Fri, 11 Dec 2026 07:52:36 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"type":"/problems/forbidden","title":"Tidak berwenang","status":403,"detail":"Tidak diizinkan.","instance":"/api/v1/categories"}
+### C4a halaman admin tanpa cookie
+HTTP/1.1 307 Temporary Redirect
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=()
+location: /masuk
+Date: Fri, 11 Dec 2026 07:53:05 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+### C4b halaman admin cookie palsu
+HTTP/1.1 307 Temporary Redirect
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=()
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+Link: </_next/static/media/07a39a8a4660cc7c-s.p.0r6juujl39pe6.woff2>; rel=preload; as="font"; crossorigin=""; type="font/woff2", </_next/static/media/605ce01b664af129-s.p.0wgildi0cnwt9.woff2>; rel=preload; as="font"; crossorigin=""; type="font/woff2", </_next/static/chunks/%5Broot-of-the-server%5D__0-r0qkq01qvd9._.css>; rel=preload; as="style"
+location: /masuk
+Cache-Control: no-store
+Content-Type: text/html; charset=utf-8
+Date: Fri, 11 Dec 2026 07:53:05 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+### C4c halaman admin cookie Sivitas asli
+HTTP/1.1 404 Not Found
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=()
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+Link: </_next/static/media/07a39a8a4660cc7c-s.p.0r6juujl39pe6.woff2>; rel=preload; as="font"; crossorigin=""; type="font/woff2", </_next/static/media/605ce01b664af129-s.p.0wgildi0cnwt9.woff2>; rel=preload; as="font"; crossorigin=""; type="font/woff2", </_next/static/chunks/%5Broot-of-the-server%5D__0-r0qkq01qvd9._.css>; rel=preload; as="style"
+Cache-Control: no-store
+Content-Type: text/html; charset=utf-8
+Date: Fri, 11 Dec 2026 07:53:05 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+### C4d API cookie palsu: GET /api/v1/sessions
+HTTP/1.1 401 Unauthorized
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=()
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+cache-control: no-store
+content-type: application/problem+json
+Date: Fri, 11 Dec 2026 07:53:05 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"type":"/problems/unauthenticated","title":"Belum masuk","status":401,"detail":"Perlu masuk.","instance":"/api/v1/sessions"}
+### D1 sign-up dengan role=ADMIN: POST /api/auth/sign-up/email
+HTTP/1.1 404 NOT_FOUND
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=()
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+content-type: application/json
+Date: Fri, 11 Dec 2026 07:53:35 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"message":"Not Found"}
+### D2 update-user role=ADMIN dengan cookie Sivitas: POST /api/auth/update-user
+HTTP/1.1 404 NOT_FOUND
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=()
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+content-type: application/json
+Date: Fri, 11 Dec 2026 07:53:35 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"message":"Not Found"}
+### D2b setelah D2, cookie Sivitas ke GET /api/v1/categories (harus tetap 403)
+HTTP/1.1 403 Forbidden
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=()
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+cache-control: no-store
+content-type: application/problem+json
+Date: Fri, 11 Dec 2026 07:53:35 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"type":"/problems/forbidden","title":"Tidak berwenang","status":403,"detail":"Tidak diizinkan.","instance":"/api/v1/categories"}
+### F1 daftar sesi milik Sivitas A: GET /api/v1/sessions
+HTTP/1.1 200 OK
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=()
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+cache-control: no-store
+content-type: application/json
+Date: Fri, 11 Dec 2026 07:56:36 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"data":[{"id":"01a26416-197a-7062-bd5a-9b27f89b8ced","createdAt":"2026-12-11T07:51:39.633Z","expiresAt":"2026-12-18T07:51:39.632Z","current":true}]}
+### F2 daftar sesi milik Sivitas B: GET /api/v1/sessions
+HTTP/1.1 200 OK
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=()
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+cache-control: no-store
+content-type: application/json
+Date: Fri, 11 Dec 2026 07:56:36 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"data":[{"id":"01a26419-3023-733d-b24a-0ce354e7f249","createdAt":"2026-12-11T07:55:02.047Z","expiresAt":"2026-12-18T07:55:02.046Z","current":true}]}
+### F3 A mencabut sesi milik B: DELETE /api/v1/sessions/01a26419-3023-733d-b24a-0ce354e7f249
+HTTP/1.1 404 Not Found
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=()
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+cache-control: no-store
+content-type: application/problem+json
+Date: Fri, 11 Dec 2026 07:57:05 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"type":"/problems/not-found","title":"Tidak ditemukan","status":404,"detail":"Sesi tidak ditemukan.","instance":"/api/v1/sessions/01a26419-3023-733d-b24a-0ce354e7f249"}
+### F4 A mencabut id yang tidak ada: DELETE /api/v1/sessions/01a26419-3023-733d-b24a-0ce354e7f000
+HTTP/1.1 404 Not Found
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=()
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+cache-control: no-store
+content-type: application/problem+json
+Date: Fri, 11 Dec 2026 07:57:05 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"type":"/problems/not-found","title":"Tidak ditemukan","status":404,"detail":"Sesi tidak ditemukan.","instance":"/api/v1/sessions/01a26419-3023-733d-b24a-0ce354e7f000"}
+### F5 sesi B setelah F3: GET /api/v1/sessions (harus masih ada)
+HTTP/1.1 200 OK
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=()
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+cache-control: no-store
+content-type: application/json
+Date: Fri, 11 Dec 2026 07:57:05 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"data":[{"id":"01a26419-3023-733d-b24a-0ce354e7f249","createdAt":"2026-12-11T07:55:02.047Z","expiresAt":"2026-12-18T07:55:02.046Z","current":true}]}

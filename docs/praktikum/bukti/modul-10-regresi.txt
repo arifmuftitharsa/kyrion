@@ -1,0 +1,81 @@
+﻿### E1 perubahan sementara (filter kepemilikan dilepas)
+diff --git a/apps/web/lib/data/sesi.ts b/apps/web/lib/data/sesi.ts
+index 63f8f3e..3b8b8e3 100644
+--- a/apps/web/lib/data/sesi.ts
++++ b/apps/web/lib/data/sesi.ts
+@@ -26 +26 @@ export async function cabutSesi(id: string, userId: string): Promise<boolean> {
+-  const { count } = await getPrisma().session.deleteMany({ where: { id, userId } });
++  const { count } = await getPrisma().session.deleteMany({ where: { id } });
+### E2 npx vitest run lib/data/sesi.test.ts (filter dilepas)
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.0.4 [39m[90mC:/Projects/kyrion/apps/web[39m
+
+ [31m❯[39m lib/data/sesi.test.ts [2m([22m[2m3 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 8[2mms[22m[39m
+   [31m❯[39m cabutSesi [2m(2)[22m
+[31m     [31m×[31m where memuat id DAN userId[39m[32m 6[2mms[22m[39m
+     [32m✓[39m A mencabut sesi B: tidak ada baris cocok -> false[32m 0[2mms[22m[39m
+   [32m✓[39m daftarSesiAktif [2m(1)[22m
+     [32m✓[39m hanya milik userId, belum kedaluwarsa, terbaru dulu, tanpa token/ip/UA[32m 0[2mms[22m[39m
+node.exe : 
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m lib/data/sesi.test.ts[2m > [22mcabutSesi[2m > [22mwhere memuat 
+id DAN userId
+[31m[1mAssertionError[22m: expected "vi.fn()" to be called with arguments: [ { where: { 
+id: 'sesi-b', …(1) } } ][90m
+
+Received:
+
+[1m  1st vi.fn() call:
+
+[22m[2m  [[22m
+[2m    {[22m
+[2m      "where": {[22m
+[2m        "id": "sesi-b",[22m
+[32m-       "userId": "user-a",[90m
+[2m      },[22m
+[2m    },[22m
+[2m  ][22m
+[31m[90m
+
+Number of calls: [1m1[22m
+[31m[39m
+[36m [2m❯[22m lib/data/sesi.test.ts:[2m22:24[22m[39m
+    [90m 20|[39m     deleteMany.mockResolvedValue({ count: 1 });
+    [90m 21|[39m     expect(await cabutSesi("sesi-b", "user-a")).toBe(true);
+    [90m 22|[39m     expect(deleteMany).toHaveBeenCalledWith({ where: { id: "sesi-b", u…
+    [90m   |[39m                        [31m^[39m
+    [90m 23|[39m   });
+    [90m 24|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m2 passed[39m[22m[90m (3)[39m
+[2m   Start at [22m 14:58:37
+[2m   Duration [22m 216ms[2m (transform 47%, import 27%, tests 14%, worker 11%)[22m
+
+### E3 setelah git checkout -- lib/data/sesi.ts
+## praktikum/modul-10
+ M ../../services/ai/tests/vektor/pengesahan-v1.json
+?? ../../docs/praktikum/bukti/modul-10-curl.txt
+?? ../../docs/praktikum/bukti/modul-10-regresi.txt
+?? ../../docs/praktikum/bukti/modul-10-vitest.txt
+### E4 npx vitest run lib/data/sesi.test.ts (filter dipulihkan)
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.0.4 [39m[90mC:/Projects/kyrion/apps/web[39m
+
+ [32m✓[39m lib/data/sesi.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m3 passed[39m[22m[90m (3)[39m
+[2m   Start at [22m 14:58:38
+[2m   Duration [22m 214ms[2m (transform 41%, import 37%, worker 14%, tests 7%)[22m
+
