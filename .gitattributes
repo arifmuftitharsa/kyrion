@@ -1,1 +1,2 @@
 *.sh text eol=lf
+services/ai/tests/vektor/*.json text eol=lf
