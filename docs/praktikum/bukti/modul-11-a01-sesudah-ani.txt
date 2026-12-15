@@ -1,0 +1,14 @@
+HTTP/1.1 200 OK
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=()
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+cache-control: no-store
+content-type: application/json
+Date: Tue, 15 Dec 2026 08:41:59 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"data":[{"id":"01a278db-968d-7ed2-a2f1-551a8775cbd3","createdAt":"2026-12-15T08:39:46.568Z","expiresAt":"2026-12-22T08:39:46.568Z","current":true}]}

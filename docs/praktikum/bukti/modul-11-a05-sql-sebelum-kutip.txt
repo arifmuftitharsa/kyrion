@@ -1,0 +1,2 @@
+﻿{"type":"/problems/internal-error","title":"Galat server","status":500,"detail":"Terjadi kesalahan pada server.","instance":"/api/v1/regulations"}
+HTTP 500

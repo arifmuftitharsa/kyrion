@@ -1,0 +1,1 @@
+﻿{"waktu":"2026-12-15T09:37:06.126Z","jenis":"akses_ditolak","rute":"/api/v1/categories","metode":"GET","peran":"SIVITAS","userId":"01a278dc-407f-768e-bd84-3fb1bc41615e"}

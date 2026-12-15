@@ -1,0 +1,8 @@
+﻿percobaan 1 : HTTP 400
+percobaan 2 : HTTP 400
+percobaan 3 : HTTP 400
+percobaan 4 : HTTP 429
+percobaan 5 : HTTP 429
+percobaan 6 : HTTP 429
+percobaan 7 : HTTP 429
+percobaan 8 : HTTP 429

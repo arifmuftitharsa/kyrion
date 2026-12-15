@@ -1,0 +1,2 @@
+﻿{"type":"/problems/validation-error","title":"Masukan tidak valid","status":400,"detail":"Parameter query tidak valid.","instance":"/api/v1/regulations","errors":[{"field":"category","message":"Format slug kategori tidak valid"}]}
+HTTP 400

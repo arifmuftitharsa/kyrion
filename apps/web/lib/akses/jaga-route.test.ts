@@ -1,11 +1,13 @@
 import { notFound, redirect } from "next/navigation";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { catatKejadian } from "@/lib/log/keamanan";
 import { bacaSesi } from "@/lib/sesi";
 import { jagaRoute } from "./jaga-route";
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/navigation", () => ({ redirect: vi.fn(), notFound: vi.fn() }));
 vi.mock("@/lib/sesi", () => ({ bacaSesi: vi.fn() }));
+vi.mock("@/lib/log/keamanan", () => ({ catatKejadian: vi.fn() }));
 
 const sesiMock = vi.mocked(bacaSesi);
 const request = new Request("http://localhost/admin/x/berkas");
@@ -64,6 +66,33 @@ describe.each(["masuk", "admin"] as const)("jagaRoute syarat %s, peran tak diken
     sesiMock.mockResolvedValue({ ...admin, role: "TAMU" as never });
     const hasil = await jagaRoute(syarat, request, bentuk);
     expect("respons" in hasil && hasil.respons.status).toBe(403);
+  });
+});
+
+describe("jagaRoute pencatatan akses_ditolak", () => {
+  const req = new Request("http://localhost/api/v1/x?rahasia=1", { method: "POST" });
+
+  it("anonim: hanya rute (tanpa query) dan metode", async () => {
+    sesiMock.mockResolvedValue(null);
+    await jagaRoute("admin", req, "teks");
+    expect(catatKejadian).toHaveBeenCalledExactlyOnceWith("akses_ditolak", { rute: "/api/v1/x", metode: "POST" });
+  });
+
+  it("terautentikasi tapi ditolak: ikut peran dan userId", async () => {
+    sesiMock.mockResolvedValue(sivitas);
+    await jagaRoute("admin", req, "problem");
+    expect(catatKejadian).toHaveBeenCalledExactlyOnceWith("akses_ditolak", {
+      rute: "/api/v1/x",
+      metode: "POST",
+      peran: "SIVITAS",
+      userId: "u1",
+    });
+  });
+
+  it("diizinkan: tidak mencatat", async () => {
+    sesiMock.mockResolvedValue(admin);
+    await jagaRoute("admin", req, "teks");
+    expect(catatKejadian).not.toHaveBeenCalled();
   });
 });
 

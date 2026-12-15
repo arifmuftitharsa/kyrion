@@ -1,0 +1,9 @@
+﻿URL    : http://localhost:3000/masuk
+Status : 200
+HILANG  content-security-policy
+ADA     x-content-type-options: nosniff
+ADA     referrer-policy: strict-origin-when-cross-origin
+ADA     permissions-policy: camera=(), microphone=(), geolocation=()
+AMAN    x-powered-by tidak dikirim
+HASIL: 1 masalah
+EXIT=1
