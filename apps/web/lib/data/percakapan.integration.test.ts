@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { PrismaClient } from "@/generated/prisma/client";
-import { riwayatTerakhir, simpanGiliran, type GiliranBaru } from "./percakapan";
+import { daftarPesan, riwayatTerakhir, simpanGiliran,type GiliranBaru } from "./percakapan";
 
 // Uji terhadap PostgreSQL nyata; dilewati bila KYRION_UJI_DB_URL tidak diatur. Klien dibuat hanya
 // dari variabel itu (tanpa .env). Perannya harus boleh DELETE (untuk membersihkan), jadi bukan
@@ -91,6 +91,15 @@ describe.skipIf(!URL_UJI)("percakapan (PostgreSQL nyata)", () => {
     expect(await simpanGiliran(giliran(id, 2))).toBe(false);
     expect(await jumlahPesan(id)).toBe(2);
     expect(await isiRiwayat(pemilik, id)).toEqual([]);
+  });
+
+  it("daftarPesan: semua pesan urut untuk pemilik; kosong bagi orang lain dan setelah dihapus", async () => {
+    const id = await buatPercakapan();
+    await simpanGiliran(giliran(id, 2));
+    expect((await daftarPesan(pemilik, id)).map((m) => m.content)).toEqual(["p1", "j1", "p2", "j2"]);
+    expect(await daftarPesan(orangLain, id)).toEqual([]);
+    await db.conversation.update({ where: { id }, data: { deletedAt: new Date() } });
+    expect(await daftarPesan(pemilik, id)).toEqual([]);
   });
 
   it("riwayat: 6 pesan terakhir, lama ke baru", async () => {

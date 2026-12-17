@@ -76,6 +76,7 @@ const halamanLain = berkasNama("page.tsx").filter((p) => !p.startsWith("admin/")
 const aksiAdmin = berkasNama("actions.ts").filter((p) => p.startsWith("admin/"));
 const aksiAkun = berkasNama("actions.ts").filter((p) => p.startsWith("akun/"));
 const aksiTanya = berkasNama("actions.ts").filter((p) => p.startsWith("tanya/"));
+const halamanTanya = berkasNama("page.tsx").filter((p) => p.startsWith("tanya/"));
 const rute = berkasNama("route.ts");
 
 type Fungsi = { nama: string; awaitPertama: string | undefined };
@@ -102,6 +103,7 @@ describe("cakupan terdeteksi (pengaman agar penelusuran tidak kosong)", () => {
     expect(aksiAdmin.length).toBeGreaterThan(0);
     expect(aksiAkun).toEqual(["akun/sesi/actions.ts"]);
     expect(aksiTanya).toEqual(["tanya/actions.ts"]);
+    expect(halamanTanya).toEqual(["tanya/[id]/page.tsx", "tanya/page.tsx"]);
     expect(rute.length).toBeGreaterThan(0);
   });
 });
@@ -116,6 +118,13 @@ describe("(b) halaman lain (kecuali HALAMAN_TERBUKA) memanggil wajibMasuk( atau 
   it.each(halamanLain)("%s", (rel) => {
     const isi = hapusKomentar(baca(rel));
     expect(isi.includes("wajibMasuk(") || isi.includes("wajibAdmin("), `${rel} tanpa wajibMasuk( atau wajibAdmin(`).toBe(true);
+  });
+});
+
+// Lebih ketat dari (b): percakapan milik pengguna, jadi penjaganya harus wajibMasuk.
+describe("(b2) halaman tanya memanggil wajibMasuk(", () => {
+  it.each(halamanTanya)("%s", (rel) => {
+    expect(hapusKomentar(baca(rel)).includes("wajibMasuk("), `${rel} tidak memanggil wajibMasuk(`).toBe(true);
   });
 });
 

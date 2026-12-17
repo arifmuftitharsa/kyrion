@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getPrisma } from "@/lib/prisma";
-import { cariPercakapanMilik, riwayatTerakhir, simpanGiliran, type GiliranBaru } from "./percakapan";
+import { cariPercakapanMilik, daftarPesan, riwayatTerakhir,simpanGiliran, type GiliranBaru } from "./percakapan";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/prisma", () => ({ getPrisma: vi.fn() }));
@@ -71,5 +71,15 @@ describe("simpanGiliran", () => {
     });
     expect(tx.conversation.updateMany).not.toHaveBeenCalled();
     expect(tx.message.create).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("daftarPesan", () => {
+  it("filter pemilik dan hapus lunak lewat relasi, urut createdAt lalu id", async () => {
+    tx.message.findMany.mockResolvedValue([]);
+    expect(await daftarPesan("user-a", "percakapan-1")).toEqual([]);
+    const arg = tx.message.findMany.mock.calls[0][0];
+    expect(arg.where).toEqual({ conversationId: "percakapan-1", conversation: milikA });
+    expect(arg.orderBy).toEqual([{ createdAt: "asc" }, { id: "asc" }]);
   });
 });

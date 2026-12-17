@@ -198,6 +198,10 @@ Tanpa autentikasi, hanya di jaringan internal; mengembalikan `{"status":"ok"}` u
 8. Daftar, buka, dan hapus lunak percakapan hanya untuk pemilik; uji BOLA untuk ketiganya (F-21 butir 3, F-22 butir 2).
 9. UI `/tanya` menampilkan catatan agar pengguna tidak mengetik data pribadi (ketentuan layanan Gemini tidak
    berbayar).
+10. `tanggal_acuan`, `regulasi_belum_tersedia`, dan `alasan` tidak disimpan di `messages` (tidak ada migrasi). Jawaban
+    yang baru diterima tampil di `/tanya` dari state klien, tanpa pindah halaman atau muat ulang otomatis, lengkap
+    dengan keterangan itu. Setelah muat ulang dan di `/tanya/[id]` keterangan itu hilang (keterbatasan diterima).
+    Tombol tanya balik juga tidak disimpan.
 
 ## 4. Jaringan dan data
 

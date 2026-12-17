@@ -75,3 +75,12 @@ export async function simpanGiliran(g: GiliranBaru): Promise<boolean> {
     return true;
   });
 }
+
+/** Semua pesan satu percakapan, lama ke baru; [] bila bukan milik userId atau sudah dihapus. */
+export async function daftarPesan(userId: string, percakapanId: string) {
+  return getPrisma().message.findMany({
+    where: { conversationId: percakapanId, conversation: milik(userId, percakapanId) },
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    select: { id: true, role: true, responseType: true, content: true, citations: true },
+  });
+}
