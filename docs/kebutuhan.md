@@ -122,5 +122,6 @@ Prioritas: **W** = wajib v1.0, **S** = sebaiknya. Kolom "Status" menunjukkan kea
 
 | Tanggal | Perubahan | Alasan |
 |---|---|---|
-| [tanggal commit pertama] | Versi pertama, dikunci sebelum evaluasi | Syarat Final Project: kriteria penerimaan ter-commit sebelum evaluasi |
+| 2026-12-06 | Versi pertama (commit 5fb68c4), dikunci sebelum evaluasi | Syarat Final Project: kriteria penerimaan ter-commit sebelum evaluasi |
+| 2026-12-11 | Kolom Status F-44 diperbarui (commit 9e9cc31); kriteria penerimaan tidak berubah | Indexer sudah ada; uji ujung ke ujung menyusul |
 | 2026-12-17 | N-06: riwayat singkat milik pengguna ikut dikirim ke model | Tanya balik (F-46) butuh konteks pesan sebelumnya; evaluasi belum dimulai |
