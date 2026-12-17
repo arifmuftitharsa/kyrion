@@ -60,6 +60,7 @@ model User {
   sessions      Session[]
   accounts      Account[]
   conversations Conversation[]
+  percobaanTanya PercobaanTanya[]
 
   @@map("users")
 }
@@ -243,6 +244,18 @@ model Message {
 
   @@index([conversationId, createdAt])
   @@map("messages")
+}
+
+// Percobaan bertanya yang lolos batas laju (F-45); hanya ditambah dan dibaca. Tidak memuat isi pertanyaan.
+model PercobaanTanya {
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  // Restrict: pengguna yang punya percobaan tidak bisa dihapus.
+  user      User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([userId, createdAt])
+  @@map("percobaan_tanya")
 }
 
 enum IndexJobStatus {

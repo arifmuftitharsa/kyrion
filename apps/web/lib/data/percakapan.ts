@@ -1,0 +1,77 @@
+import "server-only";
+import type { Prisma, ResponseType } from "@/generated/prisma/client";
+import { getPrisma } from "@/lib/prisma";
+
+// Percakapan asisten (F-43). Pemilik dan hapus lunak ada di where: percakapan orang lain
+// atau yang terhapus diperlakukan sama dengan tidak ada (F-22).
+
+const MAKS_RIWAYAT = 6;
+// Sama dengan CHECK conversations_title_len_check.
+const MAKS_JUDUL = 120;
+
+const milik = (userId: string, percakapanId: string) => ({ id: percakapanId, ownerId: userId, deletedAt: null });
+
+export async function cariPercakapanMilik(userId: string, percakapanId: string) {
+  return getPrisma().conversation.findFirst({
+    where: milik(userId, percakapanId),
+    select: { id: true, title: true },
+  });
+}
+
+/**
+ * Maksimal 6 pesan terakhir, lama ke baru; [] bila percakapan bukan milik userId atau sudah dihapus.
+ * id (uuidv7) memecah seri createdAt yang sama.
+ */
+export async function riwayatTerakhir(userId: string, percakapanId: string) {
+  const terbaru = await getPrisma().message.findMany({
+    // conversationId eksplisit agar indeks (conversation_id, created_at) terpakai.
+    where: { conversationId: percakapanId, conversation: milik(userId, percakapanId) },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    take: MAKS_RIWAYAT,
+    select: { role: true, content: true },
+  });
+  return terbaru.reverse();
+}
+
+export interface GiliranBaru {
+  userId: string;
+  percakapanId: string;
+  /** true = percakapan belum ada dan dibuat di transaksi ini dengan percakapanId. */
+  percakapanBaru: boolean;
+  pertanyaan: string;
+  jawaban: {
+    responseType: ResponseType;
+    content: string;
+    /** Sudah divalidasi pemanggil. */
+    citations: Prisma.InputJsonArray;
+    responseMs: number;
+  };
+}
+
+/** Menyimpan pertanyaan dan jawaban sekaligus. false = percakapan bukan milik userId atau sudah dihapus. */
+export async function simpanGiliran(g: GiliranBaru): Promise<boolean> {
+  return getPrisma().$transaction(async (tx) => {
+    if (g.percakapanBaru) {
+      // Array.from memotong per code point, seperti char_length di DB.
+      const title = Array.from(g.pertanyaan).slice(0, MAKS_JUDUL).join("");
+      await tx.conversation.create({ data: { id: g.percakapanId, ownerId: g.userId, title } });
+    } else {
+      // Cek ulang dan naikkan updatedAt dalam satu pernyataan: baris terkunci sampai commit,
+      // jadi hapus lunak tidak bisa menyelip di antara cek dan sisip.
+      const { count } = await tx.conversation.updateMany({
+        where: milik(g.userId, g.percakapanId),
+        data: { updatedAt: new Date() },
+      });
+      if (count === 0) return false;
+    }
+
+    // Dua create berurutan (bukan createMany) agar id pesan pengguna selalu lebih dulu.
+    await tx.message.create({
+      data: { conversationId: g.percakapanId, role: "PENGGUNA", content: g.pertanyaan },
+    });
+    await tx.message.create({
+      data: { conversationId: g.percakapanId, role: "ASISTEN", ...g.jawaban },
+    });
+    return true;
+  });
+}
