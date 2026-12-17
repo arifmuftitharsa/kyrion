@@ -85,6 +85,7 @@ data, bukan perintah (N-14).
   "tanggal_acuan": "2026-12-20",
   "sitasi": [
     {
+      "jenis": "potongan",
       "regulasi": "Peraturan Akademik",
       "version_id": "uuid",
       "versi": "2",
@@ -105,15 +106,15 @@ data, bukan perintah (N-14).
 | `status` | `JAWABAN`, `TANYA_BALIK`, atau `TOLAK` (nilai enum `ResponseType`) |
 | `pilihan` | Hanya untuk `TANYA_BALIK`: 2 sampai 4 pilihan singkat (F-46). Kosong untuk status lain |
 | `tanggal_acuan` | Tanggal yang dipakai router; UI menampilkan "dicari di versi yang berlaku per tanggal X" |
-| `sitasi` | Wajib minimal satu untuk `JAWABAN`, kosong untuk status lain. `regulasi`, `version_id`, `versi` (string, dari `versions.version_number`), `heading` (`document_chunks.heading`), `page_start`, `page_end` diisi server dari basis data, bukan dari model. `heading` boleh `null` |
+| `sitasi` | Wajib minimal satu untuk `JAWABAN`, kosong untuk status lain. `jenis` (`potongan` atau `versi`), `version_id`, `chunk_id`, `kutipan` berasal dari rujukan model; `regulasi`, `versi` (string, dari `versions.version_number`), `heading` (`document_chunks.heading`), `page_start`, `page_end` diisi server dari basis data. `heading` boleh `null` |
 | `alasan` | Hanya untuk `TOLAK`: `di_luar_cakupan`, `tidak_ada_konteks`, `versi_tidak_tersedia`, `tidak_terverifikasi`, `batas_langkah`, `diblokir_model` |
 | `meta` | Untuk log dan evaluasi; tidak ditampilkan |
 
 Field opsional selalu ada di respons dan bernilai `null` bila kosong. Catatan: skema Pydantic memberi `default = None`
 (bug google-adk #8047 di 2.16.0).
 
-[TERBUKA]: Perbedaan dengan kontrak spike (field jenis potongan/versi, `services/ai/spike/kontrak.py`) diputuskan saat
-implementasi agen.
+Model hanya mengisi rujukan (jenis potongan atau versi, `version_id`, `chunk_id`, `kutipan`); field lain di sitasi diisi
+server dari basis data. Skema: `services/ai/kyrion_asisten/kontrak.py`.
 
 Yang ditampilkan ke Sivitas: `jawaban` sebagai teks biasa (tanpa gambar dan tautan), `pilihan` sebagai tombol, dan
 per sitasi hanya `regulasi`, nomor versi, dan `heading` bila ada. `page_start`, `page_end`, `chunk_id`, dan `kutipan` disimpan di
