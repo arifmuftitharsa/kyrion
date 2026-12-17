@@ -1,0 +1,14 @@
+HTTP/1.1 404 Not Found
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=()
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+cache-control: no-store
+content-type: application/problem+json
+Date: Tue, 15 Dec 2026 08:41:59 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"type":"/problems/not-found","title":"Tidak ditemukan","status":404,"detail":"Sesi tidak ditemukan.","instance":"/api/v1/sessions/01a278db-968d-7ed2-a2f1-551a8775cbd3"}

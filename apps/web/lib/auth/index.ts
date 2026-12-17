@@ -1,12 +1,13 @@
 import "server-only";
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
-import { APIError, createAuthMiddleware } from "better-auth/api";
+import { APIError, createAuthMiddleware, isAPIError } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { emailOTP } from "better-auth/plugins/email-otp";
 import { emailKampusSah } from "@/lib/domain/akun-kampus";
 import { getPengirimEmail } from "@/lib/email";
 import { GalatPengirimEmail } from "@/lib/email/pengirim";
+import { catatKejadian, samarkanEmail } from "@/lib/log/keamanan";
 import { getPrisma } from "@/lib/prisma";
 import { bacaKonfigurasiAuth } from "./konfigurasi";
 import { permintaanDiizinkan } from "./izin";
@@ -60,6 +61,8 @@ function buatAuth() {
     user: { additionalFields: { role: { type: ["ADMIN", "SIVITAS"], required: false, input: false } } },
     session: { expiresIn: 60 * 60 * 24 * 7 },
     rateLimit: {
+      // Eksplisit: bawaan Better Auth hanya aktif di produksi, sehingga di dev batas ini diam-diam mati.
+      enabled: true,
       storage: "memory",
       customRules: {
         "/email-otp/send-verification-otp": { window: 60, max: 3 },
@@ -102,6 +105,18 @@ function buatAuth() {
         if (!jedaOtp.cobaCatat(body.email)) {
           throw APIError.from("TOO_MANY_REQUESTS", KODE_GALAT.JEDA_OTP);
         }
+      }),
+      // Hanya mencatat; tidak mengembalikan nilai, jadi respons ke klien tidak berubah.
+      after: createAuthMiddleware(async (ctx) => {
+        if (ctx.path !== "/sign-in/email-otp") return;
+        const galat = ctx.context.returned;
+        if (!isAPIError(galat)) return;
+        const body = ctx.body as { email?: unknown } | undefined;
+        catatKejadian("login_gagal", {
+          emailSamar: typeof body?.email === "string" ? samarkanEmail(body.email) : undefined,
+          alasan: typeof galat.body?.code === "string" ? galat.body.code : String(galat.status),
+          jalur: "/sign-in/email-otp",
+        });
       }),
     },
     databaseHooks: {

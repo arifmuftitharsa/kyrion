@@ -1,0 +1,15 @@
+
+ RUN  v5.0.4 C:/Projects/kyrion/apps/web
+
+ ✓ lib/api/sesi.test.ts (2 tests) 2ms
+ ✓ lib/data/sesi.test.ts (3 tests) 3ms
+ ✓ lib/sesi.test.ts (9 tests) 19ms
+ ✓ app/api/v1/sessions/route.test.ts (9 tests) 25ms
+ ✓ app/akun/sesi/actions.test.ts (6 tests) 4ms
+ ✓ app/api/v1/sessions/[id]/route.test.ts (11 tests) 24ms
+
+ Test Files  6 passed (6)
+      Tests  40 passed (40)
+   Start at  15:45:44
+   Duration  272ms (import 55%, transform 24%, tests 16%, worker 5%)
+

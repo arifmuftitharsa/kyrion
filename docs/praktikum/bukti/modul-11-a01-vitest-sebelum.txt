@@ -1,0 +1,52 @@
+
+ RUN  v5.0.4 C:/Projects/kyrion/apps/web
+
+ ✓ lib/api/sesi.test.ts (2 tests) 2ms
+ ❯ lib/data/sesi.test.ts (3 tests | 1 failed) 6ms
+   ❯ cabutSesi (2)
+     × where memuat id DAN userId 5ms
+     ✓ A mencabut sesi B: tidak ada baris cocok -> false 0ms
+   ✓ daftarSesiAktif (1)
+     ✓ hanya milik userId, belum kedaluwarsa, terbaru dulu, tanpa token/ip/UA 0ms
+ ✓ lib/sesi.test.ts (9 tests) 17ms
+ ✓ app/api/v1/sessions/route.test.ts (9 tests) 21ms
+ ✓ app/akun/sesi/actions.test.ts (6 tests) 4ms
+ ✓ app/api/v1/sessions/[id]/route.test.ts (11 tests) 21ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  lib/data/sesi.test.ts > cabutSesi > where memuat id DAN userId
+AssertionError: expected "vi.fn()" to be called with arguments: [ { where: { id: 'sesi-b', …(1) } } ]
+
+Received:
+
+  1st vi.fn() call:
+
+  [
+    {
+      "where": {
+        "id": "sesi-b",
+-       "userId": "user-a",
+      },
+    },
+  ]
+
+
+Number of calls: 1
+
+ ❯ lib/data/sesi.test.ts:22:24
+     20|     deleteMany.mockResolvedValue({ count: 1 });
+     21|     expect(await cabutSesi("sesi-b", "user-a")).toBe(true);
+     22|     expect(deleteMany).toHaveBeenCalledWith({ where: { id: "sesi-b", u…
+       |                        ^
+     23|   });
+     24|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 5 passed (6)
+      Tests  1 failed | 39 passed (40)
+   Start at  15:45:23
+   Duration  412ms (transform 44%, import 41%, tests 10%, worker 5%)
+

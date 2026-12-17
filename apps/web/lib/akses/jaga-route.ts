@@ -1,6 +1,7 @@
 import "server-only";
 import { type Syarat, putuskanAkses } from "@/lib/akses/keputusan";
 import { buatMasalah } from "@/lib/api/masalah";
+import { catatKejadian } from "@/lib/log/keamanan";
 import { type SesiPengguna, bacaSesi } from "@/lib/sesi";
 
 /**
@@ -14,6 +15,14 @@ export async function jagaRoute(
 ): Promise<{ sesi: SesiPengguna } | { respons: Response }> {
   const sesi = await bacaSesi();
   const keputusan = putuskanAkses(sesi, syarat);
+  if (keputusan !== "izinkan") {
+    const rute = new URL(request.url).pathname;
+    catatKejadian("akses_ditolak", {
+      rute,
+      metode: request.method,
+      ...(sesi && { peran: sesi.role, userId: sesi.userId }),
+    });
+  }
   if (keputusan === "masuk") {
     return {
       respons:
