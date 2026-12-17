@@ -119,4 +119,4 @@ kalimat "Korpus hanya dokumen publik atau sintetis" di bagian Konsekuensi dan di
   milik pengguna itu sendiri, tanpa identitas. Alasan: tanya balik (F-46) tidak bisa dipahami tanpa pesan sebelumnya.
 - Peringatan di `/tanya` agar pengguna tidak mengetik data pribadi tetap wajib (ketentuan layanan Gemini tidak
   berbayar).
-- Galat 429 setelah satu pengulangan: `kuota_habis`; 5xx termasuk 529: `layanan_sibuk` (`docs/arsitektur.md`).
+- Galat 429: model utama tidak diulang; satu percobaan dengan model cadangan, lalu `kuota_habis` bila masih 429. Alasan: batas RPM berjendela per menit, sehingga pengulangan langsung dengan model yang sama hampir pasti gagal dan menghabiskan kuota. 5xx termasuk 529: `layanan_sibuk` (`docs/arsitektur.md`).
