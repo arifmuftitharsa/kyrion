@@ -75,6 +75,7 @@ const halamanAdmin = berkasNama("page.tsx").filter((p) => p.startsWith("admin/")
 const halamanLain = berkasNama("page.tsx").filter((p) => !p.startsWith("admin/") && !HALAMAN_TERBUKA.includes(p));
 const aksiAdmin = berkasNama("actions.ts").filter((p) => p.startsWith("admin/"));
 const aksiAkun = berkasNama("actions.ts").filter((p) => p.startsWith("akun/"));
+const aksiTanya = berkasNama("actions.ts").filter((p) => p.startsWith("tanya/"));
 const rute = berkasNama("route.ts");
 
 type Fungsi = { nama: string; awaitPertama: string | undefined };
@@ -100,6 +101,7 @@ describe("cakupan terdeteksi (pengaman agar penelusuran tidak kosong)", () => {
     expect(halamanLain.length).toBeGreaterThan(0);
     expect(aksiAdmin.length).toBeGreaterThan(0);
     expect(aksiAkun).toEqual(["akun/sesi/actions.ts"]);
+    expect(aksiTanya).toEqual(["tanya/actions.ts"]);
     expect(rute.length).toBeGreaterThan(0);
   });
 });
@@ -120,7 +122,7 @@ describe("(b) halaman lain (kecuali HALAMAN_TERBUKA) memanggil wajibMasuk( atau 
 describe("(c) Server Action: await pertama tiap fungsi ekspor adalah penjaga", () => {
   it.each([
     ...aksiAdmin.map((rel): [string, string] => [rel, "wajibAdmin("]),
-    ...aksiAkun.map((rel): [string, string] => [rel, "wajibMasuk("]),
+    ...[...aksiAkun, ...aksiTanya].map((rel): [string, string] => [rel, "wajibMasuk("]),
   ])("%s -> await pertama %s", (rel, penjaga) => {
     const { fungsi, bentukLain } = bacaAksi(rel);
     expect(bentukLain, `${rel} punya ekspor selain async function`).toEqual([]);

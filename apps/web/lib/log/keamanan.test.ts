@@ -77,4 +77,21 @@ describe("catatKejadian", () => {
       userId: "u-1",
     });
   });
+
+  it("asisten_gagal: hanya permintaanId dan kode, isi percakapan dan token dibuang", () => {
+    const data = {
+      permintaanId: "p-1",
+      kode: "jaringan",
+      pertanyaan: "isi pertanyaan",
+      jawaban: "isi jawaban",
+      userId: "u-1",
+      token: "tok-rahasia-xyz",
+    } as unknown as DataKejadian["asisten_gagal"];
+
+    catatKejadian("asisten_gagal", data);
+
+    const { waktu, ...isi } = JSON.parse(keluaran());
+    expect(waktu).toBeTruthy();
+    expect(isi).toEqual({ jenis: "asisten_gagal", permintaanId: "p-1", kode: "jaringan" });
+  });
 });
