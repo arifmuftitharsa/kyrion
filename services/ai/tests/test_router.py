@@ -3,6 +3,7 @@ from datetime import date
 from uuid import UUID
 
 import pytest
+from pydantic import ValidationError
 
 from kyrion_asisten.data import HasilPencarian, PotonganTerambil, VersiBerlaku
 from kyrion_asisten.kontrak import PermintaanTanya, ResponsTanya
@@ -47,10 +48,11 @@ class PenyematPalsu:
         return VEKTOR
 
 
-def rute(pertanyaan, repo=None, penyemat=None):
+def rute(pertanyaan, repo=None, penyemat=None, **isi):
     repo = repo or RepoPalsu([versi(VA, "Akademik")], [potongan(0.1)])
     permintaan = PermintaanTanya(
-        permintaan_id=UUID(int=7), percakapan_id=UUID(int=8), tanggal_hari_ini=HARI_INI, pertanyaan=pertanyaan)
+        permintaan_id=UUID(int=7), percakapan_id=UUID(int=8), tanggal_hari_ini=HARI_INI, pertanyaan=pertanyaan,
+        **isi)
     return asyncio.run(Router(repo, penyemat or PenyematPalsu()).rute(permintaan))
 
 
@@ -91,7 +93,8 @@ def test_tanggal_kabur_tanya_balik_tanpa_io():
     assert (langsung.status, langsung.alasan) == ("TANYA_BALIK", None)
     assert langsung.jawaban == "Untuk menentukan versi yang berlaku, sebutkan tanggal lengkapnya."
     assert langsung.pilihan == [
-        "Pakai versi yang berlaku hari ini (17 Desember 2026)", "Saya akan menulis tanggal lengkap"]
+        "Pakai versi yang berlaku hari ini (17 Desember 2026)", "Saya tulis tanggal lengkap"]
+    assert langsung.tanggal_pilihan == []
 
 
 @pytest.mark.parametrize(
@@ -179,3 +182,90 @@ def test_respons_menerima_regulasi_belum_tersedia_dan_tanggal_tidak_sah():
     assert ResponsTanya.model_validate(dasar).regulasi_belum_tersedia == []
     assert ResponsTanya.model_validate(dasar | {"regulasi_belum_tersedia": ["Keuangan"]}).regulasi_belum_tersedia == [
         "Keuangan"]
+
+
+# Alur tombol tanya balik ----------------------------------------------------------------------------
+
+
+def test_tanggal_dipilih_mengesampingkan_teks_kabur():
+    repo = RepoPalsu([versi(VA, "Akademik")], [potongan(0.1)])
+    hasil = rute("aturan TA 2025/2026", repo, tanggal_dipilih=date(2026, 3, 1))
+    assert hasil.langsung is None and hasil.lanjut is not None
+    assert hasil.tanggal_acuan == date(2026, 3, 1)
+    assert repo.panggilan[0] == ("versi_berlaku_semua", date(2026, 3, 1))
+
+
+def test_permintaan_bertanggal_dipilih_tetap_menolak_field_asing():
+    with pytest.raises(ValidationError, match="Extra inputs"):
+        rute("Berapa SKS?", tanggal_dipilih=HARI_INI, user_id="x")
+
+
+def test_tanggal_pilihan_sejajar_dengan_pilihan_ambigu():
+    langsung = rute_tanpa_io("1 Maret 2026 atau 2026-01-01 atau 1 Mar 2026")
+    assert langsung.pilihan == ["1 Maret 2026", "1 Januari 2026"]
+    assert langsung.tanggal_pilihan == [date(2026, 3, 1), date(2026, 1, 1)]
+
+
+@pytest.mark.parametrize(
+    "belum_status", ["MENUNGGU", None], ids=["menunggu", "tanpa-job"]
+)
+def test_tolak_tanpa_versi_terindeks_membawa_nama_regulasi(belum_status):
+    repo = RepoPalsu([versi(VB, "Wisuda", belum_status), versi(VA, "Akademik", belum_status)])
+    assert rute("Berapa SKS?", repo).langsung.regulasi_belum_tersedia == ["Akademik", "Wisuda"]
+
+
+def test_tolak_tanpa_potongan_relevan_membawa_nama_regulasi():
+    repo = RepoPalsu([versi(VA, "Akademik"), versi(VB, "Keuangan", "GAGAL")])
+    assert rute("Berapa SKS?", repo).langsung.regulasi_belum_tersedia == ["Keuangan"]
+
+
+def respons(status, **ubah):
+    dasar = {"status": status, "jawaban": "teks", "pilihan": [], "sitasi": [],
+             "meta": {"model": "m", "panggilan_model": 0, "durasi_ms": 0}}
+    return dasar | ubah
+
+
+def test_respons_tanya_balik_bertanggal_lolos_dan_tanggal_acuan_boleh_kosong():
+    hasil = ResponsTanya.model_validate(
+        respons("TANYA_BALIK", pilihan=["a", "b"], tanggal_pilihan=[HARI_INI, date(2026, 3, 1)]))
+    assert hasil.tanggal_acuan is None
+
+
+@pytest.mark.parametrize(
+    "isi",
+    [
+        respons("JAWABAN", sitasi=[{"jenis": "versi", "regulasi": "r", "version_id": VA, "versi": "1"}],
+                tanggal_pilihan=[HARI_INI]),
+        respons("TOLAK", alasan="tidak_ada_konteks", tanggal_pilihan=[HARI_INI]),
+        respons("TANYA_BALIK", pilihan=["a", "b"], tanggal_pilihan=[HARI_INI]),
+    ],
+    ids=["jawaban", "tolak", "panjang-tidak-sama"],
+)
+def test_respons_tanggal_pilihan_salah_ditolak(isi):
+    with pytest.raises(ValidationError, match="tanggal_pilihan"):
+        ResponsTanya.model_validate(isi)
+
+
+def test_pilihan_dipilih_bertahun_tidak_dibaca_sebagai_tanggal():
+    penyemat = PenyematPalsu()
+    hasil = rute("Berapa SKS?", penyemat=penyemat, pilihan_dipilih="  Kurikulum 2024 ")
+    assert hasil.langsung is None
+    assert hasil.tanggal_acuan == HARI_INI
+    assert hasil.lanjut.pilihan_dipilih == "Kurikulum 2024"
+    assert penyemat.teks == [teks_kueri("Berapa SKS?\nKurikulum 2024")]
+
+
+def test_tanpa_pilihan_dipilih_lanjut_membawa_none():
+    assert rute("Berapa SKS?").lanjut.pilihan_dipilih is None
+
+
+@pytest.mark.parametrize("pilihan", ["   ", "a" * 101], ids=["kosong", "101-karakter"])
+def test_pilihan_dipilih_di_luar_batas_ditolak(pilihan):
+    with pytest.raises(ValidationError, match="pilihan_dipilih"):
+        rute("Berapa SKS?", pilihan_dipilih=pilihan)
+
+
+def test_pertanyaan_kabur_dengan_tanggal_dan_pilihan_dipilih_lanjut():
+    hasil = rute("aturan TA 2025/2026", tanggal_dipilih=date(2026, 3, 1), pilihan_dipilih="Kurikulum 2024")
+    assert hasil.langsung is None
+    assert (hasil.tanggal_acuan, hasil.lanjut.pilihan_dipilih) == (date(2026, 3, 1), "Kurikulum 2024")

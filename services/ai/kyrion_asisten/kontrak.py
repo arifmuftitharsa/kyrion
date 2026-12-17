@@ -35,6 +35,7 @@ KodeGalat = Literal[
 
 TeksMasukan = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1000)]
 TeksPilihan = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+TeksPilihanDipilih = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
 NomorHalaman = Annotated[int, Field(ge=1)]
 Hitungan = Annotated[int, Field(ge=0)]
 
@@ -55,6 +56,8 @@ class PermintaanTanya(_Masukan):
     percakapan_id: UUID
     tanggal_hari_ini: dt.date
     pertanyaan: TeksMasukan
+    tanggal_dipilih: dt.date | None = None  # dari tombol tanya balik; mengesampingkan tanggal di teks
+    pilihan_dipilih: TeksPilihanDipilih | None = None  # tombol tanya balik model; tidak dibaca penentu tanggal
     riwayat: list[PesanRiwayat] = Field(default_factory=list, max_length=6)
 
 
@@ -107,7 +110,8 @@ class ResponsTanya(BaseModel):
     status: Status
     jawaban: str
     pilihan: list[TeksPilihan]
-    tanggal_acuan: dt.date
+    tanggal_pilihan: list[dt.date] = Field(default_factory=list)  # sejajar dengan pilihan
+    tanggal_acuan: dt.date | None = None
     sitasi: list[Sitasi]
     alasan: AlasanTolak | None = None
     regulasi_belum_tersedia: list[str] = Field(default_factory=list)
@@ -125,6 +129,8 @@ class ResponsTanya(BaseModel):
                 sah = self.alasan is not None and not self.sitasi and not self.pilihan
         if not sah:
             raise ValueError(f"pilihan, sitasi, atau alasan tidak sesuai untuk status {self.status}")
+        if self.tanggal_pilihan and (self.status != "TANYA_BALIK" or len(self.tanggal_pilihan) != len(self.pilihan)):
+            raise ValueError("tanggal_pilihan hanya untuk TANYA_BALIK dan harus sepanjang pilihan")
         return self
 
 

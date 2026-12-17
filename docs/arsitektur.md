@@ -54,6 +54,8 @@ Hanya dapat dijangkau dari jaringan internal compose; port tidak dipublikasikan 
   "percakapan_id": "uuid",
   "tanggal_hari_ini": "2026-12-20",
   "pertanyaan": "string",
+  "tanggal_dipilih": null,
+  "pilihan_dipilih": null,
   "riwayat": [
     { "peran": "pengguna", "isi": "string" },
     { "peran": "asisten", "isi": "string" }
@@ -67,6 +69,8 @@ Hanya dapat dijangkau dari jaringan internal compose; port tidak dipublikasikan 
 | `percakapan_id` | UUID percakapan; dipakai sebagai id sesi ADK sekali pakai dan di log. Bukan identitas pengguna |
 | `tanggal_hari_ini` | Tanggal kalender Asia/Jakarta menurut web; dipakai router sebagai tanggal acuan bila pertanyaan tidak menyebut tanggal (F-41 butir 1) |
 | `pertanyaan` | 1 sampai 1000 karakter setelah dipangkas [ASUMSI] |
+| `tanggal_dipilih` | Opsional. Dari tombol tanya balik tanggal; bila terisi menjadi tanggal acuan dan tanggal di teks tidak dibaca |
+| `pilihan_dipilih` | Opsional, 1 sampai 100 karakter setelah dipangkas. Dari tombol tanya balik model; ikut dicari dan diteruskan ke agen, tidak dibaca penentu tanggal |
 | `riwayat` | Maksimal 6 pesan terakhir percakapan yang sama, urut lama ke baru, isi tiap pesan dipotong 1000 karakter [ASUMSI]. Hanya `content`; sitasi tidak dikirim. Bisa kosong |
 | Field lain | Ditolak (`400`), sejalan N-04 |
 
@@ -82,6 +86,7 @@ data, bukan perintah (N-14).
   "status": "JAWABAN",
   "jawaban": "string",
   "pilihan": [],
+  "tanggal_pilihan": [],
   "tanggal_acuan": "2026-12-20",
   "sitasi": [
     {
@@ -107,7 +112,8 @@ data, bukan perintah (N-14).
 | `status` | `JAWABAN`, `TANYA_BALIK`, atau `TOLAK` (nilai enum `ResponseType`) |
 | `jawaban` | Untuk `TOLAK` selalu teks dari server (`TEKS_TOLAK` per `alasan`), bukan teks model |
 | `pilihan` | Hanya untuk `TANYA_BALIK`: 2 sampai 4 pilihan singkat (F-46). Kosong untuk status lain |
-| `tanggal_acuan` | Tanggal yang dipakai router; UI menampilkan "dicari di versi yang berlaku per tanggal X" |
+| `tanggal_pilihan` | Hanya boleh terisi pada `TANYA_BALIK`, sepanjang dan sejajar dengan `pilihan`. Diisi untuk tanya balik tanggal yang lebih dari satu |
+| `tanggal_acuan` | Tanggal yang dipakai router; `null` bila belum ditentukan (tanggal tidak sah, lebih dari satu, atau kabur). Bila terisi, UI menampilkan "dicari di versi yang berlaku per tanggal X" |
 | `sitasi` | Wajib minimal satu untuk `JAWABAN`, kosong untuk status lain. `jenis` (`potongan` atau `versi`), `version_id`, `chunk_id`, `kutipan` berasal dari rujukan model; `regulasi`, `versi` (string, dari `versions.version_number`), `heading` (`document_chunks.heading`), `page_start`, `page_end` diisi server dari basis data. `heading` boleh `null`. Sitasi jenis `versi` tanpa potongan hanya sah untuk pertanyaan versi berlaku |
 | `alasan` | Hanya untuk `TOLAK`: `di_luar_cakupan`, `tidak_ada_konteks`, `versi_tidak_tersedia`, `tidak_terverifikasi`, `batas_langkah`, `diblokir_model`, `tanggal_tidak_sah` |
 | `regulasi_belum_tersedia` | Nama regulasi yang versi berlakunya belum terindeks, urut nama. Kosong bila tidak ada |
@@ -180,8 +186,12 @@ Tanpa autentikasi, hanya di jaringan internal; mengembalikan `{"status":"ok"}` u
    disimpan dalam satu transaksi.
 6. Bila galat (400, 401, 429, 503, 504, atau jaringan): tidak ada pesan yang disimpan; UI menampilkan
    "Asisten sedang tidak tersedia. Coba lagi nanti." Halaman lain tetap berjalan (N-11).
-7. Tanya balik: pilihan yang diklik dikirim sebagai pertanyaan baru di percakapan yang sama; konteksnya terbawa
-   lewat `riwayat`.
+7. Tanya balik: saat tombol diklik, web mengirim ulang pertanyaan asal di percakapan yang sama.
+   - Tanya balik tanggal: ditambah `tanggal_dipilih`.
+   - Tanya balik dari model: ditambah `pilihan_dipilih`; teks pertanyaan tidak diubah.
+   - `tanggal_dipilih` dari giliran sebelumnya ikut dikirim selama melanjutkan pertanyaan asal yang sama.
+   - Tanggal kabur (pilihan tanpa `tanggal_pilihan`): pilihan pertama dipetakan ke `tanggal_dipilih` =
+     `tanggal_hari_ini`; pilihan kedua tidak dikirim ke server (UI memfokuskan kotak input).
 8. Daftar, buka, dan hapus lunak percakapan hanya untuk pemilik; uji BOLA untuk ketiganya (F-21 butir 3, F-22 butir 2).
 9. UI `/tanya` menampilkan catatan agar pengguna tidak mengetik data pribadi (ketentuan layanan Gemini tidak
    berbayar).

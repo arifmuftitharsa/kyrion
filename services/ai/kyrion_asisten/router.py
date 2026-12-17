@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import datetime as dt
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Protocol
 from uuid import UUID
 
@@ -42,6 +42,8 @@ class Langsung:
     jawaban: str
     pilihan: list[str]
     alasan: AlasanTolak | None = None
+    tanggal_pilihan: list[dt.date] = field(default_factory=list)
+    regulasi_belum_tersedia: list[str] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -52,6 +54,7 @@ class Lanjut:
     potongan: list[PotonganTerambil]
     boleh_sitasi_versi: bool
     regulasi_belum_tersedia: list[str]
+    pilihan_dipilih: str | None = None
 
 
 @dataclass(frozen=True)
@@ -63,12 +66,14 @@ class HasilRouter:
     lanjut: Lanjut | None = None
 
 
-def _tolak(tanggal: dt.date | None, alasan: AlasanTolak) -> HasilRouter:
-    return HasilRouter(tanggal, langsung=Langsung("TOLAK", TEKS_TOLAK[alasan], [], alasan))
+def _tolak(tanggal: dt.date | None, alasan: AlasanTolak, belum: list[str] | None = None) -> HasilRouter:
+    langsung = Langsung("TOLAK", TEKS_TOLAK[alasan], [], alasan, regulasi_belum_tersedia=belum or [])
+    return HasilRouter(tanggal, langsung=langsung)
 
 
-def _tanya_balik(jawaban: str, pilihan: list[str]) -> HasilRouter:
-    return HasilRouter(None, langsung=Langsung("TANYA_BALIK", jawaban, pilihan))
+def _tanya_balik(jawaban: str, pilihan: list[str], tanggal_pilihan: list[dt.date] | None = None) -> HasilRouter:
+    langsung = Langsung("TANYA_BALIK", jawaban, pilihan, tanggal_pilihan=tanggal_pilihan or [])
+    return HasilRouter(None, langsung=langsung)
 
 
 class Router:
@@ -77,36 +82,41 @@ class Router:
         self._penyemat = penyemat
 
     async def rute(self, permintaan: PermintaanTanya) -> HasilRouter:
+        if permintaan.tanggal_dipilih is not None:
+            return await self._cari(permintaan, permintaan.tanggal_dipilih)
         hari_ini = permintaan.tanggal_hari_ini
         hasil = tentukan_tanggal_acuan(permintaan.pertanyaan, hari_ini)
         match hasil.jenis:
             case "tidak_sah":
                 return _tolak(None, "tanggal_tidak_sah")
             case "ambigu":
-                ditemukan = dict.fromkeys(tentukan_tanggal_acuan(t, hari_ini).tanggal for t in hasil.temuan)
+                ditemukan = list(dict.fromkeys(tentukan_tanggal_acuan(t, hari_ini).tanggal for t in hasil.temuan))[:4]
                 return _tanya_balik(
                     "Pertanyaan menyebut lebih dari satu tanggal. Tanggal mana yang dimaksud?",
-                    [format_tanggal(t) for t in ditemukan][:4],
+                    [format_tanggal(t) for t in ditemukan],
+                    ditemukan,
                 )
             case "kabur":
                 return _tanya_balik(
                     "Untuk menentukan versi yang berlaku, sebutkan tanggal lengkapnya.",
                     [f"Pakai versi yang berlaku hari ini ({format_tanggal(hari_ini)})",
-                     "Saya akan menulis tanggal lengkap"],
+                     "Saya tulis tanggal lengkap"],
                 )
-        return await self._cari(permintaan.pertanyaan, hasil.tanggal)
+        return await self._cari(permintaan, hasil.tanggal)
 
-    async def _cari(self, pertanyaan: str, tanggal: dt.date) -> HasilRouter:
+    async def _cari(self, permintaan: PermintaanTanya, tanggal: dt.date) -> HasilRouter:
         berlaku = await self._repo.versi_berlaku_semua(tanggal)
         terindeks = [v.version_id for v in berlaku if v.status_indeks == "SELESAI"]
-        if not terindeks:
-            return _tolak(tanggal, "versi_tidak_tersedia")
         belum = sorted(v.nama_regulasi for v in berlaku if v.status_indeks != "SELESAI")
+        if not terindeks:
+            return _tolak(tanggal, "versi_tidak_tersedia", belum)
 
-        vektor = await self._penyemat.sematkan(teks_kueri(pertanyaan))
+        pertanyaan, pilihan = permintaan.pertanyaan, permintaan.pilihan_dipilih
+        kueri = pertanyaan if pilihan is None else f"{pertanyaan}\n{pilihan}"
+        vektor = await self._penyemat.sematkan(teks_kueri(kueri))
         pencarian = await self._repo.cari_potongan(terindeks, vektor, K_POTONGAN)
         relevan = [p for p in pencarian.potongan if p.jarak <= AMBANG_JARAK]
         if not relevan:
-            return _tolak(tanggal, "versi_tidak_tersedia" if belum else "tidak_ada_konteks")
+            return _tolak(tanggal, "versi_tidak_tersedia" if belum else "tidak_ada_konteks", belum)
         boleh_versi = _PERTANYAAN_VERSI.search(pertanyaan) is not None
-        return HasilRouter(tanggal, lanjut=Lanjut(frozenset(terindeks), relevan, boleh_versi, belum))
+        return HasilRouter(tanggal, lanjut=Lanjut(frozenset(terindeks), relevan, boleh_versi, belum, pilihan))
