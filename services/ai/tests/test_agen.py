@@ -14,7 +14,6 @@ from kyrion_asisten.agen import BATAS_LANGKAH_TOOL, INSTRUKSI, MAKS_PANGGILAN_MO
 from kyrion_asisten.data import HasilPencarian, PotonganTerambil, VersiBerlaku
 from kyrion_asisten.kontrak import PermintaanTanya
 from kyrion_asisten.router import HasilRouter, Lanjut
-from kyrion_indexer.embedding import teks_kueri
 
 # DATA SINTETIS.
 
@@ -122,7 +121,7 @@ def test_satu_panggilan_tool_lalu_jawaban_mengumpulkan_potongan():
     assert hasil.kejadian == "selesai"
     assert (hasil.jumlah_langkah_tool, hasil.jumlah_panggilan_model) == (1, 2)
     assert [p.chunk_id for p in hasil.potongan_diambil] == [C_AWAL, C_TOOL]  # tanpa duplikat, tanpa yang jauh
-    assert penyemat.teks == [teks_kueri("cuti akademik")]
+    assert penyemat.teks == ["cuti akademik"]
     respons_tool = utama.permintaan[1].contents[-1].parts[0].function_response.response["result"]
     assert [p["chunk_id"] for p in respons_tool] == [str(C_TOOL), str(C_AWAL)]
     assert set(respons_tool[0]) == {"chunk_id", "version_id", "heading", "teks"}
@@ -227,3 +226,12 @@ def test_instruksi_tetap_tanpa_tanggal():
     assert INSTRUKSI.strip() in terkirim
     assert not re.search(r"\b(19|20)\d{2}\b", terkirim)
     assert "<data-" not in terkirim
+
+
+def test_galat_kuota_dari_penyemat_di_dalam_tool_diteruskan():
+    class PenyematKuota:
+        async def sematkan(self, teks):
+            raise GalatKuota
+
+    with pytest.raises(GalatKuota):
+        jalankan([cari(), akhir()], penyemat=PenyematKuota())

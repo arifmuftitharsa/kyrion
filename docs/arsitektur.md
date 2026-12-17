@@ -167,6 +167,9 @@ Badan galat: `{ "kode": "string", "pesan": "string" }`.
 | 503 | `asisten_tidak_tersedia` | Basis data atau Gemini tidak dapat dijangkau, atau galat tak terduga |
 | 504 | `waktu_habis` | Batas waktu internal 40 detik terlampaui [ASUMSI] |
 
+Awalan kueri embedding hanya dipasang di `KlienEmbedding.embed_kueri` (router dan agen mengirim teks mentah), dan
+429 dari embedding juga menjadi `kuota_habis`.
+
 ### `GET /healthz`
 
 Tanpa autentikasi, hanya di jaringan internal; mengembalikan `{"status":"ok"}` untuk healthcheck compose.

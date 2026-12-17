@@ -25,7 +25,6 @@ from pydantic import ValidationError
 from kyrion_asisten.data import HasilPencarian, PotonganTerambil
 from kyrion_asisten.kontrak import KeluaranModel, PermintaanTanya
 from kyrion_asisten.router import AMBANG_JARAK, K_POTONGAN, HasilRouter, PenyematKueri
-from kyrion_indexer.embedding import teks_kueri
 
 NAMA_TOOL = "kyrion_cari_potongan"
 BATAS_LANGKAH_TOOL = 4  # F-45 butir 2
@@ -205,7 +204,7 @@ class Agen:
             Args:
                 kueri: kata atau kalimat yang dicari.
             """
-            vektor = await self._penyemat.sematkan(teks_kueri(kueri))
+            vektor = await self._penyemat.sematkan(kueri)
             pencarian = await self._repo.cari_potongan(versi_ids, vektor, K_POTONGAN)
             relevan = [p for p in pencarian.potongan if p.jarak <= AMBANG_JARAK]
             catatan.tambah(relevan)

@@ -9,7 +9,6 @@ from kyrion_asisten.data import HasilPencarian, PotonganTerambil, VersiBerlaku
 from kyrion_asisten.kontrak import PermintaanTanya, ResponsTanya
 from kyrion_asisten.router import AMBANG_JARAK, K_POTONGAN, Router
 from kyrion_asisten.validator import TEKS_TOLAK
-from kyrion_indexer.embedding import teks_kueri
 
 # DATA SINTETIS.
 
@@ -122,11 +121,11 @@ def test_tanpa_versi_terindeks_ditolak_tanpa_penyemat(status):
     assert [p[0] for p in repo.panggilan] == ["versi_berlaku_semua"]
 
 
-def test_penyemat_menerima_awalan_kueri_indexer_dan_pencarian_hanya_versi_terindeks():
+def test_penyemat_menerima_teks_mentah_dan_pencarian_hanya_versi_terindeks():
     repo = RepoPalsu([versi(VA, "Akademik"), versi(VB, "Keuangan", None)], [potongan(0.1)])
     penyemat = PenyematPalsu()
     rute("Berapa SKS?", repo, penyemat)
-    assert penyemat.teks == [teks_kueri("Berapa SKS?")]
+    assert penyemat.teks == ["Berapa SKS?"]
     assert repo.panggilan[1] == ("cari_potongan", [VA], VEKTOR, K_POTONGAN)
 
 
@@ -253,7 +252,7 @@ def test_pilihan_dipilih_bertahun_tidak_dibaca_sebagai_tanggal():
     assert hasil.langsung is None
     assert hasil.tanggal_acuan == HARI_INI
     assert hasil.lanjut.pilihan_dipilih == "Kurikulum 2024"
-    assert penyemat.teks == [teks_kueri("Berapa SKS?\nKurikulum 2024")]
+    assert penyemat.teks == ["Berapa SKS?\nKurikulum 2024"]
 
 
 def test_tanpa_pilihan_dipilih_lanjut_membawa_none():

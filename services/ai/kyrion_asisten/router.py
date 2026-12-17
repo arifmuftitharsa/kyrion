@@ -12,7 +12,6 @@ from kyrion_asisten.data import HasilPencarian, PotonganTerambil, VersiBerlaku
 from kyrion_asisten.kontrak import AlasanTolak, PermintaanTanya, Status
 from kyrion_asisten.tanggal import format_tanggal, tentukan_tanggal_acuan
 from kyrion_asisten.validator import TEKS_TOLAK
-from kyrion_indexer.embedding import teks_kueri
 
 AMBANG_JARAK = 0.6  # [ASUMSI] jarak kosinus; dikalibrasi di evaluasi
 K_POTONGAN = 5  # [ASUMSI]
@@ -117,7 +116,7 @@ class Router:
 
         pertanyaan, pilihan = permintaan.pertanyaan, permintaan.pilihan_dipilih
         kueri = pertanyaan if pilihan is None else f"{pertanyaan}\n{pilihan}"
-        vektor = await self._penyemat.sematkan(teks_kueri(kueri))
+        vektor = await self._penyemat.sematkan(kueri)
         pencarian = await self._repo.cari_potongan([v.version_id for v in terindeks], vektor, K_POTONGAN)
         relevan = [p for p in pencarian.potongan if p.jarak <= AMBANG_JARAK]
         if not relevan:
