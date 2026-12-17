@@ -11,6 +11,7 @@ from kyrion_asisten.validator import PENOLAKAN_BAKU, TEKS_TOLAK, PotonganDiambil
 V2024 = UUID(int=2024)
 V2025 = UUID(int=2025)
 C1, C3, C4 = UUID(int=1), UUID(int=3), UUID(int=4)
+BERLAKU = frozenset({V2025})
 TEKS_C3 = "DATA SINTETIS — Beban studi maksimal per semester adalah 22 SKS."
 TEKS_C4 = "DATA SINTETIS — Mahasiswa wajib hadir minimal 80 persen untuk mengikuti ujian."
 POTONGAN = [
@@ -39,7 +40,7 @@ def keluaran(status="JAWABAN", **ubah) -> KeluaranModel:
 
 
 def periksa(k: KeluaranModel, potongan=POTONGAN, **opsi):
-    return validasi(k, potongan, V2025, **opsi)
+    return validasi(k, potongan, BERLAKU, **opsi)
 
 
 def assert_ditolak(k: KeluaranModel, cuplikan: str, potongan=POTONGAN):
@@ -161,8 +162,8 @@ def test_semua_pelanggaran_tercatat_tanpa_teks_potongan():
             rujukan=[rujukan(version_id=V2024, kutipan="pendek"), rujukan(chunk_id=C1)],
         )
     )
-    # pilihan, alasan, jawaban, versi, kutipan pendek, kutipan bukan substring, chunk_id asing
-    assert len(hasil.alasan) == 7, hasil.alasan
+    # pilihan, alasan, jawaban, versi, bukan versi asal, kutipan pendek, kutipan bukan substring, chunk_id asing
+    assert len(hasil.alasan) == 8, hasil.alasan
     assert not any(TEKS_C3 in a for a in hasil.alasan)
 
 
@@ -289,3 +290,36 @@ def test_format_terlarang_di_pilihan_ditolak(teks):
 
 def test_tanda_banding_dan_kurung_biasa_lolos():
     assert periksa(keluaran(jawaban="Jika IPK < 3 atau SKS > 20 [lihat lampiran] (semester genap).")).lulus
+
+
+# Himpunan versi berlaku -----------------------------------------------------------------------------
+
+V_LAIN, C9 = UUID(int=9000), UUID(int=9)
+DUA_REGULASI = [*POTONGAN, PotonganDiambil(chunk_id=C9, version_id=V_LAIN, teks=TEKS_C3)]
+
+
+def test_rujukan_dari_dua_versi_berlaku_lolos():
+    k = keluaran(rujukan=[rujukan(), rujukan(chunk_id=C9, version_id=V_LAIN)])
+    assert validasi(k, DUA_REGULASI, frozenset({V2025, V_LAIN})).lulus
+
+
+def test_rujukan_versi_di_luar_himpunan_ditolak():
+    k = keluaran(rujukan=[rujukan(), rujukan(chunk_id=C9, version_id=V_LAIN)])
+    hasil = validasi(k, DUA_REGULASI, BERLAKU)
+    assert hasil.alasan == [
+        f"rujukan 2: version_id {V_LAIN} bukan versi berlaku",
+        f"rujukan 2: potongan {C9} milik versi lain",
+    ]
+
+
+def test_version_id_tertukar_antar_versi_berlaku_ditolak():
+    k = keluaran(rujukan=[rujukan(chunk_id=C9, version_id=V2025)])
+    hasil = validasi(k, DUA_REGULASI, frozenset({V2025, V_LAIN}))
+    assert hasil.alasan == [f"rujukan 1: version_id rujukan bukan versi asal potongan {C9}"]
+
+
+@pytest.mark.parametrize("r", [rujukan(), rujukan_versi()], ids=["potongan", "versi"])
+def test_himpunan_kosong_menolak_semua_rujukan(r):
+    hasil = validasi(keluaran(rujukan=[r]), POTONGAN, frozenset(), boleh_sitasi_versi=True)
+    assert not hasil.lulus
+    assert any("bukan versi berlaku" in a for a in hasil.alasan)

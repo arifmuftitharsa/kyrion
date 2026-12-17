@@ -15,11 +15,20 @@ from kyrion_indexer.antrean import format_vektor
 from kyrion_indexer.normalisasi import chunk_hash
 
 K_MAKS = 10
+VERSI_MAKS = 50  # [ASUMSI]
 
 SQL_VERSI_BERLAKU = """
-SELECT v.id, v.version_number, v.effective_date, j.status::text AS status_indeks
+SELECT v.regulation_id, v.id, v.version_number, v.effective_date, j.status::text AS status_indeks
   FROM public.versi_berlaku_pada($1, $2) v
   LEFT JOIN index_jobs j ON j.version_id = v.id
+"""
+
+SQL_VERSI_BERLAKU_SEMUA = """
+SELECT v.regulation_id, v.id, v.version_number, v.effective_date, j.status::text AS status_indeks
+  FROM regulations r
+ CROSS JOIN LATERAL public.versi_berlaku_pada(r.id, $1) v
+  LEFT JOIN index_jobs j ON j.version_id = v.id
+ ORDER BY v.regulation_id
 """
 
 # Pencarian eksak (tanpa indeks ANN); ordinal memutus jarak yang sama.
@@ -28,8 +37,8 @@ SELECT c.id, c.version_id, c.content, c.chunk_hash, c.heading, c.page_start, c.p
        c.embedding <=> $2::vector AS jarak
   FROM document_chunks c
   JOIN index_jobs j ON j.version_id = c.version_id AND j.status = 'SELESAI'
- WHERE c.version_id = $1
- ORDER BY jarak, c.ordinal
+ WHERE c.version_id = ANY($1::uuid[])
+ ORDER BY jarak, c.version_id, c.ordinal
  LIMIT $3
 """
 
@@ -42,6 +51,7 @@ SELECT r.name, v.version_number
 
 
 class VersiBerlaku(NamedTuple):
+    regulation_id: UUID
     version_id: UUID
     version_number: str
     effective_date: dt.date
@@ -72,21 +82,29 @@ def hash_cocok(teks: str, hash_tersimpan: str) -> bool:
     return chunk_hash(teks) == hash_tersimpan
 
 
+def _versi_berlaku(b: asyncpg.Record) -> VersiBerlaku:
+    return VersiBerlaku(b["regulation_id"], b["id"], b["version_number"], b["effective_date"], b["status_indeks"])
+
+
 class RepoAsisten:
     def __init__(self, db: asyncpg.Connection | asyncpg.Pool):
         self._db = db
 
     async def versi_berlaku(self, regulation_id: UUID, tanggal: dt.date) -> VersiBerlaku | None:
         baris = await self._db.fetchrow(SQL_VERSI_BERLAKU, regulation_id, tanggal)
-        if baris is None:
-            return None
-        return VersiBerlaku(baris["id"], baris["version_number"], baris["effective_date"], baris["status_indeks"])
+        return None if baris is None else _versi_berlaku(baris)
 
-    async def cari_potongan(self, version_id: UUID, vektor_kueri: list[float], k: int = 5) -> HasilPencarian:
-        """Potongan terdekat pada versi yang SELESAI diindeks, urut jarak naik."""
+    async def versi_berlaku_semua(self, tanggal: dt.date) -> list[VersiBerlaku]:
+        """Versi berlaku setiap regulasi pada tanggal itu, termasuk yang belum terindeks."""
+        return [_versi_berlaku(b) for b in await self._db.fetch(SQL_VERSI_BERLAKU_SEMUA, tanggal)]
+
+    async def cari_potongan(self, version_ids: list[UUID], vektor_kueri: list[float], k: int = 5) -> HasilPencarian:
+        """Potongan terdekat lintas versi yang SELESAI diindeks, urut jarak naik."""
+        if not 1 <= len(version_ids) <= VERSI_MAKS:
+            raise ValueError(f"version_ids harus 1 sampai {VERSI_MAKS}")
         if not 1 <= k <= K_MAKS:
             raise ValueError(f"k harus 1 sampai {K_MAKS}")
-        baris = await self._db.fetch(SQL_CARI_POTONGAN, version_id, format_vektor(vektor_kueri), k)
+        baris = await self._db.fetch(SQL_CARI_POTONGAN, version_ids, format_vektor(vektor_kueri), k)
         potongan = [
             PotonganTerambil(
                 b["id"], b["version_id"], b["content"], b["heading"], b["page_start"], b["page_end"], b["jarak"]

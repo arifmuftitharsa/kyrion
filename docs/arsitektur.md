@@ -121,6 +121,10 @@ Yang ditampilkan ke Sivitas: `jawaban` sebagai teks biasa (tanpa gambar dan taut
 per sitasi hanya `regulasi`, nomor versi, dan `heading` bila ada. `page_start`, `page_end`, `chunk_id`, dan `kutipan` disimpan di
 `messages.citations` untuk validator dan evaluasi, tidak ditampilkan dan tidak dapat diunduh.
 
+Router mencari di versi yang berlaku pada tanggal acuan untuk semua regulasi sekaligus (Opsi A). Filter versi tetap
+keras: hanya potongan dari versi berlaku yang status `index_jobs`-nya `SELESAI` yang dicari, dan validator menolak
+rujukan ke versi di luar himpunan itu.
+
 Pemetaan kejadian di dalam `services/ai` ke `TOLAK`:
 
 | Kejadian | `alasan` | Model dipanggil? |

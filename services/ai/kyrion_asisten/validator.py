@@ -98,15 +98,20 @@ def _periksa_pasal(k: KeluaranModel, diambil: dict[UUID, PotonganDiambil]) -> li
     return [f"Pasal {n} tidak ada di potongan yang dirujuk" for n in sorted(_nomor_pasal(k.jawaban) - sumber)]
 
 
-def _periksa_potongan(r: RujukanModel, diambil: dict[UUID, PotonganDiambil], versi_berlaku_id: UUID) -> list[str]:
+def _periksa_potongan(
+    r: RujukanModel, diambil: dict[UUID, PotonganDiambil], versi_berlaku_ids: frozenset[UUID]
+) -> list[str]:
     if r.chunk_id is None or r.kutipan is None:
         return ["rujukan potongan wajib memuat chunk_id dan kutipan"]
     potongan = diambil.get(r.chunk_id)
     if potongan is None:
         return [f"chunk_id {r.chunk_id} tidak ada di potongan yang diambil"]
     alasan = []
-    if potongan.version_id != versi_berlaku_id:
+    if potongan.version_id not in versi_berlaku_ids:
         alasan.append(f"potongan {r.chunk_id} milik versi lain")
+    # Tanpa ini sitasi bisa diperkaya dengan nama regulasi yang bukan asal potongan.
+    if potongan.version_id != r.version_id:
+        alasan.append(f"version_id rujukan bukan versi asal potongan {r.chunk_id}")
     kutipan = r.kutipan.strip()
     if len(kutipan) < PANJANG_KUTIPAN_MIN:
         alasan.append(f"kutipan untuk potongan {r.chunk_id} kurang dari {PANJANG_KUTIPAN_MIN} karakter")
@@ -115,12 +120,14 @@ def _periksa_potongan(r: RujukanModel, diambil: dict[UUID, PotonganDiambil], ver
     return alasan
 
 
-def _periksa_rujukan(r: RujukanModel, diambil: dict[UUID, PotonganDiambil], versi_berlaku_id: UUID) -> list[str]:
+def _periksa_rujukan(
+    r: RujukanModel, diambil: dict[UUID, PotonganDiambil], versi_berlaku_ids: frozenset[UUID]
+) -> list[str]:
     alasan = []
-    if r.version_id != versi_berlaku_id:
+    if r.version_id not in versi_berlaku_ids:
         alasan.append(f"version_id {r.version_id} bukan versi berlaku")
     if r.jenis == "potongan":
-        alasan.extend(_periksa_potongan(r, diambil, versi_berlaku_id))
+        alasan.extend(_periksa_potongan(r, diambil, versi_berlaku_ids))
     elif r.chunk_id is not None or r.kutipan is not None:
         alasan.append("rujukan versi tidak boleh memuat chunk_id atau kutipan")
     return alasan
@@ -133,7 +140,7 @@ def _hanya_versi(k: KeluaranModel) -> bool:
 def validasi(
     keluaran: KeluaranModel,
     potongan_diambil: list[PotonganDiambil],
-    versi_berlaku_id: UUID,
+    versi_berlaku_ids: frozenset[UUID],
     boleh_sitasi_versi: bool = False,
 ) -> HasilValidasi:
     """Kumpulkan semua pelanggaran; pesan memuat id dan jenis pelanggaran, bukan teks potongan."""
@@ -143,7 +150,7 @@ def validasi(
     if _hanya_versi(keluaran) and not boleh_sitasi_versi:
         alasan.append("status JAWABAN wajib punya minimal satu rujukan potongan")
     for nomor, rujukan in enumerate(keluaran.rujukan, start=1):
-        alasan += [f"rujukan {nomor}: {a}" for a in _periksa_rujukan(rujukan, diambil, versi_berlaku_id)]
+        alasan += [f"rujukan {nomor}: {a}" for a in _periksa_rujukan(rujukan, diambil, versi_berlaku_ids)]
     return HasilValidasi(lulus=not alasan, alasan=alasan)
 
 
