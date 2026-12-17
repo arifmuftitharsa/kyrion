@@ -18,13 +18,16 @@ K_MAKS = 10
 VERSI_MAKS = 50  # [ASUMSI]
 
 SQL_VERSI_BERLAKU = """
-SELECT v.regulation_id, v.id, v.version_number, v.effective_date, j.status::text AS status_indeks
+SELECT v.regulation_id, v.id, v.version_number, v.effective_date, j.status::text AS status_indeks,
+       r.name AS nama_regulasi
   FROM public.versi_berlaku_pada($1, $2) v
+  JOIN regulations r ON r.id = v.regulation_id
   LEFT JOIN index_jobs j ON j.version_id = v.id
 """
 
 SQL_VERSI_BERLAKU_SEMUA = """
-SELECT v.regulation_id, v.id, v.version_number, v.effective_date, j.status::text AS status_indeks
+SELECT v.regulation_id, v.id, v.version_number, v.effective_date, j.status::text AS status_indeks,
+       r.name AS nama_regulasi
   FROM regulations r
  CROSS JOIN LATERAL public.versi_berlaku_pada(r.id, $1) v
   LEFT JOIN index_jobs j ON j.version_id = v.id
@@ -56,6 +59,7 @@ class VersiBerlaku(NamedTuple):
     version_number: str
     effective_date: dt.date
     status_indeks: str | None  # None: belum ada baris index_jobs
+    nama_regulasi: str
 
 
 class PotonganTerambil(NamedTuple):
@@ -83,7 +87,9 @@ def hash_cocok(teks: str, hash_tersimpan: str) -> bool:
 
 
 def _versi_berlaku(b: asyncpg.Record) -> VersiBerlaku:
-    return VersiBerlaku(b["regulation_id"], b["id"], b["version_number"], b["effective_date"], b["status_indeks"])
+    return VersiBerlaku(
+        b["regulation_id"], b["id"], b["version_number"], b["effective_date"], b["status_indeks"], b["nama_regulasi"]
+    )
 
 
 class RepoAsisten:

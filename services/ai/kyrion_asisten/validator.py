@@ -23,6 +23,9 @@ TEKS_TOLAK: dict[AlasanTolak, str] = {
     "tidak_terverifikasi": PENOLAKAN_BAKU,
     "batas_langkah": "Pertanyaan ini belum bisa dijawab dalam satu giliran. Coba persempit pertanyaannya.",
     "diblokir_model": "Pertanyaan ini tidak dapat diproses.",
+    "tanggal_tidak_sah": (
+        "Tanggal pada pertanyaan tidak valid. Tulis tanggal lengkap yang benar, misalnya 1 Maret 2026."
+    ),
 }
 
 # shortcut: hanya angka tepat setelah "Pasal"; "Pasal 12 dan 13" memeriksa 12 saja, perluas bila evaluasi menemukannya.

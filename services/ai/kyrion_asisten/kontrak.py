@@ -22,6 +22,7 @@ AlasanTolak = Literal[
     "tidak_terverifikasi",
     "batas_langkah",
     "diblokir_model",
+    "tanggal_tidak_sah",
 ]
 KodeGalat = Literal[
     "permintaan_tidak_valid",
@@ -109,6 +110,7 @@ class ResponsTanya(BaseModel):
     tanggal_acuan: dt.date
     sitasi: list[Sitasi]
     alasan: AlasanTolak | None = None
+    regulasi_belum_tersedia: list[str] = Field(default_factory=list)
     meta: Meta
 
     @model_validator(mode="after")

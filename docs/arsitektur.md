@@ -97,6 +97,7 @@ data, bukan perintah (N-14).
     }
   ],
   "alasan": null,
+  "regulasi_belum_tersedia": [],
   "meta": { "model": "gemini-3.5-flash-lite", "panggilan_model": 3, "durasi_ms": 4200 }
 }
 ```
@@ -108,7 +109,8 @@ data, bukan perintah (N-14).
 | `pilihan` | Hanya untuk `TANYA_BALIK`: 2 sampai 4 pilihan singkat (F-46). Kosong untuk status lain |
 | `tanggal_acuan` | Tanggal yang dipakai router; UI menampilkan "dicari di versi yang berlaku per tanggal X" |
 | `sitasi` | Wajib minimal satu untuk `JAWABAN`, kosong untuk status lain. `jenis` (`potongan` atau `versi`), `version_id`, `chunk_id`, `kutipan` berasal dari rujukan model; `regulasi`, `versi` (string, dari `versions.version_number`), `heading` (`document_chunks.heading`), `page_start`, `page_end` diisi server dari basis data. `heading` boleh `null`. Sitasi jenis `versi` tanpa potongan hanya sah untuk pertanyaan versi berlaku |
-| `alasan` | Hanya untuk `TOLAK`: `di_luar_cakupan`, `tidak_ada_konteks`, `versi_tidak_tersedia`, `tidak_terverifikasi`, `batas_langkah`, `diblokir_model` |
+| `alasan` | Hanya untuk `TOLAK`: `di_luar_cakupan`, `tidak_ada_konteks`, `versi_tidak_tersedia`, `tidak_terverifikasi`, `batas_langkah`, `diblokir_model`, `tanggal_tidak_sah` |
+| `regulasi_belum_tersedia` | Nama regulasi yang versi berlakunya belum terindeks, urut nama. Kosong bila tidak ada |
 | `meta` | Untuk log dan evaluasi; tidak ditampilkan |
 
 Field opsional selalu ada di respons dan bernilai `null` bila kosong. Catatan: skema Pydantic memberi `default = None`
@@ -129,11 +131,20 @@ Pemetaan kejadian di dalam `services/ai` ke `TOLAK`:
 
 | Kejadian | `alasan` | Model dipanggil? |
 |---|---|---|
+| Tanggal pada pertanyaan tidak ada di kalender | `tanggal_tidak_sah` | Tidak |
 | Pertanyaan di luar lingkup atau retrieval kosong atau di bawah ambang | `di_luar_cakupan` atau `tidak_ada_konteks` | Tidak (F-42) |
-| Versi berlaku belum terindeks: status `index_jobs` bukan `SELESAI`, termasuk `GAGAL` karena verifikasi integritas atau tanda tangan saat pengindeksan | `versi_tidak_tersedia` | Tidak (F-41 butir 2) |
+| Tidak ada versi berlaku yang terindeks, atau tak ada potongan relevan sementara ada versi berlaku yang status `index_jobs`-nya bukan `SELESAI` (termasuk `GAGAL` karena verifikasi integritas atau tanda tangan) | `versi_tidak_tersedia` | Tidak (F-41 butir 2) |
 | Validator menolak (balas pesan baku tanpa regenerasi, ADR-0001) | `tidak_terverifikasi` | Ya |
 | Batas 4 langkah tool atau `max_llm_calls` tercapai | `batas_langkah` | Ya |
 | Gemini memblokir (`SAFETY`) | `diblokir_model` | Ya |
+
+F-41 butir 2 lintas regulasi: bila sebagian versi berlaku belum terindeks, pertanyaan tetap dijawab dari regulasi
+lain dengan catatan `regulasi_belum_tersedia`. Ditolak `versi_tidak_tersedia` bila tak ada potongan relevan dan ada
+yang belum terindeks.
+
+Tafsiran F-42: "model" berarti LLM penjawab. Embedding kueri boleh dipanggil sebelum menolak, kecuali pada cabang
+tanggal (tidak sah, lebih dari satu, atau kabur; dua yang terakhir dijawab `TANYA_BALIK`) dan saat tak ada versi
+terindeks.
 
 `max_llm_calls` diset eksplisit di `RunConfig`: 6 [ASUMSI].
 

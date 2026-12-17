@@ -223,6 +223,7 @@ async def test_integrasi_versi_berlaku_semua_dan_pencarian_lintas_regulasi(basis
     milik_uji = {v.regulation_id: (v.version_id, v.status_indeks) for v in semua if v.regulation_id in (pertama, kedua)}
     assert milik_uji == {pertama: (baru, "SELESAI"), kedua: (belum, None)}
     assert lama not in {v.version_id for v in semua}
+    assert {v.nama_regulasi for v in semua if v.regulation_id in (pertama, kedua)} == {basis.nama_regulasi}
 
     hasil = await repo.cari_potongan([baru, belum], vektor(1))
     assert [p.teks for p in hasil.potongan] == ["baru"]

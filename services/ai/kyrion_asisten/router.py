@@ -1,0 +1,112 @@
+"""Router deterministik (F-41, F-42): menjawab langsung atau meneruskan ke agen. Tidak memanggil LLM penjawab."""
+
+from __future__ import annotations
+
+import datetime as dt
+import re
+from dataclasses import dataclass
+from typing import Protocol
+from uuid import UUID
+
+from kyrion_asisten.data import HasilPencarian, PotonganTerambil, VersiBerlaku
+from kyrion_asisten.kontrak import AlasanTolak, PermintaanTanya, Status
+from kyrion_asisten.tanggal import format_tanggal, tentukan_tanggal_acuan
+from kyrion_asisten.validator import TEKS_TOLAK
+from kyrion_indexer.embedding import teks_kueri
+
+AMBANG_JARAK = 0.6  # [ASUMSI] jarak kosinus; dikalibrasi di evaluasi
+K_POTONGAN = 5  # [ASUMSI]
+
+# [ASUMSI] pertanyaan "versi mana yang berlaku" boleh dijawab dengan sitasi versi saja.
+_PERTANYAAN_VERSI = re.compile(
+    r"\bversi\s+(?:mana|apa|berapa|terbaru)\b|\bberlaku\s+(?:sejak|mulai|kapan)\b|\bkapan\b.*\bberlaku\b",
+    re.IGNORECASE | re.DOTALL,
+)
+
+
+class RepoRouter(Protocol):
+    async def versi_berlaku_semua(self, tanggal: dt.date) -> list[VersiBerlaku]: ...
+
+    async def cari_potongan(self, version_ids: list[UUID], vektor_kueri: list[float], k: int) -> HasilPencarian: ...
+
+
+class PenyematKueri(Protocol):
+    async def sematkan(self, teks: str) -> list[float]: ...
+
+
+@dataclass(frozen=True)
+class Langsung:
+    """Respons tanpa agen."""
+
+    status: Status
+    jawaban: str
+    pilihan: list[str]
+    alasan: AlasanTolak | None = None
+
+
+@dataclass(frozen=True)
+class Lanjut:
+    """Bahan untuk agen dan validator."""
+
+    versi_berlaku_ids: frozenset[UUID]
+    potongan: list[PotonganTerambil]
+    boleh_sitasi_versi: bool
+    regulasi_belum_tersedia: list[str]
+
+
+@dataclass(frozen=True)
+class HasilRouter:
+    """Tepat satu dari `langsung` atau `lanjut` terisi."""
+
+    tanggal_acuan: dt.date | None
+    langsung: Langsung | None = None
+    lanjut: Lanjut | None = None
+
+
+def _tolak(tanggal: dt.date | None, alasan: AlasanTolak) -> HasilRouter:
+    return HasilRouter(tanggal, langsung=Langsung("TOLAK", TEKS_TOLAK[alasan], [], alasan))
+
+
+def _tanya_balik(jawaban: str, pilihan: list[str]) -> HasilRouter:
+    return HasilRouter(None, langsung=Langsung("TANYA_BALIK", jawaban, pilihan))
+
+
+class Router:
+    def __init__(self, repo: RepoRouter, penyemat: PenyematKueri):
+        self._repo = repo
+        self._penyemat = penyemat
+
+    async def rute(self, permintaan: PermintaanTanya) -> HasilRouter:
+        hari_ini = permintaan.tanggal_hari_ini
+        hasil = tentukan_tanggal_acuan(permintaan.pertanyaan, hari_ini)
+        match hasil.jenis:
+            case "tidak_sah":
+                return _tolak(None, "tanggal_tidak_sah")
+            case "ambigu":
+                ditemukan = dict.fromkeys(tentukan_tanggal_acuan(t, hari_ini).tanggal for t in hasil.temuan)
+                return _tanya_balik(
+                    "Pertanyaan menyebut lebih dari satu tanggal. Tanggal mana yang dimaksud?",
+                    [format_tanggal(t) for t in ditemukan][:4],
+                )
+            case "kabur":
+                return _tanya_balik(
+                    "Untuk menentukan versi yang berlaku, sebutkan tanggal lengkapnya.",
+                    [f"Pakai versi yang berlaku hari ini ({format_tanggal(hari_ini)})",
+                     "Saya akan menulis tanggal lengkap"],
+                )
+        return await self._cari(permintaan.pertanyaan, hasil.tanggal)
+
+    async def _cari(self, pertanyaan: str, tanggal: dt.date) -> HasilRouter:
+        berlaku = await self._repo.versi_berlaku_semua(tanggal)
+        terindeks = [v.version_id for v in berlaku if v.status_indeks == "SELESAI"]
+        if not terindeks:
+            return _tolak(tanggal, "versi_tidak_tersedia")
+        belum = sorted(v.nama_regulasi for v in berlaku if v.status_indeks != "SELESAI")
+
+        vektor = await self._penyemat.sematkan(teks_kueri(pertanyaan))
+        pencarian = await self._repo.cari_potongan(terindeks, vektor, K_POTONGAN)
+        relevan = [p for p in pencarian.potongan if p.jarak <= AMBANG_JARAK]
+        if not relevan:
+            return _tolak(tanggal, "versi_tidak_tersedia" if belum else "tidak_ada_konteks")
+        boleh_versi = _PERTANYAAN_VERSI.search(pertanyaan) is not None
+        return HasilRouter(tanggal, lanjut=Lanjut(frozenset(terindeks), relevan, boleh_versi, belum))

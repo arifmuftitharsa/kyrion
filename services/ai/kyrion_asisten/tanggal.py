@@ -18,15 +18,10 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
-_BULAN = {
-    nama: nomor
-    for nomor, daftar in enumerate(
-        ("januari jan", "februari feb", "maret mar", "april apr", "mei", "juni jun", "juli jul",
-         "agustus agu agt", "september sep", "oktober okt", "november nov", "desember des"),
-        start=1,
-    )
-    for nama in daftar.split()
-}
+# Nama lengkap di urutan pertama tiap entri.
+_DAFTAR_BULAN = ("januari jan", "februari feb", "maret mar", "april apr", "mei", "juni jun", "juli jul",
+                 "agustus agu agt", "september sep", "oktober okt", "november nov", "desember des")
+_BULAN = {nama: nomor for nomor, daftar in enumerate(_DAFTAR_BULAN, start=1) for nama in daftar.split()}
 # Nama terpanjang dulu agar "januari" tidak terpotong menjadi "jan".
 _NAMA_BULAN = "|".join(sorted(_BULAN, key=len, reverse=True))
 
@@ -65,6 +60,11 @@ class HasilTanggal(BaseModel):
     jenis: Literal["hari_ini", "eksplisit", "ambigu", "tidak_sah", "kabur"]
     tanggal: date | None = None
     temuan: list[str]  # potongan teks yang cocok, untuk log
+
+
+def format_tanggal(tanggal: date) -> str:
+    """Misalnya "1 Maret 2026"; hasilnya dikenali lagi sebagai tanggal eksplisit."""
+    return f"{tanggal.day} {_DAFTAR_BULAN[tanggal.month - 1].split()[0].capitalize()} {tanggal.year}"
 
 
 def _ambil(pola: re.Pattern[str], teks: str) -> tuple[list[re.Match[str]], str]:
