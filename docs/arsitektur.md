@@ -104,9 +104,10 @@ data, bukan perintah (N-14).
 | Field | Aturan |
 |---|---|
 | `status` | `JAWABAN`, `TANYA_BALIK`, atau `TOLAK` (nilai enum `ResponseType`) |
+| `jawaban` | Untuk `TOLAK` selalu teks dari server (`TEKS_TOLAK` per `alasan`), bukan teks model |
 | `pilihan` | Hanya untuk `TANYA_BALIK`: 2 sampai 4 pilihan singkat (F-46). Kosong untuk status lain |
 | `tanggal_acuan` | Tanggal yang dipakai router; UI menampilkan "dicari di versi yang berlaku per tanggal X" |
-| `sitasi` | Wajib minimal satu untuk `JAWABAN`, kosong untuk status lain. `jenis` (`potongan` atau `versi`), `version_id`, `chunk_id`, `kutipan` berasal dari rujukan model; `regulasi`, `versi` (string, dari `versions.version_number`), `heading` (`document_chunks.heading`), `page_start`, `page_end` diisi server dari basis data. `heading` boleh `null` |
+| `sitasi` | Wajib minimal satu untuk `JAWABAN`, kosong untuk status lain. `jenis` (`potongan` atau `versi`), `version_id`, `chunk_id`, `kutipan` berasal dari rujukan model; `regulasi`, `versi` (string, dari `versions.version_number`), `heading` (`document_chunks.heading`), `page_start`, `page_end` diisi server dari basis data. `heading` boleh `null`. Sitasi jenis `versi` tanpa potongan hanya sah untuk pertanyaan versi berlaku |
 | `alasan` | Hanya untuk `TOLAK`: `di_luar_cakupan`, `tidak_ada_konteks`, `versi_tidak_tersedia`, `tidak_terverifikasi`, `batas_langkah`, `diblokir_model` |
 | `meta` | Untuk log dan evaluasi; tidak ditampilkan |
 

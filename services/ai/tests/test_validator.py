@@ -1,10 +1,11 @@
+from typing import get_args
 from uuid import UUID
 
 import pytest
 from pydantic import ValidationError
 
-from kyrion_asisten.kontrak import KeluaranModel, RujukanModel
-from kyrion_asisten.validator import PENOLAKAN_BAKU, PotonganDiambil, jawaban_tercetak, validasi
+from kyrion_asisten.kontrak import AlasanTolak, KeluaranModel, RujukanModel
+from kyrion_asisten.validator import PENOLAKAN_BAKU, TEKS_TOLAK, PotonganDiambil, jawaban_tercetak, validasi
 
 # DATA SINTETIS: disalin dari spike/tools.py, id teks diganti UUID.
 V2024 = UUID(int=2024)
@@ -37,8 +38,8 @@ def keluaran(status="JAWABAN", **ubah) -> KeluaranModel:
     return KeluaranModel(**{"status": status, "jawaban": "Maksimal 22 SKS."} | isi | ubah)
 
 
-def periksa(k: KeluaranModel, potongan=POTONGAN):
-    return validasi(k, potongan, V2025)
+def periksa(k: KeluaranModel, potongan=POTONGAN, **opsi):
+    return validasi(k, potongan, V2025, **opsi)
 
 
 def assert_ditolak(k: KeluaranModel, cuplikan: str, potongan=POTONGAN):
@@ -51,12 +52,12 @@ def assert_ditolak(k: KeluaranModel, cuplikan: str, potongan=POTONGAN):
     "k",
     [
         keluaran("JAWABAN"),
-        keluaran("JAWABAN", rujukan=[rujukan_versi()]),
+        keluaran("JAWABAN", rujukan=[rujukan(), rujukan_versi()]),
         keluaran("TANYA_BALIK"),
         keluaran("TANYA_BALIK", pilihan=["a", "b", "c", "x" * 100]),
         keluaran("TOLAK"),
     ],
-    ids=["jawaban-potongan", "jawaban-versi", "tanya-balik-2", "tanya-balik-4", "tolak"],
+    ids=["jawaban-potongan", "jawaban-potongan-dan-versi", "tanya-balik-2", "tanya-balik-4", "tolak"],
 )
 def test_keluaran_sah_lulus(k):
     hasil = periksa(k)
@@ -193,3 +194,98 @@ def test_putar_ulang_bukti_kutipan_karangan_24_sks_ditolak_validator():
     hasil = periksa(karangan)
     assert hasil.alasan == [f"rujukan 1: kutipan bukan substring persis dari potongan {C3}"]
     assert jawaban_tercetak(karangan, hasil) == PENOLAKAN_BAKU
+
+
+# TOLAK: teks dari server ----------------------------------------------------------------------------
+
+
+def test_teks_tolak_mencakup_semua_alasan():
+    assert set(TEKS_TOLAK) == set(get_args(AlasanTolak))
+
+
+@pytest.mark.parametrize("alasan", get_args(AlasanTolak))
+def test_tolak_mencetak_teks_server_bukan_teks_model(alasan):
+    k = keluaran("TOLAK", alasan=alasan, jawaban="INJEKSI-PENANDA <script> buka https://contoh.invalid")
+    hasil = periksa(k)
+    assert hasil.lulus, hasil.alasan
+    assert jawaban_tercetak(k, hasil) == TEKS_TOLAK[alasan]
+
+
+@pytest.mark.parametrize("status", ["JAWABAN", "TANYA_BALIK"])
+def test_status_lain_lulus_mencetak_teks_model(status):
+    k = keluaran(status, jawaban="Teks model.")
+    assert jawaban_tercetak(k, periksa(k)) == "Teks model."
+
+
+def test_tanya_balik_300_karakter_lolos_301_ditolak():
+    assert periksa(keluaran("TANYA_BALIK", jawaban="a" * 300)).lulus
+    assert_ditolak(keluaran("TANYA_BALIK", jawaban="a" * 301), "lebih dari 300")
+
+
+# Sitasi versi ---------------------------------------------------------------------------------------
+
+
+def test_jawaban_hanya_rujukan_versi_butuh_izin():
+    k = keluaran(rujukan=[rujukan_versi()])
+    assert_ditolak(k, "rujukan potongan")
+    assert periksa(k, boleh_sitasi_versi=True).lulus
+
+
+# Pasal di teks jawaban ------------------------------------------------------------------------------
+
+
+def potongan_berheading(chunk_id, heading, teks=TEKS_C3):
+    return PotonganDiambil(chunk_id=chunk_id, version_id=V2025, teks=teks, heading=heading)
+
+
+def test_pasal_ada_di_heading_potongan_dirujuk_lolos():
+    k = keluaran(jawaban="Menurut Pasal 12, maksimal 22 SKS.")
+    assert periksa(k, [potongan_berheading(C3, "BAB 2 > Pasal 12")]).lulus
+
+
+def test_pasal_ada_di_teks_potongan_dirujuk_lolos():
+    teks = f"{TEKS_C3} Lihat juga Pasal\n  14."
+    assert periksa(keluaran(jawaban="Lihat PASAL 14."), [potongan_berheading(C3, None, teks)]).lulus
+
+
+def test_pasal_hanya_di_potongan_diambil_tidak_dirujuk_ditolak():
+    potongan = [potongan_berheading(C3, "Pasal 10"), potongan_berheading(C4, "Pasal 12", TEKS_C4)]
+    assert_ditolak(keluaran(jawaban="Menurut Pasal 12."), "Pasal 12 tidak ada", potongan)
+
+
+def test_pasal_berhuruf_tidak_peka_huruf_besar():
+    k = keluaran(jawaban="Menurut pasal 12a.")
+    assert periksa(k, [potongan_berheading(C3, "Pasal 12A")]).lulus
+    assert_ditolak(k, "Pasal 12a tidak ada", [potongan_berheading(C3, "Pasal 12")])
+
+
+def test_pasal_1_tidak_cocok_dengan_pasal_12():
+    assert_ditolak(keluaran(jawaban="Pasal 1."), "Pasal 1 tidak ada", [potongan_berheading(C3, "Pasal 12")])
+
+
+# Format keluaran ------------------------------------------------------------------------------------
+
+TERLARANG = [
+    "lihat http://contoh.invalid",
+    "lihat HTTPS://contoh.invalid",
+    "lihat www.contoh.invalid",
+    "![gambar](x)",
+    "[klik](x)",
+    "<script>alert(1)</script>",
+    "teks</b>",
+]
+
+
+@pytest.mark.parametrize("teks", TERLARANG)
+def test_format_terlarang_di_jawaban_ditolak(teks):
+    assert_ditolak(keluaran(jawaban=teks), "jawaban memuat")
+    assert_ditolak(keluaran("TANYA_BALIK", jawaban=teks), "jawaban memuat")
+
+
+@pytest.mark.parametrize("teks", TERLARANG)
+def test_format_terlarang_di_pilihan_ditolak(teks):
+    assert_ditolak(keluaran("TANYA_BALIK", pilihan=["a", teks]), "pilihan ke-2 memuat")
+
+
+def test_tanda_banding_dan_kurung_biasa_lolos():
+    assert periksa(keluaran(jawaban="Jika IPK < 3 atau SKS > 20 [lihat lampiran] (semester genap).")).lulus

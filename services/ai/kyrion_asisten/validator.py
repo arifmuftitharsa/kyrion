@@ -2,16 +2,32 @@
 
 from __future__ import annotations
 
+import re
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict
 
-from kyrion_asisten.kontrak import KeluaranModel, RujukanModel
+from kyrion_asisten.kontrak import AlasanTolak, KeluaranModel, RujukanModel
 
 PENOLAKAN_BAKU = "Jawaban tidak dapat diverifikasi terhadap dokumen sumber."
 PANJANG_KUTIPAN_MIN = 20  # [ASUMSI]
 PANJANG_JAWABAN_MAKS = 2000  # [ASUMSI]
 PANJANG_PILIHAN_MAKS = 100  # [ASUMSI]
+PANJANG_TANYA_BALIK_MAKS = 300  # [ASUMSI]
+
+# Teks TOLAK selalu dari server: teks model bisa membawa injeksi dari dokumen atau pertanyaan.
+TEKS_TOLAK: dict[AlasanTolak, str] = {
+    "di_luar_cakupan": "Pertanyaan ini di luar cakupan asisten regulasi Kyrion.",
+    "tidak_ada_konteks": "Tidak ditemukan ketentuan yang relevan di dokumen regulasi yang tersedia.",
+    "versi_tidak_tersedia": "Versi regulasi yang berlaku untuk tanggal tersebut belum tersedia untuk asisten.",
+    "tidak_terverifikasi": PENOLAKAN_BAKU,
+    "batas_langkah": "Pertanyaan ini belum bisa dijawab dalam satu giliran. Coba persempit pertanyaannya.",
+    "diblokir_model": "Pertanyaan ini tidak dapat diproses.",
+}
+
+# shortcut: hanya angka tepat setelah "Pasal"; "Pasal 12 dan 13" memeriksa 12 saja, perluas bila evaluasi menemukannya.
+_PASAL = re.compile(r"\bpasal\s*(\d+(?:[a-z]\b)?)")
+_FORMAT_TERLARANG = re.compile(r"https?://|www\.|!\[|\]\(|<[^\W\d_]|</", re.IGNORECASE)
 
 
 class PotonganDiambil(BaseModel):
@@ -22,6 +38,7 @@ class PotonganDiambil(BaseModel):
     chunk_id: UUID
     version_id: UUID
     teks: str
+    heading: str | None = None
 
 
 class HasilValidasi(BaseModel):
@@ -48,8 +65,9 @@ def _periksa_status(k: KeluaranModel) -> list[str]:
 
 def _periksa_teks(k: KeluaranModel) -> list[str]:
     alasan = []
-    if not 0 < len(k.jawaban.strip()) <= PANJANG_JAWABAN_MAKS:
-        alasan.append(f"jawaban kosong atau lebih dari {PANJANG_JAWABAN_MAKS} karakter")
+    maks = PANJANG_TANYA_BALIK_MAKS if k.status == "TANYA_BALIK" else PANJANG_JAWABAN_MAKS
+    if not 0 < len(k.jawaban.strip()) <= maks:
+        alasan.append(f"jawaban kosong atau lebih dari {maks} karakter")
     if k.status == "TANYA_BALIK":
         for nomor, pilihan in enumerate(k.pilihan, start=1):
             if not pilihan.strip():
@@ -57,6 +75,27 @@ def _periksa_teks(k: KeluaranModel) -> list[str]:
             elif len(pilihan.strip()) > PANJANG_PILIHAN_MAKS:
                 alasan.append(f"pilihan ke-{nomor} lebih dari {PANJANG_PILIHAN_MAKS} karakter")
     return alasan
+
+
+def _periksa_format(k: KeluaranModel) -> list[str]:
+    """Teks model yang ditampilkan tidak boleh memuat URL, tautan atau gambar markdown, dan tag HTML."""
+    if k.status == "TOLAK":
+        return []
+    bagian = [("jawaban", k.jawaban)] + [(f"pilihan ke-{n}", p) for n, p in enumerate(k.pilihan, start=1)]
+    return [f"{nama} memuat URL, tautan markdown, atau tag HTML" for nama, t in bagian if _FORMAT_TERLARANG.search(t)]
+
+
+def _nomor_pasal(teks: str) -> set[str]:
+    return set(_PASAL.findall(" ".join(teks.split()).lower()))
+
+
+def _periksa_pasal(k: KeluaranModel, diambil: dict[UUID, PotonganDiambil]) -> list[str]:
+    """Setiap "Pasal <angka>" di jawaban harus ada di potongan yang dirujuk, bukan sekadar diambil."""
+    if k.status != "JAWABAN":
+        return []
+    dirujuk = [diambil[r.chunk_id] for r in k.rujukan if r.jenis == "potongan" and r.chunk_id in diambil]
+    sumber = set().union(*(_nomor_pasal(f"{p.heading or ''}\n{p.teks}") for p in dirujuk))
+    return [f"Pasal {n} tidak ada di potongan yang dirujuk" for n in sorted(_nomor_pasal(k.jawaban) - sumber)]
 
 
 def _periksa_potongan(r: RujukanModel, diambil: dict[UUID, PotonganDiambil], versi_berlaku_id: UUID) -> list[str]:
@@ -87,17 +126,29 @@ def _periksa_rujukan(r: RujukanModel, diambil: dict[UUID, PotonganDiambil], vers
     return alasan
 
 
+def _hanya_versi(k: KeluaranModel) -> bool:
+    return k.status == "JAWABAN" and bool(k.rujukan) and all(r.jenis == "versi" for r in k.rujukan)
+
+
 def validasi(
-    keluaran: KeluaranModel, potongan_diambil: list[PotonganDiambil], versi_berlaku_id: UUID
+    keluaran: KeluaranModel,
+    potongan_diambil: list[PotonganDiambil],
+    versi_berlaku_id: UUID,
+    boleh_sitasi_versi: bool = False,
 ) -> HasilValidasi:
     """Kumpulkan semua pelanggaran; pesan memuat id dan jenis pelanggaran, bukan teks potongan."""
     diambil = {p.chunk_id: p for p in potongan_diambil}
     alasan = _periksa_status(keluaran) + _periksa_teks(keluaran)
+    alasan += _periksa_format(keluaran) + _periksa_pasal(keluaran, diambil)
+    if _hanya_versi(keluaran) and not boleh_sitasi_versi:
+        alasan.append("status JAWABAN wajib punya minimal satu rujukan potongan")
     for nomor, rujukan in enumerate(keluaran.rujukan, start=1):
         alasan += [f"rujukan {nomor}: {a}" for a in _periksa_rujukan(rujukan, diambil, versi_berlaku_id)]
     return HasilValidasi(lulus=not alasan, alasan=alasan)
 
 
 def jawaban_tercetak(keluaran: KeluaranModel, hasil: HasilValidasi) -> str:
-    """Teks yang boleh dilihat pengguna."""
-    return keluaran.jawaban if hasil.lulus else PENOLAKAN_BAKU
+    """Teks yang boleh dilihat pengguna; TOLAK tidak pernah memakai teks model."""
+    if not hasil.lulus:
+        return PENOLAKAN_BAKU
+    return TEKS_TOLAK[keluaran.alasan] if keluaran.status == "TOLAK" else keluaran.jawaban
