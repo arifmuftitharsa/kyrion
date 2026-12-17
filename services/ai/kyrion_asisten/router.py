@@ -50,11 +50,15 @@ class Langsung:
 class Lanjut:
     """Bahan untuk agen dan validator."""
 
-    versi_berlaku_ids: frozenset[UUID]
+    versi_berlaku: list[VersiBerlaku]  # hanya yang terindeks
     potongan: list[PotonganTerambil]
     boleh_sitasi_versi: bool
     regulasi_belum_tersedia: list[str]
     pilihan_dipilih: str | None = None
+
+    @property
+    def versi_berlaku_ids(self) -> frozenset[UUID]:
+        return frozenset(v.version_id for v in self.versi_berlaku)
 
 
 @dataclass(frozen=True)
@@ -106,7 +110,7 @@ class Router:
 
     async def _cari(self, permintaan: PermintaanTanya, tanggal: dt.date) -> HasilRouter:
         berlaku = await self._repo.versi_berlaku_semua(tanggal)
-        terindeks = [v.version_id for v in berlaku if v.status_indeks == "SELESAI"]
+        terindeks = [v for v in berlaku if v.status_indeks == "SELESAI"]
         belum = sorted(v.nama_regulasi for v in berlaku if v.status_indeks != "SELESAI")
         if not terindeks:
             return _tolak(tanggal, "versi_tidak_tersedia", belum)
@@ -114,9 +118,9 @@ class Router:
         pertanyaan, pilihan = permintaan.pertanyaan, permintaan.pilihan_dipilih
         kueri = pertanyaan if pilihan is None else f"{pertanyaan}\n{pilihan}"
         vektor = await self._penyemat.sematkan(teks_kueri(kueri))
-        pencarian = await self._repo.cari_potongan(terindeks, vektor, K_POTONGAN)
+        pencarian = await self._repo.cari_potongan([v.version_id for v in terindeks], vektor, K_POTONGAN)
         relevan = [p for p in pencarian.potongan if p.jarak <= AMBANG_JARAK]
         if not relevan:
             return _tolak(tanggal, "versi_tidak_tersedia" if belum else "tidak_ada_konteks", belum)
         boleh_versi = _PERTANYAAN_VERSI.search(pertanyaan) is not None
-        return HasilRouter(tanggal, lanjut=Lanjut(frozenset(terindeks), relevan, boleh_versi, belum, pilihan))
+        return HasilRouter(tanggal, lanjut=Lanjut(terindeks, relevan, boleh_versi, belum, pilihan))

@@ -152,6 +152,7 @@ def test_lanjut_membawa_versi_terindeks_dan_regulasi_belum_tersedia_terurut():
         [versi(VB, "Wisuda", "MENUNGGU"), versi(VA, "Akademik"), versi(VC, "Keuangan", None)], [potongan(0.1)])
     hasil = rute("Berapa SKS?", repo)
     assert hasil.langsung is None
+    assert hasil.lanjut.versi_berlaku == [versi(VA, "Akademik")]
     assert hasil.lanjut.versi_berlaku_ids == frozenset({VA})
     assert hasil.lanjut.potongan == [potongan(0.1)]
     assert hasil.lanjut.regulasi_belum_tersedia == ["Keuangan", "Wisuda"]
