@@ -9,7 +9,7 @@ import datetime as dt
 from typing import Annotated, Literal, Self
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_serializer, model_validator
 
 Peran = Literal["pengguna", "asisten"]
 # Nilai enum ResponseType (apps/web/prisma/schema.prisma).
@@ -68,6 +68,11 @@ class RujukanModel(BaseModel):
     version_id: UUID
     chunk_id: UUID | None = None
     kutipan: str | None = None
+
+    # google-adk 2.16.0 (set_model_response) mem-json.dumps hasil model_dump mode python: UUID harus sudah str.
+    @field_serializer("version_id", "chunk_id")
+    def _uuid_sebagai_str(self, nilai: UUID | None) -> str | None:
+        return None if nilai is None else str(nilai)
 
 
 class KeluaranModel(BaseModel):

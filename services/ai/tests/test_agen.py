@@ -235,3 +235,10 @@ def test_galat_kuota_dari_penyemat_di_dalam_tool_diteruskan():
 
     with pytest.raises(GalatKuota):
         jalankan([cari(), akhir()], penyemat=PenyematKuota())
+
+
+def test_set_model_response_dengan_rujukan_uuid_bisa_diserialisasi_adk():
+    rujukan = {"jenis": "potongan", "version_id": str(VA), "chunk_id": str(C_AWAL), "kutipan": "Beban studi"}
+    hasil, _, _ = jalankan([panggil("set_model_response", status="JAWABAN", jawaban="x", rujukan=[rujukan])])
+    assert hasil.kejadian == "selesai"
+    assert (hasil.keluaran.rujukan[0].version_id, hasil.keluaran.rujukan[0].chunk_id) == (VA, C_AWAL)

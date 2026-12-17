@@ -166,6 +166,15 @@ def test_keluaran_model_lolos_ulang_tanpa_field_null():
     assert KeluaranModel.model_validate(asli.model_dump(exclude_none=True)) == asli
 
 
+@pytest.mark.parametrize("chunk_id", [UUID, None], ids=["potongan", "versi"])
+def test_dump_mode_python_keluaran_model_aman_untuk_json_dan_kembali_uuid(chunk_id):
+    rujukan = RujukanModel(jenis="potongan" if chunk_id else "versi", version_id=UUID, chunk_id=chunk_id)
+    asli = KeluaranModel(status="JAWABAN", jawaban="teks", rujukan=[rujukan])
+    for dump in (asli.model_dump(), asli.model_dump(exclude_none=True)):
+        assert KeluaranModel.model_validate(json.loads(json.dumps(dump))) == asli
+    assert asli.model_dump()["rujukan"][0]["chunk_id"] == (chunk_id and str(chunk_id))
+
+
 def test_galat_menolak_kode_tak_dikenal():
     Galat(kode="kuota_habis", pesan="p")
     with pytest.raises(ValidationError):
