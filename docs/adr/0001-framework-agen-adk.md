@@ -123,3 +123,19 @@ Pada kriteria 3, `sessions/database_session_service.py:1019-1020` (kunci baris `
 - Jumlah permintaan model per pertanyaan perlu diukur di runner (`before_model_callback`) sebelum set 60 soal dijalankan.
 - Penanganan `StaleSessionError` (muat ulang, ulang sekali, lalu 409) belum diimplementasikan; spike hanya
   membuktikan galat terjadi dan pulih setelah muat ulang (U4, U5).
+
+## Addendum 2026-12-17: sesi dalam memori (keputusan K1)
+
+- Butir 6 (`DatabaseSessionService` di database `kyrion_ai`) digantikan: agen produksi memakai
+  `InMemorySessionService`, satu sesi baru per pertanyaan, dibuang setelah respons. Tidak ada database atau role
+  `kyrion_ai`. Konteks percakapan dikirim `apps/web` dari tabel `messages` pada setiap permintaan
+  (`docs/arsitektur.md`).
+- Akibatnya: penanganan `StaleSessionError` dan HTTP 409 tidak diperlukan; dampak KKS soal `events.event_data` di
+  `kyrion_ai` gugur, karena isi percakapan hanya disimpan di tabel `messages` milik `apps/web`.
+- `sqlalchemy` dan `greenlet` tidak dipasang di jalur agen.
+- Versi tetap `google-adk==2.16.0`. Semua field `Optional` di skema output dan parameter tool diberi `default = None`
+  (issue google-adk #8047: `set_model_response` di 2.16.0 memakai `model_dump(exclude_none=True)`). Naik ke 2.17.x
+  ditunda ke ROADMAP Fase 1.
+- `max_llm_calls` diset eksplisit di `RunConfig`, tidak bergantung bawaan.
+- Validator yang menolak: pesan baku tanpa regenerasi (butir 4 tetap).
+- Keterbatasan: `InMemorySessionService` tidak dibagi antarproses; aman selama satu sesi dipakai satu permintaan.
