@@ -3,3 +3,7 @@ pdfplumber
 asyncpg
 cryptography
 google-genai
+google-adk==2.16.0  # agen 4c; ADR-0001 addendum 2026-12-17
+pydantic  # skema keluaran agen dipakai langsung
+fastapi  # endpoint internal /v1/tanya, docs/arsitektur.md
+uvicorn  # server ASGI; tanpa extra [standard]
