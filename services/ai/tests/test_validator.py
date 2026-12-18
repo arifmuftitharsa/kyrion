@@ -264,6 +264,51 @@ def test_pasal_1_tidak_cocok_dengan_pasal_12():
     assert_ditolak(keluaran(jawaban="Pasal 1."), "Pasal 1 tidak ada", [potongan_berheading(C3, "Pasal 12")])
 
 
+
+
+
+def deret_ada(*nomor):
+    """Potongan yang dirujuk: satu per nomor pasal, tiap heading memuat satu nomor."""
+    return [PotonganDiambil(chunk_id=UUID(int=100 + int(n)), version_id=V2025, teks=TEKS_C3, heading=f"Pasal {n}")
+            for n in nomor]
+
+
+def keluaran_merujuk(jawaban, *nomor):
+    dirujuk = [rujukan(chunk_id=UUID(int=100 + int(n))) for n in nomor]
+    return keluaran(jawaban=jawaban, rujukan=dirujuk)
+
+
+@pytest.mark.parametrize(
+    ("jawaban", "ada", "hilang"),
+    [
+        ("Lihat Pasal 12 dan 13.", ("12", "13"), "13"),
+        ("Lihat Pasal 12 dan Pasal 13.", ("12", "13"), "13"),
+        ("Lihat Pasal 12, 13, dan 14.", ("12", "13", "14"), "14"),
+        ("Lihat Pasal 12, 13 dan 14.", ("12", "13", "14"), "13"),
+        ("Lihat Pasal 12-14.", ("12", "14"), "14"),
+        ("Lihat Pasal 12 s.d. 14.", ("12", "14"), "14"),
+        ("Lihat Pasal 12 sampai 14.", ("12", "14"), "14"),
+        ("Lihat Pasal 12 sampai dengan 14.", ("12", "14"), "14"),
+    ],
+    ids=["dan", "dan-pasal", "koma-dan", "koma-spasi-dan", "strip", "sd", "sampai", "sampai-dengan"],
+)
+def test_deret_pasal_tiap_nomor_dicocokkan(jawaban, ada, hilang):
+    sisa = tuple(n for n in ada if n != hilang)
+    assert periksa(keluaran_merujuk(jawaban, *ada), deret_ada(*ada)).lulus
+    # nomor yang tidak ada di potongan yang dirujuk: potongannya ada tetapi tidak dirujuk
+    k = keluaran_merujuk(jawaban, *sisa)
+    assert_ditolak(k, f"Pasal {hilang} tidak ada", deret_ada(*ada))
+
+
+def test_rentang_pasal_hanya_ujung_diperiksa_angka_tengah_tidak():
+    k = keluaran_merujuk("Lihat Pasal 12-14.", "12", "14")
+    assert periksa(k, deret_ada("12", "14")).lulus
+
+
+def test_deret_pasal_nomor_pertama_tetap_diperiksa():
+    assert_ditolak(keluaran_merujuk("Lihat Pasal 1 dan 2.", "2"), "Pasal 1 tidak ada", deret_ada("1", "2"))
+
+
 # Format keluaran ------------------------------------------------------------------------------------
 
 TERLARANG = [

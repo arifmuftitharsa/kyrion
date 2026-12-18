@@ -136,6 +136,24 @@ def test_boleh_sitasi_versi_diteruskan_ke_validator(boleh):
     assert jawab(lanjut(boleh), AgenPalsu(k)).status == ("JAWABAN" if boleh else "TOLAK")
 
 
+def test_jawaban_versi_saja_memakai_teks_server_bukan_teks_model():
+    k = keluaran(rujukan=[{"jenis": "versi", "version_id": VA}], jawaban="Maksimal 24 SKS.")
+    r = jawab(lanjut(boleh_versi=True), AgenPalsu(k))
+    assert (r.status, r.alasan) == ("JAWABAN", None)
+    assert r.jawaban == "Versi yang berlaku: Peraturan Akademik versi 2, berlaku sejak 1 Agustus 2025."
+    assert "24" not in r.jawaban
+    assert [(s.jenis, s.regulasi, s.versi) for s in r.sitasi] == [("versi", "Peraturan Akademik", "2")]
+
+
+def test_jawaban_potongan_dan_versi_tetap_memakai_teks_model():
+    rujukan = [
+        {"jenis": "potongan", "version_id": VA, "chunk_id": C1, "kutipan": KUTIPAN},
+        {"jenis": "versi", "version_id": VA},
+    ]
+    k = keluaran(rujukan=rujukan)
+    assert jawab(lanjut(boleh_versi=True), AgenPalsu(k)).jawaban == JAWABAN
+
+
 def test_tolak_dari_model_memakai_teks_server():
     r = jawab(lanjut(), AgenPalsu(keluaran("TOLAK")))
     assert (r.status, r.alasan, r.jawaban) == ("TOLAK", "di_luar_cakupan", TEKS_TOLAK["di_luar_cakupan"])

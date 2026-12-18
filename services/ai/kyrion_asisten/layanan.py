@@ -14,7 +14,8 @@ from pydantic import ValidationError
 from kyrion_asisten.agen import HasilAgen
 from kyrion_asisten.kontrak import AlasanTolak, KeluaranModel, Meta, PermintaanTanya, ResponsTanya, RujukanModel, Sitasi
 from kyrion_asisten.router import HasilRouter, Lanjut
-from kyrion_asisten.validator import TEKS_TOLAK, PotonganDiambil, jawaban_tercetak, validasi
+from kyrion_asisten.tanggal import format_tanggal
+from kyrion_asisten.validator import TEKS_TOLAK, PotonganDiambil, hanya_versi, jawaban_tercetak, validasi
 from kyrion_indexer.log import MAKS_PANJANG_KHUSUS, catat, ringkas_galat
 
 NAMA_LOGGER = "kyrion_asisten"
@@ -51,6 +52,15 @@ def _sitasi(rujukan: RujukanModel, lanjut: Lanjut, hasil: HasilAgen) -> Sitasi:
                   kutipan=rujukan.kutipan.strip())
 
 
+def _teks_versi(keluaran: KeluaranModel, lanjut: Lanjut) -> str:
+    """Jawaban versi-saja disusun server dari data versi berlaku; teks model dibuang."""
+    unik = dict.fromkeys(r.version_id for r in keluaran.rujukan)
+    versi = [v for i in unik for v in lanjut.versi_berlaku if v.version_id == i]
+    return " ".join(
+        f"Versi yang berlaku: {v.nama_regulasi} versi {v.version_number}, berlaku sejak "
+        f"{format_tanggal(v.effective_date)}." for v in versi)
+
+
 def _dari_keluaran(keluaran: KeluaranModel, lanjut: Lanjut, hasil: HasilAgen, catatan: dict) -> dict:
     diambil = [PotonganDiambil(chunk_id=p.chunk_id, version_id=p.version_id, teks=p.teks, heading=p.heading)
                for p in hasil.potongan_diambil]
@@ -60,7 +70,7 @@ def _dari_keluaran(keluaran: KeluaranModel, lanjut: Lanjut, hasil: HasilAgen, ca
         return _tolak("tidak_terverifikasi")
     return {
         "status": keluaran.status,
-        "jawaban": jawaban_tercetak(keluaran, periksa),
+        "jawaban": _teks_versi(keluaran, lanjut) if hanya_versi(keluaran) else jawaban_tercetak(keluaran, periksa),
         "pilihan": keluaran.pilihan,
         "alasan": keluaran.alasan,
         "sitasi": [_sitasi(r, lanjut, hasil) for r in keluaran.rujukan],

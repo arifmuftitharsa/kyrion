@@ -161,15 +161,28 @@ def test_lanjut_membawa_versi_terindeks_dan_regulasi_belum_tersedia_terurut():
     "pertanyaan",
     [
         "Versi mana yang dipakai?",
-        "pedoman VERSI TERBARU apa isinya",
         "aturan ini berlaku sejak kapan",
         "pedoman yang berlaku mulai semester ini",
         "Kapan pedoman akademik berlaku?",
     ],
-    ids=["versi-mana", "versi-terbaru", "berlaku-sejak", "yang-berlaku-mulai", "kapan-berlaku"],
+    ids=["versi-mana", "berlaku-sejak", "yang-berlaku-mulai", "kapan-berlaku"],
 )
 def test_pertanyaan_versi_boleh_sitasi_versi(pertanyaan):
     assert rute(pertanyaan).lanjut.boleh_sitasi_versi
+
+
+@pytest.mark.parametrize(
+    "pertanyaan",
+    [
+        "Versi mana yang berlaku dan berapa SKS maksimal?",
+        "Kapan pedoman berlaku dan apa syarat cuti?",
+        "pedoman VERSI TERBARU apa isinya",
+        "Versi mana yang berlaku? Berapa SKS?",
+    ],
+    ids=["versi-dan-sks", "kapan-dan-syarat", "versi-terbaru-isinya", "dua-tanda-tanya"],
+)
+def test_pertanyaan_campuran_tidak_boleh_sitasi_versi(pertanyaan):
+    assert not rute(pertanyaan).lanjut.boleh_sitasi_versi
 
 
 def test_pertanyaan_biasa_tidak_boleh_sitasi_versi():
@@ -269,3 +282,11 @@ def test_pertanyaan_kabur_dengan_tanggal_dan_pilihan_dipilih_lanjut():
     hasil = rute("aturan TA 2025/2026", tanggal_dipilih=date(2026, 3, 1), pilihan_dipilih="Kurikulum 2024")
     assert hasil.langsung is None
     assert (hasil.tanggal_acuan, hasil.lanjut.pilihan_dipilih) == (date(2026, 3, 1), "Kurikulum 2024")
+
+
+def test_riwayat_bertanggal_lama_tidak_mewariskan_tanggal_ke_pertanyaan_tanpa_tanggal():  # K5-f
+    repo = RepoPalsu([versi(VA, "Akademik")], [potongan(0.1)])
+    riwayat = [{"peran": "pengguna", "isi": "Berapa SKS per 1 Maret 2025?"}]
+    hasil = rute("Berapa SKS?", repo, riwayat=riwayat)
+    assert hasil.tanggal_acuan == HARI_INI
+    assert repo.panggilan[0] == ("versi_berlaku_semua", HARI_INI)

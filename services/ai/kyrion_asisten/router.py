@@ -21,6 +21,13 @@ _PERTANYAAN_VERSI = re.compile(
     r"\bversi\s+(?:mana|apa|berapa|terbaru)\b|\bberlaku\s+(?:sejak|mulai|kapan)\b|\bkapan\b.*\bberlaku\b",
     re.IGNORECASE | re.DOTALL,
 )
+# shortcut: kamus kata tidak lengkap; pertanyaan campuran yang luput masih dapat izin versi, tetapi teks jawabannya tetap
+# disusun server (layanan._teks_versi). Kata berlebih hanya mencabut izin, sehingga galatnya fail-closed.
+_MINTA_ISI = re.compile(
+    r"\b(?:dan|serta|juga|sekaligus|lalu|berapa|syarat|ketentuan|batas|maksimal|minimal|sanksi|denda|biaya"
+    r"|bagaimana|jelaskan|pasal)\b|\bisi\w*|\?.*\?",
+    re.IGNORECASE | re.DOTALL,
+)
 
 
 class RepoRouter(Protocol):
@@ -121,5 +128,5 @@ class Router:
         relevan = [p for p in pencarian.potongan if p.jarak <= AMBANG_JARAK]
         if not relevan:
             return _tolak(tanggal, "versi_tidak_tersedia" if belum else "tidak_ada_konteks", belum)
-        boleh_versi = _PERTANYAAN_VERSI.search(pertanyaan) is not None
+        boleh_versi = _PERTANYAAN_VERSI.search(pertanyaan) is not None and _MINTA_ISI.search(pertanyaan) is None
         return HasilRouter(tanggal, lanjut=Lanjut(terindeks, relevan, boleh_versi, belum, pilihan))

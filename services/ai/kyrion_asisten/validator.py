@@ -28,8 +28,13 @@ TEKS_TOLAK: dict[AlasanTolak, str] = {
     ),
 }
 
-# shortcut: hanya angka tepat setelah "Pasal"; "Pasal 12 dan 13" memeriksa 12 saja, perluas bila evaluasi menemukannya.
-_PASAL = re.compile(r"\bpasal\s*(\d+(?:[a-z]\b)?)")
+# shortcut: rentang "Pasal 12-14" hanya memeriksa ujungnya (12 dan 14); angka tengah (13) tidak diverifikasi karena
+# potongan memuat satu pasal dan rentang huruf ("12A-12C") tak bisa diekspansi. "Pasal 12 dan 2 SKS" salah menangkap "2"
+# (salah tolak, fail-closed). Perluas bila evaluasi menemukan rentang yang lolos tanpa dasar.
+_NOMOR = r"\d+(?:[a-z]\b)?"
+_PEMISAH = r"(?:,\s*dan|,|dan|-|\u2013|s\.d\.|sampai(?:\s+dengan)?)"
+_PASAL = re.compile(rf"\bpasal\s*{_NOMOR}(?:\s*{_PEMISAH}\s*(?:pasal\s*)?{_NOMOR})*")
+_NOMOR_SAJA = re.compile(_NOMOR)
 _FORMAT_TERLARANG = re.compile(r"https?://|www\.|!\[|\]\(|<[^\W\d_]|</", re.IGNORECASE)
 
 
@@ -89,7 +94,7 @@ def _periksa_format(k: KeluaranModel) -> list[str]:
 
 
 def _nomor_pasal(teks: str) -> set[str]:
-    return set(_PASAL.findall(" ".join(teks.split()).lower()))
+    return {n for deret in _PASAL.finditer(" ".join(teks.split()).lower()) for n in _NOMOR_SAJA.findall(deret[0])}
 
 
 def _periksa_pasal(k: KeluaranModel, diambil: dict[UUID, PotonganDiambil]) -> list[str]:
@@ -136,7 +141,7 @@ def _periksa_rujukan(
     return alasan
 
 
-def _hanya_versi(k: KeluaranModel) -> bool:
+def hanya_versi(k: KeluaranModel) -> bool:
     return k.status == "JAWABAN" and bool(k.rujukan) and all(r.jenis == "versi" for r in k.rujukan)
 
 
@@ -150,7 +155,7 @@ def validasi(
     diambil = {p.chunk_id: p for p in potongan_diambil}
     alasan = _periksa_status(keluaran) + _periksa_teks(keluaran)
     alasan += _periksa_format(keluaran) + _periksa_pasal(keluaran, diambil)
-    if _hanya_versi(keluaran) and not boleh_sitasi_versi:
+    if hanya_versi(keluaran) and not boleh_sitasi_versi:
         alasan.append("status JAWABAN wajib punya minimal satu rujukan potongan")
     for nomor, rujukan in enumerate(keluaran.rujukan, start=1):
         alasan += [f"rujukan {nomor}: {a}" for a in _periksa_rujukan(rujukan, diambil, versi_berlaku_ids)]
