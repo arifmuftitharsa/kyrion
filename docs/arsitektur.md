@@ -177,7 +177,7 @@ Tanpa autentikasi, hanya di jaringan internal; mengembalikan `{"status":"ok"}` u
 ## 3. Perilaku `apps/web`
 
 1. Server Action pengiriman pertanyaan memeriksa sesi dan peran, lalu memvalidasi masukan dengan Zod.
-2. Percakapan yang dirujuk harus milik pengguna dan belum dihapus; bila tidak, hasilnya sama dengan tidak ditemukan
+2. Percakapan yang dirujuk harus milik pengguna dan belum dihapus oleh pemilik; bila tidak, hasilnya sama dengan tidak ditemukan
    (404 seragam, F-22 butir 1). Tanpa `percakapan_id`, percakapan baru dibuat.
 3. Batas laju per pengguna dihitung per percobaan, dicatat sebelum `services/ai` dipanggil, termasuk percobaan yang
    gagal: 3 per menit dan 20 per hari [ASUMSI; diselaraskan dengan kuota 500 RPD per model, ADR-0002]. Permintaan
@@ -195,7 +195,7 @@ Tanpa autentikasi, hanya di jaringan internal; mengembalikan `{"status":"ok"}` u
    - `tanggal_dipilih` dari giliran sebelumnya ikut dikirim selama melanjutkan pertanyaan asal yang sama.
    - Tanggal kabur (pilihan tanpa `tanggal_pilihan`): pilihan pertama dipetakan ke `tanggal_dipilih` =
      `tanggal_hari_ini`; pilihan kedua tidak dikirim ke server (UI memfokuskan kotak input).
-8. Daftar, buka, dan hapus lunak percakapan hanya untuk pemilik; uji BOLA untuk ketiganya (F-21 butir 3, F-22 butir 2).
+8. Pemilik melihat daftar (`/tanya`), membuka, dan menghapus lunak percakapannya sendiri (`deleted_at`). Admin melihat daftar semua percakapan, membuka isi hanya dengan alasan wajib dan audit `BUKA_PERCAKAPAN`, dan menghapus dari sisi Admin (`deleted_by_admin_at`, audit `PENGHAPUSAN`); hapus di satu sisi tidak memengaruhi sisi lain (F-15, F-22, F-43, F-47). Perubahan ini melampaui rancangan 17 Des 2026 yang hanya untuk pemilik; implementasi: `lib/data/percakapan.ts`, `app/tanya`, `app/admin/percakapan`, `app/admin/audit`.
 9. UI `/tanya` menampilkan catatan agar pengguna tidak mengetik data pribadi (ketentuan layanan Gemini tidak
    berbayar).
 10. `tanggal_acuan`, `regulasi_belum_tersedia`, dan `alasan` tidak disimpan di `messages` (tidak ada migrasi). Jawaban
@@ -214,7 +214,7 @@ Tanpa autentikasi, hanya di jaringan internal; mengembalikan `{"status":"ok"}` u
 
 ## 5. Dampak lintas mata kuliah
 
-- **KKS:** aliran data baru web ke `services/ai` (token antarlayanan sebagai aset rahasia baru), `services/ai` ke
+- **KKS:** aliran data baru Admin membaca isi percakapan pengguna (dengan alasan dan audit), akun Admin hanya OTP, hapus lunak berarti retensi permanen; dan aliran data baru web ke `services/ai` (token antarlayanan sebagai aset rahasia baru), `services/ai` ke
   Gemini free tier (pertanyaan, riwayat singkat, potongan dokumen), dan isi percakapan di `messages`.
 - **Kriptografi:** `kyrion_agent` tidak membaca `signature` atau `signing_keys`. Asisten hanya memakai potongan dari
   versi yang status `index_jobs`-nya `SELESAI` dan lolos verifikasi saat pengindeksan (F-44). Potongan yang

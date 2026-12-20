@@ -27,7 +27,13 @@ Hitungan diverifikasi ke `lib/akses/cakupan-guard.test.ts` dan berkas yang diuji
 | `GET`, `POST /api/v1/categories` | `GET` 401; `POST` 403 tanpa Origin / 401 ber-Origin | 403 | ya (`POST` wajib Origin) | `categories/route.ts:19,45-48`; belum ada uji handler. Uji manual (nomor kasus di `docs/praktikum/bukti/modul-08-uji-manual.md`): `GET` Admin 200 (01) dan 400 (02), anonim 401 (03), Sivitas 403 (04); `POST` Admin 201 (05), 409 (06), 422 field asing (07), 400 (08), tanpa Origin 403 (09, dengan akun Admin). **Belum dibuktikan dinamis:** `GET` 500; `POST` anonim (401 maupun 403 tanpa Origin), Sivitas 403, 500, dan 422 sebab lain |
 | `GET`, `PATCH`, `DELETE /api/v1/categories/{id}` | `GET` 401; `PATCH` dan `DELETE` 403 tanpa Origin / 401 ber-Origin | 403 | ya (`PATCH` dan `DELETE` wajib Origin) | `categories/[id]/route.ts:48,63-66,105-108`; uji handler dengan `jagaRoute` tiruan (`categories/[id]/route.test.ts`). Uji manual, semuanya Admin (`modul-08-uji-manual.md`): `GET` 200 (10) dan 404 (11, 19); `PATCH` 200 (12), 422 body `{}` (13), 404 (14); `DELETE` 409 (17), 204 (18). **Belum dibuktikan dinamis:** anonim dan Sivitas pada ketiga metode (401, 403 peran); 403 tanpa Origin pada `PATCH` dan `DELETE`; `GET` 500; `PATCH` 400, 409, 500, dan 422 sebab lain; `DELETE` 404 dan 500 |
 | `GET /api/v1/categories/{id}/regulations` | 401 | 200 (metadata) | 200 | `categories/[id]/regulations/route.ts:16`; uji handler dengan `jagaRoute` tiruan (`regulations/route.test.ts` di folder yang sama). Uji manual (`modul-08-uji-manual.md`): Sivitas 200 (15) dan 400 (16). **Belum dibuktikan dinamis:** anonim 401, akses Admin, 404, dan 500 |
+| `/tanya`, `/tanya/[id]` | 307 ke `/masuk` | ya, hanya percakapan sendiri | ya, hanya percakapan sendiri | `app/tanya/page.tsx`, `app/tanya/[id]/page.tsx`; uji unit `app/tanya/page.test.tsx`, `app/tanya/[id]/page.test.tsx`. Peramban 20 Des 2026 (akun Admin): daftar hanya memuat percakapan sendiri, `/tanya/<id dihapus pemilik>` 404. **Belum dibuktikan dinamis:** anonim, dan pengguna B membuka id milik pengguna A (butuh akun kedua; skrip uji akses v1.0 belum ada) |
+| Aksi `tanya`, `hapusPercakapanSaya` | redirect `/masuk` | hanya percakapan sendiri; id salah, tidak ada, milik orang lain, dan terhapus mendapat respons yang sama (tanpa 404 HTTP) | sama | `app/tanya/actions.ts`; uji `app/tanya/hapus.test.ts`, `app/tanya/actions.test.ts`; uji integrasi PostgreSQL `lib/data/percakapan.integration.test.ts` (11 lulus, 20 Des 2026). **Belum dibuktikan dinamis:** aksi dipanggil lewat HTTP oleh pengguna B |
+| `/admin/percakapan`, `/admin/percakapan/[id]`, `/admin/audit` | 307 ke `/masuk` | 404 | ya | `app/admin/percakapan/page.tsx`, `[id]/page.tsx`, `app/admin/audit/page.tsx` memanggil `wajibAdmin`; `lib/akses/cakupan-guard.test.ts` lulus (20 Des 2026). Peramban 20 Des 2026 (akun Admin): daftar, form alasan, log audit tampil. **Belum dibuktikan dinamis:** anonim dan Sivitas pada ketiga halaman |
+| Aksi `bacaPercakapan`, `hapusPercakapanAdmin` | redirect `/masuk` | `notFound` (404) | ya; `bacaPercakapan` wajib alasan dan tercatat di audit | `app/admin/percakapan/actions.ts`; uji `app/admin/percakapan/actions.test.ts`, `aksi-admin.test.ts` (17 aksi); integrasi PostgreSQL: audit gagal berarti isi tidak dikembalikan. Peramban 20 Des 2026: alasan kosong ditolak, `BUKA_PERCAKAPAN` dan `PENGHAPUSAN` muncul di log, hapus Admin tidak mengubah daftar pengguna. **Belum dibuktikan dinamis:** Sivitas dan anonim memanggil aksi |
 | Jalur `/api` tak dikenal, `/api/auth/*` di luar allowlist | 404 | 404 | 404 | `app/api/[[...jalur]]/route.ts`; `lib/auth/izin.ts:6-9`; anonim-A13 sampai anonim-A15 |
+
+Pembaruan v1.0 (20 Des 2026): hitungan di atas berasal dari v0.3. Setelah fitur riwayat percakapan, halaman admin menjadi 22 (tambah `percakapan`, `percakapan/[id]`, `audit`), aksi admin menjadi 17 (tambah `bacaPercakapan`, `hapusPercakapanAdmin`; `app/admin/aksi-admin.test.ts:163`), dan ada 2 halaman serta 2 aksi `tanya`. `lib/akses/cakupan-guard.test.ts` lulus pada `npm test` 20 Des 2026 (90 berkas, 1205 lulus, 24 dilewati). Hitungan lain di bagian 1 dan 2 (63 berkas, 892 lulus, 53 PASS curl) belum diperbarui; itu dilakukan saat uji negatif dijalankan ulang pada rilis.
 
 ## 3. Otentikasi dan otorisasi di server
 
@@ -73,7 +79,7 @@ Bagian ini mengevaluasi ulang risiko setelah integrasi `services/ai`. Sumber des
 | Injeksi tidak langsung lewat isi dokumen | Alat baca saja, tanpa aksi yang mengubah data; teks tampil sebagai teks biasa | Kasus K2-c berhasil (kutipan menyalin isi potongan beracun apa adanya); K2 lewat hasil alat belum teruji |
 | Kebocoran teks potongan atau penanda internal | Router menghentikan sebagian besar; validator tidak menolak kutipan sah | Kasus K3-e berhasil di lapisan agen (2 dari 36); dampak rendah (isi regulasi dan UUID potongan) tetapi model tidak menolak |
 | Penyalahgunaan kuota dan biaya | Batas 3 per menit dan 20 per hari per pengguna, dihitung termasuk percobaan gagal; batas langkah dan token | Uji batas laju pada rilis: **belum** |
-| Akses lintas pengguna ke percakapan | Pemilik saja; halaman `/tanya/[id]` 404 seragam, Server Action menjawab `tidak_ditemukan` seragam (tanpa 404 HTTP); kolom `deletedAt` difilter, tetapi belum ada fitur daftar atau hapus percakapan di UI (F-22 butir 2 untuk hapus: tidak ada permukaan serangan) | Uji BOLA pada rilis: **belum** |
+| Akses lintas pengguna ke percakapan | Pemilik saja di `where`; halaman `/tanya/[id]` 404 seragam, Server Action menjawab pesan seragam (tanpa 404 HTTP); Admin dapat membaca semua, tetapi hanya lewat alasan wajib dan audit | Uji integrasi PostgreSQL 11 lulus (20 Des 2026); peramban 20 Des 2026 (percakapan milik akun lain tidak muncul di `/tanya`). Uji BOLA pengguna B pada rilis: **belum** | Uji BOLA pada rilis: **belum** |
 | Layanan AI diakses tanpa web | Token antarlayanan, port tidak dipublikasikan | Uji 401 dan akses dari luar jaringan compose: **belum** |
 | Layanan AI membaca data di luar korpus | Role `kyrion_agent` tanpa hak | `deploy/db/uji-negatif-peran.sh --terapkan-roles` di VM: **belum** |
 
@@ -81,7 +87,27 @@ Bagian ini mengevaluasi ulang risiko setelah integrasi `services/ai`. Sumber des
 
 - Isi percakapan hanya ada di tabel `messages`. Log `services/ai` memuat id permintaan, id percakapan, status, alasan, jumlah panggilan model, dan durasi, tanpa isi pertanyaan atau jawaban.
 - `messages` disimpan tanpa enkripsi tingkat kolom. Perlindungannya: akses hanya pemilik, peran DB terbatas, cadangan terenkripsi. Disk VM tidak dienkripsi (Keputusan 3 di `security/data-classification.md`). [PERLU KEPUTUSAN ARIF: konfirmasi ini keputusan sadar dan catat alasannya]
-- Percakapan disimpan permanen: v1.0 belum punya fitur hapus oleh pengguna (hanya kolom `deletedAt` dan filternya). Retensi akun nonaktif masih ASUMSI (Keputusan 1).
+- Percakapan disimpan permanen: hapus oleh pengguna adalah hapus lunak (`deleted_at`), data tetap ada di basis data dan tetap terbaca Admin. Retensi akun nonaktif masih ASUMSI (Keputusan 1).
+
+### Riwayat dan hapus percakapan (v1.0)
+
+Perilaku: pengguna melihat dan menghapus percakapannya sendiri; hapus hanya menyembunyikan dari sisi pengguna (`deleted_at`). Admin melihat daftar semua percakapan, membuka isi hanya dengan alasan wajib (1-300 karakter) yang tercatat di `audit_logs` sebagai `BUKA_PERCAKAPAN` (alasan di kolom `keterangan`) dalam satu transaksi dengan pembacaan, dan dapat menghapus dari sisi Admin (`deleted_by_admin_at`, audit `PENGHAPUSAN`). Hapus di satu sisi tidak mengubah sisi lain. UI pengguna memberi tahu bahwa Admin dapat membaca percakapan dan hapus hanya menyembunyikan dari sisi pengguna. Admin melihat log lewat `/admin/audit` (baca saja, 200 entri terbaru). Kebutuhan: F-15, F-22, F-43, F-47.
+
+| Risiko | Kontrol | Bukti |
+|---|---|---|
+| Admin membaca percakapan tanpa jejak | Pembacaan dan audit satu transaksi; audit gagal berarti tidak ada isi | Uji integrasi PostgreSQL: audit gagal (pelaku tidak ada) tidak mengembalikan isi; peramban 20 Des 2026: entri `BUKA_PERCAKAPAN` muncul di `/admin/audit` |
+| Hapus Admin mengganggu pengguna, atau sebaliknya | Dua kolom terpisah, hapus lewat SQL terparameter (`updated_at` tidak ikut naik) | Uji integrasi PostgreSQL; peramban 20 Des 2026: percakapan yang dihapus Admin tetap ada di `/tanya`, yang dihapus pengguna tetap ada di daftar Admin dengan tanda "dihapus pengguna" |
+| XSS lewat alasan atau isi pesan | Semua teks dirender sebagai teks biasa | Peramban: entri audit lama berisi `<img src=x onerror=...>` tampil sebagai teks (tangkapan layar 20 Des 2026, belum disimpan di `security/bukti/`) |
+
+Keterbatasan yang diterima:
+- Judul percakapan (120 karakter pertama pertanyaan pertama) tampil di daftar Admin tanpa alasan dan tanpa audit. Diputuskan tetap tampil.
+- Alasan di log audit permanen (log hanya INSERT dan SELECT); data pribadi yang terlanjur ditulis tidak bisa dihapus aplikasi. Formulir mengingatkan.
+- Membuka `/admin/audit` tidak dicatat. Email pelaku dan alasan terlihat oleh semua Admin.
+- Akun Admin hanya memakai OTP email; pengambilalihan akun Admin membuka semua percakapan. Risiko ini perlu dicatat juga di dokumen KKS.
+- Setelah Admin menghapus dari sisi Admin dan pengguna melanjutkan percakapan itu, pesan baru tidak terlihat Admin.
+- Halaman `/tanya`: percakapan baru muncul di daftar setelah muat ulang, dan menghapus percakapan yang sedang aktif membuat pertanyaan berikutnya dijawab tidak ditemukan sampai muat ulang.
+- Hapus lunak berarti data tetap ada; pengguna tidak dapat menghapusnya permanen (bandingkan UU 27/2022 tentang hak pemilik data).
+- Halaman baca Admin kosong untuk percakapan tanpa pesan (hanya terjadi pada data uji).
 
 ### Keterbatasan hasil red team
 
