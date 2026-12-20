@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { findActiveUserById } from "@/lib/data/users";
 import { getPrisma } from "@/lib/prisma";
 import * as kategori from "./kategori/actions";
+import * as percakapan from "./percakapan/actions";
 import * as perubahan from "./regulasi/[slug]/versi/[versionId]/perubahan/actions";
 import * as versi from "./regulasi/[slug]/versi/actions";
 import * as regulasi from "./regulasi/actions";
@@ -45,11 +46,13 @@ const { data } = vi.hoisted(() => {
       versions: modul("batalkanVersiDraf", "createVersion", "deleteDraftVersion", "sahkanVersiDenganAudit", "findVersion", "updateDraftVersion"),
       changes: modul("createChange", "deleteChange", "findChange", "updateChange"),
       verifikasiBerkas: modul("verifikasiBerkasDenganDb"),
+      percakapan: modul("bacaPercakapanAdmin", "hapusPercakapanSisiAdmin"),
       penyimpanan: modul("hapusBerkas", "simpanBerkas"),
     },
   };
 });
 vi.mock("@/lib/data/categories", () => data.categories);
+vi.mock("@/lib/data/percakapan", () => data.percakapan);
 vi.mock("@/lib/data/regulations", () => data.regulations);
 vi.mock("@/lib/data/versions", () => data.versions);
 vi.mock("@/lib/data/changes", () => data.changes);
@@ -97,14 +100,16 @@ const ARGUMEN: Record<string, (() => Promise<unknown>) | undefined> = {
   ubahPerubahan: () => perubahan.ubahPerubahan(ID, ID_VERSI, ID_PERUBAHAN, SEBELUMNYA, formPerubahan()),
   hapusPerubahan: () => perubahan.hapusPerubahan(ID, ID_VERSI, ID_PERUBAHAN),
   periksaBerkas: () => verifikasi.periksaBerkas({}, formBerkas()),
+  bacaPercakapan: () => percakapan.bacaPercakapan({ id: ID, alasan: "uji" }),
+  hapusPercakapanAdmin: () => percakapan.hapusPercakapanAdmin(ID),
 };
 
-// periksaBerkas menangkap galat data di dalam try dan menjawab pesan umum, jadi pada kontrol
+// periksaBerkas dan bacaPercakapan menangkap galat data di dalam try dan menjawab pesan umum, jadi pada kontrol
 // positif galatnya tidak sampai ke pemanggil; yang dibuktikan: ia selesai dan data tersentuh.
-const GALAT_DITELAN = new Set(["periksaBerkas"]);
+const GALAT_DITELAN = new Set(["periksaBerkas", "bacaPercakapan"]);
 
 // Nama aksi DIAMBIL dari ekspor tiap berkas aksi (bukan ditulis tangan).
-const MODUL = { kategori, regulasi, versi, perubahan, verifikasi };
+const MODUL = { kategori, regulasi, versi, perubahan, verifikasi, percakapan };
 const AKSI: [string, string, (() => Promise<unknown>) | undefined, boolean][] = Object.entries(MODUL).flatMap(
   ([modul, ns]) => Object.keys(ns).map((nama): [string, string, (() => Promise<unknown>) | undefined, boolean] => [
     modul, nama, ARGUMEN[nama], GALAT_DITELAN.has(nama),
@@ -154,8 +159,8 @@ beforeEach(async () => {
 describe("daftar aksi yang diuji", () => {
   it("jumlah aksi per modul dan total (diturunkan dari ekspor berkas aksi)", () => {
     const hitung = Object.fromEntries(Object.entries(MODUL).map(([m, ns]) => [m, Object.keys(ns).length]));
-    expect(hitung).toEqual({ kategori: 3, regulasi: 3, versi: 5, perubahan: 3, verifikasi: 1 });
-    expect(AKSI).toHaveLength(15);
+    expect(hitung).toEqual({ kategori: 3, regulasi: 3, versi: 5, perubahan: 3, verifikasi: 1, percakapan: 2 });
+    expect(AKSI).toHaveLength(17);
   });
 
   it.each(AKSI)("%s: %s punya argumen uji", (_modul, nama, panggil) => {

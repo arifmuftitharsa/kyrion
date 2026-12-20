@@ -15,6 +15,7 @@ from kyrion_indexer.embedding import (
     EmbeddingGagal,
     KlienEmbedding,
     KunciDitolak,
+    KuotaEmbeddingHabis,
     teks_dokumen,
     teks_kueri,
 )
@@ -259,3 +260,30 @@ def test_parameter_tidak_sah():
         KlienEmbedding(KlienTiruan(), rpm=0, batch=1)
     with pytest.raises(ValueError):
         KlienEmbedding(KlienTiruan(), rpm=1, batch=0)
+
+
+def test_embed_kueri_memasang_awalan_sekali_tanpa_awalan_dokumen_dengan_batas_waktu():
+    tiruan = KlienTiruan()
+    k, _ = klien(tiruan)
+    assert k.embed_kueri("batas cuti?") == vektor(0)
+    ((panggilan),) = tiruan.panggilan
+    assert [c.parts[0].text for c in panggilan["contents"]] == ["task: search result | query: batas cuti?"]
+    assert panggilan["config"].output_dimensionality == DIMENSI
+    assert panggilan["config"].http_options.timeout == 10_000
+
+
+@pytest.mark.parametrize(
+    ("kode", "kelas"), [(429, KuotaEmbeddingHabis), (401, KunciDitolak), (503, EmbeddingGagal), (400, EmbeddingGagal)])
+def test_embed_kueri_satu_percobaan_tanpa_tidur(kode, kelas):
+    tiruan = KlienTiruan(galat_api(kode, "1s"), None)
+    k, tidur = klien(tiruan, rpm=1)
+    with pytest.raises(kelas) as info:
+        k.embed_kueri("x")
+    assert type(info.value) is kelas and KUNCI_UJI not in str(info.value)
+    assert len(tiruan.panggilan) == 1 and tidur == []
+
+
+def test_embed_kueri_memvalidasi_vektor():
+    k, _ = klien(KlienTiruan(respons(vektor(norma=2.0))))
+    with pytest.raises(EmbeddingGagal):
+        k.embed_kueri("x")

@@ -55,11 +55,15 @@ services:
       MAILTRAP_SANDBOX_ID: ${MAILTRAP_SANDBOX_ID:?MAILTRAP_SANDBOX_ID wajib diisi}
       KYRION_SIGNING_KEY_FILE: ${KYRION_SIGNING_KEY_FILE:?KYRION_SIGNING_KEY_FILE wajib diisi}
       KYRION_KEYRING_FILE: ${KYRION_KEYRING_FILE:?KYRION_KEYRING_FILE wajib diisi}
+      # Tanpa depends_on ke ai: halaman lain harus tetap jalan saat asisten mati (N-11).
+      KYRION_AI_URL: http://ai:8000
+      KYRION_AI_TOKEN_FILE: /run/secrets/kyrion_ai_token
     secrets:
       - kyrion_master_key
       - kyrion_database_url
       - kyrion_better_auth_secret
       - kyrion_mailtrap_api_token
+      - kyrion_ai_token
     volumes:
       - kyrion-storage:/app/storage
       # Folder (bukan berkas) agar rename atomik keyring terlihat; app hanya membaca.
@@ -76,6 +80,77 @@ services:
       timeout: 5s
       retries: 3
       start_period: 20s
+
+  ai:
+    image: kyrion-ai:hardened
+    restart: unless-stopped
+    user: "10001:10001"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      KYRION_AI_TOKEN_FILE: /run/secrets/kyrion_ai_token
+      KYRION_AGENT_DB_URL_FILE: /run/secrets/kyrion_agent_db_url
+      GOOGLE_API_KEY_FILE: /run/secrets/kyrion_gemini_api_key
+    secrets:
+      - kyrion_ai_token
+      - kyrion_agent_db_url
+      - kyrion_gemini_api_key
+    # backend: ke db dan dijangkau app. keluar: HTTPS ke Gemini (dibatasi aturan DOCKER-USER, tugas iii).
+    networks:
+      - backend
+      - keluar
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    # Tanpa "ports": hanya dijangkau app lewat jaringan backend.
+
+  indexer:
+    # Dijalankan manual: docker compose ... --profile indexer run --rm indexer kyrion_indexer sekali
+    image: kyrion-ai:hardened
+    profiles: ["indexer"]
+    restart: "no"
+    user: "10001:10001"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    # Bawaan image menjalankan API asisten; indexer wajib menimpa command.
+    command: ["kyrion_indexer", "sekali"]
+    environment:
+      KYRION_INDEXER_DB_URL_FILE: /run/secrets/kyrion_indexer_db_url
+      GOOGLE_API_KEY_FILE: /run/secrets/kyrion_gemini_api_key
+      KYRION_STORAGE_DIR: ${KYRION_STORAGE_DIR:?KYRION_STORAGE_DIR wajib diisi}
+      KYRION_KEYRING_FILE: ${KYRION_KEYRING_FILE:?KYRION_KEYRING_FILE wajib diisi}
+      KYRION_MASTER_KEY_FILE: ${KYRION_MASTER_KEY_FILE:?KYRION_MASTER_KEY_FILE wajib diisi}
+    # kyrion_master_key wajib 10001:10001 mode 0400: baca_kunci_induk menolak izin group/other.
+    secrets:
+      - kyrion_indexer_db_url
+      - kyrion_gemini_api_key
+      - kyrion_master_key
+    volumes:
+      - kyrion-storage:/app/storage:ro
+      # Hanya keyring.json (kunci publik); folder /keys berisi kunci privat Ed25519 yang tidak boleh ikut.
+      - /srv/kyrion/keys/keyring.json:${KYRION_KEYRING_FILE}:ro
+    networks:
+      - backend
+      - keluar
+    depends_on:
+      db:
+        condition: service_healthy
 
   nginx:
     # nginx 1.30.6 (stable-alpine), ditarik 2026-11-22; dikunci lewat digest agar scan dan runtime sama.
@@ -135,6 +210,14 @@ secrets:
     file: /srv/kyrion/secrets/kyrion_better_auth_secret
   kyrion_mailtrap_api_token:
     file: /srv/kyrion/secrets/kyrion_mailtrap_api_token
+  kyrion_ai_token:
+    file: /srv/kyrion/secrets/kyrion_ai_token
+  kyrion_agent_db_url:
+    file: /srv/kyrion/secrets/kyrion_agent_db_url
+  kyrion_indexer_db_url:
+    file: /srv/kyrion/secrets/kyrion_indexer_db_url
+  kyrion_gemini_api_key:
+    file: /srv/kyrion/secrets/kyrion_gemini_api_key
 
 volumes:
   kyrion-pgdata:
@@ -144,3 +227,7 @@ networks:
   backend:
     internal: true
   frontend: {}
+  # Jalur keluar khusus ai dan indexer. Nama bridge tetap agar aturan DOCKER-USER bisa menyasarnya.
+  keluar:
+    driver_opts:
+      com.docker.network.bridge.name: kyr-keluar

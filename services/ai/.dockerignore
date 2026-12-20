@@ -1,0 +1,8 @@
+# Allowlist: semua ditolak kecuali yang disebut.
+*
+!requirements.lock
+!kyrion_asisten/
+!kyrion_indexer/
+**/__pycache__
+**/*.pyc
+**/.env*

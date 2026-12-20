@@ -111,7 +111,7 @@ Prioritas: **W** = wajib v1.0, **S** = sebaiknya. Kolom "Status" menunjukkan kea
 | N-03 | Keamanan aplikasi | ≥ 5 kategori OWASP Top 10:2025 dipetakan ke kontrol dan diuji, termasuk uji negatif |
 | N-04 | Validasi | Semua masukan divalidasi di server; field tak dikenal ditolak |
 | N-05 | Rahasia | Tidak ada rahasia di repository maupun riwayat Git; `.env.example` tersedia; pemindaian rahasia bersih |
-| N-06 | Privasi | Pengujian dengan data sintetis; ke layanan model hanya dikirim pertanyaan dan potongan dokumen, tanpa identitas pengguna |
+| N-06 | Privasi | Pengujian dengan data sintetis; ke layanan model hanya dikirim pertanyaan, riwayat singkat percakapan milik pengguna itu sendiri, dan potongan dokumen, tanpa identitas pengguna |
 | N-10 | Kualitas kode | Lint, pemeriksaan tipe, uji, dan build berjalan di CI pada push dan pull request |
 | N-11 | Ketersediaan | Fitur inti tetap berjalan saat layanan asisten mati; halaman chat menampilkan pesan tidak tersedia |
 | N-13 | Deployment | Dapat diakses lewat HTTPS publik; app, layanan AI, dan basis data tidak membuka port publik; rahasia dari berkas secret |
@@ -122,4 +122,6 @@ Prioritas: **W** = wajib v1.0, **S** = sebaiknya. Kolom "Status" menunjukkan kea
 
 | Tanggal | Perubahan | Alasan |
 |---|---|---|
-| [tanggal commit pertama] | Versi pertama, dikunci sebelum evaluasi | Syarat Final Project: kriteria penerimaan ter-commit sebelum evaluasi |
+| 2026-12-06 | Versi pertama (commit 5fb68c4), dikunci sebelum evaluasi | Syarat Final Project: kriteria penerimaan ter-commit sebelum evaluasi |
+| 2026-12-11 | Kolom Status F-44 diperbarui (commit 9e9cc31); kriteria penerimaan tidak berubah | Indexer sudah ada; uji ujung ke ujung menyusul |
+| 2026-12-17 | N-06: riwayat singkat milik pengguna ikut dikirim ke model | Tanya balik (F-46) butuh konteks pesan sebelumnya; evaluasi belum dimulai |

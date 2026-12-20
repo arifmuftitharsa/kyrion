@@ -18,10 +18,15 @@ NAMA_LOGGER = "kyrion_indexer"
 
 # Daftar izin medan. Menambah medan = keputusan sadar; "isi", "teks", "url", "kunci" tidak ada di sini.
 MEDAN_DIIZINKAN = frozenset(
-    {"job_id", "version_id", "halaman", "jumlah", "durasi_ms", "percobaan", "status", "kode", "galat", "sqlstate"}
+    {"job_id", "version_id", "halaman", "jumlah", "durasi_ms", "percobaan", "status", "kode", "galat", "sqlstate",
+     # kyrion_asisten.layanan
+     "permintaan_id", "alasan", "kejadian", "jumlah_langkah_tool", "panggilan_model", "jumlah_potongan",
+     "alasan_validator"}
 )
 _PERISTIWA = re.compile(r"^[a-z][a-z0-9_]*$")
 _MAKS_PANJANG_TEKS = 100
+# Pesan validator dibuat server (id dan jenis pelanggaran), bisa beberapa sekaligus.
+MAKS_PANJANG_KHUSUS = {"alasan_validator": 500}
 
 
 class _FormatJson(logging.Formatter):
@@ -35,9 +40,9 @@ class _FormatJson(logging.Formatter):
         return json.dumps(baris, ensure_ascii=False, separators=(",", ":"))
 
 
-def buat_logger(stream: IO[str] | None = None) -> logging.Logger:
+def buat_logger(stream: IO[str] | None = None, nama: str = NAMA_LOGGER) -> logging.Logger:
     """Logger ke `stream` (bawaan stderr). Aman dipanggil ulang: handler lama diganti."""
-    logger = logging.getLogger(NAMA_LOGGER)
+    logger = logging.getLogger(nama)
     logger.handlers.clear()
     logger.propagate = False
     logger.setLevel(logging.INFO)
@@ -59,7 +64,7 @@ def catat(logger: logging.Logger, peristiwa: str, *, tingkat: int = logging.INFO
             continue
         if not isinstance(nilai, (bool, int, float, str)):
             raise ValueError(f"nilai medan log harus skalar: {nama}")
-        if isinstance(nilai, str) and len(nilai) > _MAKS_PANJANG_TEKS:
+        if isinstance(nilai, str) and len(nilai) > MAKS_PANJANG_KHUSUS.get(nama, _MAKS_PANJANG_TEKS):
             raise ValueError(f"nilai medan log terlalu panjang: {nama}")
         bersih[nama] = nilai
     logger.log(tingkat, peristiwa, extra={"medan": bersih})

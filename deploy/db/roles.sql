@@ -100,9 +100,13 @@ $$;
 
 -- 4. Hak per tabel: mulai dari nol, lalu beri hanya yang dibutuhkan. Dilewati bila migrasi belum dijalankan
 --    (database baru, jalan pertama): GRANT pada tabel yang belum ada akan menggagalkan skrip.
---    Penanda: migrasi terakhir paket skema (fungsi versi_berlaku_pada) sudah ada, berarti tabel sebelumnya juga ada.
-SELECT (to_regclass('public.index_jobs') IS NOT NULL
-        AND to_regprocedure('public.versi_berlaku_pada(uuid,date)') IS NOT NULL) AS ada_tabel \gset
+--    Penanda: objek paket skema (percobaan_tanya, index_jobs, versi_berlaku_pada) sudah ada, berarti tabel lain juga ada.
+--    Kolom deleted_by_admin_at ikut diperiksa: tanpa itu GRANT kolom gagal sesudah REVOKE (database belum dimigrasi).
+SELECT (to_regclass('public.percobaan_tanya') IS NOT NULL
+        AND to_regclass('public.index_jobs') IS NOT NULL
+        AND to_regprocedure('public.versi_berlaku_pada(uuid,date)') IS NOT NULL
+        AND EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public'
+                    AND table_name = 'conversations' AND column_name = 'deleted_by_admin_at')) AS ada_tabel \gset
 \if :ada_tabel
 -- 4a. kyrion_app. Daftar diturunkan dari pembacaan kode apps/web (belum diuji terhadap aplikasi berjalan).
 REVOKE ALL ON ALL TABLES IN SCHEMA public FROM kyrion_app, kyrion_agent, kyrion_indexer;
@@ -117,7 +121,9 @@ GRANT SELECT, INSERT ON audit_logs TO kyrion_app;
 GRANT SELECT ON signing_keys TO kyrion_app;
 -- Percakapan (F-43): hanya apps/web yang menulis; hapus lunak saja, owner_id tidak bisa diubah. Pesan hanya ditambah.
 GRANT SELECT, INSERT ON conversations, messages TO kyrion_app;
-GRANT UPDATE (title, deleted_at, updated_at) ON conversations TO kyrion_app;
+GRANT UPDATE (title, deleted_at, deleted_by_admin_at, updated_at) ON conversations TO kyrion_app;
+-- Batas laju asisten (F-45): percobaan hanya ditambah dan dibaca.
+GRANT SELECT, INSERT ON percobaan_tanya TO kyrion_app;
 -- Antrean indeks (F-44): app menambah baris saat pengesahan dan membaca status; indexer yang mengubah.
 GRANT SELECT, INSERT ON index_jobs TO kyrion_app;
 -- document_chunks dan _prisma_migrations tidak diberi hak apa pun.

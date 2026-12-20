@@ -112,3 +112,11 @@ kalimat "Korpus hanya dokumen publik atau sintetis" di bagian Konsekuensi dan di
   tidak dapat ditemukan publik) ke Gemini free tier, yang memakai konten untuk perbaikan produk. Dokumen itu tidak
   disalin ke repository dan tidak dipakai sebagai fixture; semua uji otomatis memakai PDF sintetis dan klien embedding
   tiruan. Yang dikirim ke Gemini hanya awalan judul dan isi potongan, tanpa identitas pengguna (N-06).
+
+## Addendum 2026-12-17: riwayat singkat ke model (N-06)
+
+- Kalimat "Ke layanan model hanya dikirim pertanyaan dan potongan dokumen" diperluas: juga riwayat singkat percakapan
+  milik pengguna itu sendiri, tanpa identitas. Alasan: tanya balik (F-46) tidak bisa dipahami tanpa pesan sebelumnya.
+- Peringatan di `/tanya` agar pengguna tidak mengetik data pribadi tetap wajib (ketentuan layanan Gemini tidak
+  berbayar).
+- Galat 429: model utama tidak diulang; satu percobaan dengan model cadangan, lalu `kuota_habis` bila masih 429. Alasan: batas RPM berjendela per menit, sehingga pengulangan langsung dengan model yang sama hampir pasti gagal dan menghabiskan kuota. 5xx termasuk 529: `layanan_sibuk` (`docs/arsitektur.md`).

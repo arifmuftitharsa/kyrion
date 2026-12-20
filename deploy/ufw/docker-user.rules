@@ -7,6 +7,22 @@
 -A DOCKER-USER -i enp0s8 -s 192.168.56.0/24 -p tcp -m conntrack --ctorigdstport 443 -j RETURN
 -A DOCKER-USER -i enp0s8 -j DROP
 -A DOCKER-USER -i enp0s3 -j DROP
+# Egress jaringan kyr-keluar (ai, indexer): hanya DNS ke resolver VM dan HTTPS ke alamat publik.
+# DNS: ganti RESOLVER_VM dengan alamat resolver VM saat deployment, lalu buka komentarnya.
+# Satu resolver per pasang baris; untuk resolver kedua, gandakan pasangannya. Sebelum diisi, DNS ditolak
+# (gagal tertutup: ai dan indexer tidak dapat menjangkau Gemini). Aturan DNS harus tetap di atas DROP rentang privat.
+# -A DOCKER-USER -i kyr-keluar -d RESOLVER_VM -p udp --dport 53 -j RETURN
+# -A DOCKER-USER -i kyr-keluar -d RESOLVER_VM -p tcp --dport 53 -j RETURN
+-A DOCKER-USER -i kyr-keluar -d 10.0.0.0/8 -j DROP
+-A DOCKER-USER -i kyr-keluar -d 172.16.0.0/12 -j DROP
+-A DOCKER-USER -i kyr-keluar -d 192.168.0.0/16 -j DROP
+-A DOCKER-USER -i kyr-keluar -d 169.254.0.0/16 -j DROP
+-A DOCKER-USER -i kyr-keluar -d 100.64.0.0/10 -j DROP
+-A DOCKER-USER -i kyr-keluar -d 0.0.0.0/8 -j DROP
+-A DOCKER-USER -i kyr-keluar -d 127.0.0.0/8 -j DROP
+-A DOCKER-USER -i kyr-keluar -d 224.0.0.0/3 -j DROP
+-A DOCKER-USER -i kyr-keluar -p tcp --dport 443 -j RETURN
+-A DOCKER-USER -i kyr-keluar -j DROP
 -A DOCKER-USER -j RETURN
 COMMIT
 # END KYRION-DOCKER-USER

@@ -1,0 +1,11 @@
+L01 | asisten-laju | GET | [L1] /tanya | harapan: status 200 | hasil: status 200 | PASS
+PERINGATAN: L1 memakai 3 dari 20 pertanyaan harian akun B. Menunggu 65 detik agar jendela 1 menit kosong.
+L02 | asisten-laju | AKSI | [L1 ke-1] tanya | harapan: status 200; ok; status jawaban=TOLAK | hasil: status 200; ok; status jawaban=TOLAK | PASS
+L03 | asisten-laju | STUB | [L1 ke-1] /v1/tanya | harapan: stub +1 | hasil: stub +1 | PASS
+L04 | asisten-laju | AKSI | [L1 ke-2] tanya | harapan: status 200; ok; status jawaban=TOLAK | hasil: status 200; ok; status jawaban=TOLAK | PASS
+L05 | asisten-laju | STUB | [L1 ke-2] /v1/tanya | harapan: stub +1 | hasil: stub +1 | PASS
+L06 | asisten-laju | AKSI | [L1 ke-3] tanya | harapan: status 200; ok; status jawaban=TOLAK | hasil: status 200; ok; status jawaban=TOLAK | PASS
+L07 | asisten-laju | STUB | [L1 ke-3] /v1/tanya | harapan: stub +1 | hasil: stub +1 | PASS
+L08 | asisten-laju | AKSI | [L1 ke-4] tanya | harapan: status 200; kode=batas_laju | hasil: status 200; kode=batas_laju | PASS
+L09 | asisten-laju | STUB | [L1] /v1/tanya | harapan: stub +3 | hasil: stub +3 | PASS
+9 PASS, 0 FAIL

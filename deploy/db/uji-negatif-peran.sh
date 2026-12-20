@@ -197,15 +197,19 @@ utama() {
   cek_tolak kyrion_app "UPDATE conversations.owner_id" "UPDATE conversations SET owner_id = owner_id WHERE false;"
   cek_tolak kyrion_app "UPDATE messages" "UPDATE messages SET content = content WHERE false;"
   cek_tolak kyrion_app "DELETE messages" "DELETE FROM messages WHERE false;"
+  cek_tolak kyrion_app "UPDATE percobaan_tanya" "UPDATE percobaan_tanya SET created_at = created_at WHERE false;"
+  cek_tolak kyrion_app "DELETE percobaan_tanya" "DELETE FROM percobaan_tanya WHERE false;"
   cek_tolak kyrion_app "EXECUTE versi_berlaku_pada" "SELECT * FROM versi_berlaku_pada('00000000-0000-0000-0000-000000000000', '2026-01-01');"
 
   echo "== kyrion_app: yang harus berhasil =="
   cek_ok kyrion_app "SELECT conversations, messages, index_jobs" \
     "SELECT (SELECT count(*) FROM conversations) + (SELECT count(*) FROM messages) + (SELECT count(*) FROM index_jobs);"
-  cek_ok kyrion_app "INSERT percakapan dan pesan, UPDATE title/deleted_at/updated_at (dibatalkan)" \
-    "BEGIN; INSERT INTO users (email, name) VALUES ('uji-percakapan@contoh.invalid', 'Uji'); WITH u AS (SELECT id FROM users WHERE email = 'uji-percakapan@contoh.invalid'), c AS (INSERT INTO conversations (owner_id, title) SELECT id, 'uji' FROM u RETURNING id) INSERT INTO messages (conversation_id, role, content) SELECT id, 'PENGGUNA', 'tes' FROM c; UPDATE conversations SET title = 'uji2', deleted_at = now(), updated_at = now() WHERE title = 'uji'; ROLLBACK;"
+  cek_ok kyrion_app "INSERT percakapan dan pesan, UPDATE title/deleted_at/deleted_by_admin_at/updated_at (dibatalkan)" \
+    "BEGIN; INSERT INTO users (email, name) VALUES ('uji-percakapan@contoh.invalid', 'Uji'); WITH u AS (SELECT id FROM users WHERE email = 'uji-percakapan@contoh.invalid'), c AS (INSERT INTO conversations (owner_id, title) SELECT id, 'uji' FROM u RETURNING id) INSERT INTO messages (conversation_id, role, content) SELECT id, 'PENGGUNA', 'tes' FROM c; UPDATE conversations SET title = 'uji2', deleted_at = now(), deleted_by_admin_at = now(), updated_at = now() WHERE title = 'uji'; ROLLBACK;"
   cek_ok kyrion_app "INSERT index_jobs lewat rantai kategori, regulasi, versi (dibatalkan)" \
     "BEGIN; WITH k AS (INSERT INTO categories (name, slug) VALUES ('Uji', 'uji-ij-tmp') RETURNING id), r AS (INSERT INTO regulations (slug, name, category_id) SELECT 'uji-ij-tmp', 'Uji', id FROM k RETURNING id), v AS (INSERT INTO versions (regulation_id, version_number, effective_date) SELECT id, '1', '2026-01-01' FROM r RETURNING id) INSERT INTO index_jobs (version_id) SELECT id FROM v; ROLLBACK;"
+  cek_ok kyrion_app "INSERT dan SELECT percobaan_tanya (dibatalkan)" \
+    "BEGIN; WITH u AS (INSERT INTO users (email, name) VALUES ('uji-percobaan@contoh.invalid', 'Uji') RETURNING id) INSERT INTO percobaan_tanya (user_id) SELECT id FROM u; SELECT count(*) FROM percobaan_tanya; ROLLBACK;"
   cek_ok kyrion_app "SELECT audit_logs" "SELECT count(*) FROM audit_logs;"
   cek_ok kyrion_app "SELECT signing_keys" "SELECT count(*) FROM signing_keys;"
   cek_audit_insert
@@ -230,6 +234,7 @@ utama() {
   cek_tolak kyrion_agent "SELECT accounts" "SELECT 1 FROM accounts LIMIT 1;"
   cek_tolak kyrion_agent "SELECT versions.signature" "SELECT signature FROM versions LIMIT 1;"
   cek_tolak kyrion_agent "SELECT versions.file_key" "SELECT file_key FROM versions LIMIT 1;"
+  cek_tolak kyrion_agent "SELECT percobaan_tanya" "SELECT 1 FROM percobaan_tanya LIMIT 1;"
   cek_tolak kyrion_agent "CREATE TABLE" "CREATE TABLE uji_peran_tmp (x int);"
   echo "== kyrion_agent: yang harus berhasil =="
   cek_ok kyrion_agent "SELECT categories, regulations, document_chunks, index_jobs" \
@@ -255,6 +260,7 @@ utama() {
   cek_tolak kyrion_indexer "DELETE audit_logs" "DELETE FROM audit_logs WHERE false;"
   cek_tolak kyrion_indexer "UPDATE versions" "UPDATE versions SET status = status WHERE false;"
   cek_tolak kyrion_indexer "EXECUTE versi_berlaku_pada" "SELECT * FROM versi_berlaku_pada('00000000-0000-0000-0000-000000000000', '2026-01-01');"
+  cek_tolak kyrion_indexer "SELECT percobaan_tanya" "SELECT 1 FROM percobaan_tanya LIMIT 1;"
   cek_tolak kyrion_indexer "CREATE TABLE" "CREATE TABLE uji_peran_tmp (x int);"
   echo "== kyrion_indexer: yang harus berhasil =="
   cek_ok kyrion_indexer "SELECT kolom verifikasi versions (termasuk signature), signing_keys, document_chunks, index_jobs" \

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { skemaPermintaanTanya } from "@/lib/asisten/kontrak";
 import { susunTanggalIso } from "@/lib/domain/tanggal";
 
 // Dipakai untuk tambah dan ubah regulasi (field yang bisa diisi sama).
@@ -80,6 +81,15 @@ export const skemaIdVersi = z.uuid({ error: "ID versi tidak valid" });
 
 export const skemaIdSesi = z.uuid({ error: "ID sesi tidak valid" });
 
+export const skemaIdPercakapan = z.uuid({ error: "ID percakapan tidak valid" });
+
+// Alasan Admin membuka percakapan (F-47), disimpan di audit_logs.keterangan.
+export const MAKS_ALASAN = 300;
+export const skemaBacaPercakapan = z.strictObject({
+  id: skemaIdPercakapan,
+  alasan: z.string().trim().min(1).max(MAKS_ALASAN),
+});
+
 const PESAN_HALAMAN = "Halaman harus bilangan bulat 1 sampai 10000";
 
 // Dipakai untuk tambah dan ubah Change (F-04). Versi induk tidak ada di sini:
@@ -146,3 +156,16 @@ export const skemaQueryTanpaParam = z.strictObject({});
 export const skemaQueryVersiBerlaku = z.strictObject({
   date: z.iso.date({ error: "Tanggal harus berformat YYYY-MM-DD yang sah" }).optional(),
 });
+
+// Masukan Server Action tanya. Batas teks diambil dari skema kontrak services/ai agar tidak menyimpang;
+// unwrap dua kali membuang nullish (di form field kosong berarti tidak dikirim, bukan null).
+const kontrakTanya = skemaPermintaanTanya.shape;
+
+export const skemaTanya = z.strictObject({
+  pertanyaan: kontrakTanya.pertanyaan,
+  percakapanId: z.uuid().optional(),
+  tanggalDipilih: kontrakTanya.tanggal_dipilih.unwrap().unwrap().optional(),
+  pilihanDipilih: kontrakTanya.pilihan_dipilih.unwrap().unwrap().optional(),
+});
+
+export type MasukanTanya = z.output<typeof skemaTanya>;

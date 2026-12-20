@@ -41,6 +41,7 @@ TOLERANSI_NORMA = 0.01
 MAKS_PERCOBAAN = 4  # panggilan per batch: 1 awal + 3 ulang (jeda 5, 10, 20 detik tanpa retryDelay)
 JEDA_AWAL = 5.0
 MAKS_JEDA = 60.0  # retryDelay di atas ini (kuota harian habis) tidak ditunggu: pekerjaan dikembalikan ke antrean
+BATAS_WAKTU_KUERI_DETIK = 10.0  # [ASUMSI]
 
 _DETIK = re.compile(r"([0-9]+(?:\.[0-9]+)?)s")
 
@@ -62,6 +63,11 @@ class EmbeddingGagal(Exception):
         super().__init__(kode)
         self.kode = kode
         self.sementara = sementara
+
+
+class KuotaEmbeddingHabis(EmbeddingGagal):
+    def __init__(self) -> None:
+        super().__init__("embedding-kuota-habis", sementara=True)
 
 
 def teks_dokumen(heading: str | None, content: str) -> str:
@@ -109,6 +115,28 @@ class KlienEmbedding:
         for i in range(0, len(potongan), self._batch):
             vektor += self._satu_batch([teks_dokumen(p.heading, p.content) for p in potongan[i : i + self._batch]])
         return vektor
+
+    def embed_kueri(self, kueri: str, *, batas_waktu_detik: float = BATAS_WAKTU_KUERI_DETIK) -> list[float]:
+        """Vektor satu kueri; awalan kueri dipasang di sini saja. Satu panggilan: tanpa ulang dan tanpa jeda,
+        karena ada pengguna yang menunggu. Melempar KuotaEmbeddingHabis, EmbeddingGagal, atau KunciDitolak."""
+        config = types.EmbedContentConfig(
+            output_dimensionality=DIMENSI,
+            http_options=types.HttpOptions(timeout=int(batas_waktu_detik * 1000)),
+        )
+        contents = [types.Content(parts=[types.Part(text=teks_kueri(kueri))])]
+        try:
+            respons = self._klien.models.embed_content(model=MODEL, contents=contents, config=config)
+        except errors.APIError as galat:
+            if galat.code == 429:
+                raise KuotaEmbeddingHabis from None
+            if galat.code in (401, 403):
+                raise KunciDitolak from None
+            if isinstance(galat.code, int) and galat.code >= 500:
+                raise EmbeddingGagal("embedding-berulang-gagal", sementara=True) from None
+            raise EmbeddingGagal("embedding-tidak-valid", sementara=False) from None
+        except _TRANSPORT:
+            raise EmbeddingGagal("embedding-berulang-gagal", sementara=True) from None
+        return self._periksa(respons, 1)[0]
 
     def _satu_batch(self, teks: list[str]) -> list[list[float]]:
         # Tiap teks dibungkus Content sendiri; daftar teks mentah akan digabung menjadi satu embedding.

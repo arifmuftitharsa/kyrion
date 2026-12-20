@@ -1,6 +1,8 @@
 export type DataKejadian = {
   login_gagal: { emailSamar?: string; alasan?: string; jalur?: string };
   akses_ditolak: { rute?: string; metode?: string; peran?: string; userId?: string };
+  asisten_gagal: { permintaanId?: string; kode?: string };
+  baca_percakapan_gagal: { userId?: string; kode?: string };
 };
 
 export type JenisKejadian = keyof DataKejadian;
@@ -8,6 +10,8 @@ export type JenisKejadian = keyof DataKejadian;
 const KUNCI_DIIZINKAN: { [J in JenisKejadian]: readonly (keyof DataKejadian[J])[] } = {
   login_gagal: ["emailSamar", "alasan", "jalur"],
   akses_ditolak: ["rute", "metode", "peran", "userId"],
+  asisten_gagal: ["permintaanId", "kode"],
+  baca_percakapan_gagal: ["userId", "kode"],
 };
 
 export function samarkanEmail(email: string): string {

@@ -82,6 +82,8 @@ Total 53 PASS, 0 FAIL.
 
 ## 4. Analisis dan keterbatasan
 
+Catatan: nomor baris `security/uji-akses-v0.3.ps1` yang dikutip di bagian ini merujuk commit `5496708`; skrip kemudian ditambah tahap v1.0.
+
 1. **Uji cakupan guard bersifat statis.** `apps/web/lib/akses/cakupan-guard.test.ts:6-18` menyatakan sendiri bahwa uji ini hanya membuktikan teks penjaga ada dan urutannya (`await` pertama), bukan perilaku. Perilakunya dibuktikan `lib/sesi.test.ts`, `app/admin/aksi-admin.test.ts`, dan uji rute.
 2. **Uji peran pada pencabutan sesi nyaris duplikat.** Baris `SIVITAS mencabut...` dan `ADMIN mencabut...` di `app/api/v1/sessions/[id]/route.test.ts` dan `app/akun/sesi/actions.test.ts` menegaskan hal yang sama, karena `cabutSesi(id, userId)` (`apps/web/lib/data/sesi.ts:25`) tidak menerima peran; route memanggilnya dengan `jaga.sesi.userId` (`app/api/v1/sessions/[id]/route.ts:22`) dan aksi dengan `sesi.userId` (`app/akun/sesi/actions.ts:18`). Bukti yang sebenarnya: kondisi `where: { id, userId }` (`lib/data/sesi.ts:26`, diuji `lib/data/sesi.test.ts`) dan bukti dinamis S18 serta D08 (DELETE sesi orang lain 404). P01 dan P02 membuktikan hal lain: pencabutan sesi sendiri berlaku seketika.
 3. **Uji akses memakai mock lapisan sesi dan data.** Contohnya `jagaRoute` dan `cabutSesi` (`app/api/v1/sessions/[id]/route.test.ts:8-9`), `wajibMasuk` dan `cabutSesi` (`app/akun/sesi/actions.test.ts:15-16`), `getPrisma` (`lib/data/sesi.test.ts:6`), `bacaSesi` (`lib/akses/jaga-route.test.ts:8`). Hanya 18 dari 63 berkas uji yang memakai `vi.mock`, tetapi hampir semua uji akses termasuk di antaranya. Perilaku Prisma yang sebenarnya (hasil `deleteMany`, `omit`, `findFirst`) hanya dibuktikan lewat bukti dinamis.
@@ -104,3 +106,66 @@ Untuk setiap aksi, empat uji berpola sama (contoh untuk `kategori: simpanKategor
 - `ADMIN aktif lolos penjaga: data tersentuh, galat berasal dari tiruan data bukan penjaga`
 
 Lima belas aksi per modul, persis seperti nama ekspor di berkas aksi: **kategori**: `simpanKategori`, `gantiNamaKategori`, `hapusKategori`; **regulasi**: `simpanRegulasi`, `ubahRegulasi`, `hapusRegulasi`; **versi**: `simpanVersi`, `ubahVersi`, `hapusVersi`, `sahkanVersi`, `batalkanVersi`; **perubahan**: `simpanPerubahan`, `ubahPerubahan`, `hapusPerubahan`; **verifikasi**: `periksaBerkas`.
+
+## v1.0: uji akses asisten dan halaman Admin percakapan
+
+Bagian ini hanya memuat cara menjalankan dan harapan. Hasil belum ada.
+
+### Cara menjalankan
+
+Tanpa panggilan Gemini: dev server diarahkan ke stub, dan `services/ai` (port 8000) harus mati. Semua perintah dari `security/`, kecuali disebut lain.
+
+1. Terminal 1, stub: `.\stub-asisten.ps1`
+2. Terminal 2, dev server (dari `apps/web`):
+
+   ```powershell
+   $env:KYRION_AI_URL = 'http://127.0.0.1:8765'
+   $env:KYRION_AI_TOKEN = 'token-palsu-hanya-untuk-stub-uji-000000'
+   npm run dev
+   ```
+
+   Variabel proses mengalahkan `.env.local`. Bila `.env.local` mengisi `KYRION_AI_TOKEN_FILE`, klien menolak karena keduanya terisi (T5 gagal dengan stub +0); beri `#` pada baris itu lalu mulai ulang dev server.
+3. Login manual di peramban untuk tiga akun: Sivitas A, Sivitas B (`sivitas.uji.b.kyrion@student.universitaspertamina.ac.id`, email fiktif; OTP diambil dari log dev server atau kotak uji), dan Admin.
+4. Terminal 3, skrip:
+
+   ```powershell
+   $env:KYRION_AI_URL = 'http://127.0.0.1:8765'
+   $env:KY_COOKIE_SIVITAS = 'nama=nilai'
+   $env:KY_COOKIE_SIVITAS_B = 'nama=nilai'
+   $env:KY_COOKIE_ADMIN = 'nama=nilai'
+   .\uji-akses-v0.3.ps1 -Peran asisten
+   .\uji-akses-v0.3.ps1 -Peran asisten-laju
+   ```
+
+`asisten-laju` dijalankan paling akhir. Ia menunggu 65 detik, lalu memakai 3 pertanyaan akun B. Batas 20 per hari menetap antar run: satu run penuh memakai 1 kuota akun A dan 4 kuota akun B.
+
+### Harapan
+
+| ID | Pelaku | Aksi | Harapan |
+|---|---|---|---|
+| T1 | anonim | GET `/tanya`, `/tanya/<uuid>` | 307 ke `/masuk` |
+| T2 | anonim | POST aksi `tanya` | 307 ke `/masuk`, stub +0 |
+| T3 | Sivitas A | aksi `tanya` dengan Origin asing | 500 (dari baca kode), stub +0 |
+| T4 | Sivitas A | aksi `tanya`: kosong, 1001 karakter, field `userId`, `percakapanId` bukan UUID, tanggal salah, `pilihanDipilih` 101 karakter | `masukan_tidak_valid`, stub +0 (dari baca kode) |
+| T5 | Sivitas A, B | satu pertanyaan masing-masing | `ok`, status `TOLAK`, stub +1 |
+| K1 | Sivitas B | GET `/tanya/<id B>` | 200 (kontrol positif untuk T6, T8, T9) |
+| T6 | Sivitas A | GET `/tanya/<id B>` | 404 (dari baca kode) |
+| T7 | Sivitas A | GET `/tanya/<uuid tak ada>`, `/tanya/abc` | 404 (dari baca kode) |
+| T8 | Sivitas A | aksi `tanya` dengan `percakapanId` milik B | `tidak_ditemukan`, stub +0 |
+| T9 | Sivitas A | `hapusPercakapanSaya(<id B>)` | pesan gagal; B tetap 200 |
+| T10 | Sivitas A | hapus milik sendiri, lalu GET | 404; Admin melihat "dihapus pengguna" |
+| T11 | anonim | GET `/admin/percakapan`, `/admin/percakapan/<uuid>`, `/admin/audit` | 307 ke `/masuk` |
+| T12 | Sivitas A | GET ketiganya | 404, tanpa data |
+| T13 | Sivitas A | `bacaPercakapan`, `hapusPercakapanAdmin` | 404 (notFound); percakapan tetap terdaftar dan audit tanpa entri baru |
+| T14 | Admin | GET `/tanya/<id B>` | 404 |
+| T15 | cookie palsu | aksi `tanya` | `x-action-redirect` ke `/masuk`, stub +0 |
+| T16 | Sivitas, Admin | GET `/tanya` | 200 |
+| L1 | Sivitas B | 4 pertanyaan dalam satu menit | ke-4 `batas_laju`; stub +3 dari awal L1 |
+
+Bila hasil berbeda dari harapan, itu dicatat sebagai temuan; skrip tidak disesuaikan agar PASS.
+
+### Keterbatasan
+
+- Skrip hanya memeriksa `KYRION_AI_URL` di terminalnya sendiri dan port 8000; variabel lingkungan proses dev server tidak terbaca. Hitungan stub pada T5 baru membuktikan arah permintaan sesudah satu pertanyaan terkirim.
+- ID Server Action dibaca dari manifest dev server (`apps/web/.next/dev/`), jadi tahap ini tidak berlaku untuk build produksi.
+- Uji N1, N2, N3 serta `deploy/uji/11-uji-asisten-vm.sh` dan `11-uji-asisten.ps1` belum dibuat; dijalankan saat deploy.
