@@ -5,6 +5,7 @@ import json
 import pytest
 from google.genai import errors
 
+import jalankan_evaluasi
 from jalankan_evaluasi import main
 from kyrion_asisten.__main__ import PenyematGemini
 from kyrion_indexer.embedding import KlienEmbedding
@@ -14,6 +15,12 @@ KUNCI = "AIza" + "x" * 35
 DSN = "postgresql://pengguna:rahasia-db@localhost:5432/kyrion_eval"
 ENV = {"GOOGLE_API_KEY": KUNCI, "KYRION_AGENT_DB_URL": DSN}
 SOAL = [blok("ISI-01"), blok("ISI-02")]
+
+
+@pytest.fixture(autouse=True)
+def commit_tetap(monkeypatch):
+    # image CI (python slim) tidak punya git
+    monkeypatch.setattr(jalankan_evaluasi, "_commit", lambda: "a" * 40)
 
 
 class Lari:
