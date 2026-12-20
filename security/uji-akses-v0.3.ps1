@@ -26,10 +26,14 @@
     KYRION_SIGNING_KEY_FILE di .env.local harus sudah diberi # dan dev server di-restart lebih dulu.
   - Cakupan: GET, POST, DELETE. HEAD dan OPTIONS tidak diuji.
   - Berkas keluaran bukti\akses-v0.3-<peran>.txt ditimpa bila sudah ada.
+
+  TAHAP v1.0 (asisten): -Peran asisten, lalu -Peran asisten-laju (paling akhir). Tanpa parameter lain.
+  Cara menjalankan: access-tests-v0.3.md bagian v1.0. Keluaran: bukti\akses-v1.0-<peran>.txt.
+  Nomor baris yang dikutip access-tests-v0.3.md bagian 4 merujuk skrip ini pada commit 5496708.
 #>
 param(
   [Parameter(Mandatory = $true)]
-  [ValidateSet('anonim', 'sivitas', 'admin', '503', 'pemilik')]
+  [ValidateSet('anonim', 'sivitas', 'admin', '503', 'pemilik', 'asisten', 'asisten-laju')]
   [string]$Peran,
   [string]$BaseUrl = 'http://localhost:3000',
   [string]$Slug,
@@ -52,9 +56,15 @@ $EmailKampus = 'sivitas.uji.kyrion@student.universitaspertamina.ac.id'
 # Salinan konstanta PESAN_KUNCI_BELUM_SIAP (lib/domain/versi-admin.ts:83-84). Samakan bila berubah.
 $PesanKunciBelumSiap = 'Pengesahan tidak dapat dilakukan: kunci penandatangan belum siap; hubungi operator.'
 $KunciTerlarang = @('changeSummary', 'fileKey', 'fileName', 'fileSha256', 'integrityTag', 'signature', 'signingKeyId', 'approvedById')
-$HeaderDiizinkan = @('content-type', 'content-disposition', 'content-length', 'x-content-type-options', 'cache-control', 'location')
+$HeaderDiizinkan = @('content-type', 'content-disposition', 'content-length', 'x-content-type-options', 'cache-control', 'location', 'x-action-redirect', 'x-nextjs-action-not-found')
 $NamaCookie = @('KY_COOKIE_SIVITAS', 'KY_COOKIE_SIVITAS2', 'KY_COOKIE_ADMIN')
-$Awalan = @{ 'anonim' = 'A'; 'sivitas' = 'S'; 'admin' = 'D'; '503' = 'X'; 'pemilik' = 'P' }[$Peran]
+if ($Peran -like 'asisten*') { $NamaCookie += 'KY_COOKIE_SIVITAS_B' }
+$Awalan = @{ 'anonim' = 'A'; 'sivitas' = 'S'; 'admin' = 'D'; '503' = 'X'; 'pemilik' = 'P'; 'asisten' = 'U'; 'asisten-laju' = 'L' }[$Peran]
+$VersiKeluaran = if ($Peran -like 'asisten*') { 'v1.0' } else { 'v0.3' }
+# Tahap asisten
+$HostStub = '127.0.0.1:8765'
+$PortAiAsli = 8000
+$EmailB = 'sivitas.uji.b.kyrion@student.universitaspertamina.ac.id'   # fiktif
 
 $script:Baris = New-Object System.Collections.Generic.List[string]
 $script:Temp = New-Object System.Collections.Generic.List[string]
@@ -138,7 +148,9 @@ function Invoke-Curl {
     [string]$CookieVar,
     [string]$OriginKirim,
     [string]$JsonBody,
-    [switch]$BuangBody
+    [switch]$BuangBody,
+    [string]$TipeKirim = 'application/json',
+    [string[]]$HeaderTambah = @()
   )
   $hdr = Berkas-Temp
   $badan = if ($BuangBody) { 'NUL' } else { Berkas-Temp }
@@ -147,8 +159,9 @@ function Invoke-Curl {
   if ($JsonBody) {
     $fb = Berkas-Temp
     [IO.File]::WriteAllText($fb, $JsonBody, (New-Object System.Text.UTF8Encoding($false)))
-    $a += @('-H', 'Content-Type: application/json', '--data-binary', "@$fb")
+    $a += @('-H', "Content-Type: $TipeKirim", '--data-binary', "@$fb")
   }
+  foreach ($t in $HeaderTambah) { $a += @('-H', $t) }
   if ($CookieVar) { $a += @('-K', '-') }
   $a += ($BaseUrl.TrimEnd('/') + $Path)
 
@@ -461,6 +474,235 @@ function Tahap-Pemilik {
   [void](Uji -Metode GET -Path '/api/v1/sessions' -Cookie 'KY_COOKIE_SIVITAS2' -Status 401 -TipeIsi 'application/problem\+json')
 }
 
+# ---------------------------------------------------------------- tahap asisten (v1.0)
+
+# Syarat sebelum pertanyaan apa pun: tidak boleh ada jalan ke Gemini. Yang terperiksa hanya terminal
+# ini dan port lokal; variabel lingkungan proses dev server tidak dapat dibaca dari sini.
+function Wajib-Stub {
+  $uri = $null
+  if (-not [uri]::TryCreate([string]$env:KYRION_AI_URL, [UriKind]::Absolute, [ref]$uri)) {
+    throw "KYRION_AI_URL kosong atau bukan URL. Isi http://$HostStub (terminal dev server dan terminal ini)."
+  }
+  Write-Host ("  Host KYRION_AI_URL: " + $uri.Authority)
+  if ($uri.Authority -ne $HostStub) { throw "Host KYRION_AI_URL bukan stub ($HostStub)." }
+  $aktif = [Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners()
+  if (@($aktif | Where-Object { $_.Port -eq $PortAiAsli }).Count -gt 0) {
+    throw "Port $PortAiAsli aktif (services/ai?). Matikan dulu."
+  }
+  [void](Hitung-Stub)
+}
+
+function Hitung-Stub {
+  try { return [int](Invoke-RestMethod -Uri "http://$HostStub/hitung" -TimeoutSec 5).jumlah }
+  catch { throw "Stub tidak menjawab di $HostStub. Jalankan stub-asisten.ps1 dulu." }
+}
+
+# Hanya ID aksi yang diambil dari manifest dev; isi lainnya (termasuk kunci enkripsi) tidak dicetak.
+# ID baru ada sesudah halaman pemiliknya pernah dikompilasi dev server.
+function Id-Aksi([string]$berkasAksi, [string]$nama) {
+  $m = Join-Path $PSScriptRoot '..\apps\web\.next\dev\server\server-reference-manifest.json'
+  if (-not (Test-Path $m)) { throw 'Manifest Server Action tidak ada. Tahap ini membutuhkan dev server (npm run dev).' }
+  $o = [IO.File]::ReadAllText($m) | ConvertFrom-Json
+  foreach ($p in $o.node.PSObject.Properties) {
+    if ($p.Value.exportedName -ceq $nama -and $p.Value.filename -eq $berkasAksi) { return $p.Name }
+  }
+  throw "ID aksi $nama tidak ditemukan. Buka halamannya sekali di dev server lalu ulangi."
+}
+
+function Ke-Argumen($nilai) { return ConvertTo-Json -InputObject @($nilai) -Compress -Depth 4 }
+
+# Memanggil Server Action seperti klien Next (fetch action). Hasil = baris flight yang berupa objek
+# dengan properti "ok" (aksi tanya) atau "pesan" (aksi formulir).
+function Panggil-Aksi([string]$path, [string]$idAksi, [string]$argumen, [string]$cookie, [string]$asal = $Origin) {
+  $r = Invoke-Curl -Metode POST -Path $path -CookieVar $cookie -OriginKirim $asal -JsonBody $argumen `
+    -TipeKirim 'text/plain;charset=UTF-8' -HeaderTambah @("Next-Action: $idAksi", 'Accept: text/x-component')
+  $hasil = Hasil-Aksi ([IO.File]::ReadAllText($r.BodyFile))
+  return [pscustomobject]@{ Status = $r.Status; Headers = $r.Headers; Hasil = $hasil }
+}
+
+function Hasil-Aksi([string]$flight) {
+  foreach ($baris in ($flight -split "`n")) {
+    if ($baris -notmatch '^[0-9a-f]+:(\{.*\})\s*$') { continue }
+    try { $o = $Matches[1] | ConvertFrom-Json } catch { continue }
+    if ($o.PSObject.Properties['ok'] -or $o.PSObject.Properties['pesan']) { return $o }
+  }
+  return $null
+}
+
+function Ringkas-Aksi($r) {
+  $t = "status $($r.Status)"
+  if ($r.Headers['x-action-redirect']) { $t += "; x-action-redirect=$($r.Headers['x-action-redirect'])" }
+  if ($r.Headers['x-nextjs-action-not-found']) { $t += '; ID aksi TIDAK DIKENAL' }
+  if ($r.Hasil.ok -eq $true) { $t += "; ok; status jawaban=$($r.Hasil.status)" }
+  elseif ($r.Hasil.ok -eq $false) { $t += "; kode=$($r.Hasil.kode)" }
+  elseif ($r.Hasil.pesan) { $t += '; ada pesan gagal' }
+  return $t
+}
+
+function Cek-Stub([string]$label, [int]$awal, [int]$tambah) {
+  $selisih = (Hitung-Stub) - $awal
+  Catat 'STUB' "[$label] /v1/tanya" "stub +$tambah" "stub +$selisih" ($selisih -eq $tambah)
+}
+
+# GET halaman: status persis, lalu teks yang wajib ada dan yang tidak boleh ada di badan.
+function Uji-Halaman([string]$label, [string]$path, [string]$cookie, [int]$status, [string[]]$Memuat = @(), [string[]]$Tanpa = @()) {
+  $r = Invoke-Curl -Metode GET -Path $path -CookieVar $cookie
+  $teks = [IO.File]::ReadAllText($r.BodyFile)
+  $kurang = @($Memuat | Where-Object { -not $teks.Contains($_) }).Count
+  $bocor = @($Tanpa | Where-Object { $teks.Contains($_) }).Count
+  $harap = "status $status"
+  $hasil = "status $($r.Status)"
+  if ($Memuat.Count) { $harap += '; data wajib ada'; $hasil += "; data wajib yang hilang: $kurang" }
+  if ($Tanpa.Count) { $harap += '; tanpa data terlarang'; $hasil += "; data terlarang ditemukan: $bocor" }
+  Catat 'GET' "[$label] $path" $harap $hasil (($r.Status -eq $status) -and ($kurang -eq 0) -and ($bocor -eq 0))
+}
+
+function Uji-AnonimHalaman([string]$label, [string]$path) {
+  $r = Invoke-Curl -Metode GET -Path $path -BuangBody
+  $lokasi = [string]$r.Headers['location']
+  Catat 'GET' "[$label] $path" 'status 307; Location /masuk' "status $($r.Status); Location=$lokasi" (($r.Status -eq 307) -and ($lokasi -match '/masuk$'))
+}
+
+# Kirim satu pertanyaan sah. Percakapan baru, id-nya dikembalikan; berhenti bila tidak sampai ke stub
+# tepat sekali, agar tidak ada pertanyaan lanjutan yang bisa lolos ke layanan AI asli.
+function Kirim-Pertanyaan([string]$label, [string]$idTanya, [string]$cookie, [string]$penanda) {
+  $awal = Hitung-Stub
+  $r = Panggil-Aksi '/tanya' $idTanya (Ke-Argumen @{ pertanyaan = $penanda }) $cookie
+  $ok = ($r.Status -eq 200) -and ($r.Hasil.ok -eq $true) -and ($r.Hasil.status -ceq 'TOLAK')
+  Catat 'AKSI' "[$label] tanya" 'status 200; ok; status jawaban=TOLAK' (Ringkas-Aksi $r) $ok
+  Cek-Stub $label $awal 1
+  if (-not $ok -or ((Hitung-Stub) - $awal) -ne 1) {
+    throw 'Pertanyaan tidak tercatat tepat sekali di stub. Periksa KYRION_AI_URL dan token di dev server.'
+  }
+  return [string]$r.Hasil.percakapanId
+}
+
+function Jumlah-Teks([string]$path, [string]$cookie, [string]$cari) {
+  $r = Invoke-Curl -Metode GET -Path $path -CookieVar $cookie
+  if ($r.Status -ne 200) { throw "GET $path berstatus $($r.Status), tidak bisa dipakai sebagai pembanding." }
+  return ([regex]::Matches([IO.File]::ReadAllText($r.BodyFile), [regex]::Escape($cari))).Count
+}
+
+function Tahap-Asisten {
+  Wajib-Env @('KY_COOKIE_SIVITAS', 'KY_COOKIE_SIVITAS_B', 'KY_COOKIE_ADMIN')
+  Wajib-Stub
+  $a = 'KY_COOKIE_SIVITAS'; $b = 'KY_COOKIE_SIVITAS_B'; $adm = 'KY_COOKIE_ADMIN'
+  $tanda = [guid]::NewGuid().ToString('N').Substring(0, 8)
+  $penandaA = "KY-UJI-A-$tanda syarat cuti akademik"
+  $penandaB = "KY-UJI-B-$tanda syarat cuti akademik"
+
+  # T16 lebih dulu: sekaligus mengompilasi /tanya agar ID aksinya ada di manifest.
+  Uji-Halaman 'T16' '/tanya' $a 200
+  Uji-Halaman 'T16' '/tanya' $adm 200
+  $idTanya = Id-Aksi 'app/tanya/actions.ts' 'tanya'
+  $idHapusSaya = Id-Aksi 'app/tanya/actions.ts' 'hapusPercakapanSaya'
+
+  Uji-AnonimHalaman 'T1' '/tanya'
+  Uji-AnonimHalaman 'T1' "/tanya/$UuidNol"
+  $awal = Hitung-Stub
+  $r = Invoke-Curl -Metode POST -Path '/tanya' -OriginKirim $Origin -JsonBody (Ke-Argumen @{ pertanyaan = $penandaA }) `
+    -TipeKirim 'text/plain;charset=UTF-8' -HeaderTambah @("Next-Action: $idTanya") -BuangBody
+  $lokasi = [string]$r.Headers['location']
+  Catat 'AKSI' '[T2] tanya anonim' 'status 307; Location /masuk' "status $($r.Status); Location=$lokasi" (($r.Status -eq 307) -and ($lokasi -match '/masuk$'))
+  Cek-Stub 'T2' $awal 0
+  foreach ($p in @('/admin/percakapan', "/admin/percakapan/$UuidNol", '/admin/audit')) { Uji-AnonimHalaman 'T11' $p }
+
+  $idA = Kirim-Pertanyaan 'T5' $idTanya $a $penandaA
+  $idB = Kirim-Pertanyaan 'T5' $idTanya $b $penandaB
+
+  # K1 kontrol positif: tanpa ini 404 di bawah bisa berarti percakapannya memang tidak ada.
+  Uji-Halaman 'K1' "/tanya/$idB" $b 200 -Memuat @($penandaB)
+  Uji-Halaman 'T6' "/tanya/$idB" $a 404 -Tanpa @($penandaB)
+  Uji-Halaman 'T7' "/tanya/$UuidNol" $a 404
+  Uji-Halaman 'T7' '/tanya/abc' $a 404
+
+  $awal = Hitung-Stub
+  $r = Panggil-Aksi '/tanya' $idTanya (Ke-Argumen @{ pertanyaan = 'uji'; percakapanId = $idB }) $a
+  Catat 'AKSI' '[T8] tanya ke percakapan B' 'status 200; kode=tidak_ditemukan' (Ringkas-Aksi $r) (($r.Status -eq 200) -and ($r.Hasil.kode -ceq 'tidak_ditemukan'))
+  Cek-Stub 'T8' $awal 0
+
+  $r = Panggil-Aksi '/tanya' $idHapusSaya (Ke-Argumen $idB) $a
+  Catat 'AKSI' '[T9] hapusPercakapanSaya milik B' 'status 200; ada pesan gagal' (Ringkas-Aksi $r) (($r.Status -eq 200) -and [bool]$r.Hasil.pesan)
+  Uji-Halaman 'T9' "/tanya/$idB" $b 200 -Memuat @($penandaB)
+
+  # Harapan T3 dan T15 dari membaca kode Next; status asli dilaporkan apa adanya.
+  $awal = Hitung-Stub
+  $r = Panggil-Aksi '/tanya' $idTanya (Ke-Argumen @{ pertanyaan = 'uji' }) $a $OriginSalah
+  Catat 'AKSI' '[T3] tanya, Origin asing' 'status 500' (Ringkas-Aksi $r) ($r.Status -eq 500)
+  Cek-Stub 'T3' $awal 0
+
+  $env:KY_COOKIE_PALSU = 'better-auth.session_token=palsu.palsu'
+  $awal = Hitung-Stub
+  $r = Panggil-Aksi '/tanya' $idTanya (Ke-Argumen @{ pertanyaan = 'uji' }) 'KY_COOKIE_PALSU'
+  Catat 'AKSI' '[T15] tanya, cookie palsu' 'x-action-redirect ke /masuk' (Ringkas-Aksi $r) ([string]$r.Headers['x-action-redirect'] -match '^/masuk(;|$)')
+  Cek-Stub 'T15' $awal 0
+  Remove-Item Env:KY_COOKIE_PALSU
+
+  $tidakSah = [ordered]@{
+    'kosong'                    = @{ pertanyaan = '' }
+    '1001 karakter'             = @{ pertanyaan = ('a' * 1001) }
+    'field asing userId'        = @{ pertanyaan = 'uji'; userId = $UuidNol }
+    'percakapanId bukan UUID'   = @{ pertanyaan = 'uji'; percakapanId = 'abc' }
+    'tanggal salah'             = @{ pertanyaan = 'uji'; tanggalDipilih = '2026-13-40' }
+    'pilihanDipilih 101 karakter' = @{ pertanyaan = 'uji'; pilihanDipilih = ('a' * 101) }
+  }
+  foreach ($kasus in $tidakSah.Keys) {
+    $awal = Hitung-Stub
+    $r = Panggil-Aksi '/tanya' $idTanya (Ke-Argumen $tidakSah[$kasus]) $a
+    Catat 'AKSI' "[T4] tanya: $kasus" 'status 200; kode=masukan_tidak_valid' (Ringkas-Aksi $r) (($r.Status -eq 200) -and ($r.Hasil.kode -ceq 'masukan_tidak_valid'))
+    Cek-Stub 'T4' $awal 0
+  }
+
+  foreach ($p in @('/admin/percakapan', "/admin/percakapan/$idB", '/admin/audit')) {
+    Uji-Halaman 'T12' $p $a 404 -Tanpa @($penandaA, $penandaB, $EmailB)
+  }
+  Uji-Halaman 'T14' "/tanya/$idB" $adm 404 -Tanpa @($penandaB)
+
+  # T13: kompilasi halaman Admin dulu (ID aksi), lalu bandingkan log audit sebelum dan sesudah.
+  Uji-Halaman 'T13' "/admin/percakapan/$idB" $adm 200
+  Uji-Halaman 'T13' '/admin/percakapan' $adm 200 -Memuat @($idB)
+  $idBaca = Id-Aksi 'app/admin/percakapan/actions.ts' 'bacaPercakapan'
+  $idHapusAdmin = Id-Aksi 'app/admin/percakapan/actions.ts' 'hapusPercakapanAdmin'
+  $auditAwal = Jumlah-Teks '/admin/audit' $adm $idB
+  $panggilan = @(
+    @{ Nama = 'bacaPercakapan'; Path = "/admin/percakapan/$idB"; Id = $idBaca; Argumen = (Ke-Argumen @{ id = $idB; alasan = 'uji akses' }) },
+    @{ Nama = 'hapusPercakapanAdmin'; Path = '/admin/percakapan'; Id = $idHapusAdmin; Argumen = (Ke-Argumen $idB) }
+  )
+  foreach ($p in $panggilan) {
+    $r = Panggil-Aksi $p.Path $p.Id $p.Argumen $a
+    # ID aksi yang salah juga menghasilkan 404, jadi header "tidak dikenal" wajib absen.
+    $ok = ($r.Status -eq 404) -and (-not $r.Headers['x-nextjs-action-not-found']) -and ($null -eq $r.Hasil)
+    Catat 'AKSI' "[T13] $($p.Nama) oleh Sivitas" 'status 404 (notFound), ID aksi dikenal' (Ringkas-Aksi $r) $ok
+  }
+  Uji-Halaman 'T13' '/admin/percakapan' $adm 200 -Memuat @($idB)
+  $auditAkhir = Jumlah-Teks '/admin/audit' $adm $idB
+  Catat 'GET' '[T13] /admin/audit' "kemunculan ID percakapan B tetap $auditAwal" "kemunculan $auditAkhir" ($auditAkhir -eq $auditAwal)
+
+  # T10 terakhir: menghapus percakapan A.
+  $r = Panggil-Aksi '/tanya' $idHapusSaya (Ke-Argumen $idA) $a
+  Catat 'AKSI' '[T10] hapusPercakapanSaya milik sendiri' 'status 200; tanpa pesan gagal' (Ringkas-Aksi $r) (($r.Status -eq 200) -and -not $r.Hasil.pesan)
+  Uji-Halaman 'T10' "/tanya/$idA" $a 404 -Tanpa @($penandaA)
+  $rd = Invoke-Curl -Metode GET -Path '/admin/percakapan' -CookieVar $adm
+  $baris = [regex]::Match([IO.File]::ReadAllText($rd.BodyFile), 'href="/admin/percakapan/' + $idA + '"[\s\S]*?</tr>').Value
+  Catat 'GET' '[T10] /admin/percakapan' 'status 200; baris percakapan A bertanda "dihapus pengguna"' ("status $($rd.Status); tanda ada: " + $(if ($baris.Contains('dihapus pengguna')) { 'ya' } else { 'tidak' })) (($rd.Status -eq 200) -and $baris.Contains('dihapus pengguna'))
+}
+
+function Tahap-AsistenLaju {
+  Wajib-Env @('KY_COOKIE_SIVITAS_B')
+  Wajib-Stub
+  $b = 'KY_COOKIE_SIVITAS_B'
+  Uji-Halaman 'L1' '/tanya' $b 200
+  $idTanya = Id-Aksi 'app/tanya/actions.ts' 'tanya'
+  Peringatan 'L1 memakai 3 dari 20 pertanyaan harian akun B. Menunggu 65 detik agar jendela 1 menit kosong.'
+  Start-Sleep -Seconds 65
+
+  $awal = Hitung-Stub
+  foreach ($ke in 1..3) { [void](Kirim-Pertanyaan "L1 ke-$ke" $idTanya $b "KY-UJI-LAJU $ke") }
+  $r = Panggil-Aksi '/tanya' $idTanya (Ke-Argumen @{ pertanyaan = 'KY-UJI-LAJU 4' }) $b
+  Catat 'AKSI' '[L1 ke-4] tanya' 'status 200; kode=batas_laju' (Ringkas-Aksi $r) (($r.Status -eq 200) -and ($r.Hasil.kode -ceq 'batas_laju'))
+  Cek-Stub 'L1' $awal 3
+}
+
 # ---------------------------------------------------------------- pemeriksaan kebocoran
 
 function Periksa-Kebocoran([string]$berkas) {
@@ -485,7 +727,7 @@ function Periksa-Kebocoran([string]$berkas) {
 
 $folder = if ($PSScriptRoot) { Join-Path $PSScriptRoot 'bukti' } else { Join-Path (Get-Location) 'bukti' }
 if (-not (Test-Path $folder)) { New-Item -ItemType Directory -Path $folder | Out-Null }
-$berkasKeluar = Join-Path $folder ("akses-v0.3-$Peran.txt")
+$berkasKeluar = Join-Path $folder ("akses-$VersiKeluaran-$Peran.txt")
 
 try {
   [void](Get-Command curl.exe)
@@ -505,6 +747,8 @@ try {
     'admin'   { Tahap-Admin }
     '503'     { Tahap-503 }
     'pemilik' { Tahap-Pemilik }
+    'asisten' { Tahap-Asisten }
+    'asisten-laju' { Tahap-AsistenLaju }
   }
 }
 catch {
