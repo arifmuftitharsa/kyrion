@@ -6,6 +6,7 @@ import { unstable_rethrow } from "next/navigation";
 import { tanya } from "@/app/tanya/actions";
 import JawabanAsisten from "@/components/JawabanAsisten";
 import PesanPengguna from "@/components/PesanPengguna";
+import { PEMBERITAHUAN_PERCAKAPAN } from "@/lib/asisten/pemberitahuan";
 import type { HasilTanyaUi } from "@/lib/asisten/tanya";
 import { petakanTombol } from "@/lib/asisten/tanya-balik";
 import { todayInJakarta } from "@/lib/domain/tanggal";
@@ -120,7 +121,7 @@ export default function FormTanya({ percakapanId, riwayat }: FormTanyaProps) {
         />
         <p id="catatan-privasi" className="text-sm text-slate-700">
           Pertanyaan dan riwayat singkat percakapan dikirim ke layanan Gemini (versi tidak berbayar). Jangan mengetik
-          data pribadi.
+          data pribadi. {PEMBERITAHUAN_PERCAKAPAN}
         </p>
         <button type="submit" disabled={pending} className={`rounded bg-blue-700 px-4 py-2 text-white disabled:opacity-60 ${focusRing}`}>
           {pending ? "Mengirim..." : "Kirim"}

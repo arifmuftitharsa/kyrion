@@ -3,6 +3,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { PrismaClient } from "@/generated/prisma/client";
 import {
+  daftarPercakapanMilik,
   daftarPesan,
   hapusPercakapanMilik,
   hapusPercakapanSisiAdmin,
@@ -138,6 +139,18 @@ describe.skipIf(!URL_UJI)("percakapan (PostgreSQL nyata)", () => {
 
     expect(await hapusPercakapanSisiAdmin(orangLain, id)).toBe(false);
     expect(await db.auditLog.count({ where: { objectId: id, action: "PENGHAPUSAN" } })).toBe(1);
+  });
+
+  it("daftar pemilik: tanpa yang dihapus pemilik, hapus Admin tetap tampil, orang lain tidak melihat", async () => {
+    const dihapusAdmin = await buatPercakapan();
+    const dihapusPemilik = await buatPercakapan();
+    await hapusPercakapanSisiAdmin(orangLain, dihapusAdmin);
+    await hapusPercakapanMilik(pemilik, dihapusPemilik);
+
+    const idPemilik = (await daftarPercakapanMilik(pemilik)).map((p) => p.id);
+    expect(idPemilik).toContain(dihapusAdmin);
+    expect(idPemilik).not.toContain(dihapusPemilik);
+    expect((await daftarPercakapanMilik(orangLain)).map((p) => p.id)).not.toContain(dihapusAdmin);
   });
 
   it("riwayat: 6 pesan terakhir, lama ke baru", async () => {

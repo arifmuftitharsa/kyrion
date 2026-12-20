@@ -1,13 +1,17 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
+import { revalidatePath } from "next/cache";
 import { tanyaAsisten } from "@/lib/asisten/klien";
 import { gagalTanya, jalankanTanya, type HasilTanyaUi } from "@/lib/asisten/tanya";
-import { cariPercakapanMilik, riwayatTerakhir, simpanGiliran } from "@/lib/data/percakapan";
+import { cariPercakapanMilik, hapusPercakapanMilik, riwayatTerakhir, simpanGiliran } from "@/lib/data/percakapan";
 import { catatPercobaan } from "@/lib/data/percobaan-tanya";
 import { catatKejadian } from "@/lib/log/keamanan";
 import { wajibMasuk } from "@/lib/sesi";
-import { skemaTanya } from "@/lib/skema";
+import { skemaIdPercakapan, skemaTanya } from "@/lib/skema";
+import type { StatusForm } from "@/lib/status-form";
+
+const PESAN_GAGAL_HAPUS = "Percakapan tidak dapat dihapus. Muat ulang halaman, lalu coba lagi.";
 
 // Endpoint publik: masukan tidak dipercaya, userId hanya dari sesi.
 export async function tanya(masukan: unknown): Promise<HasilTanyaUi> {
@@ -32,4 +36,15 @@ export async function tanya(masukan: unknown): Promise<HasilTanyaUi> {
     catatKejadian("asisten_gagal", { kode: "galat_internal" });
     return gagalTanya("asisten_tidak_tersedia");
   }
+}
+
+// id diikat lewat .bind dan bisa dimanipulasi klien.
+export async function hapusPercakapanSaya(id: string): Promise<StatusForm> {
+  const { userId } = await wajibMasuk();
+  // Satu pesan untuk bentuk salah, tidak ada, milik orang lain, dan sudah dihapus (F-22).
+  if (!skemaIdPercakapan.safeParse(id).success || !(await hapusPercakapanMilik(userId, id))) {
+    return { pesan: PESAN_GAGAL_HAPUS };
+  }
+  revalidatePath("/tanya");
+  return {};
 }

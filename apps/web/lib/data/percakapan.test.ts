@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getPrisma } from "@/lib/prisma";
 import {
   cariPercakapanMilik,
+  daftarPercakapanMilik,
   daftarPesan,
   hapusPercakapanMilik,
   hapusPercakapanSisiAdmin,
@@ -14,7 +15,7 @@ vi.mock("server-only", () => ({}));
 vi.mock("@/lib/prisma", () => ({ getPrisma: vi.fn() }));
 
 const tx = {
-  conversation: { findFirst: vi.fn(), create: vi.fn(), updateMany: vi.fn() },
+  conversation: { findFirst: vi.fn(), findMany: vi.fn(), create: vi.fn(), updateMany: vi.fn() },
   message: { findMany: vi.fn(), create: vi.fn() },
   auditLog: { create: vi.fn() },
   $executeRaw: vi.fn(),
@@ -50,6 +51,18 @@ describe("cariPercakapanMilik", () => {
     tx.conversation.findFirst.mockResolvedValue(null);
     expect(await cariPercakapanMilik("user-a", "percakapan-1")).toBeNull();
     expect(tx.conversation.findFirst.mock.calls[0][0].where).toEqual(milikA);
+  });
+});
+
+describe("daftarPercakapanMilik", () => {
+  it("where hanya pemilik dan hapus oleh pemilik (hapus Admin diabaikan), terbaru dulu", async () => {
+    tx.conversation.findMany.mockResolvedValue([]);
+    await daftarPercakapanMilik("user-a");
+    expect(tx.conversation.findMany).toHaveBeenCalledWith({
+      where: { ownerId: "user-a", deletedByOwnerAt: null },
+      orderBy: { updatedAt: "desc" },
+      select: { id: true, title: true, updatedAt: true },
+    });
   });
 });
 

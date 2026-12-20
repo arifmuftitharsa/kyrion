@@ -20,6 +20,16 @@ export async function cariPercakapanMilik(userId: string, percakapanId: string) 
   });
 }
 
+// shortcut: semua baris diambil tanpa paginasi; tambahkan bila daftar seorang pengguna menjadi panjang.
+/** Yang belum dihapus pemilik, terbaru dulu; hapus oleh Admin tidak berpengaruh. */
+export async function daftarPercakapanMilik(userId: string) {
+  return getPrisma().conversation.findMany({
+    where: { ownerId: userId, deletedByOwnerAt: null },
+    orderBy: { updatedAt: "desc" },
+    select: { id: true, title: true, updatedAt: true },
+  });
+}
+
 /**
  * Maksimal 6 pesan terakhir, lama ke baru; [] bila percakapan bukan milik userId atau sudah dihapus.
  * id (uuidv7) memecah seri createdAt yang sama.
