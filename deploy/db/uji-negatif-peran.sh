@@ -204,8 +204,8 @@ utama() {
   echo "== kyrion_app: yang harus berhasil =="
   cek_ok kyrion_app "SELECT conversations, messages, index_jobs" \
     "SELECT (SELECT count(*) FROM conversations) + (SELECT count(*) FROM messages) + (SELECT count(*) FROM index_jobs);"
-  cek_ok kyrion_app "INSERT percakapan dan pesan, UPDATE title/deleted_at/updated_at (dibatalkan)" \
-    "BEGIN; INSERT INTO users (email, name) VALUES ('uji-percakapan@contoh.invalid', 'Uji'); WITH u AS (SELECT id FROM users WHERE email = 'uji-percakapan@contoh.invalid'), c AS (INSERT INTO conversations (owner_id, title) SELECT id, 'uji' FROM u RETURNING id) INSERT INTO messages (conversation_id, role, content) SELECT id, 'PENGGUNA', 'tes' FROM c; UPDATE conversations SET title = 'uji2', deleted_at = now(), updated_at = now() WHERE title = 'uji'; ROLLBACK;"
+  cek_ok kyrion_app "INSERT percakapan dan pesan, UPDATE title/deleted_at/deleted_by_admin_at/updated_at (dibatalkan)" \
+    "BEGIN; INSERT INTO users (email, name) VALUES ('uji-percakapan@contoh.invalid', 'Uji'); WITH u AS (SELECT id FROM users WHERE email = 'uji-percakapan@contoh.invalid'), c AS (INSERT INTO conversations (owner_id, title) SELECT id, 'uji' FROM u RETURNING id) INSERT INTO messages (conversation_id, role, content) SELECT id, 'PENGGUNA', 'tes' FROM c; UPDATE conversations SET title = 'uji2', deleted_at = now(), deleted_by_admin_at = now(), updated_at = now() WHERE title = 'uji'; ROLLBACK;"
   cek_ok kyrion_app "INSERT index_jobs lewat rantai kategori, regulasi, versi (dibatalkan)" \
     "BEGIN; WITH k AS (INSERT INTO categories (name, slug) VALUES ('Uji', 'uji-ij-tmp') RETURNING id), r AS (INSERT INTO regulations (slug, name, category_id) SELECT 'uji-ij-tmp', 'Uji', id FROM k RETURNING id), v AS (INSERT INTO versions (regulation_id, version_number, effective_date) SELECT id, '1', '2026-01-01' FROM r RETURNING id) INSERT INTO index_jobs (version_id) SELECT id FROM v; ROLLBACK;"
   cek_ok kyrion_app "INSERT dan SELECT percobaan_tanya (dibatalkan)" \

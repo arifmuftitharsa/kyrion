@@ -4,7 +4,7 @@ import type { AuditAction, Prisma } from "@/generated/prisma/client";
 // Log audit hanya ditambah: sengaja tidak ada fungsi ubah atau hapus.
 
 /** Jenis objek yang dikenal (kolom object_type berupa teks bebas di DB). */
-export type ObjectTypeAudit = "version" | "regulation" | "category";
+export type ObjectTypeAudit = "version" | "regulation" | "category" | "conversation";
 
 export interface EntriAudit {
   actorId: string;

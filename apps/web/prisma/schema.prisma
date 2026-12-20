@@ -29,6 +29,7 @@ enum AuditAction {
   PEMBATALAN
   PENGHAPUSAN
   GAGAL_VERIFIKASI
+  BUKA_PERCAKAPAN
 
   @@map("audit_action")
 }
@@ -210,13 +211,15 @@ enum ResponseType {
   @@map("response_type")
 }
 
-// Percakapan asisten (F-43). Hanya apps/web yang menulis; hapus lunak lewat deletedAt.
+// Percakapan asisten (F-43). Hanya apps/web yang menulis; hapus lunak per sisi, tidak saling memengaruhi.
 model Conversation {
   id        String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
   ownerId   String    @map("owner_id") @db.Uuid
   // Dipotong 120 karakter (CHECK di migrasi).
   title     String?
-  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)
+  // Kolom lama deleted_at: hapus oleh pemilik.
+  deletedByOwnerAt DateTime? @map("deleted_at") @db.Timestamptz(3)
+  deletedByAdminAt DateTime? @map("deleted_by_admin_at") @db.Timestamptz(3)
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
   // Restrict: pengguna yang punya percakapan tidak bisa dihapus.

@@ -1,6 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getPrisma } from "@/lib/prisma";
-import { cariPercakapanMilik, daftarPesan, riwayatTerakhir,simpanGiliran, type GiliranBaru } from "./percakapan";
+import {
+  cariPercakapanMilik,
+  daftarPesan,
+  hapusPercakapanMilik,
+  hapusPercakapanSisiAdmin,
+  riwayatTerakhir,
+  simpanGiliran,
+  type GiliranBaru,
+} from "./percakapan";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/prisma", () => ({ getPrisma: vi.fn() }));
@@ -8,6 +16,8 @@ vi.mock("@/lib/prisma", () => ({ getPrisma: vi.fn() }));
 const tx = {
   conversation: { findFirst: vi.fn(), create: vi.fn(), updateMany: vi.fn() },
   message: { findMany: vi.fn(), create: vi.fn() },
+  auditLog: { create: vi.fn() },
+  $executeRaw: vi.fn(),
 };
 
 beforeEach(() => {
@@ -17,9 +27,16 @@ beforeEach(() => {
     $transaction: (isi: (t: typeof tx) => unknown) => isi(tx),
   } as unknown as ReturnType<typeof getPrisma>);
   tx.conversation.updateMany.mockResolvedValue({ count: 1 });
+  tx.$executeRaw.mockResolvedValue(1);
 });
 
-const milikA = { id: "percakapan-1", ownerId: "user-a", deletedAt: null };
+/** SQL dan parameter dari panggilan $executeRaw bertanda pertama. */
+function perintahSql() {
+  const [bagian, ...nilai] = tx.$executeRaw.mock.calls[0];
+  return { sql: (bagian as string[]).join("?").replace(/\s+/g, " ").trim(), nilai };
+}
+
+const milikA = { id: "percakapan-1", ownerId: "user-a", deletedByOwnerAt: null };
 const giliran: GiliranBaru = {
   userId: "user-a",
   percakapanId: "percakapan-1",
@@ -29,7 +46,7 @@ const giliran: GiliranBaru = {
 };
 
 describe("cariPercakapanMilik", () => {
-  it("where memuat ownerId dan deletedAt null", async () => {
+  it("where memuat ownerId dan deletedByOwnerAt null, tanpa melihat hapus Admin", async () => {
     tx.conversation.findFirst.mockResolvedValue(null);
     expect(await cariPercakapanMilik("user-a", "percakapan-1")).toBeNull();
     expect(tx.conversation.findFirst.mock.calls[0][0].where).toEqual(milikA);
@@ -81,5 +98,46 @@ describe("daftarPesan", () => {
     const arg = tx.message.findMany.mock.calls[0][0];
     expect(arg.where).toEqual({ conversationId: "percakapan-1", conversation: milikA });
     expect(arg.orderBy).toEqual([{ createdAt: "asc" }, { id: "asc" }]);
+  });
+});
+
+// SQL persis: updated_at tidak disebut, jadi hapus tidak mengubah urutan daftar (F-43).
+describe("hapusPercakapanMilik", () => {
+  it("hanya menandai sisi pemilik, dengan pemilik di WHERE", async () => {
+    expect(await hapusPercakapanMilik("user-a", "percakapan-1")).toBe(true);
+    expect(perintahSql()).toEqual({
+      sql: "UPDATE conversations SET deleted_at = now() WHERE id = ?::uuid AND owner_id = ?::uuid AND deleted_at IS NULL",
+      nilai: ["percakapan-1", "user-a"],
+    });
+  });
+
+  it("bukan pemilik, tidak ada, atau sudah dihapus: false", async () => {
+    tx.$executeRaw.mockResolvedValue(0);
+    expect(await hapusPercakapanMilik("user-b", "percakapan-1")).toBe(false);
+  });
+});
+
+describe("hapusPercakapanSisiAdmin", () => {
+  it("hanya menandai sisi Admin dan mencatat audit", async () => {
+    expect(await hapusPercakapanSisiAdmin("admin-1", "percakapan-1")).toBe(true);
+    expect(perintahSql()).toEqual({
+      sql: "UPDATE conversations SET deleted_by_admin_at = now() WHERE id = ?::uuid AND deleted_by_admin_at IS NULL",
+      nilai: ["percakapan-1"],
+    });
+    expect(tx.auditLog.create).toHaveBeenCalledWith({
+      data: {
+        actorId: "admin-1",
+        action: "PENGHAPUSAN",
+        objectType: "conversation",
+        objectId: "percakapan-1",
+        keterangan: null,
+      },
+    });
+  });
+
+  it("tidak ada atau sudah dihapus Admin: false tanpa audit", async () => {
+    tx.$executeRaw.mockResolvedValue(0);
+    expect(await hapusPercakapanSisiAdmin("admin-1", "percakapan-1")).toBe(false);
+    expect(tx.auditLog.create).not.toHaveBeenCalled();
   });
 });

@@ -2,7 +2,14 @@ import { randomUUID } from "node:crypto";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { PrismaClient } from "@/generated/prisma/client";
-import { daftarPesan, riwayatTerakhir, simpanGiliran,type GiliranBaru } from "./percakapan";
+import {
+  daftarPesan,
+  hapusPercakapanMilik,
+  hapusPercakapanSisiAdmin,
+  riwayatTerakhir,
+  simpanGiliran,
+  type GiliranBaru,
+} from "./percakapan";
 
 // Uji terhadap PostgreSQL nyata; dilewati bila KYRION_UJI_DB_URL tidak diatur. Klien dibuat hanya
 // dari variabel itu (tanpa .env). Perannya harus boleh DELETE (untuk membersihkan), jadi bukan
@@ -56,6 +63,7 @@ describe.skipIf(!URL_UJI)("percakapan (PostgreSQL nyata)", () => {
     const ids = [pemilik, orangLain].filter(Boolean);
     await db.message.deleteMany({ where: { conversation: { ownerId: { in: ids } } } });
     await db.conversation.deleteMany({ where: { ownerId: { in: ids } } });
+    await db.auditLog.deleteMany({ where: { actorId: { in: ids } } });
     await db.user.deleteMany({ where: { id: { in: ids } } });
     await db.$disconnect();
   });
@@ -87,7 +95,7 @@ describe.skipIf(!URL_UJI)("percakapan (PostgreSQL nyata)", () => {
 
   it("dihapus lunak: tidak menulis, riwayat kosong bahkan untuk pemilik", async () => {
     const id = await buatPercakapan();
-    await db.conversation.update({ where: { id }, data: { deletedAt: new Date() } });
+    await db.conversation.update({ where: { id }, data: { deletedByOwnerAt: new Date() } });
     expect(await simpanGiliran(giliran(id, 2))).toBe(false);
     expect(await jumlahPesan(id)).toBe(2);
     expect(await isiRiwayat(pemilik, id)).toEqual([]);
@@ -98,8 +106,38 @@ describe.skipIf(!URL_UJI)("percakapan (PostgreSQL nyata)", () => {
     await simpanGiliran(giliran(id, 2));
     expect((await daftarPesan(pemilik, id)).map((m) => m.content)).toEqual(["p1", "j1", "p2", "j2"]);
     expect(await daftarPesan(orangLain, id)).toEqual([]);
-    await db.conversation.update({ where: { id }, data: { deletedAt: new Date() } });
+    await db.conversation.update({ where: { id }, data: { deletedByOwnerAt: new Date() } });
     expect(await daftarPesan(pemilik, id)).toEqual([]);
+  });
+
+  it("hapus pemilik: hanya sisi pemilik, updatedAt tetap, orang lain ditolak", async () => {
+    const id = await buatPercakapan();
+    const sebelum = await percakapan(id);
+    expect(await hapusPercakapanMilik(orangLain, id)).toBe(false);
+    expect((await percakapan(id)).deletedByOwnerAt).toBeNull();
+
+    expect(await hapusPercakapanMilik(pemilik, id)).toBe(true);
+    const sesudah = await percakapan(id);
+    expect(sesudah.deletedByOwnerAt).not.toBeNull();
+    expect(sesudah.deletedByAdminAt).toBeNull();
+    expect(sesudah.updatedAt).toEqual(sebelum.updatedAt);
+    expect(await hapusPercakapanMilik(pemilik, id)).toBe(false);
+  });
+
+  it("hapus Admin: pemilik tetap membaca dan melanjutkan, tanda Admin bertahan, audit tercatat", async () => {
+    const id = await buatPercakapan();
+    const sebelum = await percakapan(id);
+    expect(await hapusPercakapanSisiAdmin(orangLain, id)).toBe(true);
+
+    const sesudah = await percakapan(id);
+    expect(sesudah.deletedByOwnerAt).toBeNull();
+    expect(sesudah.updatedAt).toEqual(sebelum.updatedAt);
+    expect(await simpanGiliran(giliran(id, 2))).toBe(true);
+    expect((await percakapan(id)).deletedByAdminAt).toEqual(sesudah.deletedByAdminAt);
+    expect(await isiRiwayat(pemilik, id)).toEqual(["p1", "j1", "p2", "j2"]);
+
+    expect(await hapusPercakapanSisiAdmin(orangLain, id)).toBe(false);
+    expect(await db.auditLog.count({ where: { objectId: id, action: "PENGHAPUSAN" } })).toBe(1);
   });
 
   it("riwayat: 6 pesan terakhir, lama ke baru", async () => {

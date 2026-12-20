@@ -1,15 +1,17 @@
 import "server-only";
 import type { Prisma, ResponseType } from "@/generated/prisma/client";
+import { catatAudit } from "@/lib/data/audit";
 import { getPrisma } from "@/lib/prisma";
 
 // Percakapan asisten (F-43). Pemilik dan hapus lunak ada di where: percakapan orang lain
-// atau yang terhapus diperlakukan sama dengan tidak ada (F-22).
+// atau yang dihapus pemilik diperlakukan sama dengan tidak ada (F-22). Hapus oleh Admin
+// (deletedByAdminAt) tidak memengaruhi sisi pemilik.
 
 const MAKS_RIWAYAT = 6;
 // Sama dengan CHECK conversations_title_len_check.
 const MAKS_JUDUL = 120;
 
-const milik = (userId: string, percakapanId: string) => ({ id: percakapanId, ownerId: userId, deletedAt: null });
+const milik = (userId: string, percakapanId: string) => ({ id: percakapanId, ownerId: userId, deletedByOwnerAt: null });
 
 export async function cariPercakapanMilik(userId: string, percakapanId: string) {
   return getPrisma().conversation.findFirst({
@@ -82,5 +84,37 @@ export async function daftarPesan(userId: string, percakapanId: string) {
     where: { conversationId: percakapanId, conversation: milik(userId, percakapanId) },
     orderBy: [{ createdAt: "asc" }, { id: "asc" }],
     select: { id: true, role: true, responseType: true, content: true, citations: true },
+  });
+}
+
+// Kedua hapus memakai $executeRaw: updateMany Prisma ikut menaikkan updatedAt (@updatedAt),
+// sehingga hapus di satu sisi mengubah urutan daftar di sisi lain.
+
+/** false = bukan milik userId, tidak ada, atau sudah dihapus pemilik. */
+export async function hapusPercakapanMilik(userId: string, percakapanId: string): Promise<boolean> {
+  const jumlah = await getPrisma().$executeRaw`
+    UPDATE conversations SET deleted_at = now()
+    WHERE id = ${percakapanId}::uuid AND owner_id = ${userId}::uuid AND deleted_at IS NULL`;
+  return jumlah > 0;
+}
+
+/**
+ * Menyembunyikan dari semua Admin dan mencatat audit dalam satu transaksi (F-15).
+ * Pemanggil wajib sudah lolos wajibAdmin(). false = tidak ada atau sudah dihapus Admin.
+ */
+export async function hapusPercakapanSisiAdmin(adminId: string, percakapanId: string): Promise<boolean> {
+  return getPrisma().$transaction(async (tx) => {
+    const jumlah = await tx.$executeRaw`
+      UPDATE conversations SET deleted_by_admin_at = now()
+      WHERE id = ${percakapanId}::uuid AND deleted_by_admin_at IS NULL`;
+    if (jumlah === 0) return false;
+
+    await catatAudit(tx, {
+      actorId: adminId,
+      action: "PENGHAPUSAN",
+      objectType: "conversation",
+      objectId: percakapanId,
+    });
+    return true;
   });
 }
