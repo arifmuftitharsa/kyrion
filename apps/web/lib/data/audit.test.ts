@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Prisma } from "@/generated/prisma/client";
-import { catatAudit, type EntriAudit } from "./audit";
+import * as modulAudit from "./audit";
+import { catatAudit, daftarAudit, type EntriAudit } from "./audit";
 
 function buatTx(create = vi.fn().mockResolvedValue({})) {
   return { tx: { auditLog: { create } } as unknown as Prisma.TransactionClient, create };
@@ -51,5 +52,30 @@ describe("catatAudit", () => {
     const { tx, create } = buatTx();
     await catatAudit(tx, { ...entri, objectType });
     expect(create).toHaveBeenCalledWith({ data: { ...entri, objectType } });
+  });
+});
+
+describe("daftarAudit", () => {
+  it("SELECT 200 entri terbaru beserta email pelaku", async () => {
+    const findMany = vi.fn().mockResolvedValue([]);
+    await daftarAudit({ auditLog: { findMany } } as unknown as Prisma.TransactionClient);
+    expect(findMany).toHaveBeenCalledWith({
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      take: 200,
+      select: {
+        id: true,
+        createdAt: true,
+        action: true,
+        objectType: true,
+        objectId: true,
+        keterangan: true,
+        actor: { select: { email: true } },
+      },
+    });
+  });
+
+  // Menambah ekspor berarti keputusan sadar: log audit hanya ditambah dan dibaca.
+  it("modul hanya mengekspor catatAudit dan daftarAudit, tanpa ubah atau hapus", () => {
+    expect(Object.keys(modulAudit).sort()).toEqual(["catatAudit", "daftarAudit"]);
   });
 });

@@ -14,6 +14,7 @@ export function pilihMenu(peran: "ADMIN" | "SIVITAS" | null): { tautan: Tautan[]
         { href: "/admin/regulasi", label: "Kelola Regulasi" },
         { href: "/admin/verifikasi", label: "Periksa Berkas" },
         { href: "/admin/percakapan", label: "Percakapan" },
+        { href: "/admin/audit", label: "Log audit" },
         sesi,
       ],
       bisaKeluar: true,
