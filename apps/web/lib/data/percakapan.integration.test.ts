@@ -3,6 +3,8 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { PrismaClient } from "@/generated/prisma/client";
 import {
+  bacaPercakapanAdmin,
+  daftarPercakapanAdmin,
   daftarPercakapanMilik,
   daftarPesan,
   hapusPercakapanMilik,
@@ -151,6 +153,24 @@ describe.skipIf(!URL_UJI)("percakapan (PostgreSQL nyata)", () => {
     expect(idPemilik).toContain(dihapusAdmin);
     expect(idPemilik).not.toContain(dihapusPemilik);
     expect((await daftarPercakapanMilik(orangLain)).map((p) => p.id)).not.toContain(dihapusAdmin);
+  });
+
+  it("Admin membaca: audit dengan alasan tercatat; daftar Admin memuat yang dihapus pemilik saja", async () => {
+    const dibaca = await buatPercakapan();
+    await hapusPercakapanMilik(pemilik, dibaca);
+    expect((await bacaPercakapanAdmin(orangLain, dibaca, "alasan uji"))?.map((m) => m.content)).toEqual(["p1", "j1"]);
+    const audit = await db.auditLog.findMany({ where: { objectId: dibaca, action: "BUKA_PERCAKAPAN" } });
+    expect(audit).toMatchObject([{ actorId: orangLain, objectType: "conversation", keterangan: "alasan uji" }]);
+    expect((await daftarPercakapanAdmin()).map((p) => p.id)).toContain(dibaca);
+
+    await hapusPercakapanSisiAdmin(orangLain, dibaca);
+    expect((await daftarPercakapanAdmin()).map((p) => p.id)).not.toContain(dibaca);
+    expect(await bacaPercakapanAdmin(orangLain, dibaca, "lagi")).toBeNull();
+  });
+
+  it("audit gagal (pelaku tidak ada): isi tidak dikembalikan", async () => {
+    const id = await buatPercakapan();
+    await expect(bacaPercakapanAdmin(randomUUID(), id, "alasan")).rejects.toThrow();
   });
 
   it("riwayat: 6 pesan terakhir, lama ke baru", async () => {

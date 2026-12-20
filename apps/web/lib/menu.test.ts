@@ -14,8 +14,9 @@ describe("pilihMenu", () => {
     expect(pilihMenu("SIVITAS").bisaKeluar).toBe(true);
   });
 
-  it("Admin: Daftar Regulasi, Tanya, Kelola Regulasi, Periksa Berkas, Sesi; dengan Keluar", () => {
-    expect(labels("ADMIN")).toEqual(["Daftar Regulasi", "Tanya", "Kelola Regulasi", "Periksa Berkas", "Sesi"]);
+  it("Admin: Daftar Regulasi, Tanya, Kelola Regulasi, Periksa Berkas, Percakapan, Sesi; dengan Keluar", () => {
+    expect(labels("ADMIN")).toEqual(["Daftar Regulasi", "Tanya", "Kelola Regulasi", "Periksa Berkas", "Percakapan", "Sesi"]);
+    expect(pilihMenu("ADMIN").tautan.find((t) => t.label === "Percakapan")?.href).toBe("/admin/percakapan");
     expect(pilihMenu("ADMIN").tautan.at(-1)?.href).toBe("/akun/sesi");
     expect(pilihMenu("ADMIN").bisaKeluar).toBe(true);
   });

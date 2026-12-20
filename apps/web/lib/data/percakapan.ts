@@ -88,12 +88,56 @@ export async function simpanGiliran(g: GiliranBaru): Promise<boolean> {
   });
 }
 
+// Bentuk pesan yang ditampilkan, lama ke baru.
+const TAMPIL_PESAN = {
+  orderBy: [{ createdAt: "asc" as const }, { id: "asc" as const }],
+  select: { id: true, role: true, responseType: true, content: true, citations: true },
+};
+
 /** Semua pesan satu percakapan, lama ke baru; [] bila bukan milik userId atau sudah dihapus. */
 export async function daftarPesan(userId: string, percakapanId: string) {
   return getPrisma().message.findMany({
     where: { conversationId: percakapanId, conversation: milik(userId, percakapanId) },
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    select: { id: true, role: true, responseType: true, content: true, citations: true },
+    ...TAMPIL_PESAN,
+  });
+}
+
+// Fungsi sisi Admin di bawah: pemanggil wajib sudah lolos wajibAdmin().
+
+const tampilBagiAdmin = (percakapanId: string) => ({ id: percakapanId, deletedByAdminAt: null });
+
+// shortcut: semua baris diambil tanpa paginasi; tambahkan bila daftar percakapan menjadi panjang.
+/** Semua percakapan yang belum dihapus Admin, termasuk yang sudah dihapus pemilik. */
+export async function daftarPercakapanAdmin() {
+  return getPrisma().conversation.findMany({
+    where: { deletedByAdminAt: null },
+    orderBy: { updatedAt: "desc" },
+    select: { id: true, title: true, updatedAt: true, deletedByOwnerAt: true, owner: { select: { email: true } } },
+  });
+}
+
+export async function adaPercakapanAdmin(percakapanId: string): Promise<boolean> {
+  const ada = await getPrisma().conversation.findFirst({ where: tampilBagiAdmin(percakapanId), select: { id: true } });
+  return ada !== null;
+}
+
+/**
+ * Mencatat audit lalu membaca pesan dalam satu transaksi (F-47, F-15): bila audit gagal, tidak ada
+ * isi yang dikembalikan. null = tidak ada atau sudah dihapus Admin, tanpa audit.
+ */
+export async function bacaPercakapanAdmin(adminId: string, percakapanId: string, alasan: string) {
+  return getPrisma().$transaction(async (tx) => {
+    const ada = await tx.conversation.findFirst({ where: tampilBagiAdmin(percakapanId), select: { id: true } });
+    if (!ada) return null;
+
+    await catatAudit(tx, {
+      actorId: adminId,
+      action: "BUKA_PERCAKAPAN",
+      objectType: "conversation",
+      objectId: percakapanId,
+      keterangan: alasan,
+    });
+    return tx.message.findMany({ where: { conversationId: percakapanId }, ...TAMPIL_PESAN });
   });
 }
 

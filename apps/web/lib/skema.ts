@@ -83,6 +83,13 @@ export const skemaIdSesi = z.uuid({ error: "ID sesi tidak valid" });
 
 export const skemaIdPercakapan = z.uuid({ error: "ID percakapan tidak valid" });
 
+// Alasan Admin membuka percakapan (F-47), disimpan di audit_logs.keterangan.
+export const MAKS_ALASAN = 300;
+export const skemaBacaPercakapan = z.strictObject({
+  id: skemaIdPercakapan,
+  alasan: z.string().trim().min(1).max(MAKS_ALASAN),
+});
+
 const PESAN_HALAMAN = "Halaman harus bilangan bulat 1 sampai 10000";
 
 // Dipakai untuk tambah dan ubah Change (F-04). Versi induk tidak ada di sini:

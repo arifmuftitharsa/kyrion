@@ -11,7 +11,7 @@ export interface EntriAudit {
   action: AuditAction;
   objectType: ObjectTypeAudit;
   objectId: string;
-  /** Teks pendek non-rahasia, mis. nama regulasi dan nomor versi. */
+  /** Teks pendek non-rahasia, mis. nama regulasi dan nomor versi, atau alasan Admin membuka percakapan. */
   keterangan?: string;
 }
 
