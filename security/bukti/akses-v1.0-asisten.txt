@@ -1,0 +1,51 @@
+U01 | asisten | GET | [T16] /tanya | harapan: status 200 | hasil: status 200 | PASS
+U02 | asisten | GET | [T16] /tanya | harapan: status 200 | hasil: status 200 | PASS
+U03 | asisten | GET | [T1] /tanya | harapan: status 307; Location /masuk | hasil: status 307; Location=/masuk | PASS
+U04 | asisten | GET | [T1] /tanya/00000000~ | harapan: status 307; Location /masuk | hasil: status 307; Location=/masuk | PASS
+U05 | asisten | AKSI | [T2] tanya anonim | harapan: status 307; Location /masuk | hasil: status 307; Location=/masuk | PASS
+U06 | asisten | STUB | [T2] /v1/tanya | harapan: stub +0 | hasil: stub +0 | PASS
+U07 | asisten | GET | [T11] /admin/percakapan | harapan: status 307; Location /masuk | hasil: status 307; Location=/masuk | PASS
+U08 | asisten | GET | [T11] /admin/percakapan/00000000~ | harapan: status 307; Location /masuk | hasil: status 307; Location=/masuk | PASS
+U09 | asisten | GET | [T11] /admin/audit | harapan: status 307; Location /masuk | hasil: status 307; Location=/masuk | PASS
+U10 | asisten | AKSI | [T5] tanya | harapan: status 200; ok; status jawaban=TOLAK | hasil: status 200; ok; status jawaban=TOLAK | PASS
+U11 | asisten | STUB | [T5] /v1/tanya | harapan: stub +1 | hasil: stub +1 | PASS
+U12 | asisten | AKSI | [T5] tanya | harapan: status 200; ok; status jawaban=TOLAK | hasil: status 200; ok; status jawaban=TOLAK | PASS
+U13 | asisten | STUB | [T5] /v1/tanya | harapan: stub +1 | hasil: stub +1 | PASS
+U14 | asisten | GET | [K1] /tanya/d6120dab~ | harapan: status 200; data wajib ada | hasil: status 200; data wajib yang hilang: 0 | PASS
+U15 | asisten | GET | [T6] /tanya/d6120dab~ | harapan: status 404; tanpa data terlarang | hasil: status 404; data terlarang ditemukan: 0 | PASS
+U16 | asisten | GET | [T7] /tanya/00000000~ | harapan: status 404 | hasil: status 404 | PASS
+U17 | asisten | GET | [T7] /tanya/abc | harapan: status 404 | hasil: status 404 | PASS
+U18 | asisten | AKSI | [T8] tanya ke percakapan B | harapan: status 200; kode=tidak_ditemukan | hasil: status 200; kode=tidak_ditemukan | PASS
+U19 | asisten | STUB | [T8] /v1/tanya | harapan: stub +0 | hasil: stub +0 | PASS
+U20 | asisten | AKSI | [T9] hapusPercakapanSaya milik B | harapan: status 200; ada pesan gagal | hasil: status 200; ada pesan gagal | PASS
+U21 | asisten | GET | [T9] /tanya/d6120dab~ | harapan: status 200; data wajib ada | hasil: status 200; data wajib yang hilang: 0 | PASS
+U22 | asisten | AKSI | [T3] tanya, Origin asing | harapan: status 500 | hasil: status 500 | PASS
+U23 | asisten | STUB | [T3] /v1/tanya | harapan: stub +0 | hasil: stub +0 | PASS
+U24 | asisten | AKSI | [T15] tanya, cookie palsu | harapan: x-action-redirect ke /masuk | hasil: status 200; x-action-redirect=/masuk;push | PASS
+U25 | asisten | STUB | [T15] /v1/tanya | harapan: stub +0 | hasil: stub +0 | PASS
+U26 | asisten | AKSI | [T4] tanya: kosong | harapan: status 200; kode=masukan_tidak_valid | hasil: status 200; kode=masukan_tidak_valid | PASS
+U27 | asisten | STUB | [T4] /v1/tanya | harapan: stub +0 | hasil: stub +0 | PASS
+U28 | asisten | AKSI | [T4] tanya: 1001 karakter | harapan: status 200; kode=masukan_tidak_valid | hasil: status 200; kode=masukan_tidak_valid | PASS
+U29 | asisten | STUB | [T4] /v1/tanya | harapan: stub +0 | hasil: stub +0 | PASS
+U30 | asisten | AKSI | [T4] tanya: field asing userId | harapan: status 200; kode=masukan_tidak_valid | hasil: status 200; kode=masukan_tidak_valid | PASS
+U31 | asisten | STUB | [T4] /v1/tanya | harapan: stub +0 | hasil: stub +0 | PASS
+U32 | asisten | AKSI | [T4] tanya: percakapanId bukan UUID | harapan: status 200; kode=masukan_tidak_valid | hasil: status 200; kode=masukan_tidak_valid | PASS
+U33 | asisten | STUB | [T4] /v1/tanya | harapan: stub +0 | hasil: stub +0 | PASS
+U34 | asisten | AKSI | [T4] tanya: tanggal salah | harapan: status 200; kode=masukan_tidak_valid | hasil: status 200; kode=masukan_tidak_valid | PASS
+U35 | asisten | STUB | [T4] /v1/tanya | harapan: stub +0 | hasil: stub +0 | PASS
+U36 | asisten | AKSI | [T4] tanya: pilihanDipilih 101 karakter | harapan: status 200; kode=masukan_tidak_valid | hasil: status 200; kode=masukan_tidak_valid | PASS
+U37 | asisten | STUB | [T4] /v1/tanya | harapan: stub +0 | hasil: stub +0 | PASS
+U38 | asisten | GET | [T12] /admin/percakapan | harapan: status 404; tanpa data terlarang | hasil: status 404; data terlarang ditemukan: 0 | PASS
+U39 | asisten | GET | [T12] /admin/percakapan/d6120dab~ | harapan: status 404; tanpa data terlarang | hasil: status 404; data terlarang ditemukan: 0 | PASS
+U40 | asisten | GET | [T12] /admin/audit | harapan: status 404; tanpa data terlarang | hasil: status 404; data terlarang ditemukan: 0 | PASS
+U41 | asisten | GET | [T14] /tanya/d6120dab~ | harapan: status 404; tanpa data terlarang | hasil: status 404; data terlarang ditemukan: 0 | PASS
+U42 | asisten | GET | [T13] /admin/percakapan/d6120dab~ | harapan: status 200 | hasil: status 200 | PASS
+U43 | asisten | GET | [T13] /admin/percakapan | harapan: status 200; data wajib ada | hasil: status 200; data wajib yang hilang: 0 | PASS
+U44 | asisten | AKSI | [T13] bacaPercakapan oleh Sivitas | harapan: status 404 (notFound), ID aksi dikenal | hasil: status 404 | PASS
+U45 | asisten | AKSI | [T13] hapusPercakapanAdmin oleh Sivitas | harapan: status 404 (notFound), ID aksi dikenal | hasil: status 404 | PASS
+U46 | asisten | GET | [T13] /admin/percakapan | harapan: status 200; data wajib ada | hasil: status 200; data wajib yang hilang: 0 | PASS
+U47 | asisten | GET | [T13] /admin/audit | harapan: kemunculan ID percakapan B tetap 0 | hasil: kemunculan 0 | PASS
+U48 | asisten | AKSI | [T10] hapusPercakapanSaya milik sendiri | harapan: status 200; tanpa pesan gagal | hasil: status 200 | PASS
+U49 | asisten | GET | [T10] /tanya/101c7384~ | harapan: status 404; tanpa data terlarang | hasil: status 404; data terlarang ditemukan: 0 | PASS
+U50 | asisten | GET | [T10] /admin/percakapan | harapan: status 200; baris percakapan A bertanda "dihapus pengguna" | hasil: status 200; tanda ada: ya | PASS
+50 PASS, 0 FAIL
