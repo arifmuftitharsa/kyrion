@@ -7,7 +7,13 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "vitest run"
+    "test": "vitest run --project unit",
+    "test:unit": "vitest run --project unit",
+    "test:integrasi": "vitest run --project integrasi",
+    "test:cakupan": "vitest run --coverage",
+    "db:uji": "node scripts/cek-db-uji.mjs && dotenv -o -e .env.test -- prisma migrate reset --force && dotenv -o -e .env.test -- tsx prisma/seed-uji.ts",
+    "e2e": "npm run db:uji && playwright test",
+    "uji:semua": "npm run lint && tsc --noEmit && npm run db:uji && npm run test:cakupan && npm run e2e"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",
@@ -21,10 +27,14 @@
   },
   "devDependencies": {
     "@next/env": "16.4.2",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/turbopack": "^4",
     "@types/node": "^22.20.5",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vitest/coverage-v8": "5.0.4",
+    "dotenv": "^17.4.2",
+    "dotenv-cli": "^11.1.0",
     "eslint": "^9",
     "eslint-config-next": "^16.4.2",
     "prisma": "7.10.1",
