@@ -12,7 +12,8 @@
     "test:integrasi": "vitest run --project integrasi",
     "test:cakupan": "vitest run --coverage",
     "db:uji": "node scripts/cek-db-uji.mjs && dotenv -o -e .env.test -- prisma migrate reset --force && dotenv -o -e .env.test -- tsx prisma/seed-uji.ts",
-    "e2e": "npm run db:uji && playwright test"
+    "e2e": "npm run db:uji && playwright test",
+    "uji:semua": "npm run lint && tsc --noEmit && npm run db:uji && npm run test:cakupan && npm run e2e"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",
