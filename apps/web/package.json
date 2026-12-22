@@ -10,7 +10,8 @@
     "test": "vitest run --project unit",
     "test:unit": "vitest run --project unit",
     "test:integrasi": "vitest run --project integrasi",
-    "test:cakupan": "vitest run --coverage"
+    "test:cakupan": "vitest run --coverage",
+    "db:uji": "node scripts/cek-db-uji.mjs && dotenv -o -e .env.test -- prisma migrate reset --force"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",
