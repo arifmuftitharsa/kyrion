@@ -233,6 +233,7 @@ npm run dev
 Buka http://localhost:3000, lalu masuk lewat `/masuk` dengan email Admin dari `ADMIN_SEED_EMAIL`. Tidak ada kata sandi: kode OTP dikirim ke email dan, dengan `EMAIL_ADAPTER=konsol`, tercetak di terminal server `npm run dev`. Setelah masuk, buka `/admin/regulasi`.
 
 - `.env` dan `.env.local` diabaikan Git dan tidak boleh di-commit.
+- Email produksi: `EMAIL_ADAPTER=mailtrap-sending` mengirim lewat Mailtrap Email Sending. Butuh `EMAIL_FROM` dari domain terverifikasi (kyrion.app) dan token berizin Sending di `MAILTRAP_API_TOKEN` (di VM: secret `kyrion_mailtrap_api_token`). `EMAIL_ADAPTER=mailtrap` hanya mengirim ke sandbox dan juga butuh `MAILTRAP_SANDBOX_ID`.
 - `ADMIN_SEED_EMAIL` hanya dibaca oleh seed. Bila kosong atau bukan alamat kampus yang sah, seed berhenti sebelum menulis apa pun. Seed tidak menyimpan kata sandi.
 - PDF versi disimpan di `KYRION_STORAGE_DIR` (kosong = `apps/web/storage`, diabaikan Git). Lokasi di dalam folder `public/` ditolak.
 - Perintah `prisma` membaca `DATABASE_URL` dari `.env.local` lewat `prisma.config.ts`, jadi berkas itu harus sudah ada.

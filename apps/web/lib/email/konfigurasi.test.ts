@@ -93,3 +93,28 @@ describe("buatPengirim: mailtrap", () => {
     expect(JSON.parse(init.body as string).from).toEqual({ email: "kyrion@contoh.test", name: NAMA_PENGIRIM });
   });
 });
+
+describe("buatPengirim: mailtrap-sending", () => {
+  const sendingLengkap: EnvEmail = {
+    ...mailtrapLengkap,
+    EMAIL_ADAPTER: "mailtrap-sending",
+    MAILTRAP_SANDBOX_ID: undefined,
+  };
+
+  it("lolos di production tanpa MAILTRAP_SANDBOX_ID dan mengirim ke host Sending", async () => {
+    const fetchTiruan = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ success: true, message_ids: ["m"] }), { status: 200 }),
+    );
+    await buatPengirim(sendingLengkap, { fetch: fetchTiruan }).kirim(pesan);
+    const [url, init] = fetchTiruan.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe("https://send.api.mailtrap.io/api/send");
+    expect((init.headers as Record<string, string>)["Api-Token"]).toBe("token-sentinel-aa11");
+    expect(JSON.parse(init.body as string).from).toEqual({ email: "kyrion@contoh.test", name: NAMA_PENGIRIM });
+  });
+
+  it.each(["MAILTRAP_API_TOKEN", "EMAIL_FROM"])("%s kosong ditolak; hanya nama yang disebut", (nama) => {
+    const galat = galatDari({ ...sendingLengkap, [nama]: "" });
+    expect(galat.variabel).toEqual([nama]);
+    expect(galat.message).not.toContain("token-sentinel-aa11");
+  });
+});

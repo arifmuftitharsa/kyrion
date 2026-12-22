@@ -115,7 +115,9 @@ Satu run per kasus; retrieval memakai embedding tiruan sehingga ambang jarak 0,6
 
 ### Keterbatasan produksi: login
 
-Adapter email produksi hanya Mailtrap sandbox (`apps/web/lib/email/mailtrap.ts`; adapter `memori` dan `konsol` ditolak saat `NODE_ENV=production`). Kode OTP tidak sampai ke kotak masuk email kampus yang sebenarnya, sehingga login di URL publik hanya dapat dilakukan lewat akun uji yang kodenya dibaca dari kotak masuk sandbox. Diterima untuk v1.0.
+Kode mendukung dua adapter produksi (`apps/web/lib/email/mailtrap.ts`; adapter `memori` dan `konsol` ditolak saat `NODE_ENV=production`): `mailtrap` (sandbox) dan `mailtrap-sending` (pengiriman nyata). Dengan `mailtrap`, kode OTP tidak sampai ke kotak masuk email kampus, sehingga login di URL publik hanya dapat dilakukan lewat akun uji. Pengiriman nyata lewat `mailtrap-sending` belum dibuktikan sampai ke kotak masuk.
+
+Bila `mailtrap-sending` aktif, siapa pun yang bisa membuka halaman login dapat memicu email nyata ke alamat berdomain kampus. Jeda dan batas laju OTP ada di memori proses dan batas per IP bergantung `X-Forwarded-For` (bagian 6), sehingga kuota dan reputasi domain pengirim dapat disalahgunakan.
 
 ## 5. Konfigurasi
 
@@ -129,7 +131,7 @@ Nama variabel dari rujukan `process.env` di kode; nilai tidak ditulis.
 | `KYRION_SIGNING_KEY_FILE` | Lokasi kunci privat tanda tangan | `lib/data/penandatangan-env.ts:13` |
 | `KYRION_KEYRING_FILE` | Lokasi keyring kunci publik | `lib/data/penandatangan-env.ts:14`, `lib/data/verifikasi-env.ts:10` |
 | `KYRION_STORAGE_DIR` | Folder PDF (bawaan `storage/`) | `lib/penyimpanan.ts:13` |
-| `EMAIL_ADAPTER`, `EMAIL_FROM`, `MAILTRAP_API_TOKEN`, `MAILTRAP_SANDBOX_ID`, `NODE_ENV` | Pemilihan pengirim email (`memori`, `konsol`, `mailtrap`); memori dan konsol ditolak di produksi | `lib/email/konfigurasi.ts:12-19,56-58` |
+| `EMAIL_ADAPTER`, `EMAIL_FROM`, `MAILTRAP_API_TOKEN`, `MAILTRAP_SANDBOX_ID`, `NODE_ENV` | Pemilihan pengirim email (`memori`, `konsol`, `mailtrap`, `mailtrap-sending`); memori dan konsol ditolak di produksi | `lib/email/konfigurasi.ts` (`skemaEnvEmail`, `buatPengirim`) |
 | `DATABASE_URL`, `ADMIN_SEED_EMAIL` | Koneksi basis data; email Admin seed (wajib email kampus) | `lib/prisma.ts:10`, `prisma/seed.ts:194` |
 
 ## 6. Keterbatasan dan risiko sisa
@@ -144,7 +146,7 @@ Nama variabel dari rujukan `process.env` di kode; nilai tidak ditulis.
 | `X-Forwarded-For` dapat dipalsukan tanpa proksi tepercaya | `index.ts` tidak menyetel `advanced.ipAddress`; bawaan `["x-forwarded-for"]` (`node_modules/@better-auth/core/dist/types/init-options.d.mts:249`) | Dampak (menghindari batas per IP) belum diuji; jeda per email tetap berlaku (`index.ts:102`) |
 | Akun Sivitas dibuat otomatis untuk email kampus sah | `index.ts:74` (`disableSignUp: false`), `:107-114` hanya cek domain | Siapa pun dengan kotak surat kampus dapat membuat akun Sivitas |
 | "Kode terkirim" tetap tampil walau penyedia menolak | `index.ts:35-47` (kirim tanpa menunggu), `FormMasuk.tsx:60,119`, `lib/masuk/pesan.ts:7` | Disengaja agar tidak membocorkan keberadaan akun; belum dibuktikan dinamis |
-| Email OTP hanya ke sandbox Mailtrap | `lib/email/mailtrap.ts:28` (`sandbox.api.mailtrap.io`); adapter lain hanya memori dan konsol (`konfigurasi.ts:13`) | Tidak ada adapter email produksi di kode |
+| Pengiriman OTP nyata belum dibuktikan | `lib/email/mailtrap.ts` (`buatPengirimMailtrapSending`, `send.api.mailtrap.io`); uji memakai `fetch` tiruan | Aktif hanya bila `EMAIL_ADAPTER=mailtrap-sending`, domain terverifikasi, dan token berizin Sending |
 | N-04 belum tertutup: sebagian operasi API mengabaikan query | `GET /categories/{id}`, `POST /categories`, `PATCH` dan `DELETE /categories/{id}`, pengesahan versi, `GET /sessions`, dan `DELETE /sessions/{id}` tidak memeriksa query; parameternya diabaikan, tidak ditolak (`app/api/v1/categories/route.ts`, `categories/[id]/route.ts`, `approval/route.ts`, `sessions/route.ts`, `sessions/[id]/route.ts`) | Belum dibuktikan dinamis; rincian di `docs/api/catatan-desain.md` bagian 5 |
 | Query publik masih membaca kolom berkas lalu membuangnya | `lib/data/regulations.ts:19-29` hanya `omit changeSummary`; `toRegulation` memetakan lima field (`:41-50`) | Tidak keluar ke klien (uji G6); belum dibuktikan dinamis |
 | Penghapusan regulasi dan kategori tidak masuk `audit_logs` | `lib/data/regulations.ts:217-223`, `lib/data/categories.ts:149-164`, `lib/data/audit.ts:7` (`ObjectTypeAudit = "version"`) | Penghapusan kategori kini bisa lewat Server Action maupun `DELETE /api/v1/categories/{id}`; keduanya memakai `deleteEmptyCategory` |

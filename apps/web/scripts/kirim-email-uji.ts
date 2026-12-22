@@ -1,9 +1,11 @@
-// CLI sekali jalan: bukti pengiriman nyata ke Mailtrap Sandbox.
-// Jalankan dari apps/web: npx tsx --conditions=react-server scripts/kirim-email-uji.ts
+// CLI sekali jalan: bukti pengiriman ke Mailtrap (Sandbox atau Sending).
+// Jalankan dari apps/web: npx tsx --conditions=react-server scripts/kirim-email-uji.ts [penerima]
+// [penerima] wajib untuk mailtrap-sending; diabaikan untuk mailtrap.
 // Flag --conditions=react-server dibutuhkan karena lib/email/index.ts memuat "server-only",
 // yang melempar galat kecuali kondisi `react-server` aktif (pola sama dengan backfill integritas).
-// PERINGATAN: tiap eksekusi mengirim satu pesan dan memakai kuota sandbox Mailtrap.
-// Skrip hanya untuk EMAIL_ADAPTER=mailtrap dan tidak pernah mencetak isi email atau nilai env.
+// PERINGATAN: tiap eksekusi mengirim satu pesan dan memakai kuota Mailtrap.
+// Skrip hanya untuk EMAIL_ADAPTER=mailtrap atau mailtrap-sending dan tidak pernah mencetak
+// isi email, penerima, atau nilai env.
 import { loadEnvConfig } from "@next/env";
 import { getPengirimEmail } from "../lib/email/index";
 import { GalatKonfigurasiEmail } from "../lib/email/konfigurasi";
@@ -31,13 +33,19 @@ async function main(): Promise<number> {
   if (process.env.NODE_ENV === "production") {
     return gagal("Ditolak: skrip ini tidak boleh berjalan dengan NODE_ENV=production.");
   }
-  if (process.env.EMAIL_ADAPTER !== "mailtrap") {
-    return gagal('Ditolak: skrip ini hanya untuk EMAIL_ADAPTER="mailtrap".');
+  const adapter = process.env.EMAIL_ADAPTER;
+  if (adapter !== "mailtrap" && adapter !== "mailtrap-sending") {
+    return gagal('Ditolak: skrip ini hanya untuk EMAIL_ADAPTER="mailtrap" atau "mailtrap-sending".');
+  }
+  // Alamat rekaan aman di sandbox, tetapi akan bounce pada pengiriman nyata.
+  const penerima = adapter === "mailtrap" ? "uji@example.com" : process.argv[2];
+  if (!penerima) {
+    return gagal("Ditolak: mailtrap-sending butuh alamat penerima sebagai argumen.");
   }
 
   try {
     await getPengirimEmail().kirim({
-      penerima: "uji@example.com",
+      penerima,
       subjek: "Uji pengiriman Kyrion",
       teks: `Uji sekali jalan. Waktu: ${new Date().toISOString()}`,
     });
@@ -45,7 +53,11 @@ async function main(): Promise<number> {
     return gagal(ringkasGalat(error));
   }
 
-  console.log("Terkirim ke sandbox Mailtrap.");
+  console.log(
+    adapter === "mailtrap"
+      ? "Terkirim ke sandbox Mailtrap."
+      : "Diterima Mailtrap Sending. Periksa kotak masuk penerima.",
+  );
   return 0;
 }
 
