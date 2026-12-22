@@ -1,19 +1,8 @@
 // Seed database uji (dipanggil db:uji). DATA SINTETIS dari tests/fixture.ts.
-import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
-import path from "node:path";
-import { parseEnv } from "node:util";
-import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "../generated/prisma/client";
 import { akunUji, regulasiUji } from "../tests/fixture";
+import { prismaUji } from "../tests/prisma-uji";
 
-const akar = path.join(__dirname, "..");
-
-// Penjaga memeriksa .env.test, dan koneksi diambil dari berkas yang sama (bukan process.env),
-// sehingga variabel shell tidak bisa membelokkan seed ke database lain.
-execFileSync(process.execPath, ["scripts/cek-db-uji.mjs"], { cwd: akar, stdio: "inherit" });
-const { DATABASE_URL } = parseEnv(readFileSync(path.join(akar, ".env.test"), "utf8"));
-const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: DATABASE_URL }) });
+const prisma = prismaUji();
 
 async function main() {
   const { category, versi, ...regulasi } = regulasiUji();
