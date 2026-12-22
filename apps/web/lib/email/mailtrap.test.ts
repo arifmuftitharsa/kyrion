@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { buatPengirimMailtrap, USER_AGENT_KYRION } from "./mailtrap";
+import { buatPengirimMailtrap, buatPengirimMailtrapSending, USER_AGENT_KYRION } from "./mailtrap";
 import { GalatPengirimEmail, type AlasanGalatEmail } from "./pengirim";
 
 const TOKEN = "token-rahasia-uji-7781";
@@ -12,6 +12,15 @@ const json = (badan: unknown, status = 200) => new Response(JSON.stringify(badan
 function buat(fetchTiruan: typeof fetch, batasWaktuMs?: number) {
   return buatPengirimMailtrap({ token: TOKEN, sandboxId: 4321, from, fetch: fetchTiruan, batasWaktuMs });
 }
+
+function buatSending(fetchTiruan: typeof fetch, batasWaktuMs?: number) {
+  return buatPengirimMailtrapSending({ token: TOKEN, from, fetch: fetchTiruan, batasWaktuMs });
+}
+
+const PABRIK: [string, typeof buat][] = [
+  ["sandbox", buat],
+  ["sending", buatSending],
+];
 
 async function galatDari(p: Promise<void>): Promise<GalatPengirimEmail> {
   const galat = await p.then(
@@ -60,12 +69,39 @@ describe("buatPengirimMailtrap: permintaan", () => {
   );
 });
 
-describe("buatPengirimMailtrap: pemetaan hasil", () => {
+describe("buatPengirimMailtrapSending: permintaan", () => {
+  it("mengirim ke host Sending dengan header, isi JSON, signal, dan redirect yang sama", async () => {
+    const fetchTiruan = vi.fn().mockResolvedValue(json(SUKSES));
+    await expect(buatSending(fetchTiruan).kirim(pesan)).resolves.toBeUndefined();
+
+    expect(fetchTiruan).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchTiruan.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe("https://send.api.mailtrap.io/api/send");
+    expect(init.method).toBe("POST");
+    expect(init.headers).toEqual({
+      "Api-Token": TOKEN,
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      "User-Agent": USER_AGENT_KYRION,
+    });
+    expect(JSON.parse(init.body as string)).toEqual({
+      from,
+      to: [{ email: pesan.penerima }],
+      subject: pesan.subjek,
+      text: pesan.teks,
+    });
+    expect(init.signal).toBeInstanceOf(AbortSignal);
+    expect(init.redirect).toBe("error");
+  });
+});
+
+describe.each(PABRIK)("pengirim Mailtrap %s: pemetaan hasil", (_jenis, buat) => {
   it.each<[number, AlasanGalatEmail]>([
     [401, "TOKEN_DITOLAK"],
     [429, "KUOTA_ATAU_LAJU"],
     [500, "STATUS_GAGAL"],
     [400, "STATUS_GAGAL"],
+    [403, "STATUS_GAGAL"],
   ])("status %i menjadi %s dengan status terbawa", async (status, alasan) => {
     const galat = await galatDari(buat(vi.fn().mockResolvedValue(json({ success: false, errors: ["x"] }, status))).kirim(pesan));
     expect(galat.alasan).toBe(alasan);
@@ -100,7 +136,7 @@ describe("buatPengirimMailtrap: pemetaan hasil", () => {
   });
 });
 
-describe("buatPengirimMailtrap: tanpa kebocoran", () => {
+describe.each(PABRIK)("pengirim Mailtrap %s: tanpa kebocoran", (_jenis, buat) => {
   it("galat dan konsol tidak memuat token, penerima, subjek, teks, atau isi respons", async () => {
     const log = [
       vi.spyOn(console, "log").mockImplementation(() => {}),

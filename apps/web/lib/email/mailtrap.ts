@@ -4,12 +4,15 @@ import { GalatPengirimEmail, type PengirimEmail } from "./pengirim";
 export const USER_AGENT_KYRION = "kyrion-web/0.3";
 export const BATAS_WAKTU_BAWAAN_MS = 5000;
 
-export interface OpsiMailtrap {
+export interface OpsiMailtrapSending {
   token: string;
-  sandboxId: number;
   from: { email: string; name: string };
   fetch: typeof fetch;
   batasWaktuMs?: number;
+}
+
+export interface OpsiMailtrap extends OpsiMailtrapSending {
+  sandboxId: number;
 }
 
 const skemaSukses = z.object({
@@ -17,15 +20,24 @@ const skemaSukses = z.object({
   message_ids: z.array(z.string()).min(1),
 });
 
-/**
- * Mailtrap Email Sandbox (POST /api/send/{sandboxId}). Galat hanya membawa
- * alasan dan status; isi respons, token, dan data pesan tidak pernah disalin.
- */
+/** Mailtrap Email Sandbox (POST /api/send/{sandboxId}): email tidak sampai ke penerima. */
 export function buatPengirimMailtrap(opsi: OpsiMailtrap): PengirimEmail {
   if (!Number.isSafeInteger(opsi.sandboxId) || opsi.sandboxId <= 0) {
     throw new RangeError("sandboxId harus bilangan bulat positif");
   }
-  const url = `https://sandbox.api.mailtrap.io/api/send/${opsi.sandboxId}`;
+  return buatPengirimHttp(`https://sandbox.api.mailtrap.io/api/send/${opsi.sandboxId}`, opsi);
+}
+
+/** Mailtrap Email Sending (POST /api/send): pengiriman nyata dari domain terverifikasi. */
+export function buatPengirimMailtrapSending(opsi: OpsiMailtrapSending): PengirimEmail {
+  return buatPengirimHttp("https://send.api.mailtrap.io/api/send", opsi);
+}
+
+/**
+ * Inti bersama kedua layanan. Galat hanya membawa alasan dan status; isi
+ * respons, token, dan data pesan tidak pernah disalin.
+ */
+function buatPengirimHttp(url: string, opsi: OpsiMailtrapSending): PengirimEmail {
   const batasWaktuMs = opsi.batasWaktuMs ?? BATAS_WAKTU_BAWAAN_MS;
 
   return {

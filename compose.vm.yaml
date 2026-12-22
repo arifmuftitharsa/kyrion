@@ -52,7 +52,8 @@ services:
       BETTER_AUTH_URL: ${BETTER_AUTH_URL:?BETTER_AUTH_URL wajib diisi}
       EMAIL_ADAPTER: ${EMAIL_ADAPTER:?EMAIL_ADAPTER wajib diisi}
       EMAIL_FROM: ${EMAIL_FROM:?EMAIL_FROM wajib diisi}
-      MAILTRAP_SANDBOX_ID: ${MAILTRAP_SANDBOX_ID:?MAILTRAP_SANDBOX_ID wajib diisi}
+      # Hanya untuk EMAIL_ADAPTER=mailtrap; aplikasi yang menolak bila kosong pada nilai itu.
+      MAILTRAP_SANDBOX_ID: ${MAILTRAP_SANDBOX_ID:-}
       KYRION_SIGNING_KEY_FILE: ${KYRION_SIGNING_KEY_FILE:?KYRION_SIGNING_KEY_FILE wajib diisi}
       KYRION_KEYRING_FILE: ${KYRION_KEYRING_FILE:?KYRION_KEYRING_FILE wajib diisi}
       # Tanpa depends_on ke ai: halaman lain harus tetap jalan saat asisten mati (N-11).
