@@ -1,0 +1,8 @@
+# Override produksi (https://kyrion.app), hanya untuk layanan nginx. Selalu dipakai bersama compose.vm.yaml:
+# sudo docker compose --env-file /srv/kyrion/env/kyrion.env -f compose.vm.yaml -f compose.prod.yaml up -d
+services:
+  nginx:
+    volumes:
+      # Target sama dengan mount staging, jadi menggantikannya. Mount TLS dan port diwarisi.
+      - ./deploy/nginx/kyrion.app.conf:/etc/nginx/conf.d/default.conf:ro
+      - /srv/kyrion/acme:/srv/kyrion/acme:ro
