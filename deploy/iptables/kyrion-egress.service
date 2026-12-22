@@ -1,0 +1,13 @@
+[Unit]
+Description=Aturan egress Kyrion (rantai DOCKER-USER)
+After=docker.service
+# Restart Docker ikut menjalankan ulang unit ini.
+PartOf=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/iptables-restore --noflush /etc/kyrion/kyrion-docker-user.rules
+
+[Install]
+WantedBy=docker.service

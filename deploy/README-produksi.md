@@ -9,7 +9,7 @@ Semua perintah dijalankan di server, dari root repository.
 - DNS A (dan AAAA, bila dipakai) `kyrion.app` menunjuk ke server. Server hanya mendengarkan IPv4, jadi jangan buat AAAA tanpa memastikan IPv6 dilayani.
 - Docker, certbot, dan openssl sudah terpasang di host.
 - Stack aplikasi siap (rahasia, image, basis data) seperti di staging, dengan `BETTER_AUTH_URL=https://kyrion.app` di `/srv/kyrion/env/kyrion.env`.
-- Port 80 dan 443 terbuka ke publik. `deploy/ufw/docker-user.rules` ditulis untuk VM staging (hanya `192.168.56.0/24`, antarmuka `enp0s8`/`enp0s3`): sesuaikan di server produksi, kalau tidak tantangan ACME gagal.
+- Port 80 dan 443 terbuka ke publik. `deploy/ufw/docker-user.rules` hanya untuk VM staging; jangan dipasang di server produksi (tantangan ACME gagal). Aturan produksi ada di bagian [Egress kontainer](#egress-kontainer).
 
 ## Bootstrap pertama kali
 
@@ -63,3 +63,151 @@ Semua perintah dijalankan di server, dari root repository.
    curl -sI https://kyrion.app/masuk            # 200, ada Strict-Transport-Security
    curl -skI --resolve lain.test:443:127.0.0.1 https://lain.test/   # gagal di handshake TLS
    ```
+
+## Egress kontainer
+
+`deploy/iptables/kyrion-docker-user.rules` mengisi rantai `DOCKER-USER`, dimuat oleh `deploy/iptables/kyrion-egress.service`:
+
+- Semua kontainer: `169.254.0.0/16` (metadata cloud) ditolak, kecuali DNS ke `169.254.169.254`.
+- `ai` dan `indexer` (jaringan `kyr-keluar`): selain DNS itu, hanya TCP 443 ke alamat publik.
+- Port publik 80 dan 443 tidak dibatasi.
+
+`/etc/iptables/rules.v4` bawaan Oracle tidak diubah.
+
+### 1. Siapkan perintah dan skrip uji
+
+Di satu sesi shell (diulang setelah login ulang atau reboot):
+
+```bash
+kc() { sudo docker compose --env-file /srv/kyrion/env/kyrion.env -f compose.vm.yaml -f compose.prod.yaml "$@"; }
+
+cat > /tmp/uji-ai.py <<'EOF'
+import socket
+
+print("DNS", socket.getaddrinfo("example.com", 80, socket.AF_INET)[0][4][0])
+for host, port in [("169.254.169.254", 80), ("10.0.0.1", 443), ("example.com", 80),
+                   ("generativelanguage.googleapis.com", 443)]:
+    try:
+        socket.create_connection((host, port), timeout=5).close()
+        print("BERHASIL", host, port)
+    except OSError as e:
+        print("GAGAL", host, port, e)
+EOF
+
+cat > /tmp/uji-app.js <<'EOF'
+const net = require("node:net");
+const dns = require("node:dns/promises");
+
+function uji(host, port) {
+  return new Promise((selesai) => {
+    const soket = net.connect({ host, port, family: 4 });
+    const akhiri = (hasil) => {
+      soket.destroy();
+      console.log(hasil, host, port);
+      selesai();
+    };
+    soket.setTimeout(5000, () => akhiri("GAGAL (timeout)"));
+    soket.once("connect", () => akhiri("BERHASIL"));
+    soket.once("error", (e) => akhiri(`GAGAL (${e.code})`));
+  });
+}
+
+(async () => {
+  console.log("DNS", (await dns.lookup("send.api.mailtrap.io", { family: 4 })).address);
+  await uji("169.254.169.254", 80);
+  await uji("send.api.mailtrap.io", 443);
+})();
+EOF
+```
+
+### 2. Uji pembanding sebelum dipasang
+
+Tanpa ini, "GAGAL" sesudah pemasangan tidak membuktikan apa pun.
+
+```bash
+kc exec -T ai python - < /tmp/uji-ai.py
+kc exec -T app node - < /tmp/uji-app.js
+kc exec -T ai cat /etc/resolv.conf
+kc exec -T app cat /etc/resolv.conf
+```
+
+Kedua `resolv.conf` harus memuat `ExtServers: [169.254.169.254]`. Kalau lain, **berhenti**: DNS akan tertolak sesudah aturan dipasang. Hasil koneksi yang diharapkan:
+
+| Dari | Tujuan | Sebelum | Sesudah |
+| --- | --- | --- | --- |
+| `ai` | DNS `example.com` | alamat tercetak | alamat tercetak |
+| `ai` | `169.254.169.254:80` | BERHASIL | GAGAL |
+| `ai` | `10.0.0.1:443` (privat) | apa pun | GAGAL |
+| `ai` | `example.com:80` | BERHASIL | GAGAL |
+| `ai` | `generativelanguage.googleapis.com:443` | BERHASIL | BERHASIL |
+| `app` | DNS `send.api.mailtrap.io` | alamat tercetak | alamat tercetak |
+| `app` | `169.254.169.254:80` | BERHASIL | GAGAL |
+| `app` | `send.api.mailtrap.io:443` | BERHASIL | BERHASIL |
+
+### 3. Pasang
+
+```bash
+sudo iptables-restore --noflush --test deploy/iptables/kyrion-docker-user.rules && echo OK   # OK
+sudo install -D -m 0644 deploy/iptables/kyrion-docker-user.rules /etc/kyrion/kyrion-docker-user.rules
+sudo install -m 0644 deploy/iptables/kyrion-egress.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now kyrion-egress
+systemctl is-active kyrion-egress                                                           # active
+```
+
+Setelah berkas aturan berubah: ulangi `install`, lalu `sudo systemctl restart kyrion-egress`.
+
+### 4. Uji sesudah dipasang
+
+1. Jalankan lagi perintah uji di langkah 2; bandingkan dengan kolom "Sesudah".
+2. Periksa penghitung paket. Kolom `pkts` harus lebih dari 0 pada `RETURN` port 53, `DROP 169.254.0.0/16`, `DROP 10.0.0.0/8`, `RETURN` port 443, dan `DROP` terakhir `kyr-keluar`. Ini bukti kegagalan berasal dari aturan.
+
+   ```bash
+   sudo iptables -nvL DOCKER-USER
+   ```
+
+3. Muat ulang tidak menggandakan aturan.
+
+   ```bash
+   sudo systemctl restart kyrion-egress
+   sudo iptables -S DOCKER-USER | grep -c '^-A'    # 14
+   ```
+
+4. Situs publik tetap terjangkau. Jalankan dari luar server:
+
+   ```bash
+   curl -sI https://kyrion.app/masuk               # 200
+   ```
+
+5. Restart Docker (layanan terhenti sebentar). Waktu aktif unit harus baru.
+
+   ```bash
+   systemctl show kyrion-egress -p ActiveEnterTimestamp
+   sudo systemctl restart docker
+   systemctl show kyrion-egress -p ActiveEnterTimestamp   # lebih baru
+   sudo iptables -S DOCKER-USER | grep -c '^-A'           # 14
+   ```
+
+6. Reboot, login lagi, lalu:
+
+   ```bash
+   systemctl is-active kyrion-egress                      # active
+   sudo iptables -S DOCKER-USER | grep -c '^-A'           # 14
+   ```
+
+### Membatalkan
+
+```bash
+sudo systemctl disable --now kyrion-egress
+sudo rm /etc/systemd/system/kyrion-egress.service /etc/kyrion/kyrion-docker-user.rules
+sudo systemctl daemon-reload
+sudo iptables -F DOCKER-USER     # kembali kosong seperti semula
+```
+
+### Keterbatasan
+
+- Akses dari kontainer ke host sendiri lewat rantai `INPUT`, termasuk SSH port 22, **tidak** dibatasi aturan ini.
+- Setelah reboot ada jeda singkat: kontainer bisa hidup sebelum aturan dimuat.
+- `app` dan `nginx` hanya dibatasi dari metadata (`169.254.0.0/16`, kecuali DNS); selain itu egress-nya bebas. Aturan hanya untuk IPv4.
+- Jangan jalankan `netfilter-persistent save`: aturan Docker ikut tertulis ke `rules.v4`. Setelah `netfilter-persistent reload` atau `restart`, jalankan `sudo systemctl restart docker` untuk memulihkan aturan Docker dan rantai ini.
+- DNS ke resolver tetap bisa dipakai sebagai kanal keluar, dan `ai`/`indexer` boleh TCP 443 ke alamat publik mana pun.

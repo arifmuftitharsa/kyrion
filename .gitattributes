@@ -1,2 +1,3 @@
 *.sh text eol=lf
 services/ai/tests/vektor/*.json text eol=lf
+deploy/iptables/* text eol=lf

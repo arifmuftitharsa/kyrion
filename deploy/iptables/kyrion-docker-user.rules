@@ -1,0 +1,24 @@
+# Aturan egress produksi Kyrion, hanya rantai DOCKER-USER. Risiko: R-09,T-23.
+# Muat dengan: iptables-restore --noflush. Deklarasi rantai di bawah hanya mengosongkan DOCKER-USER,
+# jadi aman dimuat berulang dan tidak menyentuh rules.v4 bawaan Oracle.
+# Port publik 80 dan 443 tidak dibatasi. Urutan aturan penting: aturan pertama yang cocok menang.
+*filter
+:DOCKER-USER - [0:0]
+# Balasan koneksi yang sudah ada.
+-A DOCKER-USER -m conntrack --ctstate RELATED,ESTABLISHED -j RETURN
+# Semua kontainer: dari link-local hanya DNS resolver yang boleh; metadata cloud ditolak.
+-A DOCKER-USER -d 169.254.169.254 -p udp --dport 53 -j RETURN
+-A DOCKER-USER -d 169.254.169.254 -p tcp --dport 53 -j RETURN
+-A DOCKER-USER -d 169.254.0.0/16 -j DROP
+# kyr-keluar (ai, indexer): selain DNS di atas, hanya HTTPS ke alamat publik.
+-A DOCKER-USER -i kyr-keluar -d 10.0.0.0/8 -j DROP
+-A DOCKER-USER -i kyr-keluar -d 172.16.0.0/12 -j DROP
+-A DOCKER-USER -i kyr-keluar -d 192.168.0.0/16 -j DROP
+-A DOCKER-USER -i kyr-keluar -d 100.64.0.0/10 -j DROP
+-A DOCKER-USER -i kyr-keluar -d 0.0.0.0/8 -j DROP
+-A DOCKER-USER -i kyr-keluar -d 127.0.0.0/8 -j DROP
+-A DOCKER-USER -i kyr-keluar -d 224.0.0.0/3 -j DROP
+-A DOCKER-USER -i kyr-keluar -p tcp --dport 443 -j RETURN
+-A DOCKER-USER -i kyr-keluar -j DROP
+-A DOCKER-USER -j RETURN
+COMMIT
