@@ -47,6 +47,7 @@ next-env.d.ts
 
 # berkas PDF versi (diunggah admin; lihat KYRION_STORAGE_DIR)
 /storage/
+/storage-uji/
 
 # keluaran uji
 .vitest/
