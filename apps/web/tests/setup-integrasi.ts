@@ -10,7 +10,7 @@ function namaDatabase(url: string | undefined): string | undefined {
 }
 
 // Uji integrasi menghapus baris, jadi hanya boleh jalan pada database uji.
-for (const nama of ["DATABASE_URL", "KYRION_UJI_DB_URL"]) {
+for (const nama of ["DATABASE_URL", "KYRION_UJI_DB_URL", "KYRION_TEST_DATABASE_URL"]) {
   if (namaDatabase(process.env[nama]) !== DATABASE_UJI) {
     throw new Error(`${nama} harus menunjuk database ${DATABASE_UJI}. Periksa .env.test.`);
   }
