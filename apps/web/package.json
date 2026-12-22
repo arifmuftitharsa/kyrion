@@ -11,7 +11,7 @@
     "test:unit": "vitest run --project unit",
     "test:integrasi": "vitest run --project integrasi",
     "test:cakupan": "vitest run --coverage",
-    "db:uji": "node scripts/cek-db-uji.mjs && dotenv -o -e .env.test -- prisma migrate reset --force",
+    "db:uji": "node scripts/cek-db-uji.mjs && dotenv -o -e .env.test -- prisma migrate reset --force && dotenv -o -e .env.test -- tsx prisma/seed-uji.ts",
     "e2e": "npm run db:uji && playwright test"
   },
   "dependencies": {
