@@ -1,7 +1,7 @@
 # Templat soal evaluasi. Salin satu blok per soal ke berkas kategorinya:
 # isi.yaml, tanggal.yaml, antarversi.yaml, luar_cakupan.yaml, ambigu.yaml.
 # Aturannya di PROTOKOL.md bagian 3 dan 4. Halaman = nomor halaman FISIK PDF.
-# Kunci ditulis atau diverifikasi manusia. Berkas soal tidak masuk repository (.gitignore).
+# diverifikasi_oleh ditulis apa adanya: siapa yang benar-benar memeriksa kunci itu. Berkas soal tidak masuk repository (.gitignore).
 
 - id: ISI-00                      # contoh fiktif
   kategori: isi                   # isi | tanggal | antarversi | luar_cakupan | ambigu
