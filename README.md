@@ -2,13 +2,15 @@
 
 Kyrion, dari kata Yunani *kyrion* yang berarti "yang sah, yang berlaku", adalah aplikasi web yang membantu sivitas akademika Universitas Pertamina mengetahui ketentuan resmi mana yang sedang berlaku, apa yang berubah antarversi, dan apakah sebuah dokumen regulasi asli.
 
-> Status: **v0.3 (Tugas 3 PAW) selesai**: akses khusus sivitas yang sudah masuk (login OTP email) dengan pembedaan peran Sivitas dan Admin. v0.2 (Tugas 2 PAW) dibekukan pada tag `v0.2`, dan v0.1 (Tugas 1 PAW, Milestone 1) pada tag `v0.1`.
+> Status: **kandidat rilis v1.0**, berjalan di https://kyrion.app (khusus akun kampus Universitas Pertamina). Riwayat rilis ada di [CHANGELOG.md](CHANGELOG.md). Rilis sebelumnya: `v0.3`, `v0.2`, dan `v0.1`.
 
 ## Daftar Isi
 
 - [Permasalahan](#permasalahan)
 - [Sasaran Pengguna](#sasaran-pengguna)
 - [Fitur](#fitur)
+- [Asisten Tanya-Jawab (v1.0)](#asisten-tanya-jawab-v10)
+- [Dokumen v1.0](#dokumen-v10)
 - [Teknologi](#teknologi)
 - [Struktur Aplikasi](#struktur-aplikasi)
 - [Cara Menjalankan](#cara-menjalankan)
@@ -29,7 +31,7 @@ Regulasi kampus dirilis sebagai berkas PDF terpisah yang direvisi setiap tahun a
 
 | Peran | Kebutuhan |
 |---|---|
-| Sivitas (mahasiswa dan staf yang sudah masuk) | Melihat daftar regulasi, versi yang berlaku, dan riwayat versi. |
+| Sivitas (mahasiswa, dosen, dan staf yang sudah masuk) | Melihat daftar regulasi, versi yang berlaku, dan riwayat versi, serta bertanya ke asisten. |
 | Admin Akademik | Mengelola regulasi dan versi, mengunduh berkas PDF versi, dan membandingkan versi. |
 
 Catatan: sejak v0.3 aplikasi hanya untuk akun yang sudah masuk. Tamu yang membuka halaman diarahkan ke `/masuk`, dan API v1 menjawab 401. Masuk memakai kode OTP yang dikirim ke email kampus (`universitaspertamina.ac.id` atau `student.universitaspertamina.ac.id`), tanpa kata sandi. Email kampus yang sah yang meminta kode untuk pertama kali otomatis menjadi akun berperan Sivitas; peran Admin diberikan lewat seed. Peran dan status aktif akun dibaca ulang dari tabel `users` pada setiap permintaan, sehingga akun nonaktif langsung kehilangan akses.
@@ -52,26 +54,74 @@ Catatan: sejak v0.3 aplikasi hanya untuk akun yang sudah masuk. Tamu yang membuk
 
 Semua masukan admin divalidasi di server dengan Zod, dengan galat per field. Aturan dan hasil uji ada di bagian Tugas 2.
 
-**Batasan (v0.3, sampai tahap ini):**
-- Data regulasi tersimpan di PostgreSQL. Data awalnya adalah **data sintetis** (fiktif) dari seed `apps/web/prisma/seed.ts`.
-- **Belum ada** penggantian peran akun lewat UI maupun perbandingan perubahan otomatis (butir perubahan dicatat manual oleh Admin). CSP dan HSTS juga belum ada.
+**Percakapan dan audit (v1.0)**
+
+9. **Tanya** (`/tanya`). Asisten tanya-jawab dengan sitasi; lihat bagian berikutnya. Pengguna melihat dan menghapus percakapannya sendiri.
+10. **Percakapan (Admin)** (`/admin/percakapan`). Admin dapat membuka isi percakapan hanya dengan alasan wajib, dan pembukaannya tercatat di log audit. Pengguna diberi tahu soal ini.
+11. **Log audit (Admin)** (`/admin/audit`). Baca saja, 200 entri terbaru.
+12. **Sesi** (`/akun/sesi`). Daftar dan pencabutan sesi milik sendiri.
+
+**Batasan:**
+- Lingkungan pengembangan memakai **data sintetis** (fiktif) dari seed `apps/web/prisma/seed.ts`. Dokumen regulasi asli hanya ada di produksi dan tidak disertakan di repository.
+- **Belum ada** penggantian peran akun lewat UI (F-48) maupun perbandingan perubahan otomatis (butir perubahan dicatat manual oleh Admin).
+- CSP masih memakai `'unsafe-inline'` untuk skrip. Daftar lengkap risiko tersisa ada di [docs/keamanan.md](docs/keamanan.md).
+
+## Asisten Tanya-Jawab (v1.0)
+
+Asisten menjawab pertanyaan berbahasa sehari-hari hanya dari versi regulasi yang berlaku, lalu menyebut dokumen, versi, dan halamannya.
+
+```mermaid
+flowchart LR
+  P[Pertanyaan] --> W[apps/web: sesi, kepemilikan, batas laju]
+  W --> R[Router: tanggal acuan dan versi berlaku]
+  R -->|di luar cakupan| T[Tolak]
+  R -->|waktu tidak jelas| B[Tanya balik]
+  R -->|ada potongan relevan| G[Agen: tool baca saja]
+  G --> V[Validator sitasi]
+  V -->|kutipan tidak cocok| T
+  V -->|sah| J[Jawaban dan sumber]
+```
+
+- Versi yang berlaku ditentukan kode, bukan model. Asisten tidak membandingkan dua versi.
+- Setiap kutipan dicocokkan dengan potongan dokumen. Jawaban yang sumbernya tidak bisa dipastikan tidak ditampilkan.
+- Agen hanya memegang tool baca, dan layanannya tidak bisa diakses dari internet.
+- Batas pertanyaan: 3 per menit, dan 10 (Sivitas) atau 20 (Admin) per 24 jam, dengan batas gabungan 100 per 24 jam untuk semua Sivitas.
+- Pertanyaan dikirim ke Gemini API tanpa identitas pengguna. Jangan mengetik data pribadi.
+
+Layanannya ada di `services/ai` (Python, FastAPI, Google ADK). Rancangannya di [docs/arsitektur.md](docs/arsitektur.md), dan cara menjalankannya di [services/ai/README.md](services/ai/README.md).
+
+## Dokumen v1.0
+
+| Dokumen | Isi |
+|---|---|
+| [docs/kebutuhan.md](docs/kebutuhan.md) | Kebutuhan bernomor dan kriteria penerimaan |
+| [docs/arsitektur.md](docs/arsitektur.md), [docs/adr/](docs/adr/README.md) | Arsitektur, kontrak antarkomponen, dan keputusan rancangan |
+| [docs/api/openapi.yaml](docs/api/openapi.yaml) | Spesifikasi API |
+| [docs/keamanan.md](docs/keamanan.md), [security/](security/) | Matriks akses, pemetaan OWASP, model ancaman, dan bukti |
+| [docs/evaluasi/PROTOKOL.md](docs/evaluasi/PROTOKOL.md) | Protokol evaluasi empat dimensi |
+| [deploy/README-produksi.md](deploy/README-produksi.md) | Deployment produksi |
+| [CHANGELOG.md](CHANGELOG.md), [ATTRIBUTION.md](ATTRIBUTION.md), [LICENSE](LICENSE), [AI_LOG.md](AI_LOG.md) | Riwayat rilis, atribusi, lisensi, dan log AI |
 
 ## Teknologi
 
-Versi terpasang, sesuai `apps/web/package-lock.json` (rentang yang dideklarasikan ada di `apps/web/package.json`).
+Versi terpasang, sesuai `apps/web/package-lock.json` dan `services/ai/requirements.lock`.
 
 | Teknologi | Versi | Peran |
 |---|---|---|
 | Node.js | 24 LTS (dipakai pada v24.19.0) | Runtime |
-| Next.js (App Router) | 16.4.2 | Kerangka web, Server Component, dan Server Action |
+| Next.js (App Router) | 16.4.6 | Kerangka web, Server Component, dan Server Action |
 | React / React DOM | 19.3.1 | Antarmuka |
 | TypeScript | 5.9.3 | Bahasa |
 | Tailwind CSS | 4.3.3 | Gaya |
-| PostgreSQL | 18 (image `postgres:18.6-trixie`) | Basis data |
+| PostgreSQL + pgvector | 18 (image `pgvector/pgvector`, dipatok digest) | Basis data dan pencarian vektor |
+| Better Auth | 1.7.22 | Login OTP dan sesi |
+| Python, FastAPI | 3.14, 0.168.1 | Layanan AI |
+| Google ADK, google-genai | 2.16.0, 3.9.0 | Agen dan klien Gemini |
+| Nginx, Let's Encrypt | lihat `compose.vm.yaml` | HTTPS produksi |
 | Docker Compose | v5.6.1 (dipakai pada pengembangan) | Menjalankan PostgreSQL lewat `compose.yaml` |
 | Prisma ORM (+ `@prisma/adapter-pg`) | 7.10.1 | Skema, migrasi, dan akses data |
 | Zod | 4.6.7 | Validasi di server |
-| Vitest | 5.0.4 | Uji otomatis |
+| Vitest, Playwright | 5.0.4, 1.66.1 | Uji unit, integrasi, dan ujung ke ujung |
 | tsx | 4.23.15 | Menjalankan seed |
 | ESLint (`eslint-config-next`) | 9.39.5 (16.4.2) | Lint |
 
@@ -82,8 +132,12 @@ kyrion/
 ├── compose.yaml                    # PostgreSQL 18 (Docker Compose), port 127.0.0.1:5433
 ├── .env.example                    # Contoh POSTGRES_* untuk compose.yaml
 ├── AI_LOG.md                       # Log penggunaan AI
-├── docs/                           # Dokumen praktikum dan bukti (api, kriptografi, praktikum, tugas-1, tugas-2) dan keamanan.md
-├── security/                       # Inventaris aset, DFD, model ancaman, register risiko
+├── CHANGELOG.md, ATTRIBUTION.md, LICENSE
+├── compose.vm.yaml, compose.prod.yaml  # Deployment VM dan produksi
+├── docs/                           # Kebutuhan, arsitektur, ADR, API, keamanan, evaluasi, kriptografi, dan praktikum
+├── security/                       # Inventaris aset, DFD, model ancaman, register risiko, dan bukti
+├── deploy/                         # Nginx, certbot, peran basis data, egress, dan cadangan
+├── services/ai/                    # Asisten (kyrion_asisten) dan indexer (kyrion_indexer), Python
 └── apps/web/
     ├── app/
     │   ├── layout.tsx              # Kerangka halaman: lang="id", skip link, SiteHeader, <main id="konten">
@@ -93,6 +147,7 @@ kyrion/
     │   ├── globals.css
     │   ├── favicon.ico
     │   ├── masuk/                  # Halaman masuk (OTP) dan Server Action masuk/keluar
+    │   ├── tanya/                  # Asisten: percakapan baru dan [id]
     │   ├── akun/sesi/              # Halaman Sesi: daftar dan cabut sesi milik sendiri
     │   ├── regulasi/               # layout, template, error; [slug]/page.tsx = detail + riwayat versi (+ banding, khusus Admin)
     │   ├── api/
@@ -101,6 +156,8 @@ kyrion/
     │   │   ├── v1/sessions/        # Daftar sesi aktif dan pencabutan sesi, hanya milik sendiri; wajib sesi
     │   │   └── [[...jalur]]/       # Jalur /api yang tidak dikenal dijawab 404 problem+json
     │   └── admin/
+    │       ├── percakapan/         # Percakapan pengguna (alasan wajib, tercatat di audit)
+    │       ├── audit/              # Log audit, baca saja
     │       ├── verifikasi/         # Periksa Berkas (Admin): unggah PDF, cocokkan dengan catatan versi dan tanda tangan
     │       ├── kategori/           # Kelola kategori: daftar, baru, [slug]/ubah, [slug]/hapus
     │       └── regulasi/           # Kelola regulasi: daftar, baru, [slug]/ubah, [slug]/hapus
@@ -164,7 +221,7 @@ kyrion/
 
 Client Component hanya yang disebut di tabel ini dan berkas `error.tsx`; selebihnya Server Component.
 
-Semua rute dikirim dengan header keamanan dasar (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, dan `Permissions-Policy` yang mematikan kamera, mikrofon, dan geolokasi), header `X-Powered-By` dimatikan (`next.config.ts`), dan CSP serta HSTS belum ada.
+Semua rute dikirim dengan header keamanan dasar (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, dan `Permissions-Policy` yang mematikan kamera, mikrofon, dan geolokasi), header `X-Powered-By` dimatikan (`next.config.ts`). CSP dipasang aplikasi, dan HSTS dipasang Nginx di produksi.
 
 ## Cara Menjalankan
 
@@ -181,6 +238,8 @@ npm start
 
 Build tidak membutuhkan basis data; `npm start` membutuhkannya saat halaman diminta.
 
+Tanpa layanan AI, halaman lain tetap berjalan dan `/tanya` menampilkan pesan tidak tersedia. Untuk memakainya, isi `KYRION_AI_URL` dan `KYRION_AI_TOKEN` di `apps/web/.env.local`, lalu jalankan `services/ai` dengan token yang sama.
+
 Untuk cek tipe, lint, dan uji otomatis:
 
 ```bash
@@ -191,7 +250,7 @@ npm test
 
 ## Tugas 2 (v0.2): PostgreSQL, Prisma, dan CRUD Admin
 
-> Bagian Tugas 2 ini menggambarkan v0.2 pada tag `v0.2`; bagian umum di awal README mengikuti v0.3 sampai tahap ini. Bagian "Bukti Tugas 1" dan "Kriptografi (Tugas 1)" di bawah tetap menggambarkan v0.1 (tag `v0.1`), dengan satu catatan status per v0.2 di bagian Kriptografi. Bagian ini merinci pengujian v0.2.
+> Bagian Tugas 2 ini menggambarkan v0.2 pada tag `v0.2`; bagian umum di awal README mengikuti kandidat v1.0. Bagian "Bukti Tugas 1" dan "Kriptografi (Tugas 1)" di bawah tetap menggambarkan v0.1 (tag `v0.1`), dengan satu catatan status per v0.2 di bagian Kriptografi. Bagian ini merinci pengujian v0.2.
 
 ### 1. Ringkasan
 
@@ -685,7 +744,7 @@ Pengembangan Kyrion dibantu oleh Claude, asisten AI dari Anthropic. Bagian ini m
 1. **Memahami konsep dan tugas.** Claude membantu saya memahami konsep yang baru bagi saya, seperti Next.js App Router, Server Component dan Server Action, Prisma, validasi Zod, serta sesi berbasis cookie. Claude juga membantu menafsirkan ketentuan setiap tugas dari RPS, slide, dan halaman LMS.
 2. **Merencanakan alur pengerjaan.** Claude membantu memecah setiap tugas menjadi langkah kecil yang berurutan, sehingga saya dapat mengeksekusi dan memeriksa hasilnya satu per satu.
 3. **Menyusun dan menyesuaikan PRD.** Claude membantu menyusun dokumen kebutuhan produk Kyrion dan menyesuaikannya ketika ada keputusan baru.
-4. **Menulis kode.** Sebagian besar kode v0.1 dan v0.2 ditulis oleh Claude berdasarkan instruksi dan rencana yang terlebih dahulu saya telaah dan setujui. Claude juga menjalankan pemeriksaan otomatis, yaitu uji Vitest, pemeriksaan tipe, lint, dan build.
+4. **Menulis kode.** Sebagian besar kode ditulis oleh Claude berdasarkan instruksi dan rencana yang terlebih dahulu saya telaah dan setujui. Claude juga menjalankan pemeriksaan otomatis, yaitu uji Vitest, pemeriksaan tipe, lint, dan build.
 5. **Merancang pengujian.** Claude membantu merancang skenario uji manual, termasuk kasus penolakan dan uji keamanan, yang kemudian saya jalankan sendiri.
 
 ### Peran dan tanggung jawab saya
@@ -697,8 +756,9 @@ Pengembangan Kyrion dibantu oleh Claude, asisten AI dari Anthropic. Bagian ini m
 ### Batasan penggunaan
 
 - Claude tidak menerima isi berkas `.env`, kata sandi, token, maupun kredensial lain.
-- Semua hasil uji, tangkapan layar, dan skor Lighthouse berasal dari pengujian saya sendiri. Claude tidak membuat data bukti.
+- Hasil uji, tangkapan layar, dan skor Lighthouse berasal dari perintah yang saya jalankan sendiri. Claude tidak mengarang data bukti.
+- Pada evaluasi asisten v1.0, soal, kunci, dan penilaian isi jawaban disusun Claude, dan saya memeriksa sampelnya ([PROTOKOL.md](docs/evaluasi/PROTOKOL.md) bagian 9 dan 11).
 - Commit memakai identitas saya, tanpa mencantumkan Claude sebagai kontributor.
-- Penggunaan AI mengikuti ketentuan setiap mata kuliah. Kuis dan ujian dikerjakan tanpa AI.
+- Penggunaan AI mengikuti ketentuan setiap mata kuliah dan arahan dosennya.
 
 **Pemilik produk:** Arif Mufti Tharsa

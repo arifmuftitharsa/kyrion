@@ -1,0 +1,36 @@
+== A. Dari internet tanpa login (laptop, curl.exe dan Test-NetConnection), sasaran https://kyrion.app
+waktu: 2026-12-24 01:20:18 +07:00
+HTTP dialihkan ke HTTPS | harap 301 | hasil 301 https://kyrion.app/
+halaman masuk | harap 200 | hasil 200
+beranda tanpa login | harap 307 | hasil 307 https://kyrion.app/masuk
+asisten tanpa login | harap 307 | hasil 307 https://kyrion.app/masuk
+log audit tanpa login | harap 307 | hasil 307 https://kyrion.app/masuk
+API regulasi tanpa login | harap 401 | hasil 401
+API sesi tanpa login | harap 401 | hasil 401
+buat kategori tanpa Origin | harap 403 | hasil 403
+jalur layanan AI dari luar | harap bukan 200 | hasil 307 https://kyrion.app/masuk
+port 3000 dari internet | harap False | hasil False
+port 5432 dari internet | harap False | hasil False
+port 8000 dari internet | harap False | hasil False
+
+HTTP/1.1 200 OK
+Server: nginx
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=()
+Content-Security-Policy: default-src 'self'; script-src 'self'
+'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:
+data:; font-src 'self' data:; object-src 'none'; base-uri 'self';
+form-action 'self'; frame-ancestors 'none'
+Strict-Transport-Security: max-age=300
+
+== B. Dari server: layanan AI lewat container app, lalu dari container di luar jaringan compose
+Wed Dec 23 18:22:02 UTC 2026
+tanpa token | harap 401 | hasil 401
+token salah | harap 401 | hasil 401
+skema salah | harap 401 | hasil 401
+/docs | harap 404 | hasil 404
+/openapi.json | harap 404 | hasil 404
+container di luar jaringan compose | harap DITOLAK | hasil DITOLAK TimeoutError
+container di luar jaringan compose | harap DITOLAK | hasil DITOLAK TimeoutError

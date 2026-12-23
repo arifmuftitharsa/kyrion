@@ -55,6 +55,7 @@ Disusun 2026-11-25. Jalur relatif terhadap `security/`. Isi tabel hanya dari ber
 | `egress-sebelum-2026-12-22.txt` | 2026-12-22 | commit server 938fe8b (keterangan Arif) | skrip uji di `deploy/README-produksi.md` bagian Egress langkah 1 dan 2 (`ai` lalu `app`), sebelum aturan dipasang; disalin manual dari keluaran terminal pada 23 Desember, bukan direkam langsung; keluaran `cat resolv.conf` tidak disertakan (keterangan Arif) |
 | `egress-sesudah-2026-12-23.txt` | 2026-12-23 | commit server ea5e1f7 (keterangan Arif) | skrip uji yang sama ditambah `iptables -nvL DOCKER-USER`, direkam langsung dengan `tee` (keterangan Arif) |
 | `peran-db-produksi-2026-12-23.txt` | 2026-12-23 | commit server ea5e1f7 (keterangan Arif) | `deploy/db/uji-negatif-peran.sh` tanpa `--terapkan-roles`, `DOCKER_CMD="sudo docker"`, direkam lewat `KELUARAN` (keterangan Arif) |
+| `akses-produksi-2026-12-24.txt` | 2026-12-24 | commit server cfed2b4; image asisten dari fe9eb25 | `curl.exe` dan `Test-NetConnection` dari laptop tanpa login; `fetch` dari container `app` dan `docker run --network bridge` di server. Dijalankan Arif, disalin dari keluaran terminal |
 
 ## Berkas lain di `security/`
 
