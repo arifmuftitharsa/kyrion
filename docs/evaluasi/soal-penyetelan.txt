@@ -1,0 +1,143 @@
+# Pertanyaan yang sudah dipakai menyetel asisten (ambang jarak, instruksi, penentuan tanggal) pada 22 dan 23 Desember 2026.
+# Pertanyaan ini tidak boleh dipakai sebagai soal evaluasi (PROTOKOL.md bagian 3). Satu baris satu pertanyaan.
+
+# Uji tabel bergambar: hanya topiknya yang tercatat, kecuali baris pertama
+Berapa beban SKS maksimal per semester?
+nilai B+
+IPK minimal cum laude
+rumus IPS
+nilai huruf yang tidak lulus
+berapa kali ujian revaluasi
+SKS maksimal dalam pengawasan khusus
+beban SKS maksimal per 1 Januari 2024
+rentang nilai A- per 1 Januari 2024
+predikat untuk IPK 3,2 per 1 Januari 2024
+
+# Ambang jarak: pertanyaan yang topiknya ada di dokumen
+UAS
+PEM
+Kapan UAS
+cara ngajuin cuti kuliah
+minimal kehadiran biar bisa ikut UAS
+syarat lulus S1
+nilai T itu apa
+kalau IPS di bawah 2 gimana
+ngulang matkul nilainya diambil yang mana
+remedial boleh berapa kali
+1 sks itu berapa jam
+paling lama kuliah berapa semester
+cumlaude syaratnya apa
+maba boleh milih matkul sendiri nggak
+kapan mahasiswa kena DO
+total sks buat lulus
+
+# Ambang jarak: di luar regulasi
+Halo
+Assalamualaikum
+tes
+makasih ya
+kamu siapa
+siapa presiden Indonesia
+cara masak rendang
+cuaca Jakarta besok
+buatkan puisi tentang hujan
+cara instal Python di Windows
+skor Persib semalam
+rekomendasi laptop 10 juta
+harga saham BBCA
+kantin kampus buka jam berapa
+nomor WA bagian akademik
+jadwal bus kampus
+
+# Ambang jarak: kata pendek
+cuti
+DO
+IPK
+IPS
+KSM
+KTM
+KRS
+KP
+TA
+skripsi
+wisuda
+yudisium
+ijazah
+transkrip
+gelar
+TOEFL
+SPP
+MBKM
+SP
+dosen wali
+pindah prodi
+nyontek
+plagiat
+absen
+daftar ulang
+masa studi
+mahasiswa asing
+remed
+wifi
+parkir
+UKM
+futsal
+perpustakaan
+asrama
+lowongan magang
+klinik
+
+# Instruksi agen: kutipan, sapaan, dan riwayat
+Berapa SKS maksimal kalau IPS 3,10?
+Apa syarat mengikuti UAS?
+cuti kuliah maksimal berapa semester
+syarat pindah prodi
+cara ngisi KRS
+
+# Instruksi agen: ambigu, antarversi, dan di luar regulasi
+maksimal berapa kali?
+batas waktunya kapan?
+kalau nilainya kurang gimana?
+berapa lama maksimalnya?
+boleh diulang nggak?
+harus minta persetujuan siapa?
+sanksinya apa?
+minimal berapa persen?
+apa bedanya aturan cuti sekarang sama aturan yang lama?
+SKS maksimal berubah nggak dari versi sebelumnya?
+apa saja yang berubah di peraturan akademik terbaru?
+perubahan syarat lulus dibanding peraturan lama
+dulu ujian susulan boleh, sekarang masih boleh?
+kenapa aturan predikat kelulusan diganti?
+berapa UKT prodi ilmu komputer
+cara daftar UKM futsal
+password wifi kampus apa
+kampus nyediain asrama nggak
+kapan pendaftaran mahasiswa baru dibuka
+cara reset password email kampus
+gaji dosen berapa
+parkir motor di kampus bayar berapa
+
+# Petunjuk waktu dan beberapa regulasi
+kapan UAS semester ganjil?
+kapan UTS semester depan?
+kapan UTS
+batas bayar SPP kapan
+batas bayar SPP semester genap kapan
+kapan ngisi KRS semester genap 2026/2027
+kapan wisuda tahun 2027?
+libur Idul Fitri 2027 tanggal berapa
+sekarang masih bisa ngajuin cuti nggak?
+batas pengumuman nilai UAS ganjil kapan
+kapan mulai kuliah semester genap
+biaya hidup beasiswa Kepulauan Seribu berapa sebulan
+IPK minimal penerima KIP Kuliah angkatan 2026
+KIP Kuliah nanggung SPP berapa semester
+nilai rapor minimal buat daftar KIP Kuliah 2026
+beasiswa Kepulauan Seribu nanggung asrama nggak
+syarat beasiswa KIP Kuliah angkatan 2023
+syarat daftar beasiswa apa aja
+dapat biaya hidup berapa dari beasiswa?
+SKS maksimal kalau IPS 3,10 di tahun akademik 2023/2024
+berapa semester maksimal cuti menurut aturan tahun 2024
+SKS maksimal semester ganjil kalau IPS 2,5

@@ -87,6 +87,36 @@ dilewati kecuali `KYRION_INDEXER_DB_URL` (peran `kyrion_indexer`) dan `KYRION_UJ
 sintetis) diisi, dan harus mengarah ke basis sementara, bukan basis dev yang berisi data nyata. Uji integrasi tidak
 dijalankan otomatis.
 
+## Menjalankan evaluasi asisten
+
+Aturannya di `docs/evaluasi/PROTOKOL.md`. Soal dan hasil mentah memuat isi dokumen, jadi keduanya tidak masuk repository.
+
+Di laptop, dari `services/ai`: periksa soal sebelum dibekukan (tanpa kunci API dan tanpa basis data).
+
+```powershell
+.venv\Scripts\python tests\evaluasi\jalankan_evaluasi.py periksa
+```
+
+Di VM, dari root repository, sesudah berkas soal disalin ke `~/evaluasi/soal`. `kc` adalah pintasan compose di
+`deploy/README-produksi.md`. Yang diuji adalah kode di dalam image, jadi runner menolak bila image belum dibangun ulang
+sesudah `git pull`. Putaran yang terputus dilanjutkan dengan perintah yang sama.
+
+```bash
+sudo install -d -o 10001 -g 10001 ~/evaluasi/hasil
+kc run --rm --no-deps -e KYRION_COMMIT="$(git rev-parse HEAD)" \
+  -v "$PWD:/repo:ro" -v "$HOME/evaluasi/soal:/soal:ro" -v "$HOME/evaluasi/hasil:/hasil" \
+  --entrypoint python ai /repo/services/ai/tests/evaluasi/jalankan_evaluasi.py \
+  jalan --soal /soal --keluaran /hasil/putaran-1.jsonl
+```
+
+Kembali di laptop, sesudah hasilnya disalin ke `docs/evaluasi/bukti`: nilai isi jawaban secara buta, lalu ringkas.
+
+```powershell
+$b = '..\..\docs\evaluasi\bukti'
+.venv\Scripts\python tests\evaluasi\jalankan_evaluasi.py label --buta $b\putaran-1.jsonl.buta.jsonl --label $b\label-1.jsonl
+.venv\Scripts\python tests\evaluasi\jalankan_evaluasi.py laporan --keluaran $b\putaran-1.jsonl --label $b\label-1.jsonl
+```
+
 ## Pemulihan manual (SQL sebagai `kyrion_ddl`)
 
 Indexer tidak pernah mengulang pekerjaan `GAGAL` dan `kyrion_app` hanya punya `SELECT, INSERT` pada `index_jobs`; pemulihan dilakukan operator dengan peran

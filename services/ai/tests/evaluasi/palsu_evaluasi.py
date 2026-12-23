@@ -17,6 +17,7 @@ from kyrion_asisten.data import HasilPencarian, PotonganTerambil, VersiBerlaku
 from kyrion_indexer.normalisasi import chunk_hash
 
 REGULASI = UUID(int=1)
+NAMA_REGULASI = "Peraturan Akademik Sintetis"
 VERSI = UUID(int=2025)
 CHUNK = UUID(int=9)
 TEKS = "Pasal 5 ayat 1: beban studi maksimal adalah 24 SKS per semester."
@@ -32,10 +33,10 @@ def blok(id_: str = "ISI-01", kategori: str = "isi", **ubah) -> dict:
     isi = {"id": id_, "kategori": kategori, "pertanyaan": "Berapa beban studi maksimal?", "tanggal_acuan": None,
            "status_diharapkan": status, "heldout": False, "ditulis_oleh": "Penulis", "diverifikasi_oleh": "Pemeriksa"}
     if status == "JAWABAN":
-        isi |= {"versi_diharapkan": "2025", "halaman_diharapkan": [9], "butir_wajib": ["Menyebut 24 SKS"],
-                "kunci_jawaban": "24 SKS."}
+        isi |= {"regulasi_diharapkan": NAMA_REGULASI, "versi_diharapkan": "2025", "halaman_diharapkan": [9],
+                "butir_wajib": ["Menyebut 24 SKS"], "kunci_jawaban": "24 SKS."}
     if kategori == "tanggal":
-        isi["tanggal_acuan"] = "2025-10-01"
+        isi |= {"tanggal_acuan": "2025-10-01", "pertanyaan": "Per 1 Oktober 2025, berapa beban studi maksimal?"}
     return isi | ubah
 
 
@@ -53,21 +54,22 @@ class RepoPalsu:
 
     async def versi_berlaku_semua(self, tanggal):
         self.tanggal.append(tanggal)
-        return [VersiBerlaku(REGULASI, VERSI, "2025", dt.date(2025, 9, 15), "SELESAI", "Peraturan Akademik")]
+        return [VersiBerlaku(REGULASI, VERSI, "2025", dt.date(2025, 9, 15), "SELESAI", NAMA_REGULASI)]
 
     async def cari_potongan(self, version_ids, vektor_kueri, k=5):
         return HasilPencarian([POTONGAN], 0)
 
 
 class DbPalsu:
-    """`fetch`: versi terindeks. `fetchrow`: satu potongan menurut (chunk_id, version_id)."""
+    """`fetch`: regulasi dan versi terindeks. `fetchrow`: satu potongan menurut (chunk_id, version_id)."""
 
-    def __init__(self, versi=("2022", "2025"), potongan=None):
+    def __init__(self, versi=("2022", "2025"), potongan=None, regulasi=NAMA_REGULASI):
+        self.regulasi = regulasi
         self.versi = versi
         self.potongan = {(CHUNK, VERSI): (TEKS, chunk_hash(TEKS))} if potongan is None else potongan
 
     async def fetch(self, sql, *args):
-        return [{"version_number": v} for v in self.versi]
+        return [{"name": self.regulasi, "version_number": v} for v in self.versi]
 
     async def fetchrow(self, sql, chunk_id, version_id):
         baris = self.potongan.get((chunk_id, version_id))

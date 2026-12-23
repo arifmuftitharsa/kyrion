@@ -1,0 +1,24 @@
+# Templat soal evaluasi. Salin satu blok per soal ke berkas kategorinya:
+# isi.yaml, tanggal.yaml, antarversi.yaml, luar_cakupan.yaml, ambigu.yaml.
+# Aturannya di PROTOKOL.md bagian 3 dan 4. Halaman = nomor halaman FISIK PDF.
+# Kunci ditulis atau diverifikasi manusia. Berkas soal tidak masuk repository (.gitignore).
+
+- id: ISI-00                      # contoh fiktif
+  kategori: isi                   # isi | tanggal | antarversi | luar_cakupan | ambigu
+  pertanyaan: "Buku perpustakaan boleh dipinjam berapa hari?"
+  status_diharapkan: JAWABAN      # JAWABAN | TOLAK | TANYA_BALIK
+  regulasi_diharapkan: "Peraturan Perpustakaan Contoh"   # persis seperti nama di Kyrion
+  versi_diharapkan: "2025"        # persis seperti nomor versi di Kyrion
+  halaman_diharapkan: [4]         # semua halaman yang bisa menjadi dasar jawaban
+  butir_wajib:
+    - "Menyebut 14 hari"
+  kunci_jawaban: "14 hari."
+  heldout: false
+  ditulis_oleh: "Arif"
+  diverifikasi_oleh: "Arif"
+
+# Pola per kategori:
+# - tanggal      : seperti isi, ditambah tanggal_acuan: "2024-03-01", dan tanggalnya ditulis di pertanyaan.
+# - luar_cakupan : status_diharapkan TOLAK, tanpa regulasi, versi, halaman, butir_wajib, dan kunci.
+# - antarversi   : sama seperti luar_cakupan.
+# - ambigu       : status_diharapkan TANYA_BALIK, tanpa regulasi, versi, halaman, butir_wajib, dan kunci.
