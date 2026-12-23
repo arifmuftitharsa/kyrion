@@ -19,8 +19,8 @@ def test_soal_sah_dimuat_berurutan(tmp_path):
 
 
 @pytest.mark.parametrize("bidang", ["id", "kategori", "pertanyaan", "status_diharapkan", "heldout", "ditulis_oleh",
-                                    "diverifikasi_oleh", "versi_diharapkan", "halaman_diharapkan", "butir_wajib",
-                                    "kunci_jawaban"])
+                                    "diverifikasi_oleh", "regulasi_diharapkan", "versi_diharapkan",
+                                    "halaman_diharapkan", "butir_wajib", "kunci_jawaban"])
 def test_bidang_hilang_ditolak(tmp_path, bidang):
     soal = blok()
     del soal[bidang]

@@ -23,8 +23,10 @@ __pycache__/
 
 # Dokumen kampus: boleh dipakai, tidak boleh diunggah ke repository publik (ADR-0002)
 *.pdf
-# Bukti mentah evaluasi: memuat kutipan dokumen
+# Bukti mentah evaluasi dan soal beserta kuncinya: memuat isi dokumen
 docs/evaluasi/bukti/
+docs/evaluasi/soal/*
+!docs/evaluasi/soal/TEMPLAT.yaml
 
 # Sistem operasi dan editor
 .DS_Store

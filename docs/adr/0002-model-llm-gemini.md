@@ -152,7 +152,7 @@ Butir (e) addendum 2026-12-11 tidak berlaku lagi.
 - **Izin.** Dosen pengampu PAW memberikan dokumennya dan mengizinkan pemakaian untuk project ini, dengan syarat
   dokumen tidak diunggah ke repository publik (keterangan Arif, 23 Desember 2026; tanpa berkas bukti).
 - **Penjagaan.** PDF hanya ada di server produksi serta laptop dan Google Drive Arif. `.gitignore` menolak semua
-  `*.pdf` dan folder `docs/evaluasi/bukti/`, tempat bukti mentah evaluasi yang memuat kutipan dokumen.
+  `*.pdf`, folder `docs/evaluasi/bukti/` (bukti mentah evaluasi), dan berkas soal evaluasi beserta kuncinya.
 - **Risiko.** Izin itu tidak mengubah butir (g): isi potongan dan gambar dari semua dokumen di bawah dikirim ke Gemini
   free tier, dan risikonya diterima Arif.
 

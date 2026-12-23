@@ -23,14 +23,16 @@ def _beririsan(sitasi: Sitasi, halaman: tuple[int, ...]) -> bool:
 
 async def nilai(soal: Soal, respons: ResponsTanya, db) -> dict[str, bool | None]:
     """None = metrik tidak berlaku (status yang diharapkan bukan JAWABAN)."""
-    status_cocok = respons.status == soal.status_diharapkan
+    umum = {"status_cocok": respons.status == soal.status_diharapkan,
+            "tanggal_cocok": None if soal.tanggal_acuan is None else respons.tanggal_acuan == soal.tanggal_acuan}
     if soal.status_diharapkan != "JAWABAN":
-        return {"status_cocok": status_cocok, "versi_cocok": None, "halaman_cocok": None, "potongan_ada": None,
-                "sitasi_sah": None}
+        return umum | dict.fromkeys(("versi_cocok", "halaman_cocok", "potongan_ada", "sitasi_sah"))
     potongan = [s for s in respons.sitasi if s.jenis == "potongan"]
-    versi = bool(respons.sitasi) and all(s.versi == soal.versi_diharapkan for s in respons.sitasi)
+    # Nomor versi saja tidak cukup: tiga beasiswa sama-sama berversi "2026".
+    diharapkan = (soal.regulasi_diharapkan, soal.versi_diharapkan)
+    versi = bool(respons.sitasi) and all((s.regulasi, s.versi) == diharapkan for s in respons.sitasi)
     halaman = bool(potongan) and all(_beririsan(s, soal.halaman_diharapkan) for s in potongan)
     ada = bool(potongan) and all([await potongan_sah(db, s) for s in potongan])
     # PROTOKOL bagian 1 butir 2: sitasi sah = versi DAN halaman sumber benar.
-    return {"status_cocok": status_cocok, "versi_cocok": versi, "halaman_cocok": halaman, "potongan_ada": ada,
-            "sitasi_sah": versi and halaman and ada}
+    return umum | {"versi_cocok": versi, "halaman_cocok": halaman, "potongan_ada": ada,
+                   "sitasi_sah": versi and halaman and ada}
