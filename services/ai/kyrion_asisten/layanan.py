@@ -15,7 +15,8 @@ from kyrion_asisten.agen import HasilAgen
 from kyrion_asisten.kontrak import AlasanTolak, KeluaranModel, Meta, PermintaanTanya, ResponsTanya, RujukanModel, Sitasi
 from kyrion_asisten.router import HasilRouter, Lanjut
 from kyrion_asisten.tanggal import format_tanggal
-from kyrion_asisten.validator import TEKS_TOLAK, PotonganDiambil, hanya_versi, jawaban_tercetak, validasi
+from kyrion_asisten.validator import (
+    TEKS_TOLAK, PotonganDiambil, hanya_versi, jawaban_tercetak, kutipan_asli, validasi)
 from kyrion_indexer.log import MAKS_PANJANG_KHUSUS, catat, ringkas_galat
 
 NAMA_LOGGER = "kyrion_asisten"
@@ -49,7 +50,7 @@ def _sitasi(rujukan: RujukanModel, lanjut: Lanjut, hasil: HasilAgen) -> Sitasi:
         return Sitasi(**dasar)
     p = next(p for p in hasil.potongan_diambil if p.chunk_id == rujukan.chunk_id)
     return Sitasi(**dasar, chunk_id=p.chunk_id, heading=p.heading, page_start=p.page_start, page_end=p.page_end,
-                  kutipan=rujukan.kutipan.strip())
+                  kutipan=kutipan_asli(rujukan.kutipan, p.teks))
 
 
 def _teks_versi(keluaran: KeluaranModel, lanjut: Lanjut) -> str:

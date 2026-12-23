@@ -8,7 +8,8 @@ from pydantic import ValidationError
 from kyrion_asisten.kontrak import AlasanTolak, KeluaranModel, RujukanModel
 from kyrion_asisten.tanggal import tentukan_tanggal_acuan
 from kyrion_asisten.validator import (
-    CONTOH_PERTANYAAN, PENOLAKAN_BAKU, TEKS_TANYA_BALIK, TEKS_TOLAK, PotonganDiambil, jawaban_tercetak, validasi,
+    CONTOH_PERTANYAAN, PENOLAKAN_BAKU, TEKS_TANYA_BALIK, TEKS_TOLAK, PotonganDiambil, jawaban_tercetak, kutipan_asli,
+    validasi,
 )
 
 # DATA SINTETIS: disalin dari spike/tools.py, id teks diganti UUID.
@@ -131,8 +132,21 @@ def test_potongan_dari_versi_lain_ditolak():
     assert_ditolak(keluaran(rujukan=[rujukan(chunk_id=C1)]), "milik versi lain", [lama])
 
 
-def test_kutipan_bukan_substring_ditolak():
-    assert_ditolak(keluaran(rujukan=[rujukan(kutipan="maksimal per semester adalah 24 SKS")]), "substring")
+@pytest.mark.parametrize(
+    "kutipan",
+    ["maksimal per semester adalah 24 SKS", "maksimal per semester adalah 22SKS",
+     "per semester maksimal adalah 22 SKS"],
+    ids=["angka-lain", "spasi-hilang", "urutan-lain"],
+)
+def test_kutipan_bukan_substring_ditolak(kutipan):
+    assert_ditolak(keluaran(rujukan=[rujukan(kutipan=kutipan)]), "substring")
+
+
+def test_kutipan_beda_spasi_dan_pergantian_baris_lolos():
+    potongan = [PotonganDiambil(chunk_id=C3, version_id=V2025, teks="DATA SINTETIS: denda buku Rp 1.234 per\nhari;")]
+    kutipan = "denda  buku Rp 1.234 per hari"
+    assert periksa(keluaran(rujukan=[rujukan(kutipan=kutipan)]), potongan).lulus
+    assert kutipan_asli(kutipan, potongan[0].teks) == "denda buku Rp 1.234 per\nhari"
 
 
 @pytest.mark.parametrize("kosong", [{"chunk_id": None}, {"kutipan": None}], ids=["chunk_id", "kutipan"])
@@ -147,8 +161,9 @@ def test_kutipan_19_karakter_ditolak_20_lolos():
     assert periksa(keluaran(rujukan=[rujukan(kutipan=dua_puluh)])).lulus
 
 
-def test_spasi_tepi_kutipan_tidak_dihitung():
-    assert_ditolak(keluaran(rujukan=[rujukan(kutipan=f"   {TEKS_C3[:19]}   ")]), "kurang dari 20")
+def test_spasi_berlebih_kutipan_tidak_dihitung():
+    for kutipan in (f"   {TEKS_C3[:19]}   ", TEKS_C3[:19].replace(" ", "    ")):
+        assert_ditolak(keluaran(rujukan=[rujukan(kutipan=kutipan)]), "kurang dari 20")
     assert periksa(keluaran(rujukan=[rujukan(kutipan=f"  {KUTIPAN}\n")])).lulus
 
 

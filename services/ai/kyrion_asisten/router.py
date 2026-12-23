@@ -103,11 +103,11 @@ class Router:
             case "tidak_sah":
                 return _tolak(None, "tanggal_tidak_sah")
             case "ambigu":
-                ditemukan = list(dict.fromkeys(tentukan_tanggal_acuan(t, hari_ini).tanggal for t in hasil.temuan))[:4]
+                pilihan = list(hasil.pilihan.items())[:4]
                 return _tanya_balik(
-                    "Pertanyaan menyebut lebih dari satu tanggal. Tanggal mana yang dimaksud?",
-                    [format_tanggal(t) for t in ditemukan],
-                    ditemukan,
+                    "Maksudnya aturan yang berlaku pada tanggal mana?",
+                    [label for _, label in pilihan],
+                    [tanggal for tanggal, _ in pilihan],
                 )
             case "kabur":
                 return _tanya_balik(

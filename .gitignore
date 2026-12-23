@@ -21,6 +21,11 @@ keys/
 .venv/
 __pycache__/
 
+# Dokumen kampus: boleh dipakai, tidak boleh diunggah ke repository publik (ADR-0002)
+*.pdf
+# Bukti mentah evaluasi: memuat kutipan dokumen
+docs/evaluasi/bukti/
+
 # Sistem operasi dan editor
 .DS_Store
 Thumbs.db

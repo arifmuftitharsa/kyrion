@@ -88,8 +88,15 @@ def test_tanggal_tidak_sah_ditolak_tanpa_io():
 def test_tanggal_ambigu_tanya_balik_tanpa_io():
     langsung = rute_tanpa_io("beda 1 jan. 2026 dan 2026-03-01, juga 1 Januari 2026")
     assert (langsung.status, langsung.alasan) == ("TANYA_BALIK", None)
-    assert langsung.jawaban == "Pertanyaan menyebut lebih dari satu tanggal. Tanggal mana yang dimaksud?"
+    assert langsung.jawaban == "Maksudnya aturan yang berlaku pada tanggal mana?"
     assert langsung.pilihan == ["1 Januari 2026", "1 Maret 2026"]
+
+
+def test_periode_yang_sudah_lewat_ditanya_balik_tanpa_io():
+    langsung = rute_tanpa_io("Berapa SKS di 2023/2024?")
+    assert (langsung.status, langsung.jawaban) == ("TANYA_BALIK", "Maksudnya aturan yang berlaku pada tanggal mana?")
+    assert langsung.pilihan == ["Hari ini (17 Desember 2026)", "Akhir 2023/2024 (31 Juli 2024)"]
+    assert langsung.tanggal_pilihan == [HARI_INI, date(2024, 7, 31)]
 
 
 def test_tanggal_ambigu_paling_banyak_empat_pilihan():
@@ -98,7 +105,7 @@ def test_tanggal_ambigu_paling_banyak_empat_pilihan():
 
 
 def test_tanggal_kabur_tanya_balik_tanpa_io():
-    langsung = rute_tanpa_io("aturan tahun ajaran 2025/2026")
+    langsung = rute_tanpa_io("aturan semester lalu")
     assert (langsung.status, langsung.alasan) == ("TANYA_BALIK", None)
     assert langsung.jawaban == "Untuk menentukan versi yang berlaku, sebutkan tanggal lengkapnya."
     assert langsung.pilihan == [
@@ -289,7 +296,7 @@ def test_pilihan_dipilih_di_luar_batas_ditolak(pilihan):
 
 
 def test_pertanyaan_kabur_dengan_tanggal_dan_pilihan_dipilih_lanjut():
-    hasil = rute("aturan TA 2025/2026", tanggal_dipilih=date(2026, 3, 1), pilihan_dipilih="Kurikulum 2024")
+    hasil = rute("aturan semester lalu", tanggal_dipilih=date(2026, 3, 1), pilihan_dipilih="Kurikulum 2024")
     assert hasil.langsung is None
     assert (hasil.tanggal_acuan, hasil.lanjut.pilihan_dipilih) == (date(2026, 3, 1), "Kurikulum 2024")
 

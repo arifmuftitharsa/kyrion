@@ -130,6 +130,13 @@ def test_jawaban_lulus_sitasi_potongan_dan_versi_dari_data_server():
     assert r.regulasi_belum_tersedia == ["Keuangan"]
 
 
+def test_sitasi_memakai_teks_asli_potongan_bila_kutipan_model_beda_pergantian_baris():
+    potongan = PotonganTerambil(C1, VA, "ISI-POTONGAN-UNIK beban studi\nmaksimal 22 SKS.", "Pasal 7", 3, 4, 0.1)
+    rujukan = [{"jenis": "potongan", "version_id": VA, "chunk_id": C1, "kutipan": "beban studi maksimal 22 SKS"}]
+    r = jawab(lanjut(), AgenPalsu(keluaran(rujukan=rujukan), potongan=[potongan]))
+    assert r.sitasi[0].kutipan == "beban studi\nmaksimal 22 SKS"
+
+
 @pytest.mark.parametrize("boleh", [True, False])
 def test_boleh_sitasi_versi_diteruskan_ke_validator(boleh):
     k = keluaran(rujukan=[{"jenis": "versi", "version_id": VA}])

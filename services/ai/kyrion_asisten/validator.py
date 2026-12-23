@@ -120,6 +120,15 @@ def _periksa_pasal(k: KeluaranModel, diambil: dict[UUID, PotonganDiambil]) -> li
     return [f"Pasal {n} tidak ada di potongan yang dirujuk" for n in sorted(_nomor_pasal(k.jawaban) - sumber)]
 
 
+def kutipan_asli(kutipan: str, teks: str) -> str | None:
+    """Bagian `teks` yang sama dengan `kutipan` bila jumlah spasi dan letak pergantian baris diabaikan, atau None.
+
+    Baris PDF terpotong di tengah kalimat dan model sering menulisnya menyambung. Kata, angka, tanda baca, dan
+    urutannya tetap harus sama persis."""
+    cocok = re.search(r"\s+".join(map(re.escape, kutipan.split())), teks)
+    return cocok[0] if cocok else None
+
+
 def _periksa_potongan(
     r: RujukanModel, diambil: dict[UUID, PotonganDiambil], versi_berlaku_ids: frozenset[UUID]
 ) -> list[str]:
@@ -134,10 +143,9 @@ def _periksa_potongan(
     # Tanpa ini sitasi bisa diperkaya dengan nama regulasi yang bukan asal potongan.
     if potongan.version_id != r.version_id:
         alasan.append(f"version_id rujukan bukan versi asal potongan {r.chunk_id}")
-    kutipan = r.kutipan.strip()
-    if len(kutipan) < PANJANG_KUTIPAN_MIN:
+    if len(" ".join(r.kutipan.split())) < PANJANG_KUTIPAN_MIN:
         alasan.append(f"kutipan untuk potongan {r.chunk_id} kurang dari {PANJANG_KUTIPAN_MIN} karakter")
-    if kutipan not in potongan.teks:
+    if kutipan_asli(r.kutipan, potongan.teks) is None:
         alasan.append(f"kutipan bukan substring persis dari potongan {r.chunk_id}")
     return alasan
 

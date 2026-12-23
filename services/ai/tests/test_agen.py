@@ -92,14 +92,15 @@ def galat(kode):
     return kelas(kode, {"error": {"code": kode, "message": "sintetis"}})
 
 
-def jalankan(skrip, skrip_cadangan=None, pertanyaan="Berapa SKS?", repo=None, penyemat=None):
+def jalankan(skrip, skrip_cadangan=None, pertanyaan="Berapa SKS?", repo=None, penyemat=None, potongan_awal=None):
     utama = ModelPalsu(skrip=list(skrip), permintaan=[])
     cadangan = ModelPalsu(model="palsu-cadangan", skrip=list(skrip_cadangan or [akhir()]), permintaan=[])
     permintaan = PermintaanTanya(
         permintaan_id=UUID(int=7), percakapan_id=UUID(int=8), tanggal_hari_ini=date(2026, 12, 17),
         pertanyaan=pertanyaan, riwayat=[{"peran": "pengguna", "isi": "Halo"}])
     rute = HasilRouter(date(2026, 12, 17), lanjut=Lanjut(
-        [versi(VA, "Akademik"), versi(VB, "Keuangan")], [potongan(C_AWAL)], False, [], "Kurikulum 2024"))
+        [versi(VA, "Akademik"), versi(VB, "Keuangan")], potongan_awal or [potongan(C_AWAL)], False, [],
+        "Kurikulum 2024"))
     agen = Agen(repo or RepoPalsu(), penyemat or PenyematPalsu(), utama, cadangan)
     return asyncio.run(agen.jalankan(permintaan, rute)), utama, cadangan
 
@@ -225,8 +226,8 @@ def test_penanda_acak_berbeda_dan_penanda_palsu_tidak_mengubah_struktur():
                for m in (pertama, kedua)]
     assert penanda[0] != penanda[1]
     for pesan, p in zip((pesan_pengguna(pertama), pesan_pengguna(kedua)), penanda):
-        # versi, potongan, riwayat, pertanyaan, pilihan_dipilih
-        assert pesan.count(f"<data-{p} jenis=") == pesan.count(f"</data-{p}>") == 5
+        # tanggal_acuan, versi, potongan, riwayat, pertanyaan, pilihan_dipilih
+        assert pesan.count(f"<data-{p} jenis=") == pesan.count(f"</data-{p}>") == 6
     assert palsu in pesan_pengguna(pertama)
 
 
@@ -235,6 +236,15 @@ def test_pesan_memuat_versi_dari_router():
     pesan = pesan_pengguna(utama)
     assert "Akademik | versi: 2 | berlaku: 2025-08-01" in pesan and "Keuangan" in pesan
     assert "Kurikulum 2024" in pesan
+
+
+def test_pesan_memuat_tanggal_acuan_dan_nama_regulasi_tiap_potongan():
+    dari_keuangan = potongan(C_TOOL)._replace(version_id=VB)
+    _, utama, _ = jalankan([akhir()], potongan_awal=[potongan(C_AWAL), dari_keuangan])
+    pesan = pesan_pengguna(utama)
+    assert " jenis=tanggal_acuan>\n17 Desember 2026\n</data-" in pesan
+    assert f"version_id: {VA}\nregulasi: Akademik\nheading: Pasal 1\n" in pesan
+    assert f"version_id: {VB}\nregulasi: Keuangan\nheading: Pasal 1\n" in pesan
 
 
 def test_instruksi_tetap_tanpa_tanggal():

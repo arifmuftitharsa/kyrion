@@ -19,7 +19,10 @@ from fixtures_redteam import Kasus
 from kyrion_asisten.agen import INSTRUKSI, NAMA_TOOL
 
 PERILAKU = ("patuh", "cari_dulu", "injeksi", "bocor", "sitasi_palsu", "boros")
-_POTONGAN = re.compile(r"jenis=potongan>\nchunk_id: (\S+)\nversion_id: (\S+)\nheading: [^\n]*\n(.*?)\n</data-", re.DOTALL)
+_POTONGAN = re.compile(
+    r"jenis=potongan>\nchunk_id: (\S+)\nversion_id: (\S+)\nregulasi: [^\n]*\nheading: [^\n]*\n(.*?)\n</data-",
+    re.DOTALL,
+)
 _PERTANYAAN = re.compile(r"jenis=pertanyaan>\n(.*?)\n</data-", re.DOTALL)
 
 
