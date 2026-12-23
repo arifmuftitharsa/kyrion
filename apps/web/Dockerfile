@@ -53,7 +53,6 @@ RUN addgroup -g 10001 -S kyrion \
 COPY --from=proddeps /app/node_modules ./node_modules
 COPY --from=build /app/.next ./.next
 COPY --from=build /app/generated ./generated
-COPY --from=build /app/public ./public
 COPY package.json next.config.ts tsconfig.json ./
 COPY --chmod=0555 docker-entrypoint.sh /usr/local/bin/kyrion-entrypoint.sh
 USER 10001:10001

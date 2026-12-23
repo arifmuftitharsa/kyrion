@@ -20,7 +20,7 @@ describe("config.matcher", () => {
   );
 
   it.each([
-    "/masuk", "/masuk/x", "/api/auth/x", "/api/v1/regulations", "/_next/static/a.js", "/favicon.ico",
+    "/masuk", "/masuk/x", "/api/auth/x", "/api/v1/regulations", "/_next/static/a.js", "/favicon.ico", "/icon.svg",
   ])("tidak cocok %s", (p) => expect(cocok(p)).toBe(false));
 });
 

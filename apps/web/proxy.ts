@@ -15,5 +15,5 @@ export function proxy(request: NextRequest) {
 // Semua halaman kecuali /masuk (persis atau diikuti "/", bukan /masukan), /api, dan aset
 // Next. Harus konstanta literal agar bisa dianalisis statis saat build.
 export const config = {
-  matcher: ["/((?!masuk(?:/|$)|api(?:/|$)|_next/static|_next/image|favicon\\.ico$).*)"],
+  matcher: ["/((?!masuk(?:/|$)|api(?:/|$)|_next/static|_next/image|(?:favicon\\.ico|icon\\.svg)$).*)"],
 };
