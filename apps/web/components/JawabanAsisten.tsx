@@ -1,5 +1,6 @@
 // Satu jawaban asisten. Semua teks dirender sebagai teks biasa (JSX meng-escape): tanpa HTML dan markdown.
 import type { ResponsTanya } from "@/lib/asisten/kontrak";
+import { daftarSumber } from "@/lib/asisten/sumber";
 import type { SitasiUi } from "@/lib/asisten/tanya";
 import { formatDate } from "@/lib/format";
 
@@ -40,11 +41,8 @@ export default function JawabanAsisten({
         <div className="text-sm">
           <p className="font-medium">Sumber</p>
           <ul className="list-disc pl-5">
-            {sitasi.map((s, i) => (
-              <li key={i}>
-                {s.regulasi}, versi {s.versi}
-                {s.heading && `, ${s.heading}`}
-              </li>
+            {daftarSumber(sitasi).map((sumber) => (
+              <li key={sumber}>{sumber}</li>
             ))}
           </ul>
         </div>

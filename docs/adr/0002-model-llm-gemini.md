@@ -139,5 +139,9 @@ Butir (e) addendum 2026-12-11 tidak berlaku lagi.
   yang diterima di butir (g).
 - **(d)** Kuota: 1 panggilan per gambar isi, diulang penuh pada setiap percobaan ulang pekerjaan. Model ini juga model
   utama asisten, jadi kuotanya dipakai bersama.
-- **(e)** Diuji di produksi 23 Desember 2026: 10 dari 10 gambar di dua Peraturan Akademik tersalin tanpa galat;
-  pencocokan manual dengan PDF belum selesai [CEK].
+- **(e)** Diuji di produksi 23 Desember 2026, dengan instruksi penyalin lama dan baru: 10 dari 10 gambar di dua
+  Peraturan Akademik tersalin tanpa galat; pencocokan manual dengan PDF belum selesai [CEK].
+- **(f)** Mengganti kalimat 5xx pada addendum 2026-12-17: 5xx pada model utama kini juga mencoba model cadangan satu
+  kali, sama seperti 429. Bila cadangan juga gagal, galat akhir mengikuti percobaan cadangan itu (429 `kuota_habis`, 5xx
+  `layanan_sibuk`). Alasan: di produksi 23 Desember 2026, 1 dari 20 panggilan percobaan gagal karena 5xx, dan asisten
+  langsung menyerah.

@@ -162,8 +162,8 @@ Badan galat: `{ "kode": "string", "pesan": "string" }`.
 |---|---|---|
 | 400 | `permintaan_tidak_valid` | Skema tidak cocok atau field tak dikenal |
 | 401 | `tidak_terautentikasi` | Token antarlayanan hilang atau salah |
-| 429 | `kuota_habis` | Gemini 429 pada model utama dan masih 429 setelah satu percobaan dengan model cadangan, tanpa pengulangan model utama |
-| 503 | `layanan_sibuk` | Gemini membalas 5xx, termasuk 529 |
+| 429 | `kuota_habis` | Gemini 429 pada percobaan terakhir (model cadangan), sesudah model utama gagal 429 atau 5xx; model utama tidak diulang |
+| 503 | `layanan_sibuk` | Gemini 5xx, termasuk 529, pada percobaan terakhir (model cadangan), sesudah model utama gagal 429 atau 5xx |
 | 503 | `asisten_tidak_tersedia` | Basis data atau Gemini tidak dapat dijangkau, atau galat tak terduga |
 | 504 | `waktu_habis` | Batas waktu internal 40 detik terlampaui [ASUMSI] |
 

@@ -34,7 +34,7 @@ from google import genai  # noqa: E402
 from google.adk.models.base_llm import BaseLlm  # noqa: E402
 from google.adk.models.google_llm import Gemini  # noqa: E402
 
-from perekam_evaluasi import ModelUkur, Pagar429  # noqa: E402  (juga menambahkan tests/redteam ke sys.path)
+from perekam_evaluasi import ModelUkur, PagarGalat  # noqa: E402  (juga menambahkan tests/redteam ke sys.path)
 
 from harness import PenjawabRekam  # noqa: E402
 from jalankan_nyata import KELUAR_GALAT, KELUAR_KONFIGURASI, KELUAR_KUOTA, KELUAR_OK, _baca, _tulis  # noqa: E402
@@ -165,7 +165,7 @@ def _baris_soal(soal: Soal, **isi) -> dict:
 
 async def _tanya(soal: Soal, k: Komponen, hari_ini: dt.date) -> dict:
     """Satu soal lewat LayananTanya asli. GalatKuota diteruskan ke pemanggil."""
-    pagar = Pagar429()
+    pagar = PagarGalat()
     utama, cadangan = (ModelUkur(model=m.model, inner=m, pagar=pagar) for m in (k.model_utama, k.model_cadangan))
     penjawab = PenjawabRekam(Agen(k.repo, k.penyemat, utama, cadangan))
     layanan = LayananTanya(Router(k.repo, k.penyemat), penjawab, time.monotonic, logging.getLogger(NAMA_LOGGER))

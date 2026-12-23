@@ -73,11 +73,11 @@ Kejadian = Literal["selesai", "json_tidak_valid", "batas_langkah", "diblokir_mod
 
 
 class GalatKuota(Exception):
-    """429 pada model utama dan model cadangan."""
+    """429 pada percobaan terakhir, yaitu model cadangan."""
 
 
 class GalatLayananSibuk(Exception):
-    """Layanan model membalas 5xx."""
+    """5xx pada percobaan terakhir, yaitu model cadangan."""
 
 
 class RepoAgen(Protocol):
@@ -142,7 +142,8 @@ class Agen:
         self._model_cadangan = model_cadangan
 
     async def jalankan(self, permintaan: PermintaanTanya, rute: HasilRouter) -> HasilAgen:
-        """`rute` harus berisi `lanjut`. 429: satu percobaan dengan model cadangan, tanpa mengulang model utama."""
+        """`rute` harus berisi `lanjut`. 429 atau 5xx: satu percobaan dengan model cadangan, tanpa mengulang model
+        utama. Bila cadangan juga gagal, galat akhirnya mengikuti percobaan cadangan itu."""
         penanda = secrets.token_hex(8)  # satu per permintaan: dipakai pesan dan hasil tool, juga oleh model cadangan
         pesan = _susun_pesan(permintaan, rute, penanda)
 
@@ -152,14 +153,12 @@ class Agen:
             catatan.tambah(rute.lanjut.potongan)
             try:
                 keluaran, kejadian = await self._percobaan(model, permintaan, rute, pesan, penanda, catatan)
-            except errors.ClientError as galat:
-                if galat.code != 429:
+            except errors.APIError as galat:
+                if galat.code != 429 and not isinstance(galat, errors.ServerError):
                     raise
                 panggilan_gagal += catatan.panggilan_model
                 terakhir = galat
                 continue
-            except errors.ServerError as galat:
-                raise GalatLayananSibuk from galat
             return HasilAgen(
                 keluaran=keluaran,
                 potongan_diambil=list(catatan.potongan.values()),
@@ -168,7 +167,7 @@ class Agen:
                 model_dipakai=model if isinstance(model, str) else model.model,
                 kejadian=kejadian,
             )
-        raise GalatKuota from terakhir
+        raise (GalatKuota if terakhir.code == 429 else GalatLayananSibuk) from terakhir
 
     async def _percobaan(
         self,

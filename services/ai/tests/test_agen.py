@@ -175,9 +175,21 @@ def test_potongan_dan_langkah_percobaan_gagal_tidak_terbawa():
 
 
 @pytest.mark.parametrize("kode", [500, 503, 529])
-def test_5xx_galat_layanan_sibuk(kode):
-    with pytest.raises(GalatLayananSibuk):
-        jalankan([galat(kode)])
+def test_5xx_lalu_sukses_dengan_cadangan_tanpa_mengulang_model_utama(kode):
+    hasil, utama, cadangan = jalankan([galat(kode), akhir()])
+    assert (hasil.kejadian, hasil.model_dipakai, hasil.jumlah_panggilan_model) == ("selesai", "palsu-cadangan", 2)
+    assert (len(utama.permintaan), len(cadangan.permintaan)) == (1, 1)
+
+
+@pytest.mark.parametrize(
+    ("kode_utama", "kode_cadangan", "harapan"),
+    [(500, 503, GalatLayananSibuk), (429, 503, GalatLayananSibuk), (503, 429, GalatKuota)],
+    ids=["5xx-5xx", "429-5xx", "5xx-429"],
+)
+def test_galat_akhir_menurut_percobaan_model_cadangan(kode_utama, kode_cadangan, harapan):
+    with pytest.raises(harapan) as info:
+        jalankan([galat(kode_utama)], [galat(kode_cadangan)])
+    assert info.value.__cause__.code == kode_cadangan
 
 
 def test_galat_lain_diteruskan():
