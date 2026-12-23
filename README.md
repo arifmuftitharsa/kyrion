@@ -99,6 +99,7 @@ Layanannya ada di `services/ai` (Python, FastAPI, Google ADK). Rancangannya di [
 | [docs/api/openapi.yaml](docs/api/openapi.yaml) | Spesifikasi API |
 | [docs/keamanan.md](docs/keamanan.md), [security/](security/) | Matriks akses, pemetaan OWASP, model ancaman, dan bukti |
 | [docs/evaluasi/PROTOKOL.md](docs/evaluasi/PROTOKOL.md) | Protokol evaluasi empat dimensi |
+| [docs/evaluasi/performa.md](docs/evaluasi/performa.md) | Hasil Lighthouse |
 | [deploy/README-produksi.md](deploy/README-produksi.md) | Deployment produksi |
 | [CHANGELOG.md](CHANGELOG.md), [ATTRIBUTION.md](ATTRIBUTION.md), [LICENSE](LICENSE), [AI_LOG.md](AI_LOG.md) | Riwayat rilis, atribusi, lisensi, dan log AI |
 
