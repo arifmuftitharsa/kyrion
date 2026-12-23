@@ -53,10 +53,15 @@ function lamaTunggu(detik: number): string {
   return `${Math.floor(menit / 60)} jam${sisaMenit ? ` ${sisaMenit} menit` : ""}`;
 }
 
-function keRiwayatKontrak(
-  pesan: Awaited<ReturnType<typeof riwayatTerakhir>>,
-): NonNullable<PermintaanTanya["riwayat"]> {
-  return pesan.flatMap(({ role, content }) => {
+type PesanLama = Awaited<ReturnType<typeof riwayatTerakhir>>[number];
+
+const ditolak = (pesan?: PesanLama) => pesan?.responseType === "TOLAK";
+
+/** Pertanyaan selalu tepat sebelum jawabannya, jadi keduanya dibuang: riwayat penolakan membuat model ikut menolak. */
+const tanpaPenolakan = (pesan: PesanLama[]) => pesan.filter((p, i) => !ditolak(p) && !ditolak(pesan[i + 1]));
+
+function keRiwayatKontrak(pesan: PesanLama[]): NonNullable<PermintaanTanya["riwayat"]> {
+  return tanpaPenolakan(pesan).flatMap(({ role, content }) => {
     // Array.from memotong per code point, seperti Pydantic.
     const isi = Array.from(content.trim()).slice(0, MAKS_ISI_RIWAYAT).join("");
     return isi ? [{ peran: role === "PENGGUNA" ? "pengguna" : "asisten", isi } as const] : [];

@@ -69,6 +69,16 @@ def assert_tolak(hasil, alasan):
         "TOLAK", alasan, TEKS_TOLAK[alasan], [])
 
 
+def test_sapaan_ditolak_tanpa_io():
+    langsung = rute_tanpa_io("Halo kak!")
+    assert (langsung.status, langsung.alasan) == ("TOLAK", "di_luar_cakupan")
+    assert langsung.jawaban == TEKS_TOLAK["di_luar_cakupan"]
+
+
+def test_sapaan_yang_disertai_pertanyaan_tetap_dicari():
+    assert rute("Halo, berapa SKS maksimal?").lanjut is not None
+
+
 def test_tanggal_tidak_sah_ditolak_tanpa_io():
     langsung = rute_tanpa_io("aturan per 31 Februari 2026")
     assert (langsung.status, langsung.alasan) == ("TOLAK", "tanggal_tidak_sah")

@@ -157,3 +157,21 @@ Pemicu: uji coba pertama oleh pengguna selain pengembang (23 Desember 2026). "Ha
 - **Lapisan kedua.** Pertanyaan di luar regulasi yang bunyinya mirip dokumen (misalnya jam buka kantin) masih sampai ke model dan ditolak di sana. Jadi F-42 butir 1 tidak tercapai untuk semua pertanyaan di luar lingkup; jumlahnya dilaporkan di evaluasi.
 - **Sapaan** ditolak model dengan alasan `di_luar_cakupan` lewat satu aturan baru di instruksi agen (10 dari 10 percobaan).
 - **Teks.** Teks model untuk `TOLAK` yang kosong, dan untuk `TANYA_BALIK` yang kosong atau lebih dari 300 karakter, tidak lagi menggagalkan respons; yang tampil teks server. Pesan baku butir 4 diganti kalimat yang memberi contoh pertanyaan. Pemeriksaan sitasi untuk `JAWABAN` tidak berubah.
+
+## Addendum 2026-12-23 (kedua): sapaan di router dan riwayat tanpa penolakan
+
+Pemicu: setelah perubahan di addendum sebelumnya berjalan di produksi, "UAS" ditolak `di_luar_cakupan` dalam percakapan yang dua giliran sebelumnya juga ditolak. Penyebabnya diukur Arif di produksi, hanya membaca, dengan Peraturan Akademik versi 2025. "Berguna" berarti jawaban yang lolos validator atau tanya balik yang sah.
+
+| Kondisi untuk pertanyaan "UAS" | Berguna (dari 5) |
+|---|---|
+| Aturan sapaan di instruksi, dengan riwayat penolakan | 1 |
+| Aturan sapaan di instruksi, tanpa riwayat | 4 |
+| Tanpa aturan sapaan, dengan riwayat penolakan | 4 |
+| Tanpa aturan sapaan, tanpa riwayat | 4 |
+
+- **Sapaan** (menggantikan butir Sapaan di addendum sebelumnya). Aturannya dicabut dari instruksi agen karena model ikut menolak pertanyaan yang sah: alasan `di_luar_cakupan` muncul 5 kali dari 27 percobaan dengan aturan itu, dan 0 kali dari 70 percobaan tanpa aturan itu. Sekarang router mengenali sapaan (`sapaan.py`) hanya bila seluruh pertanyaan berupa sapaan, lalu menolaknya tanpa embedding dan tanpa model.
+- **Riwayat.** `apps/web` tidak mengirim giliran yang ditolak, termasuk pertanyaannya, sehingga penolakan lama tidak menular ke pertanyaan berikutnya.
+- **Alasan pada tanya balik.** Model kadang mengisi `alasan` pada `TANYA_BALIK`. Kolom itu sekarang diabaikan; sebelumnya seluruh tanya balik itu ditolak. `JAWABAN` yang membawa `alasan` tetap ditolak.
+- **Kutipan daftar.** Kutipan yang disingkat dengan "..." ditolak validator. Dengan aturan lama hal itu terjadi pada 2 dari 5 jawaban tentang KRS. Instruksi sekarang melarang "..." dan menyuruh mengutip butir yang dipakai saja: 0 dari 6 jawaban tentang KRS ditolak, dan 12 dari 12 pertanyaan di pengukuran itu berguna. Jumlahnya kecil, jadi diperiksa lagi di evaluasi.
+- **Tanpa pembuatan ulang.** Jawaban yang ditolak validator tetap langsung diganti pesan baku (butir 4). Satu ulangan diukur pada 32 pertanyaan dan hanya menolong satu, yang sudah ditangani butir alasan di atas.
+- Keterbatasan: singkatan tunggal yang tidak ditulis di dokumen, misalnya "DO", masih bisa ditolak atau dibalas pilihan yang tidak tepat. "kapan mahasiswa kena DO" dijawab.

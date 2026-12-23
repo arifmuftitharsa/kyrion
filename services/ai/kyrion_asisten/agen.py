@@ -54,15 +54,14 @@ Bentuk jawaban:
 singkat; rujukan kosong; tanpa alasan.
 - status TOLAK: rujukan dan pilihan kosong; alasan salah satu dari di_luar_cakupan, tidak_ada_konteks, \
 versi_tidak_tersedia, tidak_terverifikasi, batas_langkah.
-- Sapaan, ucapan terima kasih, atau pertanyaan tentang dirimu: status TOLAK dengan alasan di_luar_cakupan.
 - Teks jawaban dan pilihan tanpa URL, tautan, gambar, atau tag HTML.
 
 Rujukan:
 - jenis potongan: wajib version_id, chunk_id, dan kutipan. Kutipan adalah satu bagian berurutan dari teks potongan \
 itu, minimal 20 karakter, disalin huruf demi huruf termasuk pergantian barisnya. Jangan menggabungkan bagian yang \
-terpisah, melewati baris, atau mengganti tanda baca.
-- Untuk isi tabel, kutip baris-baris tabelnya saja, tanpa kalimat pengantar sebelumnya. Baris yang diawali \
-"[Salinan otomatis" adalah penanda, jangan dikutip.
+terpisah, melewati baris, menyingkat dengan "...", atau mengganti tanda baca.
+- Untuk isi tabel atau daftar, kutip baris tabel atau butir yang dipakai saja, tanpa kalimat pengantar sebelumnya. \
+Baris yang diawali "[Salinan otomatis" adalah penanda, jangan dikutip.
 - Bila jawaban memakai beberapa bagian, buat satu rujukan untuk tiap bagian.
 - jenis versi: hanya version_id, tanpa chunk_id dan kutipan; hanya untuk pertanyaan versi mana yang berlaku.
 - Sebut nomor pasal di jawaban hanya bila ada di potongan yang dirujuk.

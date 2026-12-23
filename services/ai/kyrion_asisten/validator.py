@@ -76,8 +76,8 @@ def _periksa_status(k: KeluaranModel) -> list[str]:
         alasan.append(f"status {k.status} tidak boleh membawa pilihan")
     if k.status == "TOLAK" and k.alasan is None:
         alasan.append("status TOLAK wajib punya alasan")
-    if k.status != "TOLAK" and k.alasan is not None:
-        alasan.append(f"status {k.status} tidak boleh membawa alasan")
+    if k.status == "JAWABAN" and k.alasan is not None:  # pada TANYA_BALIK diabaikan: tidak pernah ditampilkan
+        alasan.append("status JAWABAN tidak boleh membawa alasan")
     return alasan
 
 

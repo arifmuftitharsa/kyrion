@@ -171,6 +171,11 @@ def test_tanya_balik_dari_model():
     assert r.regulasi_belum_tersedia == ["Keuangan"]
 
 
+def test_tanya_balik_beralasan_tetap_tampil_tanpa_alasannya():
+    r = jawab(lanjut(), AgenPalsu(keluaran("TANYA_BALIK", alasan="tidak_ada_konteks")))
+    assert (r.status, r.alasan, r.pilihan) == ("TANYA_BALIK", None, ["Sarjana", "Magister"])
+
+
 def test_validation_error_internal_menjadi_tolak_dan_tercatat(caplog):
     rusak = PotonganTerambil(C1, VA, ISI, "Pasal 7", 5, 4, 0.1)  # page_end < page_start: bug data
     r = jawab(lanjut(), AgenPalsu(keluaran(), potongan=[rusak]))

@@ -72,7 +72,7 @@ def _dari_keluaran(keluaran: KeluaranModel, lanjut: Lanjut, hasil: HasilAgen, ca
         "status": keluaran.status,
         "jawaban": _teks_versi(keluaran, lanjut) if hanya_versi(keluaran) else jawaban_tercetak(keluaran, periksa),
         "pilihan": keluaran.pilihan,
-        "alasan": keluaran.alasan,
+        "alasan": keluaran.alasan if keluaran.status == "TOLAK" else None,
         "sitasi": [_sitasi(r, lanjut, hasil) for r in keluaran.rujukan],
     }
 

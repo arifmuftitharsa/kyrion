@@ -75,6 +75,7 @@ describe("riwayatTerakhir", () => {
     expect(arg.where).toEqual({ conversationId: "percakapan-1", conversation: milikA });
     expect(arg.orderBy).toEqual([{ createdAt: "desc" }, { id: "desc" }]);
     expect(arg.take).toBe(6);
+    expect(arg.select).toEqual({ role: true, content: true, responseType: true });
   });
 });
 

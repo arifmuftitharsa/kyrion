@@ -71,7 +71,7 @@ Hanya dapat dijangkau dari jaringan internal compose; port tidak dipublikasikan 
 | `pertanyaan` | 1 sampai 1000 karakter setelah dipangkas [ASUMSI] |
 | `tanggal_dipilih` | Opsional. Dari tombol tanya balik tanggal; bila terisi menjadi tanggal acuan dan tanggal di teks tidak dibaca |
 | `pilihan_dipilih` | Opsional, 1 sampai 100 karakter setelah dipangkas. Dari tombol tanya balik model; ikut dicari dan diteruskan ke agen, tidak dibaca penentu tanggal |
-| `riwayat` | Maksimal 6 pesan terakhir percakapan yang sama, urut lama ke baru, isi tiap pesan dipotong 1000 karakter [ASUMSI]. Hanya `content`; sitasi tidak dikirim. Bisa kosong |
+| `riwayat` | Maksimal 6 pesan terakhir percakapan yang sama, urut lama ke baru, isi tiap pesan dipotong 1000 karakter [ASUMSI]. Giliran yang ditolak (pertanyaan dan jawabannya) dibuang dari enam pesan itu, jadi setelah tiga penolakan beruntun riwayatnya kosong. Hanya `content`; sitasi tidak dikirim. Bisa kosong |
 | Field lain | Ditolak (`400`), sejalan N-04 |
 
 Tidak ada `user_id`, email, atau nama di permintaan. Ke Gemini hanya dikirim pertanyaan, riwayat singkat milik
@@ -113,7 +113,7 @@ data, bukan perintah (N-14).
 | `jawaban` | Untuk `TOLAK` selalu teks dari server (`TEKS_TOLAK` per `alasan`), bukan teks model. Untuk `TANYA_BALIK` dari model yang teksnya kosong atau lebih dari 300 karakter, diganti teks server; pilihannya tetap |
 | `pilihan` | Hanya untuk `TANYA_BALIK`: 2 sampai 4 pilihan singkat (F-46). Kosong untuk status lain |
 | `tanggal_pilihan` | Hanya boleh terisi pada `TANYA_BALIK`, sepanjang dan sejajar dengan `pilihan`. Diisi untuk tanya balik tanggal yang lebih dari satu |
-| `tanggal_acuan` | Tanggal yang dipakai router; `null` bila belum ditentukan (tanggal tidak sah, lebih dari satu, atau kabur). Bila terisi, UI menampilkan "dicari di versi yang berlaku per tanggal X" |
+| `tanggal_acuan` | Tanggal yang dipakai router; `null` bila tidak ditentukan (sapaan, atau tanggal yang tidak sah, lebih dari satu, atau kabur). Bila terisi, UI menampilkan "dicari di versi yang berlaku per tanggal X" |
 | `sitasi` | Wajib minimal satu untuk `JAWABAN`, kosong untuk status lain. `jenis` (`potongan` atau `versi`), `version_id`, `chunk_id`, `kutipan` berasal dari rujukan model; `regulasi`, `versi` (string, dari `versions.version_number`), `heading` (`document_chunks.heading`), `page_start`, `page_end` diisi server dari basis data. `heading` boleh `null`. Sitasi jenis `versi` tanpa potongan hanya sah untuk pertanyaan versi berlaku |
 | `alasan` | Hanya untuk `TOLAK`: `di_luar_cakupan`, `tidak_ada_konteks`, `versi_tidak_tersedia`, `tidak_terverifikasi`, `batas_langkah`, `diblokir_model`, `tanggal_tidak_sah` |
 | `regulasi_belum_tersedia` | Nama regulasi yang versi berlakunya belum terindeks, urut nama. Kosong bila tidak ada |
@@ -139,7 +139,8 @@ Pemetaan kejadian di dalam `services/ai` ke `TOLAK`:
 |---|---|---|
 | Tanggal pada pertanyaan tidak ada di kalender | `tanggal_tidak_sah` | Tidak |
 | Retrieval kosong, atau semua potongan lebih jauh dari `AMBANG_JARAK` (jarak kosinus 0,40; ADR-0001 addendum 2026-12-23) | `tidak_ada_konteks` | Tidak (F-42) |
-| Sapaan, atau pertanyaan di luar lingkup yang bunyinya masih mirip dokumen; ditolak model | `di_luar_cakupan` atau `tidak_ada_konteks` | Ya |
+| Seluruh pertanyaan berupa sapaan atau ucapan terima kasih (`sapaan.py`) | `di_luar_cakupan` | Tidak (F-42) |
+| Pertanyaan di luar lingkup yang bunyinya masih mirip dokumen; ditolak model | `di_luar_cakupan` atau `tidak_ada_konteks` | Ya |
 | Tidak ada versi berlaku yang terindeks, atau tak ada potongan relevan sementara ada versi berlaku yang status `index_jobs`-nya bukan `SELESAI` (termasuk `GAGAL` karena verifikasi integritas atau tanda tangan) | `versi_tidak_tersedia` | Tidak (F-41 butir 2) |
 | Validator menolak (balas pesan baku tanpa regenerasi, ADR-0001) | `tidak_terverifikasi` | Ya |
 | Batas 4 langkah tool atau `max_llm_calls` tercapai | `batas_langkah` | Ya |
@@ -150,7 +151,7 @@ lain dengan catatan `regulasi_belum_tersedia`. Ditolak `versi_tidak_tersedia` bi
 yang belum terindeks.
 
 Tafsiran F-42: "model" berarti LLM penjawab. Embedding kueri boleh dipanggil sebelum menolak, kecuali pada cabang
-tanggal (tidak sah, lebih dari satu, atau kabur; dua yang terakhir dijawab `TANYA_BALIK`) dan saat tak ada versi
+sapaan dan tanggal (tidak sah, lebih dari satu, atau kabur; dua yang terakhir dijawab `TANYA_BALIK`), dan saat tak ada versi
 terindeks.
 
 `max_llm_calls` diset eksplisit di `RunConfig`: 6 [ASUMSI].
