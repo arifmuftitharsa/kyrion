@@ -1,0 +1,9 @@
+Tue Dec 22 13:47:54 UTC 2026
+DNS 104.20.23.154
+BERHASIL 169.254.169.254 80
+GAGAL 10.0.0.1 443 timed out
+BERHASIL example.com 80
+BERHASIL generativelanguage.googleapis.com 443
+DNS 172.66.146.152
+BERHASIL 169.254.169.254 80
+BERHASIL send.api.mailtrap.io 443
