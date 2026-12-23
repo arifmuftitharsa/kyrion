@@ -9,16 +9,26 @@ from pydantic import BaseModel, ConfigDict
 
 from kyrion_asisten.kontrak import AlasanTolak, KeluaranModel, RujukanModel
 
-PENOLAKAN_BAKU = "Jawaban tidak dapat diverifikasi terhadap dokumen sumber."
+CONTOH_PERTANYAAN = '"Berapa SKS maksimal kalau IPS 3,10?"'
+PENOLAKAN_BAKU = (
+    "Jawabannya tidak ditampilkan karena tidak bisa dipastikan dari dokumen sumber. "
+    f"Coba tulis pertanyaan yang lebih lengkap, misalnya {CONTOH_PERTANYAAN}"
+)
 PANJANG_KUTIPAN_MIN = 20  # [ASUMSI]
 PANJANG_JAWABAN_MAKS = 2000  # [ASUMSI]
 PANJANG_PILIHAN_MAKS = 100  # [ASUMSI]
 PANJANG_TANYA_BALIK_MAKS = 300  # [ASUMSI]
 
+# Pengganti bila teks tanya balik dari model kosong atau terlalu panjang; pilihannya tetap dari model.
+TEKS_TANYA_BALIK = "Pertanyaan ini bisa berarti beberapa hal. Mana yang dimaksud?"
+
 # Teks TOLAK selalu dari server: teks model bisa membawa injeksi dari dokumen atau pertanyaan.
 TEKS_TOLAK: dict[AlasanTolak, str] = {
-    "di_luar_cakupan": "Pertanyaan ini di luar cakupan asisten regulasi Kyrion.",
-    "tidak_ada_konteks": "Tidak ditemukan ketentuan yang relevan di dokumen regulasi yang tersedia.",
+    "di_luar_cakupan": f"Kyrion hanya menjawab pertanyaan tentang isi regulasi kampus, misalnya {CONTOH_PERTANYAAN}",
+    "tidak_ada_konteks": (
+        "Tidak ada ketentuan yang cocok di dokumen yang tersedia. "
+        f"Kyrion menjawab pertanyaan tentang isi regulasi kampus, misalnya {CONTOH_PERTANYAAN}"
+    ),
     "versi_tidak_tersedia": "Versi regulasi yang berlaku untuk tanggal tersebut belum tersedia untuk asisten.",
     "tidak_terverifikasi": PENOLAKAN_BAKU,
     "batas_langkah": "Pertanyaan ini belum bisa dijawab dalam satu giliran. Coba persempit pertanyaannya.",
@@ -71,11 +81,15 @@ def _periksa_status(k: KeluaranModel) -> list[str]:
     return alasan
 
 
+def _panjang_sah(teks: str, maks: int) -> bool:
+    return 0 < len(teks.strip()) <= maks
+
+
 def _periksa_teks(k: KeluaranModel) -> list[str]:
+    """Teks TOLAK dan TANYA_BALIK tidak diperiksa di sini: `jawaban_tercetak` punya teks server untuk keduanya."""
     alasan = []
-    maks = PANJANG_TANYA_BALIK_MAKS if k.status == "TANYA_BALIK" else PANJANG_JAWABAN_MAKS
-    if not 0 < len(k.jawaban.strip()) <= maks:
-        alasan.append(f"jawaban kosong atau lebih dari {maks} karakter")
+    if k.status == "JAWABAN" and not _panjang_sah(k.jawaban, PANJANG_JAWABAN_MAKS):
+        alasan.append(f"jawaban kosong atau lebih dari {PANJANG_JAWABAN_MAKS} karakter")
     if k.status == "TANYA_BALIK":
         for nomor, pilihan in enumerate(k.pilihan, start=1):
             if not pilihan.strip():
@@ -166,4 +180,8 @@ def jawaban_tercetak(keluaran: KeluaranModel, hasil: HasilValidasi) -> str:
     """Teks yang boleh dilihat pengguna; TOLAK tidak pernah memakai teks model."""
     if not hasil.lulus:
         return PENOLAKAN_BAKU
-    return TEKS_TOLAK[keluaran.alasan] if keluaran.status == "TOLAK" else keluaran.jawaban
+    if keluaran.status == "TOLAK":
+        return TEKS_TOLAK[keluaran.alasan]
+    if keluaran.status == "TANYA_BALIK" and not _panjang_sah(keluaran.jawaban, PANJANG_TANYA_BALIK_MAKS):
+        return TEKS_TANYA_BALIK
+    return keluaran.jawaban

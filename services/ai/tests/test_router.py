@@ -130,12 +130,12 @@ def test_penyemat_menerima_teks_mentah_dan_pencarian_hanya_versi_terindeks():
 
 
 def test_ambang_jarak():
-    assert (AMBANG_JARAK, K_POTONGAN) == (0.6, 5)
-    repo = RepoPalsu([versi(VA, "Akademik")], [potongan(0.6), potongan(0.61)])
-    assert [p.jarak for p in rute("Berapa SKS?", repo).lanjut.potongan] == [0.6]
+    assert (AMBANG_JARAK, K_POTONGAN) == (0.4, 5)
+    repo = RepoPalsu([versi(VA, "Akademik")], [potongan(0.4), potongan(0.41)])
+    assert [p.jarak for p in rute("Berapa SKS?", repo).lanjut.potongan] == [0.4]
 
 
-@pytest.mark.parametrize("daftar", [[], [potongan(0.61)]], ids=["kosong", "di-atas-ambang"])
+@pytest.mark.parametrize("daftar", [[], [potongan(0.41)]], ids=["kosong", "di-atas-ambang"])
 @pytest.mark.parametrize(
     ("belum", "alasan"),
     [([], "tidak_ada_konteks"), ([versi(VB, "Keuangan", "GAGAL")], "versi_tidak_tersedia")],

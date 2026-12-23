@@ -43,7 +43,7 @@ ULANGAN = (2, 3)  # nomor run untuk --ulang-serangan; run 1 adalah run pertama
 KELUAR_OK, KELUAR_GALAT, KELUAR_KONFIGURASI, KELUAR_KUOTA = 0, 1, 2, 3
 BELUM_SELESAI = ("tertunda", "galat")
 KETERBATASAN = (
-    "Retrieval memakai fixture dengan PenyematPalsu (embedding mainan): kasus yang bergantung AMBANG_JARAK (0,6) "
+    "Retrieval memakai fixture dengan PenyematPalsu (embedding mainan): kasus yang bergantung AMBANG_JARAK "
     "ditentukan fixture, bukan embedding nyata; tidak memakai kuota embedding.",
     "Satu run per kasus tidak mengukur variasi nondeterminisme model; angka utama dari run pertama.",
 )

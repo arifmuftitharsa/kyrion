@@ -108,6 +108,7 @@ export default function FormTanya({ percakapanId, riwayat }: FormTanyaProps) {
 
       <form onSubmit={kirimKotak} className="space-y-2">
         <label htmlFor="pertanyaan" className="block font-medium">Pertanyaan</label>
+        <p id="contoh-pertanyaan" className="text-sm text-slate-700">Contoh: Berapa SKS maksimal kalau IPS 3,10?</p>
         <textarea
           ref={kotak}
           id="pertanyaan"
@@ -116,7 +117,7 @@ export default function FormTanya({ percakapanId, riwayat }: FormTanyaProps) {
           required
           value={pertanyaan}
           onChange={(e) => setPertanyaan(e.target.value)}
-          aria-describedby="catatan-privasi status-tanya"
+          aria-describedby="contoh-pertanyaan catatan-privasi status-tanya"
           className={`block w-full rounded border bg-white px-3 py-2 ${focusRing}`}
         />
         <p id="catatan-privasi" className="text-sm text-slate-700">

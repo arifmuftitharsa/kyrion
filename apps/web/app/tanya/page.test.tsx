@@ -37,6 +37,12 @@ describe("halaman /tanya", () => {
     expect(pemberitahuan(html)).toEqual([1, 1]);
   });
 
+  it("contoh pertanyaan tampil dan ikut menjelaskan kotak input", async () => {
+    const html = await render();
+    expect(html).toMatch(/<p id="contoh-pertanyaan"[^>]*>Contoh: Berapa SKS maksimal kalau IPS 3,10\?<\/p>/);
+    expect(html).toMatch(/<textarea[^>]* aria-describedby="[^"]*\bcontoh-pertanyaan\b/);
+  });
+
   it("tiap percakapan tertaut, punya tombol hapus, dan pemberitahuan di konfirmasinya", async () => {
     vi.mocked(daftarPercakapanMilik).mockResolvedValue([
       { id: ID, title: "Batas SKS", updatedAt: new Date("2026-12-20T03:00:00Z") },

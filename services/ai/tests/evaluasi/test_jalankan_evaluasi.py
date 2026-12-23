@@ -8,6 +8,7 @@ from google.genai import errors
 import jalankan_evaluasi
 from jalankan_evaluasi import main
 from kyrion_asisten.__main__ import PenyematGemini
+from kyrion_asisten.router import AMBANG_JARAK
 from kyrion_indexer.embedding import KlienEmbedding
 from palsu_evaluasi import DbPalsu, ModelSkrip, RepoPalsu, blok, pembuka, tulis_soal
 
@@ -71,7 +72,7 @@ def test_header_dan_baris_soal(tmp_path):
     assert set(header) == {"jenis", "skema", "waktu_mulai", "commit", "hash_soal", "jumlah_soal", "model_utama",
                            "model_cadangan", "ambang_jarak", "k_potongan", "hari_ini", "seed_buta"}
     assert header["jumlah_soal"] == 2 and header["seed_buta"] == 7 and header["hari_ini"] == "2026-12-21"
-    assert header["ambang_jarak"] == 0.6 and header["k_potongan"] == 5 and len(header["commit"]) == 40
+    assert header["ambang_jarak"] == AMBANG_JARAK and header["k_potongan"] == 5 and len(header["commit"]) == 40
     assert header["model_utama"] == "gemini-3.5-flash-lite"
     assert [b["id"] for b in baris] == ["ISI-01", "ISI-02"]
     b = baris[0]
