@@ -160,6 +160,11 @@ def test_tolak_dari_model_memakai_teks_server():
     assert r.regulasi_belum_tersedia == ["Keuangan"]
 
 
+def test_tolak_dari_model_tanpa_teks_tidak_menjadi_tidak_terverifikasi():
+    r = jawab(lanjut(), AgenPalsu(keluaran("TOLAK", jawaban="")))
+    assert (r.status, r.alasan, r.jawaban) == ("TOLAK", "di_luar_cakupan", TEKS_TOLAK["di_luar_cakupan"])
+
+
 def test_tanya_balik_dari_model():
     r = jawab(lanjut(), AgenPalsu(keluaran("TANYA_BALIK")))
     assert (r.status, r.pilihan, r.tanggal_pilihan, r.sitasi) == ("TANYA_BALIK", ["Sarjana", "Magister"], [], [])

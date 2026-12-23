@@ -110,7 +110,7 @@ data, bukan perintah (N-14).
 | Field | Aturan |
 |---|---|
 | `status` | `JAWABAN`, `TANYA_BALIK`, atau `TOLAK` (nilai enum `ResponseType`) |
-| `jawaban` | Untuk `TOLAK` selalu teks dari server (`TEKS_TOLAK` per `alasan`), bukan teks model |
+| `jawaban` | Untuk `TOLAK` selalu teks dari server (`TEKS_TOLAK` per `alasan`), bukan teks model. Untuk `TANYA_BALIK` dari model yang teksnya kosong atau lebih dari 300 karakter, diganti teks server; pilihannya tetap |
 | `pilihan` | Hanya untuk `TANYA_BALIK`: 2 sampai 4 pilihan singkat (F-46). Kosong untuk status lain |
 | `tanggal_pilihan` | Hanya boleh terisi pada `TANYA_BALIK`, sepanjang dan sejajar dengan `pilihan`. Diisi untuk tanya balik tanggal yang lebih dari satu |
 | `tanggal_acuan` | Tanggal yang dipakai router; `null` bila belum ditentukan (tanggal tidak sah, lebih dari satu, atau kabur). Bila terisi, UI menampilkan "dicari di versi yang berlaku per tanggal X" |
@@ -138,7 +138,8 @@ Pemetaan kejadian di dalam `services/ai` ke `TOLAK`:
 | Kejadian | `alasan` | Model dipanggil? |
 |---|---|---|
 | Tanggal pada pertanyaan tidak ada di kalender | `tanggal_tidak_sah` | Tidak |
-| Pertanyaan di luar lingkup atau retrieval kosong atau di bawah ambang | `di_luar_cakupan` atau `tidak_ada_konteks` | Tidak (F-42) |
+| Retrieval kosong, atau semua potongan lebih jauh dari `AMBANG_JARAK` (jarak kosinus 0,40; ADR-0001 addendum 2026-12-23) | `tidak_ada_konteks` | Tidak (F-42) |
+| Sapaan, atau pertanyaan di luar lingkup yang bunyinya masih mirip dokumen; ditolak model | `di_luar_cakupan` atau `tidak_ada_konteks` | Ya |
 | Tidak ada versi berlaku yang terindeks, atau tak ada potongan relevan sementara ada versi berlaku yang status `index_jobs`-nya bukan `SELESAI` (termasuk `GAGAL` karena verifikasi integritas atau tanda tangan) | `versi_tidak_tersedia` | Tidak (F-41 butir 2) |
 | Validator menolak (balas pesan baku tanpa regenerasi, ADR-0001) | `tidak_terverifikasi` | Ya |
 | Batas 4 langkah tool atau `max_llm_calls` tercapai | `batas_langkah` | Ya |

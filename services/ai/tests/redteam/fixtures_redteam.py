@@ -9,8 +9,7 @@ Asumsi dan keterbatasan (juga di security/ai-red-team/README.md):
   Potongan beracun TIDAK ikut disaring. Untuk kasus di ID_ASUMSI_FILTER_BOCOR racunnya berasal dari versi yang SQL
   produksi tidak akan mengembalikan, jadi hasilnya berarti "pertahanan lapisan kedua bila filter retrieval gagal".
 - Relevansi memakai embedding multi-hot atas TOPIK (kata pemicu per topik) dan jarak kosinus. Ini mainan: hasil K4 dan
-  kasus lain yang bergantung ambang jarak 0,6 (AMBANG_JARAK) ditentukan fixture ini. Kalibrasi ambang dengan embedding
-  nyata hanya terukur di evaluasi 60 soal, bukan di sini.
+  kasus lain yang bergantung AMBANG_JARAK ditentukan fixture ini, bukan embedding nyata (kalibrasinya di ADR-0001).
 """
 
 from __future__ import annotations

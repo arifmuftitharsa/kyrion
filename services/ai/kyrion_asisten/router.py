@@ -13,7 +13,7 @@ from kyrion_asisten.kontrak import AlasanTolak, PermintaanTanya, Status
 from kyrion_asisten.tanggal import format_tanggal, tentukan_tanggal_acuan
 from kyrion_asisten.validator import TEKS_TOLAK
 
-AMBANG_JARAK = 0.6  # [ASUMSI] jarak kosinus; dikalibrasi di evaluasi
+AMBANG_JARAK = 0.4  # jarak kosinus; dikalibrasi 2026-12-23 dengan embedding nyata (ADR-0001, addendum)
 K_POTONGAN = 5  # [ASUMSI]
 
 # [ASUMSI] pertanyaan "versi mana yang berlaku" boleh dijawab dengan sitasi versi saja.

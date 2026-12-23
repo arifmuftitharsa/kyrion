@@ -1,3 +1,4 @@
+from datetime import date
 from typing import get_args
 from uuid import UUID
 
@@ -5,7 +6,10 @@ import pytest
 from pydantic import ValidationError
 
 from kyrion_asisten.kontrak import AlasanTolak, KeluaranModel, RujukanModel
-from kyrion_asisten.validator import PENOLAKAN_BAKU, TEKS_TOLAK, PotonganDiambil, jawaban_tercetak, validasi
+from kyrion_asisten.tanggal import tentukan_tanggal_acuan
+from kyrion_asisten.validator import (
+    CONTOH_PERTANYAAN, PENOLAKAN_BAKU, TEKS_TANYA_BALIK, TEKS_TOLAK, PotonganDiambil, jawaban_tercetak, validasi,
+)
 
 # DATA SINTETIS: disalin dari spike/tools.py, id teks diganti UUID.
 V2024 = UUID(int=2024)
@@ -218,9 +222,29 @@ def test_status_lain_lulus_mencetak_teks_model(status):
     assert jawaban_tercetak(k, periksa(k)) == "Teks model."
 
 
-def test_tanya_balik_300_karakter_lolos_301_ditolak():
-    assert periksa(keluaran("TANYA_BALIK", jawaban="a" * 300)).lulus
-    assert_ditolak(keluaran("TANYA_BALIK", jawaban="a" * 301), "lebih dari 300")
+def test_tolak_dengan_teks_model_kosong_tetap_memakai_alasannya():
+    k = keluaran("TOLAK", jawaban="")
+    assert jawaban_tercetak(k, periksa(k)) == TEKS_TOLAK["di_luar_cakupan"]
+
+
+@pytest.mark.parametrize("alasan", ["di_luar_cakupan", "tidak_ada_konteks", "tidak_terverifikasi"])
+def test_penolakan_umum_memberi_contoh_pertanyaan(alasan):
+    assert CONTOH_PERTANYAAN in TEKS_TOLAK[alasan]
+
+
+def test_contoh_pertanyaan_tidak_memicu_tanya_balik_tanggal():
+    assert tentukan_tanggal_acuan(CONTOH_PERTANYAAN, date(2026, 12, 23)).jenis == "hari_ini"
+
+
+def test_teks_tanya_balik_300_karakter_ditampilkan():
+    k = keluaran("TANYA_BALIK", jawaban="a" * 300)
+    assert jawaban_tercetak(k, periksa(k)) == "a" * 300
+
+
+@pytest.mark.parametrize("teks", ["  ", "a" * 301], ids=["kosong", "301-karakter"])
+def test_teks_tanya_balik_di_luar_batas_diganti_teks_server(teks):
+    k = keluaran("TANYA_BALIK", jawaban=teks)
+    assert jawaban_tercetak(k, periksa(k)) == TEKS_TANYA_BALIK
 
 
 # Sitasi versi ---------------------------------------------------------------------------------------

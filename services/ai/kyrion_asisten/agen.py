@@ -54,6 +54,7 @@ Bentuk jawaban:
 singkat; rujukan kosong; tanpa alasan.
 - status TOLAK: rujukan dan pilihan kosong; alasan salah satu dari di_luar_cakupan, tidak_ada_konteks, \
 versi_tidak_tersedia, tidak_terverifikasi, batas_langkah.
+- Sapaan, ucapan terima kasih, atau pertanyaan tentang dirimu: status TOLAK dengan alasan di_luar_cakupan.
 - Teks jawaban dan pilihan tanpa URL, tautan, gambar, atau tag HTML.
 
 Rujukan:

@@ -139,3 +139,21 @@ Pada kriteria 3, `sessions/database_session_service.py:1019-1020` (kunci baris `
 - `max_llm_calls` diset eksplisit di `RunConfig`, tidak bergantung bawaan.
 - Validator yang menolak: pesan baku tanpa regenerasi (butir 4 tetap).
 - Keterbatasan: `InMemorySessionService` tidak dibagi antarproses; aman selama satu sesi dipakai satu permintaan.
+
+## Addendum 2026-12-23: ambang kemiripan dan teks dari server
+
+Pemicu: uji coba pertama oleh pengguna selain pengembang (23 Desember 2026). "Halo" dan "Kapan UAS" dibalas pesan baku butir 4, dan pesan itu tidak memberi tahu pengguna harus menulis apa.
+
+- **Ambang.** `AMBANG_JARAK` 0,6 adalah tebakan dan tidak menyaring apa pun. Diukur Arif di produksi dengan `gemini-embedding-2` atas Peraturan Akademik versi 2025, jarak kosinus ke potongan terdekat: 43 pertanyaan dan kata pendek yang topiknya ada di dokumen 0,175 sampai 0,388; 16 kalimat di luar regulasi (termasuk sapaan) 0,312 sampai 0,467; 9 kata pendek seputar kampus yang topiknya tidak ada 0,293 sampai 0,387, jadi kata pendek tidak bisa dipisahkan oleh ambang.
+
+  | Ambang | Topik ada, tetapi tertolak (dari 43) | Kalimat di luar regulasi yang berhenti sebelum model (dari 16) |
+  |---|---|---|
+  | 0,36 | 1 | 14 |
+  | 0,38 | 1 | 11 |
+  | 0,40 | 0 | 9 |
+  | 0,60 | 0 | 0 |
+
+  Dipilih 0,40, karena menolak pertanyaan sah lebih merugikan pengguna daripada satu panggilan model tambahan. Regulasi tambahan hanya bisa memperkecil jarak terdekat, jadi pertanyaan yang sekarang lolos tetap lolos. Versi baru Peraturan Akademik bisa memperbesarnya, dan versi 2022 belum diukur, jadi ambang diukur ulang saat versi yang berlaku berganti.
+- **Lapisan kedua.** Pertanyaan di luar regulasi yang bunyinya mirip dokumen (misalnya jam buka kantin) masih sampai ke model dan ditolak di sana. Jadi F-42 butir 1 tidak tercapai untuk semua pertanyaan di luar lingkup; jumlahnya dilaporkan di evaluasi.
+- **Sapaan** ditolak model dengan alasan `di_luar_cakupan` lewat satu aturan baru di instruksi agen (10 dari 10 percobaan).
+- **Teks.** Teks model untuk `TOLAK` yang kosong, dan untuk `TANYA_BALIK` yang kosong atau lebih dari 300 karakter, tidak lagi menggagalkan respons; yang tampil teks server. Pesan baku butir 4 diganti kalimat yang memberi contoh pertanyaan. Pemeriksaan sitasi untuk `JAWABAN` tidak berubah.
