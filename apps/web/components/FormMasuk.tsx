@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { KODE_GALAT } from "@/lib/auth/kode-galat";
+import { PANJANG_OTP } from "@/lib/auth/panjang-otp";
 import { emailKampusSah, normalkanEmail } from "@/lib/domain/akun-kampus";
 import { PESAN_KODE_TERKIRIM, petakanGalatMasuk, type GalatMasuk } from "@/lib/masuk/pesan";
 
@@ -116,12 +117,12 @@ export default function FormMasuk() {
 
   return (
     <form onSubmit={kirimKode} className="mt-6 space-y-4">
-      <p>Kode 6 digit dikirim ke <strong>{email}</strong>.</p>
+      <p>Kode {PANJANG_OTP} digit dikirim ke <strong>{email}</strong>.</p>
       <div>
         <label htmlFor="kode" className="block font-medium">Kode</label>
         <input
           ref={kodeRef} id="kode" name="kode" type="text"
-          inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6}
+          inputMode="numeric" autoComplete="one-time-code" pattern={`[0-9]{${PANJANG_OTP}}`} maxLength={PANJANG_OTP}
           className={kolom} required
           aria-invalid={!!galat} aria-describedby="status-masuk"
         />

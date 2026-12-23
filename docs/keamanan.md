@@ -37,7 +37,7 @@ Pembaruan v1.0 (20 Des 2026): hitungan di atas berasal dari v0.3. Setelah fitur 
 
 ## 3. Otentikasi dan otorisasi di server
 
-1. **Login hanya OTP email**, 6 digit, berlaku 300 detik, 3 percobaan (`lib/auth/index.ts:70-73`). OTP disimpan sebagai hash (`:75`, `lib/auth/otp.ts`). Domain harus persis salah satu domain kampus (`lib/domain/akun-kampus.ts:13-19`), diperiksa di hook (`index.ts:93-95`) dan saat akun dibuat (`:111-113`).
+1. **Login hanya OTP email**, 8 digit, berlaku 300 detik, 3 percobaan (`lib/auth/index.ts:74-77`). OTP disimpan sebagai hash (`:79`, `lib/auth/otp.ts`). Domain harus persis salah satu domain kampus (`lib/domain/akun-kampus.ts:13-19`), diperiksa di hook (`index.ts:97-99`) dan saat akun dibuat (`:124-130`). Mitigasi T-11: jatah 3 percobaan penuh lagi di tiap kode baru (boleh diminta tiap 60 detik), sehingga batasnya sekitar 4.320 tebakan per hari per alamat. Peluang berhasil per hari turun dari sekitar 0,43% (6 digit) menjadi sekitar 0,0043% (8 digit). Hitungan dari kode, belum diuji dinamis.
 2. **Sesi di basis data** (`prisma/schema.prisma:194-207`), berlaku 7 hari (`index.ts:61`). Akun nonaktif ditolak saat sesi dibuat (`index.ts:116-125`).
 3. **Peran dibaca ulang dari basis data** di setiap `bacaSesi`; peran di token hanya petunjuk, akun nonaktif atau hilang menghasilkan `null` (`lib/sesi.ts:17-23`, `lib/data/users.ts:12-16`).
 4. **`proxy.ts` hanya pemeriksaan optimistik**: mengecek keberadaan cookie, bukan keabsahannya (`proxy.ts:5-13`), semua halaman kecuali `/masuk`, `/api`, aset (`:17-19`).
