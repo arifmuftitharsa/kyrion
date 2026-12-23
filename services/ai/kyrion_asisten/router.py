@@ -10,6 +10,7 @@ from uuid import UUID
 
 from kyrion_asisten.data import HasilPencarian, PotonganTerambil, VersiBerlaku
 from kyrion_asisten.kontrak import AlasanTolak, PermintaanTanya, Status
+from kyrion_asisten.sapaan import adalah_sapaan
 from kyrion_asisten.tanggal import format_tanggal, tentukan_tanggal_acuan
 from kyrion_asisten.validator import TEKS_TOLAK
 
@@ -92,6 +93,8 @@ class Router:
         self._penyemat = penyemat
 
     async def rute(self, permintaan: PermintaanTanya) -> HasilRouter:
+        if adalah_sapaan(permintaan.pertanyaan):
+            return _tolak(None, "di_luar_cakupan")
         if permintaan.tanggal_dipilih is not None:
             return await self._cari(permintaan, permintaan.tanggal_dipilih)
         hari_ini = permintaan.tanggal_hari_ini

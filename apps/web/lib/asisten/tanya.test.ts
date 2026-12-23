@@ -166,15 +166,32 @@ describe("jalankanTanya", () => {
   it("riwayat dipetakan, dipotong 1000 code point, pesan kosong dibuang", async () => {
     const { deps } = buatDeps();
     deps.riwayatTerakhir.mockResolvedValue([
-      { role: "PENGGUNA", content: "  halo  " },
-      { role: "ASISTEN", content: "   " },
-      { role: "ASISTEN", content: "😀".repeat(1200) },
+      { role: "PENGGUNA", content: "  halo  ", responseType: null },
+      { role: "ASISTEN", content: "   ", responseType: "JAWABAN" },
+      { role: "ASISTEN", content: "😀".repeat(1200), responseType: "JAWABAN" },
     ]);
     await jalankanTanya(SESI, tanyaLama, deps);
     expect(deps.riwayatTerakhir).toHaveBeenCalledWith(SAYA, LAMA);
     expect(deps.tanyaAsisten.mock.calls[0][0].riwayat).toEqual([
       { peran: "pengguna", isi: "halo" },
       { peran: "asisten", isi: "😀".repeat(1000) },
+    ]);
+  });
+
+  it("giliran yang ditolak tidak dikirim sebagai riwayat, termasuk pertanyaannya", async () => {
+    const { deps } = buatDeps();
+    deps.riwayatTerakhir.mockResolvedValue([
+      { role: "PENGGUNA", content: "halo", responseType: null },
+      { role: "ASISTEN", content: "Penolakan 1", responseType: "TOLAK" },
+      { role: "PENGGUNA", content: "cuti", responseType: null },
+      { role: "ASISTEN", content: "Mana yang dimaksud?", responseType: "TANYA_BALIK" },
+      { role: "PENGGUNA", content: "kamu siapa", responseType: null },
+      { role: "ASISTEN", content: "Penolakan 2", responseType: "TOLAK" },
+    ]);
+    await jalankanTanya(SESI, tanyaLama, deps);
+    expect(deps.tanyaAsisten.mock.calls[0][0].riwayat).toEqual([
+      { peran: "pengguna", isi: "cuti" },
+      { peran: "asisten", isi: "Mana yang dimaksud?" },
     ]);
   });
 

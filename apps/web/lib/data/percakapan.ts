@@ -40,7 +40,7 @@ export async function riwayatTerakhir(userId: string, percakapanId: string) {
     where: { conversationId: percakapanId, conversation: milik(userId, percakapanId) },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     take: MAKS_RIWAYAT,
-    select: { role: true, content: true },
+    select: { role: true, content: true, responseType: true },
   });
   return terbaru.reverse();
 }

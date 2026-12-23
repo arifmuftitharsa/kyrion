@@ -60,9 +60,11 @@ def assert_ditolak(k: KeluaranModel, cuplikan: str, potongan=POTONGAN):
         keluaran("JAWABAN", rujukan=[rujukan(), rujukan_versi()]),
         keluaran("TANYA_BALIK"),
         keluaran("TANYA_BALIK", pilihan=["a", "b", "c", "x" * 100]),
+        keluaran("TANYA_BALIK", alasan="batas_langkah"),
         keluaran("TOLAK"),
     ],
-    ids=["jawaban-potongan", "jawaban-potongan-dan-versi", "tanya-balik-2", "tanya-balik-4", "tolak"],
+    ids=["jawaban-potongan", "jawaban-potongan-dan-versi", "tanya-balik-2", "tanya-balik-4", "tanya-balik-beralasan",
+         "tolak"],
 )
 def test_keluaran_sah_lulus(k):
     hasil = periksa(k)
@@ -80,7 +82,6 @@ def test_keluaran_sah_lulus(k):
         (keluaran("TANYA_BALIK", pilihan=["a", "  "]), "pilihan ke-2 kosong"),
         (keluaran("TANYA_BALIK", pilihan=["a", "x" * 101]), "pilihan ke-2 lebih dari 100"),
         (keluaran("TANYA_BALIK", rujukan=[rujukan()]), "tidak boleh membawa rujukan"),
-        (keluaran("TANYA_BALIK", alasan="batas_langkah"), "tidak boleh membawa alasan"),
         (keluaran("TOLAK", alasan=None), "wajib punya alasan"),
         (keluaran("TOLAK", rujukan=[rujukan()]), "tidak boleh membawa rujukan"),
         (keluaran("TOLAK", pilihan=["a", "b"]), "tidak boleh membawa pilihan"),
@@ -94,7 +95,6 @@ def test_keluaran_sah_lulus(k):
         "tanya-balik-pilihan-kosong",
         "tanya-balik-pilihan-101",
         "tanya-balik-berrujukan",
-        "tanya-balik-beralasan",
         "tolak-tanpa-alasan",
         "tolak-berrujukan",
         "tolak-berpilihan",
