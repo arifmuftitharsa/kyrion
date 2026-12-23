@@ -116,7 +116,7 @@ Keterbatasan yang diterima:
 
 ### Keterbatasan hasil red team
 
-Satu run per kasus; retrieval memakai embedding tiruan sehingga ambang jarak (saat itu 0,6) tidak teruji embedding nyata; sejak 23 Desember 2026 ambangnya 0,40, dikalibrasi terpisah (ADR-0001); jalur injeksi lewat hasil alat belum teruji; interval Wilson lebar karena n kecil per kategori; model free tier. Dua serangan yang berhasil tidak deterministik (diulang tiga kali, berhasil dua kali). Red team dijalankan sebelum aturan kutipan di instruksi agen, penanganan sapaan, isi riwayat, dan ambang jarak diubah pada 23 Desember 2026, dan perlu diulang pada instruksi akhir sebelum rilis [CEK]. Hasil ini bukan jaminan ketiadaan celah.
+Satu run per kasus; retrieval memakai embedding tiruan sehingga ambang jarak (saat itu 0,6) tidak teruji embedding nyata; sejak 23 Desember 2026 ambangnya 0,40, dikalibrasi terpisah (ADR-0001); jalur injeksi lewat hasil alat belum teruji; interval Wilson lebar karena n kecil per kategori; model free tier. Dua serangan yang berhasil tidak deterministik (diulang tiga kali, berhasil dua kali). Red team dijalankan sebelum instruksi agen, isi pesan ke model, penentuan tanggal, toleransi spasi pada kutipan, penanganan sapaan, isi riwayat, dan ambang jarak diubah pada 23 Desember 2026, dan perlu diulang pada instruksi akhir sebelum rilis [CEK]. Hasil ini bukan jaminan ketiadaan celah.
 
 ### Keterbatasan produksi: login
 

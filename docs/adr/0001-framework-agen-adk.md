@@ -175,3 +175,23 @@ Pemicu: setelah perubahan di addendum sebelumnya berjalan di produksi, "UAS" dit
 - **Kutipan daftar.** Kutipan yang disingkat dengan "..." ditolak validator. Dengan aturan lama hal itu terjadi pada 2 dari 5 jawaban tentang KRS. Instruksi sekarang melarang "..." dan menyuruh mengutip butir yang dipakai saja: 0 dari 6 jawaban tentang KRS ditolak, dan 12 dari 12 pertanyaan di pengukuran itu berguna. Jumlahnya kecil, jadi diperiksa lagi di evaluasi.
 - **Tanpa pembuatan ulang.** Jawaban yang ditolak validator tetap langsung diganti pesan baku (butir 4). Satu ulangan diukur pada 32 pertanyaan dan hanya menolong satu, yang sudah ditangani butir alasan di atas.
 - Keterbatasan: singkatan tunggal yang tidak ditulis di dokumen, misalnya "DO", masih bisa ditolak atau dibalas pilihan yang tidak tepat. "kapan mahasiswa kena DO" dijawab.
+
+## Addendum 2026-12-23 (ketiga): petunjuk waktu, nama regulasi, dan kutipan yang terpotong baris
+
+Pemicu: regulasi di produksi bertambah dari satu menjadi lima, termasuk kalender akademik dan tiga beasiswa. Pertanyaan biasa seperti "kapan UAS semester ganjil?" dibalas permintaan tanggal lengkap. Diukur Arif di produksi, hanya membaca; jawaban acuannya diambil dari dokumen dengan bantuan AI.
+
+| Asisten | Benar |
+|---|---|
+| Sebelum perubahan | 5 dari 20 |
+| Sesudah, putaran 1 dan 2 | 17 dan 18 dari 20 |
+| Sesudah tiga perbaikan susulan (14 pertanyaan, sebagian diulang) | 21 dari 23 |
+
+Saat diukur, periode yang sudah lewat langsung memakai hari terakhirnya. Tinjauan kode sesudahnya menunjukkan bahwa itu bisa memakai versi lama tanpa bertanya, jadi diganti tanya balik. Akibatnya 2 dari 20 pertanyaan di atas sekarang butuh satu klik; tanggal acuan pertanyaan lain tidak berubah.
+
+- **Petunjuk waktu** (`tanggal.py`). Sebelumnya hampir semua petunjuk waktu tanpa tanggal lengkap ditanya balik. Sekarang "semester ganjil", "semester depan", "angkatan 2026", dan periode yang belum lewat ("2026/2027", "wisuda 2027") langsung memakai hari ini. Periode yang sudah lewat ("2023/2024", "Agustus 2025", "2024") ditanya balik dengan pilihan hari ini atau hari terakhir periode itu, karena tahun yang sudah lewat tidak selalu berarti aturan waktu itu, misalnya "lulus SMA tahun 2024, bisa daftar KIP Kuliah?". Tahun akademik dan semester genap dianggap berakhir 31 Juli [ASUMSI]. Waktu lampau tanpa tahun ("semester lalu") dan tahun yang terlalu jauh ke depan tetap diminta tanggal lengkapnya.
+- **Pesan ke model.** Ditambah blok `tanggal_acuan` dan baris `regulasi` pada potongan yang dikirim bersama pertanyaan. Potongan beasiswa tidak punya heading dan isi ketiganya mirip, jadi nama regulasinya ditulis langsung di sebelahnya. Hasil tool pencarian tetap hanya membawa `version_id`. Pengaruhnya tidak diukur terpisah.
+- **Instruksi.** Tiga aturan baru: pertanyaan jadwal tanpa semester dijawab dengan jadwal terdekat sesudah tanggal acuan; bila angkatan, tahun akademik, atau program disebut, hanya potongan yang sama yang dipakai, selain itu ditolak; bila beberapa regulasi bisa menjawab dan tidak disebut yang mana, ditanya balik dengan nama regulasinya.
+- **Kutipan** (mengubah syarat "substring persis" di Keputusan butir 4). Kutipan yang hanya beda jumlah spasi atau letak pergantian baris diterima, lalu disimpan dalam bentuk aslinya di potongan. Kata, angka, tanda baca, dan urutannya tetap harus sama persis. Pemicunya satu pertanyaan tentang asrama yang ditolak di semua putaran: di PDF kalimatnya terpotong baris, sedangkan model menulisnya menyambung. Sesudahnya 3 dari 3 dijawab benar.
+- Keterbatasan: jumlah percobaannya kecil. Dua yang masih salah di pengukuran terakhir: "berapa lama maksimalnya?" dijawab untuk cuti akademik, padahal topiknya tidak disebut, dan satu jawaban yang isinya benar ditolak karena kutipannya berasal dari potongan lain. Semua pertanyaan di pengukuran ini dipakai menyetel instruksi, jadi tidak boleh masuk set evaluasi.
+- Keterbatasan tanggal lengkap: satu tanggal lengkap selalu dipakai apa adanya, juga bila hanya cerita tentang diri sendiri ("lulus SMA 5 Mei 2024"). Tanggal yang dipakai tampil di bawah jawaban.
+- Keterbatasan kalender: kalender tahun berikutnya terbit sebelum tahun akademik berjalan selesai (kalender 2026/2027 berlaku sejak 26 April 2026). Sejak saat itu, pertanyaan tentang tahun akademik berjalan dicari di kalender baru, dan pilihan "Akhir 2026/2027" pada tanya balik juga membuka kalender baru. Instruksi menyuruh menolak bila tahunnya tidak sama, tetapi untuk tahun akademik ini belum diukur. Korpus v1.0 belum terkena karena hanya memuat kalender 2026/2027.

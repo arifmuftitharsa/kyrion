@@ -140,8 +140,28 @@ Butir (e) addendum 2026-12-11 tidak berlaku lagi.
 - **(d)** Kuota: 1 panggilan per gambar isi, diulang penuh pada setiap percobaan ulang pekerjaan. Model ini juga model
   utama asisten, jadi kuotanya dipakai bersama.
 - **(e)** Diuji di produksi 23 Desember 2026, dengan instruksi penyalin lama dan baru: 10 dari 10 gambar di dua
-  Peraturan Akademik tersalin tanpa galat; pencocokan manual dengan PDF belum selesai [CEK].
+  Peraturan Akademik tersalin tanpa galat. Salinannya dibandingkan dengan foto layar halaman PDF dari Arif, dengan
+  bantuan AI: 10 dari 10 sama, termasuk kalimat yang memang janggal di dokumen aslinya (keterangan T pada rumus IPK).
 - **(f)** Mengganti kalimat 5xx pada addendum 2026-12-17: 5xx pada model utama kini juga mencoba model cadangan satu
   kali, sama seperti 429. Bila cadangan juga gagal, galat akhir mengikuti percobaan cadangan itu (429 `kuota_habis`, 5xx
   `layanan_sibuk`). Alasan: di produksi 23 Desember 2026, 1 dari 20 panggilan percobaan gagal karena 5xx, dan asisten
   langsung menyerah.
+
+## Addendum 2026-12-23 (kedua): izin memakai dokumen dan isi korpus produksi (melengkapi butir (g))
+
+- **Izin.** Dosen pengampu PAW memberikan dokumennya dan mengizinkan pemakaian untuk project ini, dengan syarat
+  dokumen tidak diunggah ke repository publik (keterangan Arif, 23 Desember 2026; tanpa berkas bukti).
+- **Penjagaan.** PDF hanya ada di server produksi serta laptop dan Google Drive Arif. `.gitignore` menolak semua
+  `*.pdf` dan folder `docs/evaluasi/bukti/`, tempat bukti mentah evaluasi yang memuat kutipan dokumen.
+- **Risiko.** Izin itu tidak mengubah butir (g): isi potongan dan gambar dari semua dokumen di bawah dikirim ke Gemini
+  free tier, dan risikonya diterima Arif.
+
+Korpus produksi per 23 Desember 2026, semuanya `SAH` dan terindeks:
+
+| Regulasi | Versi (mulai berlaku) | Potongan |
+|---|---|---|
+| Peraturan Akademik | 2022 (26 Oktober 2022); 2025 (15 September 2025) | 44; 44 |
+| Kalender Akademik | 2026/2027 (26 April 2026); 2026/2027 Perubahan (21 September 2026) | 13; 18 |
+| Beasiswa KIP Kuliah Angkatan 2026 | 2026 (10 September 2026) | 7 |
+| Beasiswa KIP Kuliah Skema Usulan Masyarakat Angkatan 2026 | 2026 (10 September 2026) | 7 |
+| Beasiswa Kepulauan Seribu Angkatan 2026 | 2026 (14 September 2026) | 6 |
