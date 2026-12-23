@@ -49,6 +49,7 @@ class _Butir:
     baris: list[str]
     pmin: int
     pmax: int
+    salinan: bool = False  # satu baris salinan gambar: tidak pernah disambung
 
     def lanjut(self, teks: str, halaman: int, gabung: bool) -> None:
         # Sub-butir "a." tetap satu baris sendiri; baris lanjutan kalimat disambung dengan spasi.
@@ -93,12 +94,16 @@ def _urai(baris: list[Baris]) -> list[_Satuan]:
     i = 0
     while i < len(baris):
         b = baris[i]
+        if b.salinan:
+            saat_ini.butir.append(_Butir([b.teks], b.halaman, b.halaman, True))
+            i += 1
+            continue
         m_bab = _BAB.fullmatch(b.teks)
         nomor = _nomor_bab(m_bab.group(1)) if m_bab else None
         if nomor:
             judul = []
             i += 1
-            while i < len(baris) and _huruf_besar(baris[i].teks) and not _BAB.fullmatch(baris[i].teks):
+            while i < len(baris) and not baris[i].salinan and _huruf_besar(baris[i].teks) and not _BAB.fullmatch(baris[i].teks):
                 judul.append(baris[i].teks)
                 i += 1
             daftar.append(saat_ini)
@@ -108,7 +113,7 @@ def _urai(baris: list[Baris]) -> list[_Satuan]:
         m_pasal = _PASAL.fullmatch(b.teks)
         if m_pasal:
             judul_pasal = ""
-            if i + 1 < len(baris) and _judul_pasal_sah(baris[i + 1].teks):
+            if i + 1 < len(baris) and not baris[i + 1].salinan and _judul_pasal_sah(baris[i + 1].teks):
                 judul_pasal = baris[i + 1].teks
                 i += 1
             header = f"Pasal {m_pasal.group(1)} {judul_pasal}".strip()
@@ -122,7 +127,7 @@ def _urai(baris: list[Baris]) -> list[_Satuan]:
         if nomor_butir == terakhir + 1:
             terakhir = nomor_butir
             saat_ini.butir.append(_Butir([b.teks], b.halaman, b.halaman))
-        elif saat_ini.butir and saat_ini.gabung:
+        elif saat_ini.butir and saat_ini.gabung and not saat_ini.butir[-1].salinan:
             saat_ini.butir[-1].lanjut(b.teks, b.halaman, True)
         else:
             # Awal Pasal tanpa nomor, atau teks di luar Pasal (satu baris satu butir).

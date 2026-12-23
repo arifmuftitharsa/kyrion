@@ -123,6 +123,7 @@ class Dependensi:
     muat_keyring: Callable[[], Keyring]
     embed: Callable[[Sequence[Potongan]], list[list[float]]]
     verifikasi: Callable[..., HasilVerifikasi] = verifikasi_versi
+    salin: Callable[[bytes], str] | None = None  # PNG gambar isi -> teks; None = gambar tidak disalin
     logger: logging.Logger = field(default_factory=lambda: logging.getLogger(NAMA_LOGGER))
 
 
@@ -196,7 +197,9 @@ async def _alur(conn: asyncpg.Connection, dep: Dependensi, job: Pekerjaan) -> st
         catat(dep.logger, "verifikasi_gagal", tingkat=logging.WARNING, kode=alasan, **ids)
         return GAGAL
 
-    dokumen = await asyncio.to_thread(ekstrak, berkas)
+    dokumen = await asyncio.to_thread(ekstrak, berkas, dep.salin)
+    for halaman, kode in dokumen.gambar_gagal[:_MAKS_LOG_HALAMAN]:
+        catat(dep.logger, "gambar_tak_terbaca", tingkat=logging.WARNING, halaman=halaman, kode=kode, **ids)
     for halaman in dokumen.halaman_minim_teks[:_MAKS_LOG_HALAMAN]:
         catat(dep.logger, "halaman_minim_teks", halaman=halaman, **ids)
     potongan = potong(dokumen)

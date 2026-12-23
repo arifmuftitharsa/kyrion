@@ -71,6 +71,9 @@ def _urai(baris: list[Baris]) -> tuple[list[tuple[str, list[_Entri]]], int]:
 
     for b in baris:
         t = b.teks
+        if b.salinan:  # tiap baris entri tersendiri; isi gambar tidak membuka atau menutup bagian
+            bagian[-1][1].append(_Entri(t, b.halaman, b.halaman, False))
+            continue
         if tembusan:
             if not (_SEMESTER.match(t) or _PROGRAM.match(t) or _LAMPIRAN.match(t)):
                 continue

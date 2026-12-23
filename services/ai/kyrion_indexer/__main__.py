@@ -21,6 +21,7 @@ from .konfigurasi import Konfigurasi, KonfigurasiTidakValid, muat
 from .embedding import KlienEmbedding, KunciDitolak
 from .log import buat_logger, catat, ringkas_galat
 from .pipeline import BacaBerkasStorage, Dependensi, KonfigurasiRusak, proses_antrean
+from .salin import KlienPenyalin
 from .verifikasi import baca_keyring, baca_kunci_induk
 
 # shortcut: batas bawah 5 detik tebakan (antrean kosong tidak perlu ditanya lebih sering); setel bila perlu.
@@ -46,13 +47,13 @@ def buat_parser() -> argparse.ArgumentParser:
 
 
 async def jalankan(konfigurasi: Konfigurasi, args: argparse.Namespace, logger: logging.Logger) -> None:
+    klien = genai.Client(api_key=konfigurasi.google_api_key)
     dep = Dependensi(
         baca_berkas=BacaBerkasStorage(konfigurasi.storage_dir),
         muat_kunci_induk=lambda: baca_kunci_induk(konfigurasi.master_key_file),
         muat_keyring=lambda: baca_keyring(konfigurasi.keyring_file),
-        embed=KlienEmbedding(
-            genai.Client(api_key=konfigurasi.google_api_key), rpm=konfigurasi.embed_rpm, batch=konfigurasi.embed_batch
-        ).embed,
+        embed=KlienEmbedding(klien, rpm=konfigurasi.embed_rpm, batch=konfigurasi.embed_batch).embed,
+        salin=KlienPenyalin(klien, model=konfigurasi.salin_model).salin,
         logger=logger,
     )
     conn = await asyncpg.connect(konfigurasi.db_url)

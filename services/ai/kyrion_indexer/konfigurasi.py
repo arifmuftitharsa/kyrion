@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 _SKEMA_DB = re.compile(r"^postgres(ql)?://")
+MODEL_SALIN_BAWAAN = "gemini-3.5-flash-lite"
 
 
 class KonfigurasiTidakValid(Exception):
@@ -30,6 +31,7 @@ class Konfigurasi:
     embed_rpm: int
     embed_batch: int
     polling_detik: int
+    salin_model: str = MODEL_SALIN_BAWAAN
 
 
 def _rahasia(env: Mapping[str, str], nama: str) -> str:
@@ -88,4 +90,5 @@ def muat(env: Mapping[str, str]) -> Konfigurasi:
         # shortcut: 16 tebakan konservatif; batas Content per panggilan belum diketahui.
         embed_batch=_bilangan(env, "KYRION_EMBED_BATCH", 16, 1, 100),
         polling_detik=_bilangan(env, "KYRION_POLLING_DETIK", 10, 1, 3600),
+        salin_model=env.get("KYRION_SALIN_MODEL", "").strip() or MODEL_SALIN_BAWAAN,
     )

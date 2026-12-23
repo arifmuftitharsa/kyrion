@@ -120,3 +120,22 @@ kalimat "Korpus hanya dokumen publik atau sintetis" di bagian Konsekuensi dan di
 - Peringatan di `/tanya` agar pengguna tidak mengetik data pribadi tetap wajib (ketentuan layanan Gemini tidak
   berbayar).
 - Galat 429: model utama tidak diulang; satu percobaan dengan model cadangan, lalu `kuota_habis` bila masih 429. Alasan: batas RPM berjendela per menit, sehingga pengulangan langsung dengan model yang sama hampir pasti gagal dan menghabiskan kuota. 5xx termasuk 529: `layanan_sibuk` (`docs/arsitektur.md`).
+
+## Addendum 2026-12-23: gambar isi disalin menjadi teks (mengganti butir (e))
+
+Temuan produksi: "Berapa beban SKS maksimal per semester?" dijawab tanpa angka karena tabel Pasal 24 berupa gambar.
+Butir (e) addendum 2026-12-11 tidak berlaku lagi.
+
+- **(a)** Gambar dengan lebar di atas 100 poin dan tinggi di atas 30 poin [ASUMSI] dirender (200 dpi [ASUMSI], `pypdfium2`
+  dan Pillow yang sudah terkunci) lalu disalin oleh `gemini-3.5-flash-lite` (bawaan `KYRION_SALIN_MODEL`, pilihan Arif).
+  Salinan disisipkan di posisi vertikal gambar, diawali "[Salinan otomatis dari gambar di halaman N]".
+  Dua jenis gambar hiasan disaring sebelum dikirim: objek gambar yang sama dipakai di 3 halaman atau lebih (kop, pita
+  footer) [ASUMSI], dan gambar dengan lebih dari 150 huruf di dalam kotaknya (latar surat) [ASUMSI].
+- **(b)** Galat permanen atau respons tidak utuh: ditulis "[Gambar di halaman N belum dapat dibaca]", pekerjaan lanjut.
+  429, 5xx, dan galat transport: pekerjaan kembali ke antrean seperti embedding. 401, 403, dan 404 (nama model salah):
+  proses berhenti.
+- **(c)** Konsekuensi privasi: gambar (bisa memuat tanda tangan, cap, atau nama) kini dikirim ke free tier, di luar teks
+  yang diterima di butir (g).
+- **(d)** Kuota: 1 panggilan per gambar isi, diulang penuh pada setiap percobaan ulang pekerjaan. Model ini juga model
+  utama asisten, jadi kuotanya dipakai bersama.
+- **(e)** Dukungan masukan gambar dan mutu salinan belum diuji dengan model nyata [CEK].

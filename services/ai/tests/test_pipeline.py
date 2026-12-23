@@ -187,7 +187,7 @@ def test_sukses_urutan_verifikasi_sebelum_ekstraksi_embedding_lalu_selesaikan_at
     urutan = []
     embed = Embed()
     asli_ekstrak = pipeline.ekstrak
-    monkeypatch.setattr(pipeline, "ekstrak", lambda b: (urutan.append("ekstrak"), asli_ekstrak(b))[1])
+    monkeypatch.setattr(pipeline, "ekstrak", lambda b, s=None: (urutan.append("ekstrak"), asli_ekstrak(b, s))[1])
     k = koneksi_untuk(kasus("positif: sah"))
     dep = dep_dari(log, embed=lambda p: (urutan.append("embed"), embed(p))[1],
                    verifikasi=lambda **kw: (urutan.append("verifikasi"), HasilVerifikasi(True))[1])
