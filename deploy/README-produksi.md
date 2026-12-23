@@ -131,7 +131,7 @@ kc exec -T ai cat /etc/resolv.conf
 kc exec -T app cat /etc/resolv.conf
 ```
 
-Kedua `resolv.conf` harus memuat `ExtServers: [169.254.169.254]`. Kalau lain, **berhenti**: DNS akan tertolak sesudah aturan dipasang. Hasil koneksi yang diharapkan:
+`ExtServers` di kedua `resolv.conf` harus `[host(127.0.0.53)]` atau `[169.254.169.254]`; keduanya aman. Di server produksi nilainya `host(127.0.0.53)` pada `ai` dan `app` (keterangan Arif, 22-23 Desember 2026): DNS diteruskan dari host sehingga tidak lewat `DOCKER-USER`. Kalau nilainya lain, **berhenti**: DNS bisa tertolak sesudah aturan dipasang. Hasil koneksi yang diharapkan:
 
 | Dari | Tujuan | Sebelum | Sesudah |
 | --- | --- | --- | --- |
@@ -160,7 +160,7 @@ Setelah berkas aturan berubah: ulangi `install`, lalu `sudo systemctl restart ky
 ### 4. Uji sesudah dipasang
 
 1. Jalankan lagi perintah uji di langkah 2; bandingkan dengan kolom "Sesudah".
-2. Periksa penghitung paket. Kolom `pkts` harus lebih dari 0 pada `RETURN` port 53, `DROP 169.254.0.0/16`, `DROP 10.0.0.0/8`, `RETURN` port 443, dan `DROP` terakhir `kyr-keluar`. Ini bukti kegagalan berasal dari aturan.
+2. Periksa penghitung paket. Kolom `pkts` harus lebih dari 0 pada `DROP 169.254.0.0/16`, `DROP 10.0.0.0/8`, `RETURN` port 443, dan `DROP` terakhir `kyr-keluar`. Ini bukti kegagalan berasal dari aturan. `RETURN` port 53 boleh 0: dengan `ExtServers` `host(127.0.0.53)`, DNS `ai` tidak menaikkan penghitungnya (27 tetap 27), sedangkan DNS dari kontainer di jaringan bawaan Docker menaikkannya (27 ke 28) (keterangan Arif, 22-23 Desember 2026). Aturan port 53 tetap diperlukan untuk kontainer di jaringan bawaan, misalnya saat `docker build`.
 
    ```bash
    sudo iptables -nvL DOCKER-USER
