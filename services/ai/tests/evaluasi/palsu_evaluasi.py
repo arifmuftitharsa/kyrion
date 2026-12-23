@@ -89,7 +89,7 @@ def _panggil(nama: str, **args) -> LlmResponse:
 
 
 class ModelSkrip(BaseLlm):
-    """skrip: "jawab", "cari" (satu pencarian lalu jawab), "429", atau "503"."""
+    """skrip: "jawab", "cari" (satu pencarian lalu jawab), "429", "503", atau "503-sekali" (lalu jawab)."""
 
     model: str = "utama-palsu"
     skrip: str = "jawab"
@@ -99,7 +99,7 @@ class ModelSkrip(BaseLlm):
         self.panggilan.append(1)
         if self.skrip == "429":
             raise errors.ClientError(429, {"error": {"code": 429, "status": "RESOURCE_EXHAUSTED", "message": "x"}})
-        if self.skrip == "503":
+        if self.skrip == "503" or (self.skrip == "503-sekali" and len(self.panggilan) == 1):
             raise errors.ServerError(503, {"error": {"code": 503, "status": "UNAVAILABLE", "message": "x"}})
         sudah_cari = any(p.function_response is not None for c in llm_request.contents for p in c.parts or ())
         if self.skrip == "cari" and not sudah_cari:

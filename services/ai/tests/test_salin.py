@@ -272,6 +272,14 @@ def test_permintaan_memuat_gambar_instruksi_dan_model():
     assert kw["contents"][0].inline_data.mime_type == "image/png"
 
 
+def test_instruksi_melarang_latex_dan_membiarkan_sel_kosong_tetap_kosong():
+    klien, salin = penyalin(respons())
+    salin(b"\x89PNG")
+    instruksi = klien.panggilan[0]["config"].system_instruction
+    assert "jangan memakai LaTeX" in instruksi
+    assert "sel kosong dibiarkan kosong" in instruksi
+
+
 def test_429_diulang_lalu_berhasil():
     klien, salin = penyalin(galat_api(429, "1s"), respons())
     assert salin(b"x") == "a | b" and len(klien.panggilan) == 2

@@ -129,6 +129,7 @@ Butir (e) addendum 2026-12-11 tidak berlaku lagi.
 - **(a)** Gambar dengan lebar di atas 100 poin dan tinggi di atas 30 poin [ASUMSI] dirender (200 dpi [ASUMSI], `pypdfium2`
   dan Pillow yang sudah terkunci) lalu disalin oleh `gemini-3.5-flash-lite` (bawaan `KYRION_SALIN_MODEL`, pilihan Arif).
   Salinan disisipkan di posisi vertikal gambar, diawali "[Salinan otomatis dari gambar di halaman N]".
+  Rumus ditulis satu baris tanpa LaTeX, sel kosong dibiarkan kosong.
   Dua jenis gambar hiasan disaring sebelum dikirim: objek gambar yang sama dipakai di 3 halaman atau lebih (kop, pita
   footer) [ASUMSI], dan gambar dengan lebih dari 150 huruf di dalam kotaknya (latar surat) [ASUMSI].
 - **(b)** Galat permanen atau respons tidak utuh: ditulis "[Gambar di halaman N belum dapat dibaca]", pekerjaan lanjut.
@@ -138,4 +139,9 @@ Butir (e) addendum 2026-12-11 tidak berlaku lagi.
   yang diterima di butir (g).
 - **(d)** Kuota: 1 panggilan per gambar isi, diulang penuh pada setiap percobaan ulang pekerjaan. Model ini juga model
   utama asisten, jadi kuotanya dipakai bersama.
-- **(e)** Dukungan masukan gambar dan mutu salinan belum diuji dengan model nyata [CEK].
+- **(e)** Diuji di produksi 23 Desember 2026, dengan instruksi penyalin lama dan baru: 10 dari 10 gambar di dua
+  Peraturan Akademik tersalin tanpa galat; pencocokan manual dengan PDF belum selesai [CEK].
+- **(f)** Mengganti kalimat 5xx pada addendum 2026-12-17: 5xx pada model utama kini juga mencoba model cadangan satu
+  kali, sama seperti 429. Bila cadangan juga gagal, galat akhir mengikuti percobaan cadangan itu (429 `kuota_habis`, 5xx
+  `layanan_sibuk`). Alasan: di produksi 23 Desember 2026, 1 dari 20 panggilan percobaan gagal karena 5xx, dan asisten
+  langsung menyerah.

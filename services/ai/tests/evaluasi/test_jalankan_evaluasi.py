@@ -160,6 +160,15 @@ def test_429_model_utama_berhenti_tanpa_memanggil_cadangan(tmp_path):
     assert [b["jenis"] for b in lari.baris()] == ["header"]
 
 
+def test_503_memblokir_cadangan_hanya_untuk_soal_yang_kena(tmp_path):
+    lari = Lari(tmp_path)
+    utama, cadangan = ModelSkrip(skrip="503-sekali"), ModelSkrip(model="cadangan-palsu")
+    assert lari(utama=utama, cadangan=cadangan) == 1
+    assert len(utama.panggilan) == 2 and cadangan.panggilan == []
+    assert [(b["id"], b["galat"], b["model_dipakai"]) for b in lari.baris()[1:]] == [
+        ("ISI-01", "GalatLayananSibuk", None), ("ISI-02", None, "utama-palsu")]
+
+
 def test_429_embedding_keluar_3(tmp_path):
     class Models:
         def embed_content(self, **_):
