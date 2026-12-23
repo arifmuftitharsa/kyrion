@@ -170,6 +170,10 @@ image dibangun ulang). Potongan lama diganti dalam satu transaksi.
   dan log `gambar_tak_terbaca` memuat halaman serta kode. Galat 429/5xx mengembalikan pekerjaan ke antrean; semua gambar
   disalin ulang pada percobaan berikutnya.
 - **Tabel panjang bisa terbelah** menjadi dua potongan; potongan kedua tanpa penanda dan baris judul tabel.
+- **Kalender bertabel dibaca dari sel**, bukan dari urutan teks, bila PDF memuat judul kolom "Bulan - Tahun". Tahun
+  tanggal mengikuti label "Bulan - Tahun" terakhir dan naik satu bila bulannya lebih kecil dari bulan label. Bila label
+  tidak ada, pembaca tabel menulis tanggal tanpa tahun; pemotong lalu masih menerapkan aturan tahun akademik (jalur lama)
+  pada baris seperti itu, jadi tahunnya perlu dicocokkan dengan PDF.
 - **Batas laju embedding free tier belum diverifikasi** [CEK]; nilai bawaan `KYRION_EMBED_RPM` dan `KYRION_EMBED_BATCH`
   hanya tebakan konservatif.
 - **Uji ujung ke ujung dengan Gemini nyata dan korpus kampus** dijalankan Arif sendiri; belum ada hasilnya di repository [CEK].

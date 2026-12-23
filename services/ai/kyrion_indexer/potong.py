@@ -19,7 +19,7 @@ class Potongan:
 
 _FOOTER = re.compile(r"Halaman [0-9]+ dari [0-9]+")
 _BARIS_PASAL = re.compile(r"Pasal [0-9]+")
-_BARIS_SEMESTER = re.compile(r"Semester (Ganjil|Genap|Pendek) Tahun Akademik [0-9]{4}/[0-9]{4}")
+_BARIS_SEMESTER = re.compile(r"Semester (Ganjil|Genap|Pendek)(?: \(SP\))? Tahun Akademik [0-9]{4}/[0-9]{4}")
 
 
 def potong(dokumen: Dokumen) -> list[Potongan]:

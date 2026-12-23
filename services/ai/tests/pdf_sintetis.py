@@ -34,6 +34,19 @@ def _isi_halaman(baris: Sequence[str], footer: str | None, tanda: bool, gambar: 
     return b"\n".join(bagian)
 
 
+def _isi_tabel(baris_awal: int, lebar: Sequence[int], isi: Sequence[Sequence[str]]) -> bytes:
+    """Kotak bergaris per sel; baris tabel ke-j menempati baris teks ke-(baris_awal + j) halaman."""
+    bagian = []
+    for j, sel in enumerate(isi):
+        dasar = 780 - 14 * (baris_awal + j)
+        for k, teks in enumerate(sel):
+            x = 50 + sum(lebar[:k])
+            bagian.append(b"%d %d %d 14 re S" % (x, dasar - 4, lebar[k]))
+            if teks:
+                bagian.append(b"BT /F1 11 Tf %d %d Td (" % (x + 3, dasar) + _teks(teks) + b") Tj ET")
+    return b"\n".join(bagian)
+
+
 def buat_pdf(
     halaman: Sequence[Sequence[str]],
     *,
@@ -41,10 +54,12 @@ def buat_pdf(
     tanda: bool = True,
     gambar_pada: Iterable[int] = (),
     gambar: Mapping[int, Sequence[tuple[int, ...]]] | None = None,
+    tabel: Mapping[int, Sequence[tuple[int, Sequence[int], Sequence[Sequence[str]]]]] | None = None,
 ) -> bytes:
     """`halaman`: daftar halaman, tiap halaman daftar baris. `footer` menambah 'Halaman X dari Y' di dasar halaman.
     `gambar_pada`: nomor halaman (mulai 1) yang diberi gambar 1x1.
-    `gambar`: per halaman, daftar (x, y bawah, lebar, tinggi[, indeks objek gambar, bawaan 0]) dalam poin."""
+    `gambar`: per halaman, daftar (x, y bawah, lebar, tinggi[, indeks objek gambar, bawaan 0]) dalam poin.
+    `tabel`: per halaman, daftar (indeks baris awal, lebar tiap kolom, baris sel); kosongkan baris teks yang ditempati."""
     total = len(halaman)
     letak = {n: [(400, 500, 100, 100)] for n in gambar_pada} | dict(gambar or {})
     # Gambar pertama = objek 4; objek gambar tambahan ditaruh setelah semua halaman, hanya bila dipakai.
@@ -64,6 +79,8 @@ def buat_pdf(
             + b" >> /Contents %d 0 R >>" % (6 + 2 * i)
         )
         isi = _isi_halaman(baris, f"Halaman {nomor} dari {total}" if footer else None, tanda, letak.get(nomor, ()))
+        for t in (tabel or {}).get(nomor, ()):
+            isi += b"\n" + _isi_tabel(*t)
         objek.append(b"<< /Length %d >>\nstream\n" % len(isi) + isi + b"\nendstream")
     objek += [objek[3]] * tambahan  # isi sama, nomor objek berbeda
 

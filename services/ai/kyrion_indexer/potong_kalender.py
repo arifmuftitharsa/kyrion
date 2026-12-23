@@ -1,9 +1,11 @@
 """Pemotong kalender akademik: dua format entri, tahun dari tahun akademik, blok Tembusan dibuang.
 
 Gaya 2022-2024: baris entri diawali tanggal bertahun ("1 Juli 2023 s/d 6 Agustus 2023 ...").
-Gaya 2025-2026 (tabel): "[Bulan YYYY] d Bulan [d Bulan] Uraian" tanpa tahun pada tanggal. Tahun tanggal
-diambil dari tahun akademik pada heading semester (bulan >= Juli tahun awal, selain itu tahun awal + 1),
-bukan dari posisi label "Bulan YYYY" yang urutannya tidak stabil antar-pustaka PDF; label hanya pemeriksa silang.
+Jadwal bertabel ditulis ulang oleh `tabel_kalender` ke gaya yang sama, dengan tahun dari label "Bulan - Tahun".
+Jalur lama untuk tanggal tanpa tahun di luar tabel (satu baris di kalender 2023/2024): "[Bulan YYYY] d Bulan [d Bulan]
+Uraian". Tahunnya dari tahun akademik pada heading semester (Ganjil: bulan >= Juli tahun awal, selain itu tahun
+awal + 1); label "Bulan YYYY" di baris itu hanya pemeriksa silang.
+Daftar "Hari Libur Nasional" menjadi bagian sendiri, tiap baris satu entri.
 Entri tidak pernah dipecah; satuan potong = kelompok entri berurutan dalam satu bagian.
 """
 
@@ -16,16 +18,16 @@ from dataclasses import dataclass
 from .ekstraksi import Baris
 from .log import NAMA_LOGGER, catat
 from .potong import Potongan
+from .tabel_kalender import BULAN
 
 # shortcut: 1200 karakter tebakan kualitas retrieval; satu entri lebih panjang dari ini tetap utuh, setel setelah evaluasi.
 MAKS_KARAKTER = 1200
 
-_BULAN = ("Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober",
-          "November", "Desember")
 # Salah ketik di sumber: hanya untuk mengenali bulan; teks sumber tetap dipertahankan di content.
 _ALIAS_BULAN = {"Agusutus": "Agustus"}
-_NAMA_BULAN = "(" + "|".join([*_BULAN, *_ALIAS_BULAN]) + ")"
-_SEMESTER = re.compile(r"Semester (Ganjil|Genap|Pendek) Tahun Akademik ([0-9]{4})/([0-9]{4})")
+_NAMA_BULAN = "(" + "|".join([*BULAN, *_ALIAS_BULAN]) + ")"
+_SEMESTER = re.compile(r"Semester (Ganjil|Genap|Pendek)(?: \(SP\))? Tahun Akademik ([0-9]{4})/([0-9]{4})")
+_LIBUR = re.compile(r"Hari Libur Nasional(?: Tahun Akademik ([0-9]{4}/[0-9]{4}))?", re.IGNORECASE)
 _PROGRAM = re.compile(r"[0-9]+\. (Kalender Akademik .+)")
 _TEMBUSAN = re.compile(r"Tembusan\s*:")
 _LAMPIRAN = re.compile(r"Lampiran\b")
@@ -42,7 +44,7 @@ _ENTRI_B = re.compile(
 def _tahun(bulan: str, awal: int, jenis: str) -> int:
     """Ganjil: Juli-Desember tahun awal, Januari-Juni tahun awal + 1. Genap dan Pendek seluruhnya tahun akhir
     (termasuk yudisium/wisuda Juli-Oktober)."""
-    if jenis == "Ganjil" and _BULAN.index(_ALIAS_BULAN.get(bulan, bulan)) + 1 >= 7:
+    if jenis == "Ganjil" and BULAN.index(_ALIAS_BULAN.get(bulan, bulan)) + 1 >= 7:
         return awal
     return awal + 1
 
@@ -62,6 +64,7 @@ def _urai(baris: list[Baris]) -> tuple[list[tuple[str, list[_Entri]]], int]:
     awal: int | None = None
     jenis = ""
     tembusan = False
+    libur = False
     selisih = 0
 
     def periksa_label(bulan: str, tahun: int) -> None:
@@ -74,8 +77,9 @@ def _urai(baris: list[Baris]) -> tuple[list[tuple[str, list[_Entri]]], int]:
         if b.salinan:  # tiap baris entri tersendiri; isi gambar tidak membuka atau menutup bagian
             bagian[-1][1].append(_Entri(t, b.halaman, b.halaman, False))
             continue
+        judul_libur = _LIBUR.fullmatch(t) if awal is not None else None
         if tembusan:
-            if not (_SEMESTER.match(t) or _PROGRAM.match(t) or _LAMPIRAN.match(t)):
+            if not (_SEMESTER.fullmatch(t) or judul_libur or _PROGRAM.match(t) or _LAMPIRAN.match(t)):
                 continue
             tembusan = False
         if _TEMBUSAN.match(t):
@@ -84,9 +88,17 @@ def _urai(baris: list[Baris]) -> tuple[list[tuple[str, list[_Entri]]], int]:
         if m := _PROGRAM.fullmatch(t):
             program = m.group(1)
             continue
-        if m := _SEMESTER.match(t):
-            awal, jenis = int(m.group(2)), m.group(1)
+        if m := _SEMESTER.fullmatch(t):
+            awal, jenis, libur = int(m.group(2)), m.group(1), False
             bagian.append((f"{program or 'Kalender Akademik'} {m.group(2)}/{m.group(3)} > Semester {m.group(1)}", []))
+            continue
+        if judul_libur:
+            libur = True
+            tahun_akademik = judul_libur.group(1) or f"{awal}/{awal + 1}"
+            bagian.append((f"Kalender Akademik {tahun_akademik} > Hari Libur Nasional", []))
+            continue
+        if libur:
+            bagian[-1][1].append(_Entri(t, b.halaman, b.halaman, False))
             continue
         if (m := _LABEL.fullmatch(t)) and awal is not None:
             periksa_label(m.group(1), int(m.group(2)))

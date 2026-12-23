@@ -18,6 +18,7 @@ from dataclasses import dataclass
 import pdfplumber
 
 from .normalisasi import normalisasi
+from .tabel_kalender import PENANDA_TABEL, PembacaKalender
 
 # shortcut: ambang 50 karakter tebakan; halaman bergambar dengan teks lebih sedikit dianggap hampir tanpa teks.
 MIN_KARAKTER_HALAMAN = 50
@@ -124,9 +125,12 @@ def ekstrak(berkas: bytes, salin: Callable[[bytes], str] | None = None) -> Dokum
         with pdfplumber.open(io.BytesIO(berkas)) as pdf:
             jumlah = len(pdf.pages)
             hiasan = _objek_hiasan(pdf) if salin else set()
+            kalender = PembacaKalender() if any(PENANDA_TABEL in (h.extract_text() or "") for h in pdf.pages) else None
             for nomor, halaman in enumerate(pdf.pages, start=1):
                 kotak = _kotak_gambar_isi(halaman, hiasan) if salin else []
-                if kotak:  # textmap yang sama dengan extract_text, ditambah posisi tiap baris
+                if kalender:
+                    teks = [(atas, b) for atas, t in kalender.baris(halaman) for b in _bersih(t)]
+                elif kotak:  # textmap yang sama dengan extract_text, ditambah posisi tiap baris
                     teks = [(l["top"], b) for l in halaman.extract_text_lines(return_chars=False) for b in _bersih(l["text"])]
                 else:
                     teks = [(0.0, b) for b in _bersih(halaman.extract_text() or "")]
