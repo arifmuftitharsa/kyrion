@@ -26,9 +26,14 @@ beforeEach(() => {
   tx.percobaanTanya.create.mockResolvedValue({ id: "percobaan-1" });
 });
 
-const jalankan = (baris: { createdAt: Date }[]) => {
-  tx.percobaanTanya.findMany.mockResolvedValue(baris);
-  return catatPercobaan("user-a");
+/** findMany tiruan: kueri ber-userId mendapat baris pribadi, selain itu baris gabungan Sivitas. */
+const jalankan = (
+  baris: { createdAt: Date }[],
+  peran: "SIVITAS" | "ADMIN" = "SIVITAS",
+  bersama: { createdAt: Date }[] = [],
+) => {
+  tx.percobaanTanya.findMany.mockImplementation(async ({ where }) => (where.userId ? baris : bersama));
+  return catatPercobaan("user-a", peran);
 };
 
 describe("batas 3 per 60 detik", () => {
@@ -37,7 +42,7 @@ describe("batas 3 per 60 detik", () => {
   });
 
   it("ke-4 ditolak, tidak disisipkan, sisaDetik menunggu yang tertua keluar jendela", async () => {
-    expect(await jalankan(deret(3, 10, 10))).toEqual({ diizinkan: false, sisaDetik: 30 });
+    expect(await jalankan(deret(3, 10, 10))).toEqual({ diizinkan: false, sisaDetik: 30, batas: "pribadi" });
     expect(tx.percobaanTanya.create).not.toHaveBeenCalled();
   });
 
@@ -46,31 +51,85 @@ describe("batas 3 per 60 detik", () => {
   });
 });
 
-describe("batas 20 per 24 jam", () => {
-  it("percobaan ke-20 lolos", async () => {
-    expect(await jalankan(deret(19, 3600, 600))).toMatchObject({ diizinkan: true });
+describe.each([
+  ["SIVITAS", 10],
+  ["ADMIN", 20],
+] as const)("batas harian pribadi %s: %i per 24 jam", (peran, maks) => {
+  it("percobaan terakhir dalam batas lolos", async () => {
+    expect(await jalankan(deret(maks - 1, 3600, 600), peran)).toMatchObject({ diizinkan: true });
   });
 
-  it("ke-21 ditolak dan tidak disisipkan", async () => {
-    // Tertua: 3600 + 19 * 600 = 15000 detik lalu.
-    expect(await jalankan(deret(20, 3600, 600))).toEqual({ diizinkan: false, sisaDetik: 86_400 - 15_000 });
+  it("satu di atas batas ditolak dan tidak disisipkan", async () => {
+    const tertua = 3600 + (maks - 1) * 600;
+    expect(await jalankan(deret(maks, 3600, 600), peran)).toEqual({
+      diizinkan: false,
+      sisaDetik: 86_400 - tertua,
+      batas: "pribadi",
+    });
     expect(tx.percobaanTanya.create).not.toHaveBeenCalled();
   });
 
-  it("bila kedua batas terlampaui, dipakai tunggu yang terlama", async () => {
-    const baris = [...deret(3, 1, 1), ...deret(17, 3600, 600)];
-    expect(await jalankan(baris)).toEqual({ diizinkan: false, sisaDetik: 86_400 - (3600 + 16 * 600) });
+  it("bila kedua batas pribadi terlampaui, dipakai tunggu yang terlama", async () => {
+    const baris = [...deret(3, 1, 1), ...deret(maks - 3, 3600, 600)];
+    expect(await jalankan(baris, peran)).toMatchObject({ sisaDetik: 86_400 - (3600 + (maks - 4) * 600) });
+  });
+});
+
+describe("batas bersama 100 per 24 jam untuk semua Sivitas", () => {
+  it("percobaan bersama ke-100 lolos", async () => {
+    expect(await jalankan([], "SIVITAS", deret(99, 3600, 60))).toMatchObject({ diizinkan: true });
+  });
+
+  it("ke-101 ditolak dan tidak disisipkan", async () => {
+    // Tertua: 3600 + 99 * 60 = 9540 detik lalu.
+    expect(await jalankan([], "SIVITAS", deret(100, 3600, 60))).toEqual({
+      diizinkan: false,
+      sisaDetik: 86_400 - 9540,
+      batas: "bersama",
+    });
+    expect(tx.percobaanTanya.create).not.toHaveBeenCalled();
+  });
+
+  it("dihitung hanya dari percobaan pengguna berperan SIVITAS dalam 24 jam", async () => {
+    await jalankan([]);
+    expect(tx.percobaanTanya.findMany.mock.calls[1]?.[0]).toMatchObject({
+      where: { user: { role: "SIVITAS" }, createdAt: { gt: lalu(86_400).createdAt } },
+      orderBy: { createdAt: "desc" },
+      take: 100,
+    });
+  });
+
+  it("Admin tetap lolos saat kuota bersama habis, tanpa menghitungnya", async () => {
+    expect(await jalankan([], "ADMIN", deret(100, 3600, 60))).toMatchObject({ diizinkan: true });
+    expect(tx.percobaanTanya.findMany).toHaveBeenCalledTimes(1);
+  });
+
+  // Kolom: umur tertua pribadi, umur tertua bersama, batas penentu, umur penentu.
+  it.each([
+    [50_000, 9540, "bersama", 9540],
+    [1000, 9540, "pribadi", 1000],
+    [9540, 9540, "pribadi", 9540],
+  ])("keduanya kena (%i, %i dtk): pakai %s", async (pribadi, bersama, batas, penentu) => {
+    const hasil = await jalankan([...deret(9, 100, 10), lalu(pribadi)], "SIVITAS", [
+      ...deret(99, 100, 10),
+      lalu(bersama),
+    ]);
+    expect(hasil).toEqual({ diizinkan: false, sisaDetik: 86_400 - penentu, batas });
   });
 });
 
 describe("urutan dan jam", () => {
-  it("kunci per pengguna diambil SEBELUM jam dan hitungan, di READ COMMITTED", async () => {
-    await jalankan([]);
+  it.each([
+    ["SIVITAS", "percobaan_tanya:bersama"],
+    ["ADMIN", "percobaan_tanya:user-a"],
+  ] as const)("%s: satu kunci %s SEBELUM jam dan hitungan, di READ COMMITTED", async (peran, namaKunci) => {
+    await jalankan([], peran);
+    expect(tx.$executeRaw).toHaveBeenCalledTimes(1);
     const [kunci] = tx.$executeRaw.mock.invocationCallOrder;
     expect(kunci).toBeLessThan(tx.$queryRaw.mock.invocationCallOrder[0]);
     expect(kunci).toBeLessThan(tx.percobaanTanya.findMany.mock.invocationCallOrder[0]);
     expect(tx.$executeRaw.mock.calls[0][0].join("?")).toContain("pg_advisory_xact_lock");
-    expect(tx.$executeRaw.mock.calls[0][1]).toBe("percobaan_tanya:user-a");
+    expect(tx.$executeRaw.mock.calls[0][1]).toBe(namaKunci);
     expect($transaction.mock.calls[0]).toContainEqual({ isolationLevel: "ReadCommitted" });
   });
 

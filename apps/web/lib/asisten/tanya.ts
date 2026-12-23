@@ -6,6 +6,7 @@ import type { cariPercakapanMilik, riwayatTerakhir, simpanGiliran } from "@/lib/
 import type { catatPercobaan } from "@/lib/data/percobaan-tanya";
 import { todayInJakarta } from "@/lib/domain/tanggal";
 import type { catatKejadian } from "@/lib/log/keamanan";
+import type { SesiPengguna } from "@/lib/sesi";
 import type { MasukanTanya } from "@/lib/skema";
 
 // Sama dengan batas isi PesanRiwayat di kontrak.py.
@@ -63,7 +64,7 @@ function keRiwayatKontrak(
 }
 
 export async function jalankanTanya(
-  userId: string,
+  { userId, role }: Pick<SesiPengguna, "userId" | "role">,
   masukan: MasukanTanya,
   deps: DepsTanya,
 ): Promise<HasilTanyaUi> {
@@ -72,9 +73,13 @@ export async function jalankanTanya(
   // Kepemilikan sebelum batas laju: id yang bukan milik sendiri tidak memakai kuota.
   if (idLama && !(await deps.cariPercakapanMilik(userId, idLama))) return gagalTanya("tidak_ditemukan");
 
-  const percobaan = await deps.catatPercobaan(userId);
+  const percobaan = await deps.catatPercobaan(userId, role);
   if (!percobaan.diizinkan) {
-    const pesan = `Batas pertanyaan tercapai. Coba lagi dalam ${lamaTunggu(percobaan.sisaDetik)}.`;
+    const sebab = {
+      pribadi: "Batas pertanyaan tercapai",
+      bersama: "Kuota harian asisten untuk semua pengguna sudah habis",
+    }[percobaan.batas];
+    const pesan = `${sebab}. Coba lagi dalam ${lamaTunggu(percobaan.sisaDetik)}.`;
     return { ok: false, kode: "batas_laju", pesan };
   }
 

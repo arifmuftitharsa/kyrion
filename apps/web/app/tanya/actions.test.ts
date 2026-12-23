@@ -70,6 +70,7 @@ describe("tanya", () => {
   it.each([
     ["bukan objek", "a"],
     ["field asing", { pertanyaan: "a", userId: "u2" }],
+    ["peran dari klien", { pertanyaan: "a", role: "ADMIN" }],
     ["pertanyaan kosong", { pertanyaan: "  " }],
     ["pertanyaan 1001 code point", { pertanyaan: "😀".repeat(1001) }],
     ["percakapanId bukan UUID", { pertanyaan: "a", percakapanId: "1" }],
@@ -82,8 +83,8 @@ describe("tanya", () => {
   });
 
   it("masukan sah diteruskan dengan userId dari sesi; 1000 emoji diterima", async () => {
-    vi.mocked(catatPercobaan).mockResolvedValue({ diizinkan: false, sisaDetik: 5 });
+    vi.mocked(catatPercobaan).mockResolvedValue({ diizinkan: false, sisaDetik: 5, batas: "pribadi" });
     expect(await tanya({ pertanyaan: "😀".repeat(1000) })).toMatchObject({ kode: "batas_laju" });
-    expect(catatPercobaan).toHaveBeenCalledWith("u1");
+    expect(catatPercobaan).toHaveBeenCalledWith("u1", "SIVITAS");
   });
 });

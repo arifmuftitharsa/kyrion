@@ -4,6 +4,7 @@ import type { ResponsTanya } from "@/lib/asisten/kontrak";
 import { jalankanTanya, type DepsTanya } from "./tanya";
 
 const SAYA = "u1";
+const SESI = { userId: SAYA, role: "SIVITAS" } as const;
 const LAMA = "0198a3a0-0000-7000-8000-000000000001";
 const BARU = "0198a3a0-0000-7000-8000-000000000002";
 const PERCOBAAN = "0198a3a0-0000-7000-8000-000000000003";
@@ -64,7 +65,7 @@ const tanyaLama = { pertanyaan: "Batas SKS?", percakapanId: LAMA };
 describe("jalankanTanya", () => {
   it("urutan: cek kepemilikan, catat, riwayat, klien, simpan", async () => {
     const { deps, urutan } = buatDeps();
-    await jalankanTanya(SAYA, tanyaLama, deps);
+    await jalankanTanya(SESI, tanyaLama, deps);
     expect(urutan).toEqual(["cek", "catat", "riwayat", "klien", "simpan"]);
   });
 
@@ -73,7 +74,7 @@ describe("jalankanTanya", () => {
     ["sudah dihapus", { pemilik: SAYA, dihapus: true }],
   ])("percakapan %s: tidak_ditemukan tanpa mencatat atau memanggil layanan", async (_nama, percakapan) => {
     const { deps, urutan } = buatDeps(percakapan);
-    expect(await jalankanTanya(SAYA, tanyaLama, deps)).toMatchObject({ ok: false, kode: "tidak_ditemukan" });
+    expect(await jalankanTanya(SESI, tanyaLama, deps)).toMatchObject({ ok: false, kode: "tidak_ditemukan" });
     expect(urutan).toEqual(["cek"]);
     expect(deps.catatPercobaan).not.toHaveBeenCalled();
     expect(deps.tanyaAsisten).not.toHaveBeenCalled();
@@ -87,14 +88,31 @@ describe("jalankanTanya", () => {
     [86_000, "23 jam 54 menit"],
   ])("batas terlampaui (%i dtk): klien tidak dipanggil, pesan memuat %s", async (sisaDetik, teks) => {
     const { deps } = buatDeps();
-    deps.catatPercobaan.mockResolvedValue({ diizinkan: false, sisaDetik });
-    expect(await jalankanTanya(SAYA, tanyaLama, deps)).toEqual({
+    deps.catatPercobaan.mockResolvedValue({ diizinkan: false, sisaDetik, batas: "pribadi" });
+    expect(await jalankanTanya(SESI, tanyaLama, deps)).toEqual({
       ok: false,
       kode: "batas_laju",
       pesan: `Batas pertanyaan tercapai. Coba lagi dalam ${teks}.`,
     });
     expect(deps.tanyaAsisten).not.toHaveBeenCalled();
     expect(deps.simpanGiliran).not.toHaveBeenCalled();
+  });
+
+  it("peran sesi diteruskan ke pencatatan", async () => {
+    const { deps } = buatDeps();
+    await jalankanTanya(SESI, tanyaLama, deps);
+    expect(deps.catatPercobaan).toHaveBeenCalledWith(SAYA, "SIVITAS");
+  });
+
+  it("kuota bersama habis: pesan menyebut semua pengguna", async () => {
+    const { deps } = buatDeps();
+    deps.catatPercobaan.mockResolvedValue({ diizinkan: false, sisaDetik: 3600, batas: "bersama" });
+    expect(await jalankanTanya(SESI, tanyaLama, deps)).toEqual({
+      ok: false,
+      kode: "batas_laju",
+      pesan: "Kuota harian asisten untuk semua pengguna sudah habis. Coba lagi dalam 1 jam.",
+    });
+    expect(deps.tanyaAsisten).not.toHaveBeenCalled();
   });
 
   it.each<KodeGalatAsisten>([
@@ -109,7 +127,7 @@ describe("jalankanTanya", () => {
   ])("galat klien %s: tidak menyimpan, log tanpa isi, pesan seragam", async (kode) => {
     const { deps } = buatDeps();
     deps.tanyaAsisten.mockResolvedValue({ ok: false, kode });
-    expect(await jalankanTanya(SAYA, tanyaLama, deps)).toEqual({
+    expect(await jalankanTanya(SESI, tanyaLama, deps)).toEqual({
       ok: false,
       kode: "asisten_tidak_tersedia",
       pesan: "Asisten sedang tidak tersedia. Coba lagi nanti.",
@@ -120,7 +138,7 @@ describe("jalankanTanya", () => {
 
   it("sukses: menyimpan giliran lengkap, hasil ke klien tanpa kutipan, chunk_id, dan halaman", async () => {
     const { deps } = buatDeps();
-    const hasil = await jalankanTanya(SAYA, tanyaLama, deps);
+    const hasil = await jalankanTanya(SESI, tanyaLama, deps);
 
     expect(deps.simpanGiliran).toHaveBeenCalledWith({
       userId: SAYA,
@@ -152,7 +170,7 @@ describe("jalankanTanya", () => {
       { role: "ASISTEN", content: "   " },
       { role: "ASISTEN", content: "😀".repeat(1200) },
     ]);
-    await jalankanTanya(SAYA, tanyaLama, deps);
+    await jalankanTanya(SESI, tanyaLama, deps);
     expect(deps.riwayatTerakhir).toHaveBeenCalledWith(SAYA, LAMA);
     expect(deps.tanyaAsisten.mock.calls[0][0].riwayat).toEqual([
       { peran: "pengguna", isi: "halo" },
@@ -162,7 +180,7 @@ describe("jalankanTanya", () => {
 
   it("percakapan baru: UUID buatan web, tanpa cek dan riwayat, tanggal Jakarta, id percobaan", async () => {
     const { deps, urutan } = buatDeps();
-    const hasil = await jalankanTanya(SAYA, { pertanyaan: "Batas SKS?" }, deps);
+    const hasil = await jalankanTanya(SESI, { pertanyaan: "Batas SKS?" }, deps);
     expect(urutan).toEqual(["catat", "klien", "simpan"]);
     expect(deps.tanyaAsisten.mock.calls[0][0]).toMatchObject({
       permintaan_id: PERCOBAAN,
@@ -176,7 +194,7 @@ describe("jalankanTanya", () => {
 
   it("tanggalDipilih dan pilihanDipilih diteruskan tanpa mengubah pertanyaan", async () => {
     const { deps } = buatDeps();
-    await jalankanTanya(SAYA, { ...tanyaLama, tanggalDipilih: "2026-01-05", pilihanDipilih: "S1" }, deps);
+    await jalankanTanya(SESI, { ...tanyaLama, tanggalDipilih: "2026-01-05", pilihanDipilih: "S1" }, deps);
     expect(deps.tanyaAsisten.mock.calls[0][0]).toMatchObject({
       pertanyaan: "Batas SKS?",
       tanggal_dipilih: "2026-01-05",
@@ -187,6 +205,6 @@ describe("jalankanTanya", () => {
   it("simpanGiliran false: tidak_ditemukan", async () => {
     const { deps } = buatDeps();
     deps.simpanGiliran.mockResolvedValue(false);
-    expect(await jalankanTanya(SAYA, tanyaLama, deps)).toMatchObject({ ok: false, kode: "tidak_ditemukan" });
+    expect(await jalankanTanya(SESI, tanyaLama, deps)).toMatchObject({ ok: false, kode: "tidak_ditemukan" });
   });
 });

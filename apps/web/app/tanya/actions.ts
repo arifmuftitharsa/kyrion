@@ -13,15 +13,15 @@ import type { StatusForm } from "@/lib/status-form";
 
 const PESAN_GAGAL_HAPUS = "Percakapan tidak dapat dihapus. Muat ulang halaman, lalu coba lagi.";
 
-// Endpoint publik: masukan tidak dipercaya, userId hanya dari sesi.
+// Endpoint publik: masukan tidak dipercaya, userId dan peran hanya dari sesi.
 export async function tanya(masukan: unknown): Promise<HasilTanyaUi> {
-  const { userId } = await wajibMasuk();
+  const sesi = await wajibMasuk();
   const data = skemaTanya.safeParse(masukan);
   if (!data.success) return gagalTanya("masukan_tidak_valid");
 
   // wajibMasuk() di luar try: redirect() dan notFound() bekerja dengan melempar.
   try {
-    return await jalankanTanya(userId, data.data, {
+    return await jalankanTanya(sesi, data.data, {
       cariPercakapanMilik,
       catatPercobaan,
       riwayatTerakhir,

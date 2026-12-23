@@ -29,7 +29,7 @@ Pembagian tanggung jawab:
 
 | Komponen | Memegang | Tidak memegang |
 |---|---|---|
-| `apps/web` | Autentikasi, otorisasi, kepemilikan percakapan (F-21, F-22), validasi masukan (N-04), batas laju per pengguna (F-45 butir 1), penyimpanan `conversations` dan `messages` | Kunci Gemini, akses ke `document_chunks` |
+| `apps/web` | Autentikasi, otorisasi, kepemilikan percakapan (F-21, F-22), validasi masukan (N-04), batas laju per pengguna dan batas bersama (F-45 butir 1), penyimpanan `conversations` dan `messages` | Kunci Gemini, akses ke `document_chunks` |
 | `services/ai` | Router deterministik (F-41, F-42), agen dan tool baca (N-14), validator sitasi (F-40), batas langkah dan token (F-45 butir 2) | Identitas pengguna, tabel `users`, `sessions`, `conversations`, `messages` (role `kyrion_agent` tanpa hak, `deploy/db/roles.sql` bagian 4b) |
 
 Sesi ADK hanya di memori dan sekali pakai per permintaan (`InMemorySessionService`). Konteks percakapan berasal
@@ -179,11 +179,27 @@ Tanpa autentikasi, hanya di jaringan internal; mengembalikan `{"status":"ok"}` u
 1. Server Action pengiriman pertanyaan memeriksa sesi dan peran, lalu memvalidasi masukan dengan Zod.
 2. Percakapan yang dirujuk harus milik pengguna dan belum dihapus oleh pemilik; bila tidak, hasilnya sama dengan tidak ditemukan
    (404 seragam, F-22 butir 1). Tanpa `percakapan_id`, percakapan baru dibuat.
-3. Batas laju per pengguna dihitung per percobaan, dicatat sebelum `services/ai` dipanggil, termasuk percobaan yang
-   gagal: 3 per menit dan 20 per hari [ASUMSI; diselaraskan dengan kuota 500 RPD per model, ADR-0002]. Permintaan
-   paralel dari pengguna yang sama tidak boleh lolos melewati batas; penegakannya lewat kunci per pengguna saat
-   menghitung dan mencatat dalam satu transaksi [ASUMSI]. Bila terlampaui, layanan asisten tidak dipanggil dan
-   pengguna menerima pesan batas yang jelas (F-45 butir 3).
+3. Batas laju dihitung per percobaan, dicatat sebelum `services/ai` dipanggil, termasuk percobaan yang gagal; yang
+   ditolak tidak dicatat. Jendelanya bergulir, angkanya disesuaikan dengan kuota 500 RPD per model (ADR-0002):
+
+   | Peran | Per 60 detik | Per 24 jam per pengguna | Per 24 jam bersama |
+   |---|---|---|---|
+   | SIVITAS | 3 | 10 [ASUMSI] | 100 [ASUMSI], gabungan semua Sivitas |
+   | ADMIN | 3 | 20 | tidak kena dan tidak ikut dihitung |
+
+   Peran diambil dari sesi. Permintaan paralel tidak boleh lolos melewati batas: menghitung dan mencatat terjadi dalam
+   satu transaksi dengan satu kunci advisory (satu kunci bersama untuk semua Sivitas, satu kunci per pengguna untuk
+   Admin). Bila terlampaui, layanan asisten tidak dipanggil dan pengguna menerima pesan yang membedakan batas pribadi
+   dan bersama (F-45 butir 3); bila keduanya kena, dipakai waktu tunggu terlama.
+
+   Keterbatasan:
+   - Sivitas tetap bisa menghabiskan jatah bersama (10 akun yang memakai penuh jatahnya sudah cukup), sehingga
+     Sivitas lain tertolak sampai jendelanya bergulir.
+   - Satu pertanyaan memakai beberapa permintaan model, dan Admin tidak kena batas bersama, jadi angka 100 tidak
+     menjamin kuota 500 RPD tidak habis.
+   - Hitungan bersama memakai peran pengguna saat ini, bukan peran saat ia bertanya.
+   - Semua transaksi Sivitas antre pada satu kunci; pada lonjakan besar, sebagian bisa melewati batas waktu transaksi
+     dan pengguna melihat "Asisten sedang tidak tersedia".
 4. Web memanggil `POST /v1/tanya` dengan batas waktu 45 detik [ASUMSI].
 5. Bila respons 200: pesan pengguna dan pesan asisten (`response_type`, `content`, `citations`, `response_ms`)
    disimpan dalam satu transaksi.
