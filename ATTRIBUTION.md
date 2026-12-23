@@ -47,7 +47,8 @@ Dependensi tidak langsung memakai MIT, Apache-2.0, BSD, MIT-0, MIT-CMU (Pillow),
 | Aset | Sumber | Lisensi |
 |---|---|---|
 | Fon Geist dan Geist Mono | Google Fonts lewat `next/font` | SIL Open Font License 1.1 |
-| `apps/web/public/*.svg` | Templat awal `create-next-app` | MIT (repository Next.js) |
+| Huruf KYRION pada logo | Outline Outfit dari [The Outfit Project Authors](https://github.com/Outfitio/Outfit-Fonts), jaraknya disesuaikan | SIL Open Font License 1.1 |
+| Logo dan ikon Kyrion (`docs/merek/`, `apps/web/app/icon.svg`, `favicon.ico`) | Dibuat untuk Kyrion dengan bantuan Claude | Apache-2.0, bagian dari Kyrion |
 
 ## Perangkat lunak server dan layanan luar
 

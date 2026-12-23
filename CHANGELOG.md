@@ -16,6 +16,7 @@ Satu produk dirilis untuk tiga mata kuliah. Tag PAW memakai `v0.x`, Kriptografi 
 
 ### Diubah
 - Petunjuk waktu seperti "semester ganjil" dan "2023/2024" dipahami asisten, dan beberapa regulasi sekaligus dibedakan namanya (#58).
+- Logo Kyrion dipakai di header, ikon tab, dan README, menggantikan teks polos dan ikon bawaan Next.js.
 - Pesan penolakan memuat contoh pertanyaan, dan ambang kemiripan dikalibrasi dari 0,60 menjadi 0,40 (#56).
 
 ### Diperbaiki

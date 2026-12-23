@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { keluar } from "@/app/masuk/actions";
+import LogoKyrion from "@/components/LogoKyrion";
 import TautanNav, { type Tautan } from "@/components/TautanNav";
 import { pilihMenu } from "@/lib/menu";
 import { bacaSesi } from "@/lib/sesi";
@@ -16,9 +17,9 @@ export default async function SiteHeader() {
       <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
         <Link
           href="/"
-          className={`rounded text-xl font-bold text-slate-900 ${focusRing}`}
+          className={`w-fit rounded ${focusRing}`}
         >
-          Kyrion
+          <LogoKyrion />
         </Link>
         {/* aria-label membedakan navigasi utama dari <nav> lain (mis. filter kategori). */}
         <nav aria-label="Navigasi utama" className="flex flex-wrap items-center gap-4">

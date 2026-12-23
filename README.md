@@ -1,4 +1,9 @@
-# Kyrion
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/merek/kyrion-logo-gelap.svg">
+    <img src="docs/merek/kyrion-logo.svg" alt="Kyrion" width="240" height="48">
+  </picture>
+</h1>
 
 Kyrion, dari kata Yunani *kyrion* yang berarti "yang sah, yang berlaku", adalah aplikasi web yang membantu sivitas akademika Universitas Pertamina mengetahui ketentuan resmi mana yang sedang berlaku, apa yang berubah antarversi, dan apakah sebuah dokumen regulasi asli.
 
@@ -101,6 +106,7 @@ Layanannya ada di `services/ai` (Python, FastAPI, Google ADK). Rancangannya di [
 | [docs/evaluasi/PROTOKOL.md](docs/evaluasi/PROTOKOL.md) | Protokol evaluasi empat dimensi |
 | [docs/evaluasi/performa.md](docs/evaluasi/performa.md) | Hasil Lighthouse |
 | [deploy/README-produksi.md](deploy/README-produksi.md) | Deployment produksi |
+| [docs/merek/README.md](docs/merek/README.md) | Arti logo, berkas, dan warnanya |
 | [CHANGELOG.md](CHANGELOG.md), [ATTRIBUTION.md](ATTRIBUTION.md), [LICENSE](LICENSE), [AI_LOG.md](AI_LOG.md) | Riwayat rilis, atribusi, lisensi, dan log AI |
 
 ## Teknologi
@@ -135,7 +141,7 @@ kyrion/
 ├── AI_LOG.md                       # Log penggunaan AI
 ├── CHANGELOG.md, ATTRIBUTION.md, LICENSE
 ├── compose.vm.yaml, compose.prod.yaml  # Deployment VM dan produksi
-├── docs/                           # Kebutuhan, arsitektur, ADR, API, keamanan, evaluasi, kriptografi, dan praktikum
+├── docs/                           # Kebutuhan, arsitektur, ADR, API, keamanan, evaluasi, kriptografi, praktikum, dan logo (merek/)
 ├── security/                       # Inventaris aset, DFD, model ancaman, register risiko, dan bukti
 ├── deploy/                         # Nginx, certbot, peran basis data, egress, dan cadangan
 ├── services/ai/                    # Asisten (kyrion_asisten) dan indexer (kyrion_indexer), Python
@@ -146,7 +152,7 @@ kyrion/
     │   ├── error.tsx               # Halaman galat ramah (mis. basis data tidak terjangkau)
     │   ├── not-found.tsx           # Halaman 404 global
     │   ├── globals.css
-    │   ├── favicon.ico
+    │   ├── favicon.ico, icon.svg   # Ikon Kyrion
     │   ├── masuk/                  # Halaman masuk (OTP) dan Server Action masuk/keluar
     │   ├── tanya/                  # Asisten: percakapan baru dan [id]
     │   ├── akun/sesi/              # Halaman Sesi: daftar dan cabut sesi milik sendiri
@@ -199,13 +205,13 @@ kyrion/
     ├── prisma.config.ts            # Konfigurasi Prisma 7: env dari .env.local, perintah seed
     ├── proxy.ts                    # Pemeriksaan keberadaan cookie sesi untuk semua halaman kecuali /masuk, /api, dan aset (bukan otorisasi)
     ├── storage/                    # PDF versi (KYRION_STORAGE_DIR; diabaikan Git)
-    ├── public/
     └── package.json
 ```
 
 | Komponen | Peran |
 |---|---|
-| `SiteHeader` | Nama Kyrion dan navigasi utama menurut peran lewat `lib/menu.ts`: tamu melihat Masuk; Sivitas melihat Daftar Regulasi dan Keluar; Admin juga melihat Kelola Regulasi dan Periksa Berkas (hanya tampilan; otorisasi di `wajibMasuk()`, `wajibAdmin()`, dan `jagaRoute()`). |
+| `LogoKyrion` | Logo Kyrion (SVG inline) untuk header. |
+| `SiteHeader` | Logo dan navigasi utama menurut peran lewat `lib/menu.ts`: tamu melihat Masuk; Sivitas melihat Daftar Regulasi dan Keluar; Admin juga melihat Kelola Regulasi dan Periksa Berkas (hanya tampilan; otorisasi di `wajibMasuk()`, `wajibAdmin()`, dan `jagaRoute()`). |
 | `TautanNav` | Client Component. Tautan navigasi dengan `aria-current` pada halaman aktif. |
 | `CategoryFilter` | Tautan filter kategori (`?kategori=...`) dengan opsi "Semua" dan `aria-current` pada kategori aktif. |
 | `RegulationCard` | Kartu ringkasan satu regulasi beserta versi yang berlaku hari ini. |

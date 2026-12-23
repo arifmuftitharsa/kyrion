@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-16.1 -16.1 32.2 32.2">
+  <style>@media (prefers-color-scheme: dark) { .tinta { fill: #ffffff } .biru { fill: #51a2ff } }</style>
+  <g fill-rule="evenodd" transform="rotate(45)">
+    <path class="tinta" fill="#0f172b" d="M-9-10a9 9 0 0 1 18 0v20a9 9 0 0 1-18 0zM-5-10v20a5 5 0 0 0 10 0v-20a5 5 0 0 0-10 0z"/>
+    <path class="biru" fill="#1447e6" d="M-9-10a9 9 0 0 1 18 0v20a9 9 0 0 1-18 0zM-5-10v20a5 5 0 0 0 10 0v-20a5 5 0 0 0-10 0z" transform="rotate(90)"/>
+    <path class="tinta" fill="#0f172b" d="M-9-9.6h4v5.2h-4zM5 4.4h4v5.2H5z"/>
+  </g>
+</svg>
