@@ -15,6 +15,8 @@ from kyrion_asisten.data import HasilPencarian, PotonganTerambil, VersiBerlaku
 from kyrion_asisten.kontrak import PermintaanTanya
 from kyrion_asisten.router import HasilRouter, Lanjut
 from kyrion_asisten.validator import PotonganDiambil, validasi
+from kyrion_indexer.ekstraksi import ekstrak
+from pdf_sintetis import buat_pdf
 
 # DATA SINTETIS.
 
@@ -229,6 +231,14 @@ def test_instruksi_tetap_tanpa_tanggal():
     assert INSTRUKSI.strip() in terkirim
     assert not re.search(r"\b(19|20)\d{2}\b", terkirim)
     assert "<data-" not in terkirim
+
+
+def test_instruksi_menyebut_awalan_penanda_salinan_yang_dihasilkan_ekstraksi():
+    awalan = "[Salinan otomatis"
+    dokumen = ekstrak(buat_pdf([["Isi"]], gambar={1: [(50, 500, 300, 100)]}), lambda png: "a | b")
+    penanda = next(b.teks for b in dokumen.baris if b.salinan)
+    assert penanda.startswith(awalan)
+    assert f'"{awalan}"' in INSTRUKSI
 
 
 def test_galat_kuota_dari_penyemat_di_dalam_tool_diteruskan():
