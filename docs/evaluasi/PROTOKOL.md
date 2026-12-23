@@ -1,6 +1,6 @@
 # Protokol Evaluasi Kyrion v1.0
 
-Status: DRAF 0.2, belum dibekukan. Versi 0.1 disusun 20 Desember 2026, versi 0.2 pada 23 Desember 2026 (perubahannya di bagian 10).
+Status: versi 0.2, DIBEKUKAN 24 Desember 2026. Versi 0.1 disusun 20 Desember 2026, versi 0.2 pada 23 Desember 2026 (perubahannya di bagian 10).
 Ruang lingkup: evaluasi empat dimensi untuk Final Project PAW v1.0 (rubrik R4: F6 dan F7).
 Sumber target: PRD bagian 11.4 dan `docs/kebutuhan.md`.
 
@@ -50,7 +50,11 @@ Jumlah 60. Komposisi dan ambang:
 | Ambigu | 10 | TANYA_BALIK | 70% atau lebih |
 
 Aturan:
-- Kunci jawaban, versi, dan halaman ditulis atau diverifikasi Arif dari PDF. Model bahasa boleh membantu merumuskan pertanyaan, tetapi tidak menulis kunci.
+- Pertanyaan, kunci jawaban, versi, dan halaman disusun AI (Claude) dari isi dokumen, lalu diperiksa tiga lapis sebelum dibekukan. Hasilnya ada di bagian 9.
+  1. Program mencari isi setiap kunci di teks halaman PDF yang tertulis.
+  2. AI kedua menjawab ulang semua soal dari dokumen tanpa melihat kunci dan kategorinya.
+  3. Arif mencocokkan sampel 7 dari 30 kunci dengan halaman PDF-nya: satu per dokumen, diundi dengan benih 20261223 sebelum hasil AI kedua ada.
+- `diverifikasi_oleh` menyebut siapa yang benar-benar memeriksa soal itu. Nama Arif hanya ada pada sampelnya.
 - Sebagian pertanyaan ditulis seperti chat mahasiswa: pendek, tidak baku, atau hanya kata kunci.
 - Soal isi mencakup kelima regulasi. Soal tanggal memakai Peraturan Akademik dan Kalender Akademik, karena hanya keduanya yang punya dua versi.
 - Soal isi tidak hanya menanyakan versi mana yang berlaku. Asisten boleh menjawabnya dengan sitasi tanpa halaman, sehingga sitasinya tidak bisa dinilai.
@@ -117,7 +121,8 @@ Asisten hanya mencari di versi yang berlaku pada satu tanggal dan tidak bisa mem
 
 - Panduan Final Project meminta data dari rilis v1.0. Evaluasi ini dijalankan pada kandidat rilis supaya temuannya sempat diperbaiki (F7). Perubahan sesudahnya dicatat di `docs/evaluasi/daftar-perbaikan.md`.
 - Jadwal pembekuan semula (15 dan 17 Desember) terlewat. Tanggal di dokumen ini tanggal sebenarnya.
-- Pertanyaannya diusulkan AI lalu diperiksa Arif, dan kuncinya ditulis Arif dari PDF. AI yang sama ikut menyetel asisten, dan Arif juga pengembangnya, jadi ada bias pemilihan topik dan kalimat.
+- Kunci disusun AI, dan hanya 7 dari 30 yang dicocokkan manusia. Ini lebih longgar dari PRD bagian 11.4 (keputusan Arif, 23 Desember 2026). Kesalahan kunci yang lolos ikut terbawa ke hasil.
+- AI penyusun soal juga ikut menyetel asisten, AI keduanya juga Claude, dan Arif juga pengembangnya, jadi ada bias pemilihan topik dan kalimat.
 - Instruksi asisten dan ambang jarak disetel pada 23 Desember 2026 dengan pertanyaan di `soal-penyetelan.txt`. Topiknya bisa beririsan dengan topik soal evaluasi.
 - Ambang jarak 0,40 dikalibrasi hanya dengan Peraturan Akademik 2025 (ADR-0001).
 - Korpus kecil, jadi hasilnya tidak bisa digeneralisasi ke seluruh regulasi kampus.
@@ -126,10 +131,10 @@ Asisten hanya mencari di versi yang berlaku pada satu tanggal dan tidak bisa mem
 
 ## 9. Pembekuan
 
-Diisi saat dibekukan. Sesudahnya hanya ditambah catatan perubahan bertanggal.
+Sesudah pembekuan, dokumen ini hanya ditambah catatan perubahan bertanggal.
 
-- Tanggal: [diisi]
-- Commit asisten yang diuji: [diisi]
+- Tanggal: 24 Desember 2026
+- Commit asisten yang diuji: `fe9eb25`. Commit sesudahnya sampai pembekuan hanya mengubah uji dan dokumen, jadi kode asistennya sama. Commit checkout saat putaran dicatat runner.
 - SHA-256 berkas korpus, dari kolom `file_sha256` di produksi (dibaca Arif, 23 Desember 2026):
 
   | Regulasi dan versi | SHA-256 |
@@ -142,8 +147,22 @@ Diisi saat dibekukan. Sesudahnya hanya ditambah catatan perubahan bertanggal.
   | Beasiswa KIP Kuliah Skema Usulan Masyarakat Angkatan 2026 | `79470d5efda85cc03ed646ba1f03dd919a48c9de38a5f093cedc8205cbebf677` |
   | Beasiswa Kepulauan Seribu Angkatan 2026 | `21cfdc4de5ada963e3c6a3ab18bfac83b9fe4113fd038e5bb55dff7c4fc64863` |
 
-- SHA-256 berkas soal dari perintah `periksa`: [diisi, lima baris]
-- Keputusan yang masih terbuka: [diisi, kosong bila tidak ada]
+- Pemeriksaan soal (23 dan 24 Desember 2026):
+  - Program menemukan 30 dari 30 kunci di halaman yang tertulis.
+  - AI kedua sama dengan kunci pada 30 dari 30 soal berkunci (versi, halaman, dan isi), dan sama dengan kategori pada 59 dari 60 soal.
+  - Lima soal tanpa kunci diganti karena kategorinya bisa diperdebatkan (ANT-03, LUAR-11, AMB-02, AMB-06, AMB-09). AI kedua sama dengan kategori kelima penggantinya.
+  - Arif mencocokkan 7 kunci sampel dari potongan halaman PDF: 7 dari 7 cocok (ISI-12, ISI-16, ISI-18, ISI-19, TGL-05, TGL-06, TGL-08).
+- SHA-256 berkas soal dari perintah `periksa`:
+
+  | Berkas | SHA-256 |
+  |---|---|
+  | `ambigu.yaml` | `d75fb2d1c48ee42b39bfaefa618fb8c003f4d8bf53ea358d74c816138b1792ab` |
+  | `antarversi.yaml` | `3ab53c3a18d15f3787f2154d2f17d5b53c16088393d84f515f66e8f2e644b4e0` |
+  | `isi.yaml` | `36793303ff218986486438687328baf5a19f4cb127e10fc3ce42b244b7aaa6f8` |
+  | `luar_cakupan.yaml` | `3b035ec91a89002feb7d02f430fef68400d44933e155ee338d603ef6dcb050b2` |
+  | `tanggal.yaml` | `b2fe810505cac9490ad9d0e9f73c2a8262692a6578dc17c7112c0be8eeeb6b7a` |
+
+- Keputusan yang masih terbuka: tidak ada
 
 ## 10. Perubahan dari 0.1 ke 0.2 (23 Desember 2026)
 
@@ -158,3 +177,4 @@ Belum ada data evaluasi saat perubahan ini dibuat.
 | Runner berjalan di VM terhadap indeks produksi | Indeks lokal dibuat sebelum penyalinan tabel bergambar, jadi isinya berbeda |
 | Soal dan kunci tidak di-commit, hanya hash-nya | Syarat izin dokumen |
 | Aturan putaran utama dan putaran sesudah perbaikan | Supaya hasil pertama tidak diganti diam-diam |
+| Kunci disusun AI dan diperiksa tiga lapis, tidak lagi ditulis Arif dari nol | Keputusan Arif. Pemeriksaan mesin mencakup semua soal, dan sampelnya tetap dilihat manusia |
