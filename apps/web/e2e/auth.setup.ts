@@ -3,6 +3,7 @@ import { randomInt } from "node:crypto";
 import path from "node:path";
 import { expect, test as setup } from "@playwright/test";
 import { hashOtp, turunkanKunciOtp } from "../lib/auth/otp";
+import { PANJANG_OTP } from "../lib/auth/panjang-otp";
 import { akunUji } from "../tests/fixture";
 
 const akar = path.join(__dirname, "..");
@@ -16,7 +17,7 @@ for (const [kunci, akun] of Object.entries(akunUji())) {
   setup(`login ${akun.name}`, async ({ request, baseURL }) => {
     const rahasia = process.env.BETTER_AUTH_SECRET;
     if (!rahasia) throw new Error("BETTER_AUTH_SECRET kosong");
-    const otp = String(randomInt(1_000_000)).padStart(6, "0");
+    const otp = String(randomInt(10 ** PANJANG_OTP)).padStart(PANJANG_OTP, "0");
     const hash = hashOtp(turunkanKunciOtp(rahasia), otp);
     execFileSync(process.execPath, [require.resolve("tsx/cli"), "e2e/tulis-otp.ts", akun.email, hash], {
       cwd: akar,

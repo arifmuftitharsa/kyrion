@@ -14,6 +14,7 @@ import { permintaanDiizinkan } from "./izin";
 import { buatJedaOtp } from "./jeda";
 import { KODE_GALAT } from "./kode-galat";
 import { hashOtp, turunkanKunciOtp } from "./otp";
+import { PANJANG_OTP } from "./panjang-otp";
 
 // Titik masuk tunggal ke env untuk Better Auth. Dibuat malas pada pemanggilan pertama, bukan
 // saat impor, agar build dan test tidak butuh env. Hanya hasil sukses yang di-cache.
@@ -71,7 +72,7 @@ function buatAuth() {
     },
     plugins: [
       emailOTP({
-        otpLength: 6,
+        otpLength: PANJANG_OTP,
         expiresIn: 300,
         allowedAttempts: 3,
         disableSignUp: false,
