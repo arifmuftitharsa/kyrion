@@ -178,3 +178,15 @@ Belum ada data evaluasi saat perubahan ini dibuat.
 | Soal dan kunci tidak di-commit, hanya hash-nya | Syarat izin dokumen |
 | Aturan putaran utama dan putaran sesudah perbaikan | Supaya hasil pertama tidak diganti diam-diam |
 | Kunci disusun AI dan diperiksa tiga lapis, tidak lagi ditulis Arif dari nol | Keputusan Arif. Pemeriksaan mesin mencakup semua soal, dan sampelnya tetap dilihat manusia |
+
+## 11. Catatan perubahan sesudah pembekuan
+
+**24 Desember 2026: penilai isi jawaban (bagian 5).** Bagian 5 menetapkan Arif sebagai penilai dan tidak memakai model sebagai juri. Atas keputusan Arif, isi jawaban dinilai AI:
+- Dua penilaian Claude dibuat terpisah dari berkas buta terhadap `butir_wajib`. Bila keduanya berbeda, Arif yang memutuskan.
+- Arif memeriksa 6 dari 30 nilai, sesuai batas 20% di PRD bagian 11.4. Isinya semua jawaban yang dinilai salah saat itu (2) dan 4 hasil undian (benih 20261224) dari jawaban yang dinilai benar.
+- Keputusan dibuat sesudah 56 dari 60 soal dijawab, tetapi sebelum penilaian otomatis putaran itu dibuka.
+- Keadaan saat dicatat: 26 jawaban dinilai, kedua penilaian sama pada 26 dari 26, dan Arif setuju pada 6 dari 6. Empat jawaban sisanya dinilai dengan cara yang sama.
+
+Keterbatasannya: kedua penilai adalah Claude, dan salah satunya juga menyusun kunci serta ikut menyetel asisten.
+
+**24 Desember 2026: jeda putaran pertama.** Putaran pertama mulai pukul 00.42 WIB dan berhenti pada soal ke-57 karena kuota harian Gemini habis (galat 429). Sisanya dilanjutkan dengan perintah, kode, dan soal yang sama sesudah kuota kembali, sesuai bagian 6 butir 4.

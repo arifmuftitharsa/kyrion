@@ -1,0 +1,58 @@
+# Atribusi
+
+Kode Kyrion berlisensi Apache-2.0 (`LICENSE`), hak cipta 2026 Arif Mufti Tharsa. Berkas ini mencatat karya pihak ketiga yang dipakai beserta lisensinya. Lisensi dibaca dari metadata paket yang terpasang pada 24 Desember 2026.
+
+## Yang tidak dicakup lisensi Kyrion
+
+- **Dokumen regulasi kampus** milik Universitas Pertamina. Dokumennya dipakai di produksi dengan izin dosen pengampu PAW dan tidak disertakan di repository ini (`docs/adr/0002-model-llm-gemini.md`).
+- **Nama dan merek** Universitas Pertamina dan pihak ketiga lain.
+
+## Gagasan dan penelitian yang dirujuk
+
+- Alghifari Rasyid Zola, *Versioned Retrieval-Augmented Generation (VersionRAG) untuk Penanganan Perubahan Versi pada Dokumen Legal*, Tugas Akhir, Universitas Pertamina, 2026. Pembimbing: Ade Irawan, Ph.D. Gagasan pencarian yang sadar versi berangkat dari penelitian ini.
+- Sharfina, Z., dan Santoso, H. B. (2016). SUS versi Indonesia. doi:10.1109/ICACSIS.2016.7872776. Diturunkan dari Brooke (1996).
+
+## Aplikasi web (`apps/web`), dependensi langsung
+
+| Paket | Versi | Lisensi | Dipakai untuk |
+|---|---|---|---|
+| next | 16.4.6 | MIT | Kerangka web |
+| react, react-dom | 19.3.1 | MIT | Antarmuka |
+| better-auth | 1.7.22 | MIT | Login OTP dan sesi |
+| @prisma/client, @prisma/adapter-pg | 7.10.1 | Apache-2.0 | Akses basis data |
+| zod | 4.6.7 | MIT | Validasi masukan |
+| server-only | 0.0.1 | MIT | Mencegah modul server masuk ke peramban |
+
+Hanya untuk pengembangan dan pengujian: Playwright, Prisma CLI, dan TypeScript (Apache-2.0); dotenv (BSD-2-Clause); Tailwind CSS, Vitest, ESLint, `eslint-config-next`, tsx, dotenv-cli, `@next/env`, dan paket `@types/*` (MIT).
+
+Dependensi tidak langsung memakai MIT, Apache-2.0, ISC, BSD-3-Clause, 0BSD, MPL-2.0, CC-BY-4.0 (`caniuse-lite`), dan LGPL-3.0-or-later (pustaka biner libvips untuk `sharp`, bawaan Next.js dan tidak diubah). Daftar lengkapnya di `apps/web/package-lock.json`.
+
+## Layanan AI (`services/ai`), dependensi langsung
+
+| Paket | Versi | Lisensi | Dipakai untuk |
+|---|---|---|---|
+| google-adk | 2.16.0 | Apache-2.0 | Kerangka agen |
+| google-genai | 3.9.0 | Apache-2.0 | Klien Gemini API |
+| fastapi | 0.168.1 | MIT | Endpoint internal |
+| uvicorn | 0.58.0 | BSD-3-Clause | Server ASGI |
+| pydantic | 2.14.4 | MIT | Skema data |
+| asyncpg | 0.32.0 | Apache-2.0 | Akses basis data |
+| pdfplumber | 0.11.11 | MIT | Membaca PDF |
+| cryptography | 51.0.1 | Apache-2.0 atau BSD-3-Clause | Verifikasi tanda tangan |
+
+Dependensi tidak langsung memakai MIT, Apache-2.0, BSD, MIT-0, MIT-CMU (Pillow), PSF-2.0, dan MPL-2.0 (`certifi`). Daftar lengkap berhash di `services/ai/requirements.lock`.
+
+## Aset
+
+| Aset | Sumber | Lisensi |
+|---|---|---|
+| Fon Geist dan Geist Mono | Google Fonts lewat `next/font` | SIL Open Font License 1.1 |
+| `apps/web/public/*.svg` | Templat awal `create-next-app` | MIT (repository Next.js) |
+
+## Perangkat lunak server dan layanan luar
+
+PostgreSQL dan pgvector (PostgreSQL License), Nginx (BSD-2-Clause), Node.js (MIT), Python (PSF-2.0), dan Docker Engine (Apache-2.0) dipakai apa adanya. Layanan luar tunduk pada ketentuan penyedianya: Gemini API (Google), Mailtrap, Oracle Cloud, dan Let's Encrypt.
+
+## Kecerdasan artifisial
+
+Sebagian besar kode dan dokumen ditulis dengan bantuan Claude (Anthropic), lalu ditinjau dan diuji oleh penulis. Rinciannya per tanggal ada di `AI_LOG.md`.

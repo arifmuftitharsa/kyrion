@@ -1,0 +1,51 @@
+# Changelog
+
+Satu produk dirilis untuk tiga mata kuliah. Tag PAW memakai `v0.x`, Kriptografi `krip-0.x`, dan Keamanan Komputasi dan Siber `sec-0.x`. Rilis akhir bersama adalah `v1.0`.
+
+## [Belum dirilis] v1.0
+
+### Ditambahkan
+- Asisten tanya-jawab yang menjawab dari versi regulasi yang berlaku, dengan sitasi dokumen, versi, dan halaman (F-40, F-41, #38).
+- Penolakan bila tidak ada dasar di dokumen, dan tanya balik untuk pertanyaan ambigu (F-42, F-46).
+- Indexer dokumen dengan verifikasi sidik, tag integritas, dan tanda tangan sebelum mengindeks (F-44, #33).
+- Skema pgvector, percakapan, potongan dokumen, antrean indeks, dan peran basis data terpisah (#32).
+- Riwayat percakapan milik sendiri, pembacaan percakapan oleh Admin dengan alasan wajib, dan halaman log audit (F-43, F-47, F-15, #38).
+- Deployment publik di https://kyrion.app dengan Nginx dan Let's Encrypt (#49), serta pengiriman email produksi (#48).
+- CI untuk aplikasi web (#30) dan layanan AI (#39), serta uji Playwright (#40).
+- Kebutuhan dan kriteria penerimaan (#29), protokol evaluasi, dan runner evaluasi (#59, #60).
+
+### Diubah
+- Petunjuk waktu seperti "semester ganjil" dan "2023/2024" dipahami asisten, dan beberapa regulasi sekaligus dibedakan namanya (#58).
+- Pesan penolakan memuat contoh pertanyaan, dan ambang kemiripan dikalibrasi dari 0,60 menjadi 0,40 (#56).
+
+### Diperbaiki
+- Tabel dan rumus berupa gambar di PDF kini terbaca, begitu juga tabel jadwal kalender (#54, #55).
+- Sapaan dikenali tanpa memanggil model, dan giliran yang ditolak tidak ikut terkirim sebagai riwayat (#57).
+- Kutipan yang hanya berbeda spasi atau pergantian baris tidak lagi ditolak (#58).
+
+### Keamanan
+- OTP login menjadi 8 digit (#51).
+- Batas pertanyaan per pengguna dan batas gabungan harian (F-45, #52).
+- Akses keluar container dibatasi, termasuk ke metadata cloud (#50, #53).
+- Pembaruan dependensi: cross-spawn (#35), vite (#37), dan mysql2 (#47).
+
+## v0.3, krip-0.3, sec-0.3 (26 November 2026)
+
+- **PAW:** API baca dan pengesahan `/api/v1` dengan OpenAPI, login OTP email kampus (Better Auth), peran Sivitas dan Admin, kepemilikan sesi, serta pemetaan OWASP Top 10:2025.
+- **Kriptografi:** tanda tangan Ed25519 saat pengesahan (F-32) dan pemeriksaan berkas beserta siklus hidup kunci (F-33).
+- **KKS:** keamanan jaringan dan data, deteksi, dan respons insiden.
+
+## krip-0.2, sec-0.2 (1 November 2026)
+
+- **Kriptografi:** integritas catatan versi dengan HMAC-SHA256 (F-31).
+- **KKS:** kontrol akses dan system hardening.
+
+## v0.2 (25 Oktober 2026)
+
+- PostgreSQL dan Prisma, CRUD regulasi, kategori, versi, dan perubahan, unggah PDF, perbandingan versi, serta validasi Zod di server.
+
+## v0.1, krip-0.1 (13 Oktober 2026), sec-0.1 (14 Oktober 2026)
+
+- **PAW:** antarmuka tiga halaman dengan data sintetis.
+- **Kriptografi:** sidik berkas SHA-256 (F-30).
+- **KKS:** threat model dan register risiko.
