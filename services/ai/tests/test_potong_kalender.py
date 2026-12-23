@@ -195,3 +195,72 @@ def test_salah_ketik_bulan_dikenali_untuk_batas_entri_tetapi_teks_sumber_diperta
         "10 Agusutus 2025 s/d 12 Agusutus 2025 Registrasi ulang",
         "20 Agusutus 2025 Ujian tengah semester",
     ]
+
+
+# (6) judul semester satu baris penuh dan bagian hari libur --------------------------------------------
+
+
+def test_kalimat_pembukaan_berawalan_semester_bukan_judul_dan_isinya_tidak_hilang():
+    kalimat = "Semester Pendek Tahun Akademik 2030/2031 dengan ketentuan apabila"
+    hasil = potong_pdf([["Menetapkan kalender", kalimat, "peserta mencukupi.",
+                         semester("Ganjil", 2030), "2 September 2030 Registrasi",
+                         semester("Genap", 2030), "3 Februari 2031 Perkuliahan",
+                         semester("Pendek", 2030), "1 Juli 2031 Pendaftaran"]])
+    assert [p.heading for p in hasil] == ["Pembukaan"] + [
+        f"Kalender Akademik 2030/2031 > Semester {s}" for s in ("Ganjil", "Genap", "Pendek")
+    ]
+    assert hasil[0].content == f"Menetapkan kalender\n{kalimat}\npeserta mencukupi."
+
+
+def test_hari_libur_menjadi_bagian_sendiri_tanpa_baris_sambungan_sampai_semester_berikutnya():
+    hasil = potong_pdf([["Hari Libur Nasional",  # sebelum judul semester pertama: isi biasa
+                         semester("Ganjil", 2030), "2 September 2030 Registrasi",
+                         "Hari Libur Nasional", "1 Januari 2031 Tahun baru", "Cuti bersama contoh", "5 Mei Libur contoh",
+                         semester("Genap", 2030), "3 Februari 2031 Perkuliahan", "tahap satu",
+                         semester("Pendek", 2030), "1 Juli 2031 Pendaftaran"]])
+    assert [(p.heading, p.content) for p in hasil] == [
+        ("Pembukaan", "Hari Libur Nasional"),
+        ("Kalender Akademik 2030/2031 > Semester Ganjil", "2 September 2030 Registrasi"),
+        ("Kalender Akademik 2030/2031 > Hari Libur Nasional",
+         "1 Januari 2031 Tahun baru\nCuti bersama contoh\n5 Mei Libur contoh"),
+        ("Kalender Akademik 2030/2031 > Semester Genap", "3 Februari 2031 Perkuliahan tahap satu"),
+        ("Kalender Akademik 2030/2031 > Semester Pendek", "1 Juli 2031 Pendaftaran"),
+    ]
+
+
+# (7) kalender bertabel dibaca dari sel ----------------------------------------------------------------
+
+
+def test_kalender_bertabel_heading_isi_dan_halaman_benar():
+    kolom, judul = (100, 85, 85, 220), ["Bulan - Tahun", "Awal", "Akhir", "Kegiatan"]
+    ganjil_1 = [judul,
+                ["September 2030", "2 September", "6 September", "Registrasi ulang"],
+                ["Desember 2030", "9 Desember", "20 Desember", "Ujian akhir semester"]]
+    ganjil_2 = [["", "6 Januari", "10 Januari", "Pengisian nilai Tahun Akademik"],  # lanjutan tanpa label
+                ["", "", "", "2030/2031"]]
+    genap = [judul, ["November 2030", "27 November", "7 Januari", "Pembayaran biaya kuliah"]]
+    pendek = [judul, ["Juli 2031", "1 Juli", "", "Pendaftaran SP"]]
+    libur = [["No", "Tanggal", "Keterangan"], ["1", "1 Januari 2031", "Tahun baru"], ["2", "5 Mei 2031", "Libur contoh"]]
+
+    halaman_2, tabel_2 = [], []
+    for judul_bagian, lebar, isi in [
+        (None, kolom, ganjil_2),
+        (semester("Genap", 2030), kolom, genap),
+        ("Semester Pendek (SP) Tahun Akademik 2030/2031", kolom, pendek),
+        ("HARI LIBUR NASIONAL TAHUN AKADEMIK 2030/2031", (30, 120, 200), libur),
+    ]:
+        if judul_bagian:
+            halaman_2.append(judul_bagian)
+        tabel_2.append((len(halaman_2), lebar, isi))
+        halaman_2 += [""] * len(isi)
+
+    hasil = potong_pdf([[semester("Ganjil", 2030)], halaman_2], tabel={1: [(1, kolom, ganjil_1)], 2: tabel_2})
+    assert [(p.heading.removeprefix("Kalender Akademik 2030/2031 > "), p.content.split("\n"), p.page_start, p.page_end)
+            for p in hasil] == [
+        ("Semester Ganjil", ["2 September 2030 s/d 6 September 2030 Registrasi ulang",
+                             "9 Desember 2030 s/d 20 Desember 2030 Ujian akhir semester",
+                             "6 Januari 2031 s/d 10 Januari 2031 Pengisian nilai Tahun Akademik 2030/2031"], 1, 2),
+        ("Semester Genap", ["27 November 2030 s/d 7 Januari 2031 Pembayaran biaya kuliah"], 2, 2),
+        ("Semester Pendek", ["1 Juli 2031 Pendaftaran SP"], 2, 2),
+        ("Hari Libur Nasional", ["No Tanggal Keterangan", "1 1 Januari 2031 Tahun baru", "2 5 Mei 2031 Libur contoh"], 2, 2),
+    ]

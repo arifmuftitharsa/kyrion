@@ -83,6 +83,11 @@ Bagian ini mengevaluasi ulang risiko setelah integrasi `services/ai`. Sumber des
 | Layanan AI diakses tanpa web | Token antarlayanan, port tidak dipublikasikan | Uji 401 dan akses dari luar jaringan compose: **belum** |
 | Layanan AI membaca data di luar korpus | Role `kyrion_agent` tanpa hak | `deploy/db/uji-negatif-peran.sh` di server produksi, 23 Des 2026: 78 lulus, 0 gagal; `kyrion_agent` ditolak membaca `users`, `sessions`, `conversations`, `messages` (`security/bukti/peran-db-produksi-2026-12-23.txt`). Layanan agen nyata belum diuji lewat skrip ini. |
 
+### Salinan otomatis dari gambar (indexer)
+
+- **Salinan bisa salah.** Teks di bawah penanda "[Salinan otomatis dari gambar di halaman N]" buatan model. Validator sitasi hanya membuktikan kutipan sama dengan potongan, **bukan** dengan PDF. Setiap salinan wajib dicocokkan manusia dengan halaman aslinya (cara: `services/ai/README.md`).
+- **Injeksi lewat gambar.** Teks di dalam gambar dapat memuat perintah. Penyalin diperintah menganggapnya data dan tidak diberi alat, tetapi teks itu tetap masuk potongan dan dapat masuk konteks asisten, sama seperti injeksi tidak langsung lewat isi dokumen. Belum diuji red team.
+
 ### Privasi dan data percakapan
 
 - Isi percakapan hanya ada di tabel `messages`. Log `services/ai` memuat id permintaan, id percakapan, status, alasan, jumlah panggilan model, dan durasi, tanpa isi pertanyaan atau jawaban.

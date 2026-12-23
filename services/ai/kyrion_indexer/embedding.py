@@ -89,6 +89,75 @@ def _retry_delay(galat: errors.APIError) -> float | None:
     return None
 
 
+class ModelTidakDitemukan(KunciDitolak):
+    """Model tidak ada (404): salah konfigurasi, diperlakukan sama dengan kunci ditolak."""
+
+    kode = "salin-model-tidak-ditemukan"
+
+
+class PengulangPanggilan:
+    """Pelambat rpm dan percobaan ulang untuk satu jenis panggilan model; dipakai embedding dan penyalinan gambar.
+    `awalan` menamai kode galat dan peristiwa log. Galat: KunciDitolak, ModelTidakDitemukan (bila `tolak_404`),
+    atau EmbeddingGagal (`sementara` True = pekerjaan boleh diulang antrean)."""
+
+    def __init__(
+        self,
+        *,
+        rpm: int,
+        awalan: str,
+        tidur: Callable[[float], None] = time.sleep,
+        jam: Callable[[], float] = time.monotonic,
+        acak: Callable[[], float] = random.random,
+        tolak_404: bool = False,
+    ) -> None:
+        if rpm < 1:
+            raise ValueError("rpm harus >= 1")
+        self._selang, self._awalan, self._tolak_404 = 60.0 / rpm, awalan, tolak_404
+        self._tidur, self._jam, self._acak = tidur, jam, acak
+        self._panggilan_terakhir: float | None = None
+        self._logger = logging.getLogger(NAMA_LOGGER)
+
+    def panggil(self, fungsi: Callable[[], Any]) -> Any:
+        for percobaan in range(1, MAKS_PERCOBAAN + 1):
+            self._lambatkan()
+            try:
+                return fungsi()
+            except errors.APIError as galat:
+                jeda = self._jeda_setelah(galat, percobaan)
+                medan: dict[str, Any] = {"kode": f"http-{galat.code}"}
+            except _TRANSPORT as galat:  # galat lain (ValueError, bug) naik tanpa diulang
+                jeda, medan = self._jeda_backoff(percobaan), ringkas_galat(galat)
+            if jeda is None:
+                if medan.get("kode") in ("http-401", "http-403"):
+                    raise KunciDitolak from None
+                if self._tolak_404 and medan.get("kode") == "http-404":
+                    raise ModelTidakDitemukan from None
+                raise EmbeddingGagal(f"{self._awalan}-tidak-valid", sementara=False) from None
+            if percobaan == MAKS_PERCOBAAN or jeda > MAKS_JEDA:
+                raise EmbeddingGagal(f"{self._awalan}-berulang-gagal", sementara=True) from None
+            catat(self._logger, f"{self._awalan}_ulang", tingkat=logging.WARNING, percobaan=percobaan, **medan)
+            self._tidur(jeda)
+        raise AssertionError("tidak tercapai")  # pragma: no cover
+
+    def _jeda_setelah(self, galat: errors.APIError, percobaan: int) -> float | None:
+        """None = galat permanen (4xx selain 429); angka = detik menunggu sebelum mencoba lagi."""
+        if galat.code == 429:
+            tunggu = _retry_delay(galat)
+            return tunggu if tunggu is not None else self._jeda_backoff(percobaan)
+        if isinstance(galat.code, int) and galat.code >= 500:
+            return self._jeda_backoff(percobaan)
+        return None
+
+    def _jeda_backoff(self, percobaan: int) -> float:
+        return min(MAKS_JEDA, JEDA_AWAL * 2 ** (percobaan - 1)) * (1 + 0.2 * self._acak())
+
+    def _lambatkan(self) -> None:
+        sekarang = self._jam()
+        if self._panggilan_terakhir is not None and sekarang - self._panggilan_terakhir < self._selang:
+            self._tidur(self._selang - (sekarang - self._panggilan_terakhir))
+        self._panggilan_terakhir = self._jam()
+
+
 class KlienEmbedding:
     """`klien`: objek dengan `.models.embed_content(model=, contents=, config=)` (genai.Client atau tiruan uji)."""
 
@@ -102,12 +171,10 @@ class KlienEmbedding:
         jam: Callable[[], float] = time.monotonic,
         acak: Callable[[], float] = random.random,
     ) -> None:
-        if rpm < 1 or batch < 1:
+        if batch < 1:
             raise ValueError("rpm dan batch harus >= 1")
-        self._klien, self._selang, self._batch = klien, 60.0 / rpm, batch
-        self._tidur, self._jam, self._acak = tidur, jam, acak
-        self._panggilan_terakhir: float | None = None
-        self._logger = logging.getLogger(NAMA_LOGGER)
+        self._klien, self._batch = klien, batch
+        self._pengulang = PengulangPanggilan(rpm=rpm, awalan="embedding", tidur=tidur, jam=jam, acak=acak)
 
     def embed(self, potongan: Sequence[Potongan]) -> list[list[float]]:
         """Satu vektor 768 dimensi per potongan, urutan sama. Melempar EmbeddingGagal."""
@@ -142,44 +209,10 @@ class KlienEmbedding:
         # Tiap teks dibungkus Content sendiri; daftar teks mentah akan digabung menjadi satu embedding.
         contents = [types.Content(parts=[types.Part(text=t)]) for t in teks]
         config = types.EmbedContentConfig(output_dimensionality=DIMENSI)
-        for percobaan in range(1, MAKS_PERCOBAAN + 1):
-            self._lambatkan()
-            try:
-                respons = self._klien.models.embed_content(model=MODEL, contents=contents, config=config)
-            except errors.APIError as galat:
-                jeda = self._jeda_setelah(galat, percobaan)
-                medan: dict[str, Any] = {"kode": f"http-{galat.code}"}
-            except _TRANSPORT as galat:  # galat lain (ValueError, bug) naik tanpa diulang
-                jeda, medan = self._jeda_backoff(percobaan), ringkas_galat(galat)
-            else:
-                return self._periksa(respons, len(teks))
-            if jeda is None:
-                if medan.get("kode") in ("http-401", "http-403"):
-                    raise KunciDitolak from None
-                raise EmbeddingGagal("embedding-tidak-valid", sementara=False) from None
-            if percobaan == MAKS_PERCOBAAN or jeda > MAKS_JEDA:
-                raise EmbeddingGagal("embedding-berulang-gagal", sementara=True) from None
-            catat(self._logger, "embedding_ulang", tingkat=logging.WARNING, percobaan=percobaan, **medan)
-            self._tidur(jeda)
-        raise AssertionError("tidak tercapai")  # pragma: no cover
-
-    def _jeda_setelah(self, galat: errors.APIError, percobaan: int) -> float | None:
-        """None = galat permanen (4xx selain 429); angka = detik menunggu sebelum mencoba lagi."""
-        if galat.code == 429:
-            tunggu = _retry_delay(galat)
-            return tunggu if tunggu is not None else self._jeda_backoff(percobaan)
-        if isinstance(galat.code, int) and galat.code >= 500:
-            return self._jeda_backoff(percobaan)
-        return None
-
-    def _jeda_backoff(self, percobaan: int) -> float:
-        return min(MAKS_JEDA, JEDA_AWAL * 2 ** (percobaan - 1)) * (1 + 0.2 * self._acak())
-
-    def _lambatkan(self) -> None:
-        sekarang = self._jam()
-        if self._panggilan_terakhir is not None and sekarang - self._panggilan_terakhir < self._selang:
-            self._tidur(self._selang - (sekarang - self._panggilan_terakhir))
-        self._panggilan_terakhir = self._jam()
+        respons = self._pengulang.panggil(
+            lambda: self._klien.models.embed_content(model=MODEL, contents=contents, config=config)
+        )
+        return self._periksa(respons, len(teks))
 
     @staticmethod
     def _periksa(respons: Any, jumlah: int) -> list[list[float]]:

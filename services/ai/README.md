@@ -8,7 +8,7 @@ flowchart LR
   A[index_jobs MENUNGGU] -->|klaim FOR UPDATE SKIP LOCKED| B[BERJALAN]
   B --> C{verifikasi: sidik, HMAC, Ed25519}
   C -->|gagal| G[GAGAL + audit GAGAL_VERIFIKASI]
-  C -->|lolos| D[ekstraksi PDF, potong, embedding]
+  C -->|lolos| D[ekstraksi PDF, salin gambar isi, potong, embedding]
   D -->|satu transaksi: hapus lama, sisip baru| S[SELESAI]
   D -->|galat sementara| A
 ```
@@ -46,6 +46,7 @@ lewat berkas dengan akhiran `_FILE` (isi salah satu, bukan keduanya). Pesan gala
 | `KYRION_MASTER_KEY_FILE` | ya | Berkas kunci induk HMAC, dibaca saja (K-12) |
 | `KYRION_EMBED_RPM` | tidak | Permintaan embedding per menit. Bawaan 10, rentang 1-1000. Tebakan konservatif [CEK] |
 | `KYRION_EMBED_BATCH` | tidak | Potongan per panggilan embedding. Bawaan 16, rentang 1-100. Tebakan [CEK] |
+| `KYRION_SALIN_MODEL` | tidak | Model penyalin gambar isi. Bawaan `gemini-3.5-flash-lite` (kuota dipakai bersama asisten) |
 | `KYRION_POLLING_DETIK` | tidak | Selang antar siklus untuk `polling`. Bawaan 10, rentang 1-3600; efektif minimal 5 detik |
 
 ### Perintah
@@ -69,7 +70,7 @@ python -m kyrion_indexer polling
 | 0 | Selesai (antrean kosong, atau siklus berhenti setelah galat sementara embedding) |
 | 1 | Galat tak dikenal; pekerjaan yang sedang jalan dikembalikan ke `MENUNGGU` tanpa mengurangi percobaan |
 | 2 | Konfigurasi tidak valid, atau keyring, kunci induk, atau storage tidak tersedia; pekerjaan dikembalikan, jatah percobaan dikembalikan |
-| 3 | Kunci API Gemini ditolak (401/403); pekerjaan dikembalikan, jatah percobaan dikembalikan |
+| 3 | Kunci API Gemini ditolak (401/403) atau model penyalin tidak ditemukan (404, `salin-model-tidak-ditemukan`); pekerjaan dikembalikan, jatah percobaan dikembalikan |
 | 130 | Dihentikan Ctrl+C |
 
 Log berupa JSON per baris ke stderr: id pekerjaan, id versi, kode, jumlah potongan. Isi dokumen, kunci API, dan URL
@@ -117,6 +118,38 @@ UPDATE index_jobs
 
 Potongan lama tidak perlu dihapus manual: penulisan akhir mengganti seluruh potongan versi itu dalam satu transaksi.
 
+## Memeriksa salinan gambar
+
+Salinan buatan model bisa salah; cocokkan **setiap** salinan dengan PDF sebelum dipercaya. Jalankan sebagai `kyrion_ddl`:
+
+```sql
+SELECT page_start, page_end, heading, content
+FROM document_chunks
+WHERE version_id = '<id versi>'
+  AND (content LIKE '%[Salinan otomatis%' OR content LIKE '%belum dapat dibaca]%')
+ORDER BY ordinal;
+```
+
+Buka PDF pada halaman yang disebut penanda, bandingkan tiap angka, sel, dan rumus. Periksa juga log `gambar_tak_terbaca`.
+
+Gambar yang tersaring (terlalu kecil, hiasan berulang, atau latar) tidak meninggalkan penanda maupun log penyalinan. Karena
+itu cocokkan juga **jumlah penanda** dengan jumlah tabel dan rumus bergambar di PDF.
+
+## Mengindeks ulang versi yang sudah `SELESAI`
+
+Diperlukan agar versi lama mendapat salinan gambar. **Peringatan:** asisten hanya membaca versi berstatus `SELESAI`, jadi
+versi itu hilang dari asisten sampai indeks ulang berhasil. Sebagai `kyrion_ddl`:
+
+```sql
+UPDATE index_jobs
+   SET status = 'MENUNGGU', attempts = 0, started_at = NULL, finished_at = NULL,
+       failure_reason = NULL, updated_at = now()
+ WHERE version_id = '<id versi>' AND status = 'SELESAI';
+```
+
+Lalu jalankan `python -m kyrion_indexer sekali` (produksi: `docker compose ... --profile indexer run --rm indexer`, setelah
+image dibangun ulang). Potongan lama diganti dalam satu transaksi.
+
 ## Perilaku yang diketahui
 
 - **Ctrl+C di tengah pekerjaan** menutup koneksi tanpa mengembalikan pekerjaan; statusnya tertinggal `BERJALAN` sampai
@@ -129,7 +162,18 @@ Potongan lama tidak perlu dihapus manual: penulisan akhir mengganti seluruh poto
   siklus itu berhenti (kode keluar 0) agar pekerjaan tidak diklaim ulang seketika; siklus `polling` berikutnya
   melanjutkan. Bila `attempts` melebihi 3 saat diklaim, pekerjaan menjadi `GAGAL` (`percobaan-habis`).
 - **`MAX_ATTEMPTS` (3) dipegang `kyrion_indexer/antrean.py`**; `konfigurasi.py` dan `pipeline.py` tidak punya salinan.
-- **Tabel berbentuk gambar tidak diindeks** (tanpa OCR); halaman hampir tanpa teks dicatat sebagai `halaman_minim_teks`.
+- **Gambar isi disalin model** (lebar > 100 dan tinggi > 30 poin [ASUMSI]). Yang diabaikan: gambar lebih kecil (QR,
+  logo); objek gambar yang sama di 3 halaman atau lebih (`MIN_HALAMAN_HIASAN`, mis. pita footer) [ASUMSI]; dan gambar
+  dengan lebih dari 150 huruf di dalam kotaknya (`MAKS_HURUF_DI_ATAS_GAMBAR`, latar surat) [ASUMSI]. Halaman hampir tanpa
+  teks tetap dicatat sebagai `halaman_minim_teks`. Batas penyalinan 5 panggilan per menit [ASUMSI].
+- **Gambar yang gagal disalin tidak menggagalkan pekerjaan**: potongan memuat "[Gambar di halaman N belum dapat dibaca]"
+  dan log `gambar_tak_terbaca` memuat halaman serta kode. Galat 429/5xx mengembalikan pekerjaan ke antrean; semua gambar
+  disalin ulang pada percobaan berikutnya.
+- **Tabel panjang bisa terbelah** menjadi dua potongan; potongan kedua tanpa penanda dan baris judul tabel.
+- **Kalender bertabel dibaca dari sel**, bukan dari urutan teks, bila PDF memuat judul kolom "Bulan - Tahun". Tahun
+  tanggal mengikuti label "Bulan - Tahun" terakhir dan naik satu bila bulannya lebih kecil dari bulan label. Bila label
+  tidak ada, pembaca tabel menulis tanggal tanpa tahun; pemotong lalu masih menerapkan aturan tahun akademik (jalur lama)
+  pada baris seperti itu, jadi tahunnya perlu dicocokkan dengan PDF.
 - **Batas laju embedding free tier belum diverifikasi** [CEK]; nilai bawaan `KYRION_EMBED_RPM` dan `KYRION_EMBED_BATCH`
   hanya tebakan konservatif.
 - **Uji ujung ke ujung dengan Gemini nyata dan korpus kampus** dijalankan Arif sendiri; belum ada hasilnya di repository [CEK].

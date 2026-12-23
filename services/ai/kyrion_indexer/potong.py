@@ -19,7 +19,7 @@ class Potongan:
 
 _FOOTER = re.compile(r"Halaman [0-9]+ dari [0-9]+")
 _BARIS_PASAL = re.compile(r"Pasal [0-9]+")
-_BARIS_SEMESTER = re.compile(r"Semester (Ganjil|Genap|Pendek) Tahun Akademik [0-9]{4}/[0-9]{4}")
+_BARIS_SEMESTER = re.compile(r"Semester (Ganjil|Genap|Pendek)(?: \(SP\))? Tahun Akademik [0-9]{4}/[0-9]{4}")
 
 
 def potong(dokumen: Dokumen) -> list[Potongan]:
@@ -29,9 +29,11 @@ def potong(dokumen: Dokumen) -> list[Potongan]:
     from .potong_umum import potong_umum
 
     # Footer halaman bukan isi untuk strategi mana pun; membuangnya juga menyambung baris yang terpotong footer.
-    baris = [b for b in dokumen.baris if not _FOOTER.fullmatch(b.teks)]
-    if sum(1 for b in baris if _BARIS_PASAL.fullmatch(b.teks)) >= 3:
+    # Salinan gambar tidak ikut dibuang maupun menentukan strategi.
+    baris = [b for b in dokumen.baris if b.salinan or not _FOOTER.fullmatch(b.teks)]
+    asli = [b.teks for b in baris if not b.salinan]
+    if sum(1 for t in asli if _BARIS_PASAL.fullmatch(t)) >= 3:
         return potong_peraturan(baris)
-    if sum(1 for b in baris if _BARIS_SEMESTER.match(b.teks)) >= 3:
+    if sum(1 for t in asli if _BARIS_SEMESTER.match(t)) >= 3:
         return potong_kalender(baris)
     return potong_umum(baris)
