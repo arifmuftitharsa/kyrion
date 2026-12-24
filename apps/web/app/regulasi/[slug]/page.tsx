@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import BandingVersi from "@/components/BandingVersi";
 import CurrentVersionInfo from "@/components/CurrentVersionInfo";
+import Halaman from "@/components/Halaman";
 import VersionTimeline from "@/components/VersionTimeline";
 import { getRegulationBySlug } from "@/lib/data/regulations";
 import { putuskanAkses } from "@/lib/akses/keputusan";
@@ -41,7 +42,7 @@ export default async function RegulationDetailPage({
   const today = todayInJakarta(new Date());
 
   return (
-    <div className="space-y-6">
+    <Halaman>
       <Link
         href="/"
         className={`inline-block rounded font-medium text-blue-800 underline underline-offset-4 hover:text-blue-900 ${focusRing}`}
@@ -87,6 +88,6 @@ export default async function RegulationDetailPage({
       {admin && regulation.versions.length >= 2 && (
         <BandingVersi slug={regulation.slug} versions={regulation.versions} dari={dari} ke={ke} />
       )}
-    </div>
+    </Halaman>
   );
 }

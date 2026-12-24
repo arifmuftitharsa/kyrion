@@ -1,36 +1,39 @@
 "use client";
 
 import { useActionState } from "react";
+import Tombol from "@/components/Tombol";
 import type { StatusForm } from "@/lib/status-form";
+import type { RagamTombol } from "@/lib/styles";
 
 interface FormKonfirmasiProps {
   /** Server Action yang sudah diikat ke ID lewat .bind. */
   aksi: (sebelumnya: StatusForm) => Promise<StatusForm>;
-  /** Teks tombol yang menyebut objeknya, agar jelas bagi pembaca layar. */
   labelTombol: string;
   /** Teks tombol saat permintaan berjalan. */
   labelProses: string;
-  varian: "utama" | "bahaya";
+  ragam: RagamTombol;
+  /** Nama tombol yang menyebut objeknya, bila teks yang tampil sama di beberapa baris. */
+  namaAkses?: string;
+  lang?: "en" | "id";
 }
 
-const KELAS_TOMBOL = {
-  utama: "bg-blue-700",
-  bahaya: "bg-red-700",
-} as const;
-
-/** Konfirmasi aksi generik (sahkan, batalkan); pola sama dengan FormHapus. */
-export default function FormKonfirmasi({ aksi, labelTombol, labelProses, varian }: FormKonfirmasiProps) {
+/** Satu tombol yang menjalankan Server Action, beserta pesan penolakannya. */
+export default function FormKonfirmasi({
+  aksi,
+  labelTombol,
+  labelProses,
+  ragam,
+  namaAkses,
+  lang,
+}: FormKonfirmasiProps) {
   const [status, kirim, pending] = useActionState(aksi, {});
 
   return (
-    <form action={kirim} className="mt-6 space-y-4">
-      <button
-        type="submit" disabled={pending}
-        className={`rounded px-4 py-2 text-white disabled:opacity-60 ${KELAS_TOMBOL[varian]}`}
-      >
+    <form action={kirim}>
+      <Tombol type="submit" ragam={ragam} menunggu={pending} aria-label={pending ? undefined : namaAkses} lang={lang}>
         {pending ? labelProses : labelTombol}
-      </button>
-      <p role="status" aria-live="polite" className="font-medium text-red-800">
+      </Tombol>
+      <p role="status" className="max-w-72 text-sm text-red-ink not-empty:mt-2">
         {status.pesan}
       </p>
     </form>

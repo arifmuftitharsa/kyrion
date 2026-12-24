@@ -19,10 +19,12 @@ Satu produk dirilis untuk tiga mata kuliah. Tag PAW memakai `v0.x`, Kriptografi 
 
 ### Diubah
 - Petunjuk waktu seperti "semester ganjil" dan "2023/2024" dipahami asisten, dan beberapa regulasi sekaligus dibedakan namanya (#58).
+- Kerangka aplikasi baru: bilah sisi di layar lebar, laci di HP, serta satu set warna, ikon, dan ukuran tombol. Nama menu memakai bahasa Inggris.
 - Logo Kyrion dipakai di header, ikon tab, dan README, menggantikan teks polos dan ikon bawaan Next.js.
 - Pesan penolakan memuat contoh pertanyaan, dan ambang kemiripan dikalibrasi dari 0,60 menjadi 0,40 (#56).
 
 ### Diperbaiki
+- Halaman gangguan juga tampil saat basis data mati; sebelumnya yang muncul halaman galat bawaan Next.js.
 - Tabel dan rumus berupa gambar di PDF kini terbaca, begitu juga tabel jadwal kalender (#54, #55).
 - Sapaan dikenali tanpa memanggil model, dan giliran yang ditolak tidak ikut terkirim sebagai riwayat (#57).
 - Kutipan yang hanya berbeda spasi atau pergantian baris tidak lagi ditolak (#58).

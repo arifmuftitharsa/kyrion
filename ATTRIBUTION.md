@@ -49,6 +49,7 @@ Dependensi tidak langsung memakai MIT, Apache-2.0, BSD, MIT-0, MIT-CMU (Pillow),
 |---|---|---|
 | Fon Geist dan Geist Mono | Google Fonts lewat `next/font` | SIL Open Font License 1.1 |
 | Huruf KYRION pada logo | Outline Outfit dari [The Outfit Project Authors](https://github.com/Outfitio/Outfit-Fonts), jaraknya disesuaikan | SIL Open Font License 1.1 |
+| Bentuk ikon antarmuka (`apps/web/components/Ikon.tsx`) | [Lucide](https://lucide.dev) 1.96.0, sebagian berasal dari Feather | ISC, dan MIT untuk yang berasal dari Feather; teksnya di `docs/lisensi/lucide.txt` |
 | Logo dan ikon Kyrion (`docs/merek/`, `apps/web/app/icon.svg`, `favicon.ico`) | Dibuat untuk Kyrion dengan bantuan Claude | Apache-2.0, bagian dari Kyrion |
 
 ## Perangkat lunak server dan layanan luar

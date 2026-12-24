@@ -6,3 +6,7 @@ import LogoKyrion from "./LogoKyrion";
 it("diumumkan sebagai gambar bernama Kyrion", () => {
   expect(renderToStaticMarkup(<LogoKyrion />)).toMatch(/^<svg [^>]*role="img"[^>]*aria-label="Kyrion"/);
 });
+
+it("lebar mengikuti tinggi dengan perbandingan tetap", () => {
+  expect(renderToStaticMarkup(<LogoKyrion tinggi={20} />)).toMatch(/width="100" height="20"/);
+});

@@ -51,10 +51,10 @@ Catatan: sejak v0.3 aplikasi hanya untuk akun yang sudah masuk. Tamu yang membuk
 
 **Masuk dan halaman admin**
 
-4. **Masuk dengan kode OTP** (`/masuk`). Pengguna mengisi email kampus, lalu memasukkan kode 8 digit yang dikirim ke email (berlaku 5 menit, maksimal 3 percobaan; permintaan kode dibatasi jeda dan batas laju). Tanpa kata sandi. Email di luar dua domain kampus ditolak dan akun nonaktif tidak dapat membuat sesi. Sesi berlaku 7 hari. Header menampilkan Daftar Regulasi dan Keluar bagi Sivitas; Admin juga melihat Kelola Regulasi dan Periksa Berkas.
+4. **Masuk dengan kode OTP** (`/masuk`). Pengguna mengisi email kampus, lalu memasukkan kode 8 digit yang dikirim ke email (berlaku 5 menit, maksimal 3 percobaan; permintaan kode dibatasi jeda dan batas laju). Tanpa kata sandi. Email di luar dua domain kampus ditolak dan akun nonaktif tidak dapat membuat sesi. Sesi berlaku 7 hari. Bilah sisi menampilkan New chat dan Regulations bagi semua pengguna, dan lima menu tambahan bagi Admin; Active sessions dan Sign out ada di menu akun.
 5. **Kelola regulasi** (`/admin/regulasi`). Daftar semua regulasi beserta jumlah versinya; tambah, ubah, dan hapus regulasi. Kategori dipilih dari tabel kategori. Slug dibuat server dari nama, dan hanya regulasi tanpa versi yang dapat dihapus.
 6. **Kelola versi** (`/admin/regulasi/[slug]/versi`). Daftar semua versi dengan keempat status (Draf, Sah, Digantikan, Dibatalkan). Versi baru selalu Draf, dan hanya Draf yang dapat diubah atau dihapus. Tanggal mulai berlaku diisi lewat tiga kolom (tanggal, nama bulan, tahun). Form versi menerima unggah PDF opsional (maksimal 10 MB, divalidasi dengan magic bytes `%PDF-`); daftar menampilkan tautan Unduh PDF dan jumlah perubahan tiap versi. Admin dapat mengesahkan versi Draf (syarat: berkas lengkap dan tanggal berlaku belum dipakai versi sah lain) atau membatalkannya lewat UI, keduanya dicatat di log audit. Versi yang disahkan masuk antrean indeks asisten, dan statusnya tampil di daftar ini.
-7. **Kelola kategori** (`/admin/kategori`, dari tombol di halaman Kelola Regulasi). Tambah, ganti nama, dan hapus kategori. Slug dibuat server dari nama sehingga nama serupa (beda huruf besar-kecil atau spasi) ditolak, dan hanya kategori tanpa regulasi yang dapat dihapus.
+7. **Kelola kategori** (`/admin/kategori`). Tambah, ganti nama, dan hapus kategori. Slug dibuat server dari nama sehingga nama serupa (beda huruf besar-kecil atau spasi) ditolak, dan hanya kategori tanpa regulasi yang dapat dihapus.
 8. **Kelola perubahan** (`/admin/regulasi/[slug]/versi/[versionId]/perubahan`). Mencatat butir perubahan sebuah versi: deskripsi, sumber (Changelog atau Perbandingan), dan halaman opsional. Hanya versi Draf yang perubahannya dapat ditambah, diubah, atau dihapus; versi Sah, Digantikan, dan Dibatalkan terkunci.
 
 Semua masukan admin divalidasi di server dengan Zod, dengan galat per field. Aturan dan hasil uji ada di bagian Tugas 2.
@@ -64,7 +64,7 @@ Semua masukan admin divalidasi di server dengan Zod, dengan galat per field. Atu
 9. **Tanya** (`/tanya`). Asisten tanya-jawab dengan sitasi; lihat bagian berikutnya. Pengguna melihat dan menghapus percakapannya sendiri.
 10. **Percakapan (Admin)** (`/admin/percakapan`). Admin dapat membuka isi percakapan hanya dengan alasan wajib, dan pembukaannya tercatat di log audit. Pengguna diberi tahu soal ini.
 11. **Log audit (Admin)** (`/admin/audit`). Baca saja, 200 entri terbaru.
-12. **Sesi** (`/akun/sesi`). Daftar dan pencabutan sesi milik sendiri.
+12. **Active sessions** (`/akun/sesi`, dari menu akun). Daftar dan pencabutan sesi milik sendiri.
 
 **Batasan:**
 - Lingkungan pengembangan memakai **data sintetis** (fiktif) dari seed `apps/web/prisma/seed.ts`. Dokumen regulasi asli hanya ada di produksi dan tidak disertakan di repository.
@@ -150,16 +150,16 @@ kyrion/
 ├── services/ai/                    # Asisten (kyrion_asisten) dan indexer (kyrion_indexer), Python
 └── apps/web/
     ├── app/
-    │   ├── layout.tsx              # Kerangka halaman: lang="id", skip link, SiteHeader, <main id="konten">
+    │   ├── layout.tsx              # Kerangka halaman: lang="id", tautan lewati, Kerangka (bila sudah masuk), <main id="konten">
     │   ├── page.tsx                # Beranda: Daftar Regulasi + filter kategori
     │   ├── error.tsx               # Halaman galat ramah (mis. basis data tidak terjangkau)
     │   ├── not-found.tsx           # Halaman 404 global
-    │   ├── globals.css
+    │   ├── globals.css             # Token warna, huruf, dan ukuran; gaya menu popover
     │   ├── favicon.ico, icon.svg   # Ikon Kyrion
     │   ├── masuk/                  # Halaman masuk (OTP) dan Server Action masuk/keluar
     │   ├── tanya/                  # Asisten: percakapan baru dan [id]
-    │   ├── akun/sesi/              # Halaman Sesi: daftar dan cabut sesi milik sendiri
-    │   ├── regulasi/               # layout, template, error; [slug]/page.tsx = detail + riwayat versi (+ banding, khusus Admin)
+    │   ├── akun/sesi/              # Active sessions: daftar dan cabut sesi milik sendiri
+    │   ├── regulasi/               # [slug]/page.tsx = detail + riwayat versi (+ banding, khusus Admin)
     │   ├── api/
     │   │   ├── auth/[...all]/      # Better Auth; hanya endpoint pada allowlist yang dilayani
     │   │   ├── v1/regulations/     # Tiga endpoint baca (daftar, detail, versi berlaku) dan pengesahan versi (POST .../approval, Admin); wajib sesi
@@ -191,14 +191,14 @@ kyrion/
     │   │   ├── data-terlindung.ts  # Baris versi ke data yang ditandatangani (F-31); uji: data-terlindung.test.ts
     │   │   └── batas.ts            # MAX_INPUT_BYTES (10 MB); tanpa impor, aman dibundel ke klien
     │   ├── prisma.ts               # Satu PrismaClient (server-only)
-    │   ├── menu.ts                 # Pemilihan menu header menurut peran (hanya tampilan, bukan otorisasi)
+    │   ├── menu.ts                 # Isi menu dan penanda halaman aktif (hanya tampilan, bukan otorisasi)
     │   ├── sesi.ts                 # Sesi Better Auth: bacaSesi(), wajibMasuk(), wajibAdmin(); peran dan status aktif dibaca ulang dari tabel users
     │   ├── penyimpanan.ts          # Simpan, baca, dan hapus PDF di disk (di luar public/)
     │   ├── unduhan-pdf.ts          # Respons unduhan PDF; hash dicocokkan ulang sebelum dikirim
     │   ├── skema.ts                # Skema Zod: regulasi, kategori, versi, perubahan, banding, masuk
     │   ├── status-form.ts          # Tipe state formulir Server Action
-    │   ├── format.ts               # formatDate: "1 Agustus 2025" (id-ID, UTC)
-    │   ├── styles.ts               # Kelas focus ring bersama
+    │   ├── format.ts               # formatDate "1 Agustus 2025"; formatWaktu "24 Des 2026, 08.31" (WIB)
+    │   ├── styles.ts               # Kelas tombol bersama
     │   └── types.ts                # Tipe dan konstanta bersama (VersionStatus, ChangeSource, label tampilan, ...)
     ├── prisma/
     │   ├── schema.prisma
@@ -213,9 +213,16 @@ kyrion/
 
 | Komponen | Peran |
 |---|---|
-| `LogoKyrion` | Logo Kyrion (SVG inline) untuk header. |
-| `SiteHeader` | Logo dan navigasi utama menurut peran lewat `lib/menu.ts`: tamu melihat Masuk; Sivitas melihat Daftar Regulasi dan Keluar; Admin juga melihat Kelola Regulasi dan Periksa Berkas (hanya tampilan; otorisasi di `wajibMasuk()`, `wajibAdmin()`, dan `jagaRoute()`). |
-| `TautanNav` | Client Component. Tautan navigasi dengan `aria-current` pada halaman aktif. |
+| `Kerangka` | Bilah atas (di bawah 1024 px) dan panel menu untuk pengguna yang sudah masuk, dengan isi menurut peran dari `lib/menu.ts` (hanya tampilan; otorisasi di `wajibMasuk()`, `wajibAdmin()`, dan `jagaRoute()`). |
+| `Laci` | Client Component. Wadah panel menu: laci (Popover API) di layar sempit, menempel di kiri di layar lebar; menutup setelah pindah halaman. |
+| `TautanPanel` | Client Component. Satu baris menu dengan `aria-current` pada halaman aktif dan penanda saat halaman tujuan sedang dimuat. |
+| `Menu` | Client Component. Menu popover yang menempel ke tombolnya, atau lembar di bawah layar pada HP. |
+| `Ikon` | Ikon Lucide sebagai SVG inline, disembunyikan dari pembaca layar. |
+| `Tombol`, `TautanTombol` | Tombol dan tautan berbentuk tombol dalam empat ragam. Saat menunggu, `Tombol` memakai `aria-disabled` supaya fokus tidak hilang. |
+| `Halaman`, `KepalaHalaman` | Kolom isi dengan satu lebar, dan judul halaman beserta penjelasan, tautan kembali, dan tombolnya. |
+| `Kosong` | Halaman tanpa isi: ikon, judul, penjelasan, dan satu langkah berikutnya. |
+| `Waktu` | Tanggal dan jam WIB dalam elemen `<time>`. |
+| `LogoKyrion` | Logo Kyrion (SVG inline). |
 | `CategoryFilter` | Tautan filter kategori (`?kategori=...`) dengan opsi "Semua" dan `aria-current` pada kategori aktif. |
 | `RegulationCard` | Kartu ringkasan satu regulasi beserta versi yang berlaku hari ini. |
 | `CurrentVersionInfo` | Satu baris versi berlaku hari ini (nomor, status, tanggal), atau keterangan bila belum ada versi atau belum ada yang berlaku. Dipakai kartu dan halaman detail. |

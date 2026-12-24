@@ -1,4 +1,5 @@
 import CategoryFilter from "@/components/CategoryFilter";
+import Halaman from "@/components/Halaman";
 import RegulationCard from "@/components/RegulationCard";
 import { getPublicCategories, type PublicCategory } from "@/lib/data/categories";
 import { getRegulationsByCategory } from "@/lib/data/regulations";
@@ -33,7 +34,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   const today = todayInJakarta(new Date());
 
   return (
-    <div className="space-y-6">
+    <Halaman>
       <h1 className="text-3xl font-bold text-slate-900">Daftar Regulasi</h1>
       <CategoryFilter categories={categories} active={activeCategory} />
 
@@ -53,6 +54,6 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           Belum ada regulasi pada kategori ini.
         </p>
       )}
-    </div>
+    </Halaman>
   );
 }

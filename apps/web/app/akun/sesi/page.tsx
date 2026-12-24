@@ -1,17 +1,18 @@
 import type { Metadata } from "next";
-import FormKonfirmasi from "@/components/FormKonfirmasi";
 import { cabutSesiSaya } from "@/app/akun/sesi/actions";
+import { keluar } from "@/app/masuk/actions";
+import FormKonfirmasi from "@/components/FormKonfirmasi";
+import Halaman from "@/components/Halaman";
+import Ikon from "@/components/Ikon";
+import KepalaHalaman from "@/components/KepalaHalaman";
+import Tombol from "@/components/Tombol";
+import Waktu from "@/components/Waktu";
 import { petakanSesi } from "@/lib/api/sesi";
 import { daftarSesiAktif } from "@/lib/data/sesi";
+import { formatWaktu } from "@/lib/format";
 import { wajibMasuk } from "@/lib/sesi";
 
-export const metadata: Metadata = { title: "Sesi Aktif | Kyrion" };
-
-const waktu = new Intl.DateTimeFormat("id-ID", {
-  dateStyle: "medium",
-  timeStyle: "medium",
-  timeZone: "Asia/Jakarta",
-});
+export const metadata: Metadata = { title: "Active sessions | Kyrion" };
 
 export default async function HalamanSesi() {
   const sesi = await wajibMasuk();
@@ -20,30 +21,45 @@ export default async function HalamanSesi() {
   );
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4 p-4">
-      <h1 className="text-3xl font-bold">Sesi Aktif</h1>
-      <p>Perangkat atau peramban yang sedang masuk dengan akun Anda. Waktu dalam WIB.</p>
-      {daftar.length === 0 ? (
-        <p>Tidak ada sesi aktif.</p>
-      ) : (
-        <ul className="divide-y divide-slate-200 border-y border-slate-200">
-          {daftar.map((s) => (
-            <li key={s.id} className="py-3">
-              <p className="font-medium">
-                Masuk {waktu.format(new Date(s.createdAt))}
-                {s.current && <span className="ml-2 text-sm text-blue-800">(sesi ini)</span>}
+    <Halaman>
+      <KepalaHalaman judul="Active sessions">
+        Perangkat atau peramban yang sedang masuk dengan akun Anda. Cabut sesi yang tidak Anda kenal. Waktu dalam WIB.
+      </KepalaHalaman>
+      <ul className="border-t border-line">
+        {daftar.map((s) => (
+          <li key={s.id} className="flex items-center gap-3.5 border-b border-line py-4">
+            <span className="hidden size-10 shrink-0 place-items-center rounded-xl bg-fill text-ink-2 md:grid">
+              <Ikon nama="monitor-smartphone" ukuran={20} />
+            </span>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-x-2">
+                <h2 className="font-semibold">
+                  Masuk <Waktu iso={s.createdAt} />
+                </h2>
+                {s.current && (
+                  <span className="rounded-md bg-fill px-1.75 py-0.75 text-xs font-medium text-ink-2">Sesi ini</span>
+                )}
+              </div>
+              <p className="text-sm text-ink-2">
+                Berlaku sampai <Waktu iso={s.expiresAt} />
               </p>
-              <p className="text-sm text-slate-700">Berlaku sampai {waktu.format(new Date(s.expiresAt))}</p>
+            </div>
+            {s.current ? (
+              <form action={keluar}>
+                <Tombol type="submit">Sign out</Tombol>
+              </form>
+            ) : (
               <FormKonfirmasi
                 aksi={cabutSesiSaya.bind(null, s.id)}
-                labelTombol={s.current ? "Cabut sesi ini (keluar)" : `Cabut sesi masuk ${waktu.format(new Date(s.createdAt))}`}
-                labelProses="Mencabut..."
-                varian="bahaya"
+                labelTombol="End session"
+                labelProses="Ending…"
+                namaAkses={`End session ${formatWaktu(s.createdAt)}`}
+                ragam="garis"
               />
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
+            )}
+          </li>
+        ))}
+      </ul>
+    </Halaman>
   );
 }

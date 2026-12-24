@@ -1,26 +1,22 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { focusRing } from "@/lib/styles";
+import Halaman from "@/components/Halaman";
+import Kosong from "@/components/Kosong";
+import TautanTombol from "@/components/TautanTombol";
 
 // Root layout tidak memakai title.template, jadi judul ditulis lengkap.
 export const metadata: Metadata = { title: "Halaman tidak ditemukan | Kyrion" };
 
+// Dipakai untuk alamat yang tidak ada dan untuk halaman yang ditolak penjaga: keduanya sengaja sama.
 export default function NotFound() {
   return (
-    <div className="space-y-4">
-      <h1 className="text-3xl font-bold text-slate-900">
-        Halaman tidak ditemukan
-      </h1>
-      <p className="max-w-3xl text-slate-700">
-        Alamat yang kamu buka tidak ada di Kyrion. Periksa kembali alamatnya
-        atau kembali ke daftar regulasi.
-      </p>
-      <Link
-        href="/"
-        className={`inline-block rounded font-medium text-blue-800 underline underline-offset-4 hover:text-blue-900 ${focusRing}`}
+    <Halaman>
+      <Kosong
+        ikon="text-search"
+        judul="Halaman tidak ditemukan"
+        aksi={<TautanTombol href="/">Regulations</TautanTombol>}
       >
-        <span aria-hidden="true">← </span>Kembali ke Daftar Regulasi
-      </Link>
-    </div>
+        Alamatnya salah, atau halaman ini tidak dapat dibuka dengan akun Anda.
+      </Kosong>
+    </Halaman>
   );
 }

@@ -12,7 +12,7 @@ export default async function MasukPage() {
   if (sesi) redirect(sesi.role === "ADMIN" ? "/admin/regulasi" : "/");
 
   return (
-    <div className="mx-auto max-w-md space-y-2">
+    <div data-halaman-masuk className="mx-auto max-w-md space-y-2 p-4">
       <h1 className="text-3xl font-bold text-slate-900">Masuk</h1>
       <FormMasuk />
     </div>

@@ -1,8 +1,10 @@
 "use client"; // batas galat wajib Client Component
 
 import { useEffect } from "react";
-import Link from "next/link";
-import { focusRing } from "@/lib/styles";
+import Halaman from "@/components/Halaman";
+import Ikon from "@/components/Ikon";
+import Kosong from "@/components/Kosong";
+import Tombol from "@/components/Tombol";
 
 /** Kode pencocok log server; nilai lempar dari Client Component belum tentu Error. */
 function kodeGalat(error: unknown): string | undefined {
@@ -11,7 +13,7 @@ function kodeGalat(error: unknown): string | undefined {
     : undefined;
 }
 
-// Menangkap galat halaman dan layout bersarang (mis. basis data tidak terjangkau).
+// Menangkap galat semua halaman (mis. basis data tidak terjangkau).
 // Pesan dan stack sengaja tidak ditampilkan; cukup digest untuk dicocokkan dengan log.
 export default function Galat({ error, retry }: { error: unknown; retry: () => void }) {
   const digest = kodeGalat(error);
@@ -21,27 +23,28 @@ export default function Galat({ error, retry }: { error: unknown; retry: () => v
   }, [digest]);
 
   return (
-    <div role="alert" className="space-y-4">
-      <h1 className="text-3xl font-bold text-slate-900">Terjadi gangguan</h1>
-      <p className="max-w-3xl text-slate-700">
-        Kyrion sedang tidak dapat memuat data. Silakan coba lagi beberapa saat lagi.
-      </p>
-      {digest && <p className="text-sm text-slate-600">Kode galat: {digest}</p>}
-      <div className="flex flex-wrap items-center gap-4">
-        <button
-          type="button"
-          onClick={() => retry()}
-          className={`rounded border border-slate-500 px-3 py-1 font-medium text-slate-900 ${focusRing}`}
+    <Halaman>
+      <div role="alert">
+        <Kosong
+          ikon="circle-alert"
+          judul="Data belum dapat dimuat"
+          aksi={
+            <Tombol ragam="utama" onClick={() => retry()}>
+              <Ikon nama="refresh-cw" />
+              Try again
+            </Tombol>
+          }
         >
-          Coba lagi
-        </button>
-        <Link
-          href="/"
-          className={`inline-block rounded font-medium text-blue-800 underline underline-offset-4 hover:text-blue-900 ${focusRing}`}
-        >
-          <span aria-hidden="true">← </span>Kembali ke Daftar Regulasi
-        </Link>
+          Coba lagi sebentar lagi.
+          {digest && (
+            <>
+              {" "}
+              Kalau masih gagal, sebutkan kode ini ke Admin:{" "}
+              <span className="font-mono text-xs text-ink">{digest}</span>
+            </>
+          )}
+        </Kosong>
       </div>
-    </div>
+    </Halaman>
   );
 }

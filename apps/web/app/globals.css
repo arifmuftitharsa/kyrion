@@ -1,22 +1,244 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Token tampilan. Biru hanya untuk "berlaku hari ini", fokus, dan logo. */
+@theme {
+  --color-ink: #0f172b;
+  --color-ink-hover: #26304a;
+  --color-ink-2: #475167;
+  --color-ink-3: #5e677d;
+  --color-surface: #ffffff;
+  --color-ground: #f6f7f9;
+  --color-fill: #eff1f5;
+  --color-fill-2: #e6e9ef;
+  --color-line: #e6e8ed;
+  --color-line-2: #d4d8e0;
+  --color-control: #858d9f;
+  --color-blue: #1447e6;
+  --color-green-ink: #0a6644;
+  --color-green-soft: #e5f4ec;
+  --color-amber-ink: #87490a;
+  --color-amber-soft: #fdf1dd;
+  --color-red: #c01b27;
+  --color-red-ink: #a5141f;
+  --color-red-soft: #fdeeee;
+
+  /* Tiga ketebalan huruf (400, 550, 600), dan judul yang sedikit dirapatkan. */
+  --font-weight-medium: 550;
+  --tracking-tight: -0.018em;
+
+  /* Tinggi tombol dan menu; tinggi isian formulir. Membesar di layar sentuh (lihat di bawah). */
+  --spacing-kontrol: 2.25rem;
+  --spacing-isian: 2.5rem;
+
+  --radius-kartu: 0.875rem;
+  --shadow-melayang: 0 0.5rem 1.5rem -0.375rem rgb(15 23 43 / 0.16), 0 0.125rem 0.375rem rgb(15 23 43 / 0.06);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-geist-sans), "Segoe UI", system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
-/*
- * Mode gelap bawaan template dihapus: v0.1 memakai satu tema terang agar
- * kontras warna teks (slate-600 ke atas) terjamin minimal 4.5:1.
- * Warna latar dan teks body diatur lewat kelas Tailwind di layout.tsx.
- */
-body {
-  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+/* Sasaran sentuh minimal 44 px. */
+@media (width < 48rem), (pointer: coarse) {
+  :root {
+    --spacing-kontrol: 2.75rem;
+    --spacing-isian: 2.75rem;
+  }
+}
+
+/* Layar sangat lebar: huruf dan jarak membesar bersama. */
+@media (width >= 120rem) {
+  html {
+    font-size: 106.25%;
+  }
+}
+
+@media (width >= 150rem) {
+  html {
+    font-size: 118.75%;
+  }
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    overflow-wrap: break-word;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-blue);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /*
+   * Menu popover. Lembar di bawah layar pada HP dan peramban tanpa CSS anchor positioning;
+   * menempel ke tombol pembukanya di layar lebar.
+   */
+  .menu {
+    position: fixed;
+    inset: auto 0.5rem 0.5rem;
+    width: auto;
+    margin: 0;
+    padding: 0.375rem;
+    border: 1px solid var(--color-line-2);
+    border-radius: var(--radius-xl);
+    background: var(--color-surface);
+    color: var(--color-ink);
+    box-shadow: var(--shadow-melayang);
+
+    &::backdrop {
+      background: rgb(15 23 43 / 0.38);
+    }
+
+    :is(a, button) {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      width: 100%;
+      min-height: var(--spacing-kontrol);
+      padding: 0.25rem 0.625rem;
+      border-radius: var(--radius-lg);
+      font-size: var(--text-sm);
+      text-align: left;
+
+      @media (hover: hover) {
+        &:hover {
+          background: var(--color-fill);
+        }
+      }
+    }
+
+    @supports (position-area: block-end) {
+      @media (width >= 48rem) {
+        inset: auto;
+        width: max-content;
+        min-width: 13rem;
+        max-width: 20rem;
+        margin: 0.375rem 0;
+        position-area: block-end span-inline-start;
+        position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+
+        &::backdrop {
+          background: none;
+        }
+      }
+    }
+  }
+
+  /* Penanda kecil di tautan yang sedang dibuka; ditunda 150 ms supaya tidak berkedip. */
+  .penunggu {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    opacity: 0;
+    animation:
+      tampak 0s 0.15s forwards,
+      putar 0.8s linear infinite;
+  }
+}
+
+@keyframes tampak {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes putar {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes muncul {
+  from {
+    opacity: 0;
+    translate: 0 -0.25rem;
+  }
+}
+
+@keyframes geser {
+  from {
+    opacity: 0;
+    translate: -1.5rem 0;
+  }
+}
+
+/* Klik di luar menu atau laci hanya menutupnya, tidak ikut menekan isi di bawahnya. */
+body:has(:popover-open) {
+  pointer-events: none;
+}
+
+:popover-open {
+  pointer-events: auto;
+}
+
+:popover-open:has(:popover-open) {
+  pointer-events: none;
+}
+
+/* Sesi yang dicabut saat halaman masih terbuka: layout lama tetap terpasang di sekitar halaman masuk. */
+body:has([data-halaman-masuk]) {
+  [data-kerangka] {
+    display: none;
+  }
+
+  main {
+    padding-left: 0;
+  }
+}
+
+/* Tanpa Popover API (iOS 16 ke bawah), panel dan menu tampil sebagai isi biasa. */
+@supports not selector(:popover-open) {
+  [popovertarget] {
+    display: none;
+  }
+
+  .menu {
+    position: static;
+  }
+
+  @media (width < 64rem) {
+    #panel {
+      position: static;
+      display: block;
+      width: auto;
+      height: auto;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .menu:popover-open {
+    animation: muncul 0.12s ease-out;
+  }
+
+  #panel:popover-open {
+    animation: geser 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+
+  .penunggu {
+    opacity: 1;
+    animation: none;
+  }
 }
