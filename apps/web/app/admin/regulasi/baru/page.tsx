@@ -1,23 +1,44 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { simpanRegulasi } from "@/app/admin/regulasi/actions";
 import FormRegulasi from "@/components/FormRegulasi";
+import Halaman from "@/components/Halaman";
+import Ikon from "@/components/Ikon";
+import KepalaHalaman from "@/components/KepalaHalaman";
+import Kosong from "@/components/Kosong";
+import TautanTombol from "@/components/TautanTombol";
 import { getCategoryOptions } from "@/lib/data/categories";
 import { wajibAdmin } from "@/lib/sesi";
-import { simpanRegulasi } from "@/app/admin/regulasi/actions";
 
-export const metadata: Metadata = { title: "Tambah Regulasi | Kyrion" };
+export const metadata: Metadata = { title: "New regulation | Kyrion" };
 
 export default async function HalamanTambahRegulasi() {
   await wajibAdmin();
   const kategori = await getCategoryOptions();
 
   return (
-    <div className="mx-auto max-w-2xl p-4">
-      <Link href="/admin/regulasi" className="text-sm underline">
-        ← Kembali ke Kelola Regulasi
-      </Link>
-      <h1 className="mt-2 text-3xl font-bold">Tambah Regulasi</h1>
-      <FormRegulasi aksi={simpanRegulasi} kategori={kategori} labelTombol="Simpan" />
-    </div>
+    <Halaman>
+      <KepalaHalaman judul="New regulation" kembali={{ href: "/admin/regulasi", label: "Manage regulations" }} />
+      {kategori.length === 0 ? (
+        <Kosong
+          ikon="tags"
+          judul="Belum ada kategori"
+          aksi={
+            <TautanTombol href="/admin/kategori/baru" ragam="utama">
+              <Ikon nama="plus" />
+              New category
+            </TautanTombol>
+          }
+        >
+          Setiap regulasi butuh kategori. Buat kategorinya dulu.
+        </Kosong>
+      ) : (
+        <FormRegulasi
+          aksi={simpanRegulasi}
+          kategori={kategori}
+          labelTombol="Create regulation"
+          batal="/admin/regulasi"
+        />
+      )}
+    </Halaman>
   );
 }

@@ -1,23 +1,25 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import FormKonfirmasi from "@/components/FormKonfirmasi";
 import { sahkanVersi } from "@/app/admin/regulasi/[slug]/versi/actions";
+import { rincianVersi } from "@/app/admin/regulasi/[slug]/versi/rincian-versi";
+import Halaman from "@/components/Halaman";
+import Ikon from "@/components/Ikon";
+import KartuDitolak from "@/components/KartuDitolak";
+import KartuKonfirmasi from "@/components/KartuKonfirmasi";
+import KepalaHalaman from "@/components/KepalaHalaman";
+import TautanTombol from "@/components/TautanTombol";
 import { getAdminRegulationBySlug } from "@/lib/data/regulations";
 import { findVersion, getAdminVersions, getPenandaVersi } from "@/lib/data/versions";
 import { PERNAH_DISAHKAN } from "@/lib/domain/versi";
 import { alasanTolakSahkan, pesanTolakSahkan } from "@/lib/domain/versi-admin";
-import { formatDate } from "@/lib/format";
 import { skemaIdVersi } from "@/lib/skema";
 import { wajibAdmin } from "@/lib/sesi";
 
-export const metadata: Metadata = { title: "Sahkan Versi | Kyrion" };
+export const metadata: Metadata = { title: "Sahkan versi | Kyrion" };
 
-interface HalamanSahkanVersiProps {
-  params: Promise<{ slug: string; versionId: string }>;
-}
+type Props = PageProps<"/admin/regulasi/[slug]/versi/[versionId]/sahkan">;
 
-export default async function HalamanSahkanVersi({ params }: HalamanSahkanVersiProps) {
+export default async function HalamanSahkanVersi({ params }: Props) {
   await wajibAdmin();
   const { slug, versionId } = await params;
   const regulation = await getAdminRegulationBySlug(slug);
@@ -38,42 +40,43 @@ export default async function HalamanSahkanVersi({ params }: HalamanSahkanVersiP
         v.effectiveDate === version.effectiveDate,
     ),
   });
-  const kembali = `/admin/regulasi/${regulation.slug}/versi`;
+  const daftar = `/admin/regulasi/${regulation.slug}/versi`;
+  const data = rincianVersi(regulation.name, version);
 
   return (
-    <div className="mx-auto max-w-2xl space-y-4 p-4">
-      <Link href={kembali} className="text-sm underline">
-        ← Kembali ke Versi {regulation.name}
-      </Link>
-      <h1 className="text-3xl font-bold">Sahkan Versi {version.versionNumber}</h1>
-      {alasan === undefined ? (
-        <>
-          <p>
-            Anda akan mengesahkan versi <strong>{version.versionNumber}</strong> dari{" "}
-            {regulation.name}, mulai berlaku{" "}
-            <time dateTime={version.effectiveDate}>{formatDate(version.effectiveDate)}</time>,
-            dengan berkas <strong>{version.fileName}</strong>.
-          </p>
-          <p className="font-medium">
-            Pengesahan tidak dapat dibatalkan, dan versi yang sudah sah tidak dapat diubah atau dihapus.
-          </p>
-          <FormKonfirmasi
-            aksi={sahkanVersi.bind(null, regulation.id, version.id, penanda)}
-            labelTombol={`Sahkan versi ${version.versionNumber}`}
-            labelProses="Mengesahkan..."
-            ragam="utama"
-            lang="id"
-          />
-        </>
+    <Halaman>
+      <KepalaHalaman
+        judul={`Sahkan versi ${version.versionNumber}${alasan ? "" : "?"}`}
+        bahasa="id"
+        kembali={{ href: daftar, label: regulation.name, bahasa: "id" }}
+      />
+      {alasan ? (
+        <KartuDitolak
+          data={data}
+          sebab={pesanTolakSahkan(alasan, version.status)}
+          kembali={daftar}
+          perbaikan={
+            alasan === "TANPA_BERKAS" && (
+              <TautanTombol href={`${daftar}/${version.id}/ubah`} ragam="utama" diFormulir>
+                <Ikon nama="file-up" />
+                Add file
+              </TautanTombol>
+            )
+          }
+        />
       ) : (
-        // Tanpa form; server juga menolak bila action dipanggil langsung.
-        <p role="status" className="font-medium text-red-800">
-          {pesanTolakSahkan(alasan, version.status)}
-        </p>
+        <KartuKonfirmasi
+          data={data}
+          akibat="Setelah disahkan, versi ini tidak dapat diubah, dihapus, atau dibatalkan."
+          aksi={sahkanVersi.bind(null, regulation.id, version.id, penanda)}
+          ragam="utama"
+          ikon="stamp"
+          labelTombol="Sahkan versi"
+          labelProses="Mengesahkan…"
+          lang="id"
+          batal={daftar}
+        />
       )}
-      <Link href={kembali} className="inline-block underline">
-        {alasan === undefined ? "Batal" : "Kembali"}
-      </Link>
-    </div>
+    </Halaman>
   );
 }

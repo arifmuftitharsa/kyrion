@@ -4,7 +4,7 @@ import { useState } from "react";
 import { hapusPercakapanSaya } from "@/app/tanya/actions";
 import DialogKonfirmasi from "@/components/DialogKonfirmasi";
 import Ikon from "@/components/Ikon";
-import Menu from "@/components/Menu";
+import MenuOpsi from "@/components/MenuOpsi";
 import { useAlamatTampil } from "@/components/PercakapanTampil";
 import { AKIBAT_HAPUS } from "@/lib/asisten/pemberitahuan";
 import { ALAMAT_TANYA } from "@/lib/menu";
@@ -33,12 +33,12 @@ export default function MenuPercakapan({ id, judul, className }: MenuPercakapanP
 
   return (
     <>
-      <Menu lang="en" aria-label={`Options for ${judul}`} className={className} pemicu={<Ikon nama="ellipsis" />}>
-        <button type="button" onClick={() => setBertanya(true)} className="text-red-ink">
+      <MenuOpsi milik={judul} className={className}>
+        <button type="button" onClick={() => setBertanya(true)} data-bahaya>
           <Ikon nama="trash-2" />
           Delete chat
         </button>
-      </Menu>
+      </MenuOpsi>
       {bertanya && (
         <DialogKonfirmasi
           judul="Delete chat?"

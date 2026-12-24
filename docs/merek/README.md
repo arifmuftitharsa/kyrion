@@ -34,7 +34,7 @@ Simbol dibuat dari satu bentuk kait yang diputar empat kali (45, 135, 225, dan 3
 | Mata rantai pertama dan huruf | `#0f172b`, kontras 17,8:1 | `#ffffff`, kontras 17,8:1 |
 | Mata rantai kedua | `#1447e6`, kontras 6,8:1 | `#51a2ff`, kontras 6,8:1 |
 
-Birunya sama dengan biru tombol di aplikasi. Hijau tidak dipakai pada logo karena di aplikasi sudah berarti status Sah.
+Birunya sama dengan penanda "Berlaku hari ini" di aplikasi. Hijau tidak dipakai pada logo karena di aplikasi sudah berarti status Sah.
 
 ## Asal dan pemeriksaan
 

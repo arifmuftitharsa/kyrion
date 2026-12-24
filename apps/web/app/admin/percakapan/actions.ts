@@ -45,7 +45,7 @@ export async function bacaPercakapan(masukan: unknown): Promise<HasilBacaPercaka
 export async function hapusPercakapanAdmin(id: string): Promise<StatusForm> {
   const admin = await wajibAdmin();
   if (!skemaIdPercakapan.safeParse(id).success || !(await hapusPercakapanSisiAdmin(admin.id, id))) {
-    return { pesan: "Percakapan tidak dapat dihapus. Muat ulang halaman, lalu coba lagi." };
+    return { pesan: "Percakapan tidak dapat disembunyikan. Muat ulang halaman, lalu coba lagi." };
   }
   revalidatePath("/admin/percakapan");
   return {};

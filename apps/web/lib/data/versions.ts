@@ -157,19 +157,6 @@ export async function getAdminVersions(regulationId: string): Promise<AdminVersi
 }
 
 /**
- * Status untuk TAMPILAN (label turunan) satu versi. Hanya untuk halaman, bukan guard
- * atau Server Action: itu memakai findVersion (status tersimpan). Memuat semua versi
- * saudara karena label bergantung pada versi lain.
- */
-export async function getStatusTampilan(
-  regulationId: string,
-  versionId: string,
-): Promise<VersionStatus | undefined> {
-  const semua = await getAdminVersions(regulationId);
-  return semua.find((v) => v.id === versionId)?.status;
-}
-
-/**
  * Versi hanya ditemukan bila milik regulasi tersebut, sehingga ID versi dari
  * regulasi lain lewat URL yang salah tidak pernah cocok. Tanpa connection()
  * agar bisa dipakai juga oleh Server Action; halaman pemanggil sudah dinamis.

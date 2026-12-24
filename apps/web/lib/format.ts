@@ -32,3 +32,10 @@ const formatterWaktu = new Intl.DateTimeFormat("id-ID", {
 export function formatWaktu(iso: string): string {
   return formatterWaktu.format(new Date(iso));
 }
+
+const formatterJam = new Intl.DateTimeFormat("id-ID", { timeStyle: "short", timeZone: "Asia/Jakarta" });
+
+/** Jam WIB saja, mis. "08.31". */
+export function formatJam(iso: string): string {
+  return formatterJam.format(new Date(iso));
+}

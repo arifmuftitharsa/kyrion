@@ -1,38 +1,28 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import FormKategori from "@/components/FormKategori";
 import { gantiNamaKategori } from "@/app/admin/kategori/actions";
+import FormKategori from "@/components/FormKategori";
+import Halaman from "@/components/Halaman";
+import KepalaHalaman from "@/components/KepalaHalaman";
 import { getAdminCategoryBySlug } from "@/lib/data/categories";
 import { wajibAdmin } from "@/lib/sesi";
 
-export const metadata: Metadata = { title: "Ganti Nama Kategori | Kyrion" };
+export const metadata: Metadata = { title: "Rename category | Kyrion" };
 
-interface HalamanGantiNamaKategoriProps {
-  params: Promise<{ slug: string }>;
-}
-
-export default async function HalamanGantiNamaKategori({ params }: HalamanGantiNamaKategoriProps) {
+export default async function HalamanGantiNamaKategori({ params }: PageProps<"/admin/kategori/[slug]/ubah">) {
   await wajibAdmin();
-  const { slug } = await params;
-  const category = await getAdminCategoryBySlug(slug);
+  const category = await getAdminCategoryBySlug((await params).slug);
   if (!category) notFound();
 
   return (
-    <div className="mx-auto max-w-2xl p-4">
-      <Link href="/admin/kategori" className="text-sm underline">
-        ← Kembali ke Kelola Kategori
-      </Link>
-      <h1 className="mt-2 text-3xl font-bold">Ganti Nama Kategori</h1>
-      <p className="mt-2 text-sm text-gray-600">
-        Slug kategori ikut berubah; tautan filter lama di beranda tidak lagi memfilter.
-        Slug regulasi tidak berubah.
-      </p>
+    <Halaman>
+      <KepalaHalaman judul="Rename category" kembali={{ href: "/admin/kategori", label: "Categories" }} />
       <FormKategori
         aksi={gantiNamaKategori.bind(null, category.id)}
         nilaiAwal={{ name: category.name }}
-        labelTombol="Simpan perubahan"
+        labelTombol="Save changes"
+        batal="/admin/kategori"
       />
-    </div>
+    </Halaman>
   );
 }

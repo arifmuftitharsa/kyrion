@@ -1,65 +1,51 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { notFound } from "next/navigation";
-import FormKonfirmasi from "@/components/FormKonfirmasi";
 import { batalkanVersi } from "@/app/admin/regulasi/[slug]/versi/actions";
-import { getAdminRegulationBySlug } from "@/lib/data/regulations";
-import { findVersion } from "@/lib/data/versions";
+import { bacaVersi } from "@/app/admin/regulasi/[slug]/versi/baca-versi";
+import { rincianVersi } from "@/app/admin/regulasi/[slug]/versi/rincian-versi";
+import Halaman from "@/components/Halaman";
+import KartuDitolak from "@/components/KartuDitolak";
+import KartuKonfirmasi from "@/components/KartuKonfirmasi";
+import KepalaHalaman from "@/components/KepalaHalaman";
 import { pesanTolakBatalkanVersi, versiBolehDibatalkan } from "@/lib/domain/versi-admin";
-import { formatDate } from "@/lib/format";
-import { skemaIdVersi } from "@/lib/skema";
 import { wajibAdmin } from "@/lib/sesi";
 
-export const metadata: Metadata = { title: "Batalkan Versi | Kyrion" };
+export const metadata: Metadata = { title: "Batalkan versi | Kyrion" };
 
-interface HalamanBatalkanVersiProps {
-  params: Promise<{ slug: string; versionId: string }>;
-}
+type Props = PageProps<"/admin/regulasi/[slug]/versi/[versionId]/batalkan">;
 
-export default async function HalamanBatalkanVersi({ params }: HalamanBatalkanVersiProps) {
+export default async function HalamanBatalkanVersi({ params }: Props) {
   await wajibAdmin();
-  const { slug, versionId } = await params;
-  const regulation = await getAdminRegulationBySlug(slug);
-  if (!regulation || !skemaIdVersi.safeParse(versionId).success) notFound();
-  // Versi hanya ditemukan bila milik regulasi pada URL.
-  const version = await findVersion(regulation.id, versionId);
-  if (!version) notFound();
-
-  const kembali = `/admin/regulasi/${regulation.slug}/versi`;
+  const { regulation, version } = await bacaVersi(params);
+  const daftar = `/admin/regulasi/${regulation.slug}/versi`;
+  const data = rincianVersi(regulation.name, version);
   const boleh = versiBolehDibatalkan(version.status);
 
   return (
-    <div className="mx-auto max-w-2xl space-y-4 p-4">
-      <Link href={kembali} className="text-sm underline">
-        ← Kembali ke Versi {regulation.name}
-      </Link>
-      <h1 className="text-3xl font-bold">Batalkan Versi {version.versionNumber}</h1>
+    <Halaman>
+      <KepalaHalaman
+        judul={`Batalkan versi ${version.versionNumber}${boleh ? "?" : ""}`}
+        bahasa="id"
+        kembali={{ href: daftar, label: regulation.name, bahasa: "id" }}
+      />
       {boleh ? (
-        <>
-          <p>
-            Anda akan membatalkan versi <strong>{version.versionNumber}</strong> dari{" "}
-            {regulation.name} (mulai berlaku{" "}
-            <time dateTime={version.effectiveDate}>{formatDate(version.effectiveDate)}</time>).
-            Versi tetap tersimpan sebagai jejak dengan status Dibatalkan, berkasnya tidak dihapus,
-            dan pembatalan tidak dapat diurungkan.
-          </p>
-          <FormKonfirmasi
-            aksi={batalkanVersi.bind(null, regulation.id, version.id)}
-            labelTombol={`Batalkan versi ${version.versionNumber}`}
-            labelProses="Membatalkan..."
-            ragam="bahaya"
-            lang="id"
-          />
-        </>
+        <KartuKonfirmasi
+          data={data}
+          akibat={
+            "Versi tetap tersimpan sebagai jejak dengan status Dibatalkan, berkasnya tidak dihapus, dan pembatalan " +
+            "tidak dapat diurungkan."
+          }
+          aksi={batalkanVersi.bind(null, regulation.id, version.id)}
+          ragam="bahaya"
+          ikon="ban"
+          labelTombol="Batalkan versi"
+          labelProses="Membatalkan…"
+          lang="id"
+          batal={daftar}
+          labelBatal="Keep draft"
+        />
       ) : (
-        // Tanpa form; server juga menolak bila action dipanggil langsung.
-        <p role="status" className="font-medium text-red-800">
-          {pesanTolakBatalkanVersi(version.status)}
-        </p>
+        <KartuDitolak data={data} sebab={pesanTolakBatalkanVersi(version.status)} kembali={daftar} />
       )}
-      <Link href={kembali} className="inline-block underline">
-        {boleh ? "Batal" : "Kembali"}
-      </Link>
-    </div>
+    </Halaman>
   );
 }

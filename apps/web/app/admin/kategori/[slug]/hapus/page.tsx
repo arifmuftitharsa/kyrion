@@ -1,51 +1,50 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import FormHapus from "@/components/FormHapus";
 import { hapusKategori } from "@/app/admin/kategori/actions";
+import Halaman from "@/components/Halaman";
+import KartuDitolak from "@/components/KartuDitolak";
+import KartuKonfirmasi from "@/components/KartuKonfirmasi";
+import KepalaHalaman from "@/components/KepalaHalaman";
+import type { BarisRincian } from "@/components/Rincian";
 import { getAdminCategoryBySlug } from "@/lib/data/categories";
 import { kategoriBolehDihapus, pesanTolakHapusKategori } from "@/lib/domain/kategori";
 import { wajibAdmin } from "@/lib/sesi";
 
-export const metadata: Metadata = { title: "Hapus Kategori | Kyrion" };
+export const metadata: Metadata = { title: "Delete category | Kyrion" };
 
-interface HalamanHapusKategoriProps {
-  params: Promise<{ slug: string }>;
-}
+const DAFTAR = "/admin/kategori";
 
-export default async function HalamanHapusKategori({ params }: HalamanHapusKategoriProps) {
+export default async function HalamanHapusKategori({ params }: PageProps<"/admin/kategori/[slug]/hapus">) {
   await wajibAdmin();
-  const { slug } = await params;
-  const category = await getAdminCategoryBySlug(slug);
+  const category = await getAdminCategoryBySlug((await params).slug);
   if (!category) notFound();
 
-  const bolehDihapus = kategoriBolehDihapus(category.regulationCount);
+  const boleh = kategoriBolehDihapus(category.regulationCount);
+  const data: BarisRincian[] = [
+    ["Kategori", category.name],
+    ["Dipakai", `${category.regulationCount} regulasi`],
+  ];
 
   return (
-    <div className="mx-auto max-w-2xl space-y-4 p-4">
-      <Link href="/admin/kategori" className="text-sm underline">
-        ← Kembali ke Kelola Kategori
-      </Link>
-      <h1 className="text-3xl font-bold">Hapus Kategori</h1>
-      {bolehDihapus ? (
-        <>
-          <p>
-            Anda akan menghapus kategori <strong>{category.name}</strong> secara permanen.
-          </p>
-          <FormHapus
-            aksi={hapusKategori.bind(null, category.id)}
-            labelTombol={`Hapus kategori ${category.name}`}
-          />
-        </>
+    <Halaman>
+      <KepalaHalaman
+        judul={boleh ? "Delete category?" : "Delete category"}
+        kembali={{ href: DAFTAR, label: "Categories" }}
+      />
+      {boleh ? (
+        <KartuKonfirmasi
+          data={data}
+          akibat="Kategori ini dihapus permanen."
+          aksi={hapusKategori.bind(null, category.id)}
+          ragam="bahaya"
+          ikon="trash-2"
+          labelTombol="Delete category"
+          labelProses="Deleting…"
+          batal={DAFTAR}
+        />
       ) : (
-        // Tanpa form; server juga menolak bila action dipanggil langsung.
-        <p role="status" className="font-medium text-red-800">
-          {pesanTolakHapusKategori(category.regulationCount)}
-        </p>
+        <KartuDitolak data={data} sebab={pesanTolakHapusKategori(category.regulationCount)} kembali={DAFTAR} />
       )}
-      <Link href="/admin/kategori" className="inline-block underline">
-        {bolehDihapus ? "Batal" : "Kembali"}
-      </Link>
-    </div>
+    </Halaman>
   );
 }

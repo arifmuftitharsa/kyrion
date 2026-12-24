@@ -1,60 +1,45 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { notFound } from "next/navigation";
-import FormHapus from "@/components/FormHapus";
 import { hapusVersi } from "@/app/admin/regulasi/[slug]/versi/actions";
-import { getAdminRegulationBySlug } from "@/lib/data/regulations";
-import { findVersion } from "@/lib/data/versions";
+import { bacaVersi } from "@/app/admin/regulasi/[slug]/versi/baca-versi";
+import { rincianVersi } from "@/app/admin/regulasi/[slug]/versi/rincian-versi";
+import Halaman from "@/components/Halaman";
+import KartuDitolak from "@/components/KartuDitolak";
+import KartuKonfirmasi from "@/components/KartuKonfirmasi";
+import KepalaHalaman from "@/components/KepalaHalaman";
 import { pesanTolakHapusVersi, versiBolehDihapus } from "@/lib/domain/versi-admin";
-import { formatDate } from "@/lib/format";
-import { skemaIdVersi } from "@/lib/skema";
 import { wajibAdmin } from "@/lib/sesi";
 
-export const metadata: Metadata = { title: "Hapus Versi | Kyrion" };
+export const metadata: Metadata = { title: "Delete version | Kyrion" };
 
-interface HalamanHapusVersiProps {
-  params: Promise<{ slug: string; versionId: string }>;
-}
+type Props = PageProps<"/admin/regulasi/[slug]/versi/[versionId]/hapus">;
 
-export default async function HalamanHapusVersi({ params }: HalamanHapusVersiProps) {
+export default async function HalamanHapusVersi({ params }: Props) {
   await wajibAdmin();
-  const { slug, versionId } = await params;
-  const regulation = await getAdminRegulationBySlug(slug);
-  if (!regulation || !skemaIdVersi.safeParse(versionId).success) notFound();
-  // Versi hanya ditemukan bila milik regulasi pada URL.
-  const version = await findVersion(regulation.id, versionId);
-  if (!version) notFound();
-
-  const kembali = `/admin/regulasi/${regulation.slug}/versi`;
+  const { regulation, version } = await bacaVersi(params);
+  const daftar = `/admin/regulasi/${regulation.slug}/versi`;
+  const data = rincianVersi(regulation.name, version);
+  const boleh = versiBolehDihapus(version.status);
 
   return (
-    <div className="mx-auto max-w-2xl space-y-4 p-4">
-      <Link href={kembali} className="text-sm underline">
-        ← Kembali ke Versi {regulation.name}
-      </Link>
-      <h1 className="text-3xl font-bold">Hapus Versi {version.versionNumber}</h1>
-      {versiBolehDihapus(version.status) ? (
-        <>
-          <p>
-            Anda akan menghapus versi <strong>{version.versionNumber}</strong> dari{" "}
-            {regulation.name} (mulai berlaku{" "}
-            <time dateTime={version.effectiveDate}>{formatDate(version.effectiveDate)}</time>)
-            secara permanen.
-          </p>
-          <FormHapus
-            aksi={hapusVersi.bind(null, regulation.id, version.id)}
-            labelTombol={`Hapus versi ${version.versionNumber}`}
-          />
-        </>
+    <Halaman>
+      <KepalaHalaman
+        judul={`Delete version ${version.versionNumber}${boleh ? "?" : ""}`}
+        kembali={{ href: daftar, label: regulation.name, bahasa: "id" }}
+      />
+      {boleh ? (
+        <KartuKonfirmasi
+          data={data}
+          akibat="Draf ini dihapus permanen beserta catatan perubahannya."
+          aksi={hapusVersi.bind(null, regulation.id, version.id)}
+          ragam="bahaya"
+          ikon="trash-2"
+          labelTombol="Delete version"
+          labelProses="Deleting…"
+          batal={daftar}
+        />
       ) : (
-        // Tanpa form; server juga menolak bila action dipanggil langsung.
-        <p role="status" className="font-medium text-red-800">
-          {pesanTolakHapusVersi(version.status)}
-        </p>
+        <KartuDitolak data={data} sebab={pesanTolakHapusVersi(version.status)} kembali={daftar} />
       )}
-      <Link href={kembali} className="inline-block underline">
-        {versiBolehDihapus(version.status) ? "Batal" : "Kembali"}
-      </Link>
-    </div>
+    </Halaman>
   );
 }

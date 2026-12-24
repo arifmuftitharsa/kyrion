@@ -12,7 +12,7 @@ Satu produk dirilis untuk tiga mata kuliah. Tag PAW memakai `v0.x`, Kriptografi 
 - Riwayat percakapan milik sendiri, pembacaan percakapan oleh Admin dengan alasan wajib, dan halaman log audit (F-43, F-47, F-15, #38).
 - Deployment publik di https://kyrion.app dengan Nginx dan Let's Encrypt (#49), serta pengiriman email produksi (#48).
 - CI untuk aplikasi web (#30) dan layanan AI (#39), serta uji Playwright (#40).
-- Status indeks asisten di halaman Kelola Versi (F-44).
+- Status indeks asisten di daftar versi (F-44).
 - Uji integrasi PostgreSQL, uji peramban, dan uji peran basis data di CI, termasuk matriks akses untuk setiap halaman dan endpoint.
 - Kebutuhan dan kriteria penerimaan (#29), matriks keterlacakan, protokol evaluasi, dan runner evaluasi (#59, #60).
 - Hasil putaran pertama evaluasi asisten dengan 60 soal, dan daftar perbaikan.
@@ -25,10 +25,13 @@ Satu produk dirilis untuk tiga mata kuliah. Tag PAW memakai `v0.x`, Kriptografi 
 - Kerangka aplikasi baru: bilah sisi di layar lebar, laci di HP, serta satu set warna, ikon, dan ukuran tombol. Nama menu memakai bahasa Inggris.
 - Halaman masuk, daftar regulasi, dan detail regulasi memakai tampilan baru. Daftar berupa satu baris per regulasi, bukan kartu.
 - Layar asisten memakai tampilan baru: kotak tulis di bawah, sumber dalam satu kotak, dan contoh pertanyaan yang bisa diklik.
+- Halaman Admin memakai tampilan baru: tabel yang bertumpuk di HP, pilihan tiap baris di menu titik tiga, dan log audit per hari dalam WIB.
 - Logo Kyrion dipakai di header, ikon tab, dan README, menggantikan teks polos dan ikon bawaan Next.js.
 - Pesan penolakan memuat contoh pertanyaan, dan ambang kemiripan dikalibrasi dari 0,60 menjadi 0,40 (#56).
 
 ### Diperbaiki
+- Isian dan PDF yang sudah dipilih tidak hilang lagi saat formulir Admin ditolak atau koneksi putus.
+- Hasil Verify file tidak lagi tampil untuk berkas lain yang baru dipilih.
 - Halaman gangguan juga tampil saat basis data mati; sebelumnya yang muncul halaman galat bawaan Next.js.
 - Percakapan baru langsung masuk riwayat, dan menghapus percakapan yang sedang dibuka kembali ke New chat. Sebelumnya keduanya butuh muat ulang.
 - Tabel dan rumus berupa gambar di PDF kini terbaca, begitu juga tabel jadwal kalender (#54, #55).

@@ -1,69 +1,67 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Halaman from "@/components/Halaman";
+import Ikon from "@/components/Ikon";
+import KepalaHalaman from "@/components/KepalaHalaman";
+import Kosong from "@/components/Kosong";
+import MenuOpsi from "@/components/MenuOpsi";
+import Tabel, { Baris, Sel, SelAksi, SelNama } from "@/components/Tabel";
+import Tautan from "@/components/Tautan";
+import TautanTombol from "@/components/TautanTombol";
 import { getAdminCategories } from "@/lib/data/categories";
 import { wajibAdmin } from "@/lib/sesi";
 
-export const metadata: Metadata = { title: "Kelola Kategori | Kyrion" };
+export const metadata: Metadata = { title: "Categories | Kyrion" };
 
 export default async function HalamanKelolaKategori() {
   await wajibAdmin();
   const categories = await getAdminCategories();
+  const tombolBaru = (
+    <TautanTombol href="/admin/kategori/baru" ragam="utama">
+      <Ikon nama="plus" />
+      New category
+    </TautanTombol>
+  );
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 p-4">
-      <Link href="/admin/regulasi" className="text-sm underline">
-        ← Kembali ke Kelola Regulasi
-      </Link>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold">Kelola Kategori</h1>
-        <Link href="/admin/kategori/baru" className="rounded bg-blue-700 px-4 py-2 text-white">
-          Tambah Kategori
-        </Link>
-      </div>
-      <p className="text-sm text-gray-600">
-        Hanya kategori tanpa regulasi yang dapat dihapus. Nama yang mirip (beda huruf
-        besar-kecil atau spasi) ditolak.
-      </p>
+    <Halaman>
+      <KepalaHalaman judul="Categories" aksi={categories.length > 0 && tombolBaru}>
+        Hanya kategori tanpa regulasi yang dapat dihapus.
+      </KepalaHalaman>
 
       {categories.length === 0 ? (
-        <p className="text-slate-700">Belum ada kategori.</p>
+        <Kosong ikon="tags" judul="Belum ada kategori" aksi={tombolBaru}>
+          Buat kategori pertama untuk mengelompokkan regulasi.
+        </Kosong>
       ) : (
-        <table className="w-full border-collapse text-left">
-          <caption className="sr-only">Daftar kategori beserta jumlah regulasinya</caption>
-          <thead>
-            <tr className="border-b border-slate-300">
-              <th scope="col" className="py-2 pr-4">Nama</th>
-              <th scope="col" className="py-2 pr-4">Jumlah regulasi</th>
-              <th scope="col" className="py-2">Aksi</th>
-            </tr>
-          </thead>
-          <tbody>
-            {categories.map((category) => (
-              <tr key={category.id} className="border-b border-slate-200">
-                <td className="py-2 pr-4">{category.name}</td>
-                <td className="py-2 pr-4">{category.regulationCount}</td>
-                <td className="flex gap-3 py-2">
-                  {/* aria-label menyebut nama kategori agar tautan berbeda bagi pembaca layar. */}
-                  <Link
-                    href={`/admin/kategori/${category.slug}/ubah`}
-                    aria-label={`Ganti nama ${category.name}`}
-                    className="underline"
-                  >
-                    Ganti nama
-                  </Link>
-                  <Link
-                    href={`/admin/kategori/${category.slug}/hapus`}
-                    aria-label={`Hapus ${category.name}`}
-                    className="text-red-800 underline"
-                  >
-                    Hapus
-                  </Link>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <Tabel
+          keterangan="Semua kategori dan jumlah regulasinya"
+          kolom={["Nama", "Jumlah regulasi"]}
+          lebar="minmax(0,1.75fr) minmax(0,1fr) var(--spacing-kontrol)"
+        >
+          {categories.map(({ id, slug, name, regulationCount }) => (
+            <Baris key={id}>
+              <SelNama>{name}</SelNama>
+              <Sel className="tabular-nums">
+                {regulationCount}
+                <span className="@tabel/isi:hidden"> regulasi</span>
+              </Sel>
+              <SelAksi>
+                <MenuOpsi milik={name}>
+                  <Tautan href={`/admin/kategori/${slug}/ubah`}>
+                    <Ikon nama="pencil" />
+                    Rename
+                  </Tautan>
+                  <hr />
+                  <Tautan href={`/admin/kategori/${slug}/hapus`} data-bahaya>
+                    <Ikon nama="trash-2" />
+                    Delete
+                  </Tautan>
+                </MenuOpsi>
+              </SelAksi>
+            </Baris>
+          ))}
+        </Tabel>
       )}
-    </div>
+    </Halaman>
   );
 }

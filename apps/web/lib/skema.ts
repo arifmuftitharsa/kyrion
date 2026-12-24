@@ -42,7 +42,7 @@ export const skemaKategoriUbah = z
 const PESAN_HARI = "Tanggal harus angka 1 sampai 31";
 const PESAN_BULAN = "Pilih bulan";
 const PESAN_TAHUN = "Tahun harus antara 2000 dan 2100";
-const PESAN_TANGGAL = "Tanggal mulai berlaku tidak valid";
+const PESAN_TANGGAL = "Tanggal mulai berlaku tidak ada di kalender";
 
 /** Angka bulat dari FormData dalam rentang [min, max]; "" dan teks non-angka ditolak. */
 const angkaDalamRentang = (min: number, max: number, pesan: string) =>

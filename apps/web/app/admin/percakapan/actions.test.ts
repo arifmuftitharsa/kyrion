@@ -190,7 +190,7 @@ describe("daftar dan hapus sisi Admin", () => {
 
   it("hapus: tidak ada, sudah dihapus, atau id salah dijawab sama", async () => {
     const hasil = await hapusPercakapanAdmin(TIDAK_ADA);
-    expect(hasil.pesan).toBeTruthy();
+    expect(hasil.pesan).toContain("tidak dapat disembunyikan"); // sama dengan tombolnya, Hide from Admins
     expect(await hapusPercakapanAdmin(DIHAPUS_ADMIN)).toEqual(hasil);
     expect(await hapusPercakapanAdmin("1")).toEqual(hasil);
     expect(tx.auditLog.create).not.toHaveBeenCalled();

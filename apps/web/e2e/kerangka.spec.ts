@@ -90,16 +90,6 @@ test.describe("panel di laptop", () => {
     await expect(panel(page).locator('a[href^="/admin"]')).toHaveCount(0);
   });
 
-  test("halaman lain tidak ikut diminta hanya karena tautannya terlihat", async ({ page }) => {
-    const diambilAwal: string[] = [];
-    page.on("request", (permintaan) => {
-      if ("next-router-prefetch" in permintaan.headers()) diambilAwal.push(new URL(permintaan.url()).pathname);
-    });
-    await page.goto("/");
-    await page.waitForLoadState("networkidle");
-    expect(diambilAwal).toEqual([]);
-  });
-
   test("menu akun menempel di atas tombolnya dan tertutup setelah dipilih", async ({ page }) => {
     await page.goto("/");
     const tombol = page.getByRole("button", { name: /^Account menu/ });
@@ -120,4 +110,22 @@ test.describe("panel di laptop", () => {
     await page.keyboard.press("Enter");
     await expect(page.locator("#konten")).toBeFocused();
   });
+});
+
+test.describe("halaman lain tidak ikut diminta hanya karena tautannya terlihat", () => {
+  for (const [akun, jalur] of [["sivitasA", "/"], ["admin", "/admin/regulasi"]] as const) {
+    test.describe(akun, () => {
+      test.use({ ...LAPTOP, storageState: berkasSesi(akun) });
+
+      test(jalur, async ({ page }) => {
+        const diambilAwal: string[] = [];
+        page.on("request", (permintaan) => {
+          if ("next-router-prefetch" in permintaan.headers()) diambilAwal.push(new URL(permintaan.url()).pathname);
+        });
+        await page.goto(jalur);
+        await page.waitForLoadState("networkidle");
+        expect(diambilAwal).toEqual([]);
+      });
+    });
+  }
 });

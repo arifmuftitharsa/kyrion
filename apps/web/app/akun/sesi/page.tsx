@@ -54,7 +54,6 @@ export default async function HalamanSesi() {
                 labelTombol="End session"
                 labelProses="Ending…"
                 namaAkses={`End session ${formatWaktu(s.createdAt)}`}
-                ragam="garis"
               />
             )}
           </li>
