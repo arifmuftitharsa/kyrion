@@ -3,7 +3,7 @@ import { berkasSesi } from "./sesi";
 
 test.use({ storageState: berkasSesi("admin") });
 
-// Berkas ini berjalan setelah penerbitan.spec.ts: sesi Admin tidak bisa dipakai lagi sesudahnya.
+// Sesi Admin tidak bisa dipakai lagi sesudahnya, jadi berkas ini berjalan terakhir (playwright.config.ts).
 test("Sign out mengakhiri sesi dan menghapus menu dari layar (F-20)", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: /^Account menu/ }).click();

@@ -52,7 +52,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           Lewati ke isi
         </a>
         {sesi && <Kerangka email={sesi.email} role={sesi.role} />}
-        <main id="konten" tabIndex={-1} className={`outline-none ${sesi ? "lg:pl-66" : ""}`}>
+        <main id="konten" tabIndex={-1} className={`@container/isi outline-none ${sesi ? "lg:pl-66" : ""}`}>
           {children}
         </main>
       </body>

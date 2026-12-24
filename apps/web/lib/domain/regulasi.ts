@@ -12,6 +12,12 @@ export function pesanTolakHapus(jumlahVersi: number): string {
   return `Regulasi ini memiliki ${jumlahVersi} versi dan tidak dapat dihapus. Hanya regulasi tanpa versi yang dapat dihapus.`;
 }
 
+/** Semua kata di `cari` ada di nama regulasi, tanpa membedakan urutan dan huruf besar-kecil. */
+export function namaCocok(nama: string, cari: string): boolean {
+  const isi = nama.toLowerCase();
+  return cari.toLowerCase().split(/\s+/).every((kata) => isi.includes(kata));
+}
+
 /** Slug sudah dipakai regulasi lain (pelanggaran unik). */
 export class SlugTakenError extends Error {}
 

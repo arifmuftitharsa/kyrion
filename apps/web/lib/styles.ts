@@ -15,9 +15,9 @@ const RAGAM_TOMBOL: Record<RagamTombol, string> = {
   bahaya: "border-transparent bg-red text-white hover:bg-red-ink",
 };
 
-/** Dipakai Tombol dan TautanTombol supaya tombol dan tautan yang setara tampil sama. */
-export const kelasTombol = (ragam: RagamTombol) =>
-  `${DASAR_TOMBOL} ${RAGAM_TOMBOL[ragam]} min-h-kontrol whitespace-nowrap px-3.5`;
+/** Dipakai tombol dan tautan yang setara supaya tampil sama; `diFormulir` membuatnya setinggi isian. */
+export const kelasTombol = (ragam: RagamTombol, diFormulir = false) =>
+  `${DASAR_TOMBOL} ${RAGAM_TOMBOL[ragam]} ${diFormulir ? "min-h-isian" : "min-h-kontrol"} whitespace-nowrap px-3.5`;
 
 /** Tombol yang hanya berisi ikon; namanya wajib lewat aria-label. */
 export const KELAS_TOMBOL_IKON = `${DASAR_TOMBOL} ${RAGAM_TOMBOL.polos} size-kontrol shrink-0`;

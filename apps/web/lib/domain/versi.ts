@@ -1,6 +1,7 @@
 // Aturan domain versi regulasi: fungsi murni, tanpa akses data maupun jam,
 // sehingga input sama selalu menghasilkan output sama dan mudah diuji.
 import type { Version, VersionStatus } from "@/lib/types";
+import { sehariSebelum } from "./tanggal";
 
 /** Bentuk minimal versi untuk aturan di file ini; effectiveDate ISO "YYYY-MM-DD" (bukan Date). */
 interface StatusDanTanggal {
@@ -60,6 +61,36 @@ export function terapkanStatusTurunan<T extends StatusDanTanggal>(
       version === berlaku || version.effectiveDate > today ? "SAH" : "DIGANTIKAN";
     return { ...version, status };
   });
+}
+
+export interface MasaBerlaku<T> {
+  versi: T;
+  /** Hari terakhir berlaku (ISO); null bila belum ada versi sah sesudahnya. */
+  sampai: string | null;
+  waktu: "LALU" | "BERLAKU" | "NANTI";
+}
+
+/**
+ * Masa berlaku setiap versi yang pernah disahkan pada `today`, terbaru lebih dulu. Satu versi berlaku sampai
+ * sehari sebelum versi sah berikutnya mulai, sejalan dengan findEffectiveVersion. Bila dua versi bertanggal
+ * sama, yang kalah tidak pernah berlaku, jadi `sampai`-nya null.
+ */
+export function hitungMasaBerlaku<T extends StatusDanTanggal>(
+  versions: readonly T[],
+  today: string,
+): MasaBerlaku<T>[] {
+  const berlaku = findEffectiveVersion(versions, today);
+  return versions
+    .filter((versi) => PERNAH_DISAHKAN.includes(versi.status))
+    .sort((a, b) => b.effectiveDate.localeCompare(a.effectiveDate))
+    .map((versi, i, urut) => {
+      const berikutnya = urut[i - 1]?.effectiveDate;
+      return {
+        versi,
+        sampai: berikutnya && berikutnya > versi.effectiveDate ? sehariSebelum(berikutnya) : null,
+        waktu: versi === berlaku ? "BERLAKU" : versi.effectiveDate > today ? "NANTI" : "LALU",
+      };
+    });
 }
 
 /**

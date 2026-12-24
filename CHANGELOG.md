@@ -16,10 +16,12 @@ Satu produk dirilis untuk tiga mata kuliah. Tag PAW memakai `v0.x`, Kriptografi 
 - Uji integrasi PostgreSQL, uji peramban, dan uji peran basis data di CI, termasuk matriks akses untuk setiap halaman dan endpoint.
 - Kebutuhan dan kriteria penerimaan (#29), matriks keterlacakan, protokol evaluasi, dan runner evaluasi (#59, #60).
 - Panduan penggunaan bergambar dan berkas pencatatan ciptaan.
+- Pencarian regulasi menurut nama, dan gambar letak hari ini di antara masa berlaku versi-versinya.
 
 ### Diubah
 - Petunjuk waktu seperti "semester ganjil" dan "2023/2024" dipahami asisten, dan beberapa regulasi sekaligus dibedakan namanya (#58).
 - Kerangka aplikasi baru: bilah sisi di layar lebar, laci di HP, serta satu set warna, ikon, dan ukuran tombol. Nama menu memakai bahasa Inggris.
+- Halaman masuk, daftar regulasi, dan detail regulasi memakai tampilan baru. Daftar berupa satu baris per regulasi, bukan kartu.
 - Logo Kyrion dipakai di header, ikon tab, dan README, menggantikan teks polos dan ikon bawaan Next.js.
 - Pesan penolakan memuat contoh pertanyaan, dan ambang kemiripan dikalibrasi dari 0,60 menjadi 0,40 (#56).
 
@@ -31,6 +33,7 @@ Satu produk dirilis untuk tiga mata kuliah. Tag PAW memakai `v0.x`, Kriptografi 
 
 ### Keamanan
 - OTP login menjadi 8 digit (#51).
+- Formulir masuk memakai POST, sehingga email tidak tertulis di alamat halaman bila terkirim sebelum JavaScript siap.
 - Batas pertanyaan per pengguna dan batas gabungan harian (F-45, #52).
 - Akses keluar container dibatasi, termasuk ke metadata cloud (#50, #53).
 - Pembaruan dependensi: cross-spawn (#35), vite (#37), dan mysql2 (#47).

@@ -25,10 +25,10 @@ Kode T di kolom kontrol keamanan merujuk ancaman di [threat-model.md](../securit
 
 | ID | Kebutuhan pengguna | Fitur | Mekanisme kriptografi | Kontrol keamanan | Skenario uji | Hasil pada rilis |
 |---|---|---|---|---|---|---|
-| F-01 | Tahu regulasi apa saja yang ada dan versi mana yang berlaku | Daftar regulasi dan filter kategori (`/`, `GET /api/v1/categories/{id}/regulations`) | Tidak ada | Wajib masuk; hanya versi yang pernah disahkan yang dibaca | Kartu memuat empat data dan filter bekerja: [page.test][f01-hal]. Sivitas membuka daftar yang disaring: [penerbitan][e2e-terbit]. API: [route.test][f01-api] | Lulus |
-| F-02 | Melihat riwayat versi sebuah regulasi | Detail dan linimasa versi (`/regulasi/[slug]`, `GET /api/v1/regulations/{slug}`) | Tidak ada | Data untuk Sivitas tanpa ringkasan perubahan, nama berkas, sidik, dan tautan unduh | Urutan dan status versi: [route.test][f02-api]. "Belum ada versi" dan tanpa tautan unduh: [page.test][f02-hal]. Kolom terlarang tidak pernah terkirim: [bocor.test][f02-bocor] | Lulus |
+| F-01 | Tahu regulasi apa saja yang ada dan versi mana yang berlaku | Daftar regulasi dengan pencarian nama dan filter kategori (`/`, `GET /api/v1/categories/{id}/regulations`) | Tidak ada | Wajib masuk; hanya versi yang pernah disahkan yang dibaca | Setiap baris memuat empat data dan filter bekerja: [page.test][f01-hal]. Pencarian di peramban, juga tanpa JavaScript: [daftar-regulasi][e2e-daftar]. Sivitas membuka daftar yang disaring: [penerbitan][e2e-terbit]. API: [route.test][f01-api] | Lulus |
+| F-02 | Melihat riwayat versi sebuah regulasi | Detail dan riwayat versi (`/regulasi/[slug]`, `GET /api/v1/regulations/{slug}`) | Tidak ada | Data untuk Sivitas tanpa ringkasan perubahan, nama berkas, sidik, dan tautan unduh | Urutan dan status versi: [route.test][f02-api]. "Belum ada versi" dan tanpa tautan unduh: [page.test][f02-hal]. Kolom terlarang tidak pernah terkirim: [bocor.test][f02-bocor] | Lulus |
 | F-03 | Tahu versi yang berlaku pada tanggal tertentu | Penentu versi berlaku di TypeScript dan SQL (`GET .../current-version`) | Tidak ada | Tanggal divalidasi; Draf dan Dibatalkan diabaikan | Satu [berkas kasus][f03-kasus] dijalankan terhadap kedua fungsi: [kasus.test][f03-uji]. Lima kasus dasar: [versi.test][versi-uji] | Lulus |
-| F-04 | Admin tahu apa yang berubah antara dua versi | Bandingkan Versi di halaman detail | Tidak ada | Hanya Admin; parameter dari Sivitas diabaikan | Daftar perubahan dengan sumbernya, dan versi yang sama ditolak: [BandingVersi.test][f04-komp]. Tidak tampil untuk Sivitas: [page.test][f02-hal] | Lulus |
+| F-04 | Admin tahu apa yang berubah antara dua versi | Bandingkan versi di halaman detail | Tidak ada | Hanya Admin; parameter dari Sivitas diabaikan | Daftar perubahan dengan sumbernya, dan versi yang sama ditolak: [BandingVersi.test][f04-komp]. Tidak tampil untuk Sivitas: [page.test][f02-hal] | Lulus |
 | F-05 | Admin mendapat PDF yang sama persis dengan yang disahkan | Unduh PDF versi | SHA-256 dihitung ulang dan tag HMAC-SHA256 diperiksa sebelum berkas dikirim | Hanya Admin (T-06); isi yang berubah tidak dikirim (T-09) | Unduhan sama bita demi bita, dan berkas yang diubah di disk ditolak: [penerbitan][e2e-terbit]. Tanpa login dan Sivitas ditolak: [matriks akses][e2e-akses] | Lulus |
 
 ## Pengelolaan oleh Admin
@@ -46,7 +46,7 @@ Kode T di kolom kontrol keamanan merujuk ancaman di [threat-model.md](../securit
 
 | ID | Kebutuhan pengguna | Fitur | Mekanisme kriptografi | Kontrol keamanan | Skenario uji | Hasil pada rilis |
 |---|---|---|---|---|---|---|
-| F-20 | Masuk dengan akun kampus tanpa kata sandi | Kode OTP lewat email (`/masuk`) dan daftar sesi (`/akun/sesi`) | OTP disimpan sebagai HMAC-SHA256; kuncinya diturunkan dari rahasia aplikasi | Domain dicocokkan persis; 3 percobaan per 60 detik (T-02, T-11); jeda kirim kode (T-13); sesi ada di basis data sehingga bisa dicabut | Domain lain ditolak dan percobaan keempat dijawab 429: [akses][e2e-login]. Cookie dari sesi yang dicabut dijawab 401, dan semua halaman wajib login: [matriks akses][e2e-akses]. Kasus domain: [akun-kampus.test][f20-domain] | Lulus |
+| F-20 | Masuk dengan akun kampus tanpa kata sandi | Kode OTP lewat email (`/masuk`) dan daftar sesi (`/akun/sesi`) | OTP disimpan sebagai HMAC-SHA256; kuncinya diturunkan dari rahasia aplikasi | Domain dicocokkan persis; 3 percobaan per 60 detik (T-02, T-11); jeda kirim kode (T-13); sesi ada di basis data sehingga bisa dicabut | Domain lain ditolak dan percobaan keempat dijawab 429: [akses][e2e-login]. Kedua langkah di halaman masuk: [masuk][e2e-masuk]. Cookie dari sesi yang dicabut dijawab 401, dan semua halaman wajib login: [matriks akses][e2e-akses]. Kasus domain: [akun-kampus.test][f20-domain] | Lulus |
 | F-21 | Hanya Admin yang bisa mengubah regulasi | Penjaga peran di halaman, Server Action, dan API | Tidak ada | Tolak secara bawaan; peran dibaca ulang dari basis data di setiap permintaan (T-06) | Setiap halaman dan endpoint yang butuh login dicoba oleh empat peminta: [matriks akses][e2e-akses]. Setiap Server Action Admin: [aksi-admin.test][f21-aksi]. Tidak ada rute tanpa penjaga: [cakupan-guard.test][f21-cakupan] | Lulus |
 | F-22 | Sesi dan percakapan pribadi tidak bisa dibuka orang lain | Kepemilikan sesi dan percakapan | Tidak ada | Pemilik ikut diperiksa di dalam query; jawabannya seragam, jadi keberadaan objek tidak bocor (T-06) | Pengguna lain membuka percakapan, dan mengganti ID di permintaan hapus: [matriks akses][e2e-akses]. Mencabut sesi orang lain: [akses][e2e-login]. Di PostgreSQL: [percakapan][f22-integrasi] | Lulus |
 | F-48 | Mengangkat dan menonaktifkan pengguna | Kelola pengguna | Tidak ada | Tidak ada | Tidak ada | Tidak dibuat |
@@ -87,6 +87,8 @@ Kode T di kolom kontrol keamanan merujuk ancaman di [threat-model.md](../securit
 [uji-peran]: ../deploy/db/uji-negatif-peran.sh
 [e2e-akses]: ../apps/web/e2e/matriks-akses.spec.ts
 [e2e-login]: ../apps/web/e2e/akses.spec.ts
+[e2e-masuk]: ../apps/web/e2e/masuk.spec.ts
+[e2e-daftar]: ../apps/web/e2e/daftar-regulasi.spec.ts
 [e2e-tanya]: ../apps/web/e2e/tanya.spec.ts
 [e2e-terbit]: ../apps/web/e2e/penerbitan.spec.ts
 [versi-uji]: ../apps/web/lib/domain/versi.test.ts

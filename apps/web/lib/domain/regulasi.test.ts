@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pesanTolakHapus, regulasiBolehDihapus } from "./regulasi";
+import { namaCocok, pesanTolakHapus, regulasiBolehDihapus } from "./regulasi";
 
 describe("regulasiBolehDihapus", () => {
   it.each([
@@ -16,5 +16,18 @@ describe("pesanTolakHapus", () => {
     expect(pesanTolakHapus(3)).toBe(
       "Regulasi ini memiliki 3 versi dan tidak dapat dihapus. Hanya regulasi tanpa versi yang dapat dihapus.",
     );
+  });
+});
+
+describe("namaCocok", () => {
+  it.each([
+    ["", true],
+    ["   ", true],
+    ["cuti", true],
+    ["AKADEMIK", true],
+    ["akademik  cuti", true],
+    ["cuti biaya", false],
+  ])("Prosedur Cuti Akademik dicari dengan %j: %s", (cari, expected) => {
+    expect(namaCocok("Prosedur Cuti Akademik", cari)).toBe(expected);
   });
 });

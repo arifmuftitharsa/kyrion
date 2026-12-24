@@ -32,6 +32,7 @@ Object.assign(process.env, envUji, {
 });
 
 const BASE_URL = "http://localhost:3100";
+const SESI_BERAKHIR = /sesi-berakhir\.spec\.ts/;
 
 export default defineConfig({
   testDir: "./e2e",
@@ -43,7 +44,14 @@ export default defineConfig({
   use: { baseURL: BASE_URL, trace: "on-first-retry" },
   projects: [
     { name: "setup", testMatch: /.*\.setup\.ts/ },
-    { name: "chromium", use: { ...devices["Desktop Chrome"] }, dependencies: ["setup"] },
+    { name: "chromium", testIgnore: SESI_BERAKHIR, use: { ...devices["Desktop Chrome"] }, dependencies: ["setup"] },
+    // Terakhir, karena menghabiskan sesi Admin yang dipakai uji lain.
+    {
+      name: "sesi-berakhir",
+      testMatch: SESI_BERAKHIR,
+      use: { ...devices["Desktop Chrome"] },
+      dependencies: ["chromium"],
+    },
   ],
   webServer: {
     command: "npm run build && npm run start -- -p 3100",

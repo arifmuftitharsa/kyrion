@@ -45,8 +45,8 @@ Catatan: sejak v0.3 aplikasi hanya untuk akun yang sudah masuk. Tamu yang membuk
 
 **Halaman untuk akun yang sudah masuk (Sivitas dan Admin)**
 
-1. **Daftar regulasi dengan filter kategori** (`/`). Hanya untuk akun yang sudah masuk. Setiap regulasi ditampilkan sebagai kartu yang memuat kategori, nama, deskripsi, versi berlaku, status, dan tanggal berlaku. Versi berlaku dihitung dari tanggal hari ini (WIB); regulasi tanpa versi menampilkan "Belum ada versi.". Filter memakai parameter URL `?kategori=...` dengan daftar kategori dari tabel `categories`, dan kategori yang tidak dikenal diabaikan.
-2. **Detail regulasi dengan linimasa versi** (`/regulasi/[slug]`). Header menampilkan versi yang berlaku hari ini. Riwayat versi diurutkan dari yang terbaru, dan hanya versi berstatus **Sah** atau **Digantikan** yang ditampilkan; status dibedakan dengan warna, simbol, dan teks, dan versi yang belum berlaku diberi keterangan "Mulai berlaku". Slug yang tidak ada menampilkan halaman 404. Sivitas melihat metadata dan linimasa versi saja: tanpa ringkasan perubahan, tanpa tautan Unduh PDF, dan tanpa Bandingkan Versi. Admin melihat halaman yang sama dengan tautan **Unduh PDF** pada tiap versi berberkas (`/admin/regulasi/[slug]/versi/[versionId]/berkas`; hash dan tag integritas diperiksa sebelum dikirim) dan bagian **Bandingkan Versi** (`?dari=&ke=`) bila regulasi punya minimal dua versi. Sivitas yang membuka halaman `/admin/**` mendapat 404, dan unduh berkas admin menjawab 403 bagi Sivitas serta 401 bagi tamu.
+1. **Daftar regulasi dengan pencarian dan filter kategori** (`/`). Hanya untuk akun yang sudah masuk. Satu baris satu regulasi: nama, deskripsi, kategori, nomor versi yang berlaku, dan tanggal mulai berlakunya. Versi berlaku dihitung dari tanggal hari ini (WIB); regulasi tanpa versi menampilkan "Belum ada versi". Daftar tersaring sambil mengetik. Saringannya disimpan di alamat halaman (`?cari=` dan `?kategori=`), sehingga bertahan saat tombol Kembali ditekan dan tetap jalan tanpa JavaScript. Kategori yang tidak dikenal diabaikan.
+2. **Detail regulasi dengan riwayat versi** (`/regulasi/[slug]`). Bagian atas menampilkan versi yang berlaku hari ini, rentang berlakunya, dan letak hari ini di antara versi sebelum dan sesudahnya. Riwayat versi diurutkan dari yang terbaru, dan hanya versi berstatus **Sah** atau **Digantikan** yang ditampilkan; status dibedakan dengan warna, ikon, dan teks, dan versi yang belum berlaku diberi keterangan "Mulai berlaku". Slug yang tidak ada menampilkan halaman 404. Sivitas melihat metadata dan riwayat versi saja: tanpa ringkasan perubahan, tanpa unduhan PDF, dan tanpa Bandingkan versi. Admin melihat halaman yang sama dengan **Download PDF** pada tiap versi berberkas (`/admin/regulasi/[slug]/versi/[versionId]/berkas`; hash dan tag integritas diperiksa sebelum dikirim) dan bagian **Bandingkan versi** (`?dari=&ke=`) bila regulasi punya minimal dua versi. Sivitas yang membuka halaman `/admin/**` mendapat 404, dan unduh berkas admin menjawab 403 bagi Sivitas serta 401 bagi tamu.
 3. **Periksa Berkas (Admin)** (`/admin/verifikasi`). Halaman hanya untuk Admin. Admin mengunggah PDF (maksimal 10 MB, magic bytes `%PDF-`); server menghitung SHA-256 dan mencocokkannya dengan catatan versi, lalu memeriksa tag integritas dan tanda tangan pengesahan terhadap keyring. Hasilnya: asli dan sah, asli dan digantikan, atau tidak cocok. Berkas tidak disimpan. `/verifikasi` publik sudah tidak ada.
 
 **Masuk dan halaman admin**
@@ -151,10 +151,10 @@ kyrion/
 └── apps/web/
     ├── app/
     │   ├── layout.tsx              # Kerangka halaman: lang="id", tautan lewati, Kerangka (bila sudah masuk), <main id="konten">
-    │   ├── page.tsx                # Beranda: Daftar Regulasi + filter kategori
+    │   ├── page.tsx                # Beranda: daftar regulasi, pencarian, dan filter kategori
     │   ├── error.tsx               # Halaman galat ramah (mis. basis data tidak terjangkau)
     │   ├── not-found.tsx           # Halaman 404 global
-    │   ├── globals.css             # Token warna, huruf, dan ukuran; gaya menu popover
+    │   ├── globals.css             # Token warna, huruf, dan ukuran; gaya isian formulir dan menu popover
     │   ├── favicon.ico, icon.svg   # Ikon Kyrion
     │   ├── masuk/                  # Halaman masuk (OTP) dan Server Action masuk/keluar
     │   ├── tanya/                  # Asisten: percakapan baru dan [id]
@@ -220,19 +220,22 @@ kyrion/
 | `Ikon` | Ikon Lucide sebagai SVG inline, disembunyikan dari pembaca layar. |
 | `Tombol`, `TautanTombol` | Tombol dan tautan berbentuk tombol dalam empat ragam. Saat menunggu, `Tombol` memakai `aria-disabled` supaya fokus tidak hilang. |
 | `Halaman`, `KepalaHalaman` | Kolom isi dengan satu lebar, dan judul halaman beserta penjelasan, tautan kembali, dan tombolnya. |
-| `Kosong` | Halaman tanpa isi: ikon, judul, penjelasan, dan satu langkah berikutnya. |
-| `Waktu` | Tanggal dan jam WIB dalam elemen `<time>`. |
+| `Kosong` | Halaman atau daftar tanpa isi: ikon, judul, penjelasan, dan satu langkah berikutnya. |
+| `Kolom`, `Galat` | Satu isian formulir dengan label, petunjuk, dan galatnya; `aria-invalid` dan `aria-describedby` diisi di sini. |
+| `Kabar` | Pemberitahuan pendek di dalam halaman. |
+| `Tanggal`, `Waktu` | Tanggal, dan tanggal beserta jam WIB, dalam elemen `<time>` yang tidak patah di tengah. |
 | `LogoKyrion` | Logo Kyrion (SVG inline). |
-| `CategoryFilter` | Tautan filter kategori (`?kategori=...`) dengan opsi "Semua" dan `aria-current` pada kategori aktif. |
-| `RegulationCard` | Kartu ringkasan satu regulasi beserta versi yang berlaku hari ini. |
-| `CurrentVersionInfo` | Satu baris versi berlaku hari ini (nomor, status, tanggal), atau keterangan bila belum ada versi atau belum ada yang berlaku. Dipakai kartu dan halaman detail. |
-| `StatusBadge` | Penanda status versi (Draf, Sah, Digantikan, Dibatalkan) berupa warna, simbol, dan teks. |
-| `VersionTimeline` | Daftar riwayat versi, diurutkan dari yang terbaru; versi yang belum berlaku diberi keterangan "Mulai berlaku"; tautan Unduh PDF pada versi berberkas hanya tampil bila halaman memberi prop `tautanBerkas` (hanya Admin). |
+| `PencarianRegulasi` | Client Component. Kotak cari dan pilihan kategori yang menulis saringan ke alamat halaman; hasilnya tetap disaring dan dirender server. |
+| `BarisRegulasi` | Satu regulasi di daftar beserta versi yang berlaku hari ini; susunannya mengikuti lebar ruang isi. |
+| `StatusBadge` | Penanda status versi (Draf, Sah, Digantikan, Dibatalkan, atau Berlaku hari ini) berupa warna, ikon, dan teks. |
+| `VersiBerlaku` | Versi yang berlaku hari ini, rentangnya, dan langkah berikutnya: Download PDF (Admin) atau Ask a question (Sivitas). |
+| `PitaMasaBerlaku` | Gambar letak hari ini di antara versi sebelum dan sesudahnya, dari `hitungMasaBerlaku` (`lib/domain/versi.ts`). |
+| `VersionTimeline`, `RentangBerlaku` | Riwayat versi dari yang terbaru beserta rentang berlakunya; tautan unduh hanya tampil bila halaman memberi prop `tautanBerkas` (hanya Admin). |
 | `BandingVersi` | Server Component, hanya dirender untuk Admin. Formulir GET `?dari=&ke=` dan hasil perbandingan perubahan antarversi (butir, sumber, halaman), dengan pesan galat untuk pilihan yang tidak valid. |
 | `FormPeriksaBerkas` | Client Component. Unggah PDF dengan cek ukuran di klien, memanggil Server Action `periksaBerkas` (`app/admin/verifikasi/actions.ts`) lewat `useActionState`. |
 | `HasilVerifikasiBerkas` | Menampilkan hasil pemeriksaan berkas (asli-sah, asli-digantikan, tidak-cocok) dengan judul dan alasan; warna hanya penguat. |
 | `FormKonfirmasi` | Client Component. Tombol konfirmasi untuk Server Action yang sudah diikat ke ID (`useActionState`). |
-| `FormMasuk` | Client Component. Dua langkah: meminta kode OTP ke email, lalu memasukkan kode. |
+| `FormMasuk` | Client Component. Dua langkah: meminta kode OTP ke email, lalu memasukkan kode. Galat tampil di bawah isiannya dan fokus pindah ke sana. |
 | `FormRegulasi`, `FormKategori`, `FormVersi`, `FormPerubahan` | Client Component. Formulir dengan `useActionState` yang memanggil Server Action dan menampilkan galat per field. `FormVersi` juga memuat unggah PDF dengan cek ukuran di klien. |
 | `FormHapus` | Client Component. Tombol konfirmasi hapus (regulasi, versi, kategori, dan perubahan) yang menampilkan pesan penolakan dari server. |
 
