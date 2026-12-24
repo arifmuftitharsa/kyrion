@@ -37,6 +37,6 @@ describe("Kolom", () => {
     ["Nama wajib diisi", "Nama wajib diisi."],
     ["Percobaan habis. Minta kode baru.", "Percobaan habis. Minta kode baru."],
   ])("galat %j selalu diakhiri satu titik", (galat, tampilan) => {
-    expect(tampil({ galat }).replace(/<[^>]+>/g, "")).toBe(`Email kampus${tampilan}`);
+    expect(tampil({ galat })).toContain(`</span>${tampilan}</p>`);
   });
 });

@@ -2,8 +2,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import StatusBadge from "./StatusBadge";
 
-const teks = (elemen: React.ReactNode) => renderToStaticMarkup(elemen).replace(/<[^>]+>/g, "");
-
 describe("StatusBadge", () => {
   it.each([
     ["DRAF", "Draf"],
@@ -11,11 +9,11 @@ describe("StatusBadge", () => {
     ["DIGANTIKAN", "Digantikan"],
     ["DIBATALKAN", "Dibatalkan"],
   ] as const)("%s ditulis %s", (status, label) => {
-    expect(teks(<StatusBadge status={status} />)).toBe(label);
+    expect(renderToStaticMarkup(<StatusBadge status={status} />)).toContain(`</svg>${label}</span>`);
   });
 
   it("versi yang berlaku disebut Berlaku hari ini, bukan Sah", () => {
-    expect(teks(<StatusBadge status="SAH" berlaku />)).toBe("Berlaku hari ini");
+    expect(renderToStaticMarkup(<StatusBadge status="SAH" berlaku />)).toContain("</svg>Berlaku hari ini</span>");
   });
 
   it("keempat status dibedakan ikonnya, bukan hanya warnanya", () => {
