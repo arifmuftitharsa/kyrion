@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict
 
 from kyrion_asisten.kontrak import AlasanTolak, KeluaranModel, RujukanModel
 
-CONTOH_PERTANYAAN = '"Berapa SKS maksimal kalau IPS 3,10?"'
+CONTOH_PERTANYAAN = '"Apa syarat cuti akademik?"'
 PENOLAKAN_BAKU = (
     "Jawabannya tidak ditampilkan karena tidak bisa dipastikan dari dokumen sumber. "
     f"Coba tulis pertanyaan yang lebih lengkap, misalnya {CONTOH_PERTANYAAN}"
@@ -29,7 +29,10 @@ TEKS_TOLAK: dict[AlasanTolak, str] = {
         "Tidak ada ketentuan yang cocok di dokumen yang tersedia. "
         f"Kyrion menjawab pertanyaan tentang isi regulasi kampus, misalnya {CONTOH_PERTANYAAN}"
     ),
-    "versi_tidak_tersedia": "Versi regulasi yang berlaku untuk tanggal tersebut belum tersedia untuk asisten.",
+    "versi_tidak_tersedia": (
+        "Versi regulasi yang ditanyakan tidak tersedia untuk asisten. "
+        "Asisten hanya membaca versi yang berlaku pada satu tanggal, jadi tidak bisa membandingkan dua versi."
+    ),
     "tidak_terverifikasi": PENOLAKAN_BAKU,
     "batas_langkah": "Pertanyaan ini belum bisa dijawab dalam satu giliran. Coba persempit pertanyaannya.",
     "diblokir_model": "Pertanyaan ini tidak dapat diproses.",

@@ -192,3 +192,5 @@ Keterbatasannya: kedua penilai adalah Claude, dan salah satunya juga menyusun ku
 **24 Desember 2026: jeda putaran pertama.** Putaran pertama mulai pukul 00.42 WIB dan berhenti pada soal ke-57 karena kuota harian Gemini habis (galat 429). Sisanya dilanjutkan dengan perintah, kode, dan soal yang sama sesudah kuota kembali, sesuai bagian 6 butir 4.
 
 **24 Desember 2026: alat Lighthouse (bagian 1).** Pengukuran memakai Lighthouse versi baris perintah pada Chrome yang sama, bukan panel DevTools, supaya 40 pengukuran berjalan dengan pengaturan yang identik. Mode, emulasi, halaman, dan jumlah ulangan tidak berubah. Hasilnya di [performa.md](performa.md).
+
+**24 Desember 2026: percobaan sebelum putaran 2.** Sesudah putaran 1 lengkap, enam soal yang meleset diulang 2 sampai 3 kali di VM, dengan kode lama dan dengan calon perbaikannya. Percobaan ini bukan putaran evaluasi: hasilnya hanya dipakai memilih perbaikan, dan soal held-out tidak ikut. Angkanya di ADR-0001, addendum 24 Desember 2026. Runner sekarang juga mencatat alasan validator untuk jawaban yang ditolak. Cara menilainya tidak berubah.

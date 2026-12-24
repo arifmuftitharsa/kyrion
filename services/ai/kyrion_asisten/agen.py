@@ -30,6 +30,7 @@ from kyrion_asisten.tanggal import format_tanggal
 NAMA_TOOL = "kyrion_cari_potongan"
 BATAS_LANGKAH_TOOL = 4  # F-45 butir 2
 MAKS_PANGGILAN_MODEL = 6  # [ASUMSI]
+MAKS_TOKEN_KELUARAN = 8192  # [ASUMSI] per panggilan, F-45 butir 2; terpanjang di evaluasi putaran 1: 849
 PESAN_BATAS_LANGKAH = "batas langkah tercapai, akhiri dengan status TOLAK dan alasan batas_langkah"
 
 _APP = "kyrion"
@@ -57,6 +58,9 @@ sesudah tanggal itu.
 tahun, dan programnya sama. Bila tidak ada, status TOLAK dengan alasan tidak_ada_konteks.
 - Bila beberapa regulasi bisa menjawab, misalnya beberapa beasiswa, dan pertanyaan tidak menyebut yang mana: status \
 TANYA_BALIK dengan pilihan nama regulasinya.
+- Tiap regulasi hanya diberikan dalam satu versi. Bila pertanyaan membandingkan versi lama dengan versi baru, atau \
+menanyakan apa yang berubah antarversi: status TOLAK dengan alasan versi_tidak_tersedia. Jangan menggantinya dengan \
+membandingkan dua tanggal, angka, atau tahun dari versi yang sama.
 
 Bentuk jawaban:
 - status JAWABAN: jawaban berdasar potongan; rujukan minimal satu; pilihan kosong; tanpa alasan.
@@ -263,6 +267,7 @@ class Agen:
             instruction=INSTRUKSI,
             tools=[kyrion_cari_potongan],
             output_schema=KeluaranModel,
+            generate_content_config=types.GenerateContentConfig(max_output_tokens=MAKS_TOKEN_KELUARAN),
             before_tool_callback=batasi_langkah,
             before_model_callback=hitung_panggilan,
         )

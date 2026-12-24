@@ -195,3 +195,22 @@ Saat diukur, periode yang sudah lewat langsung memakai hari terakhirnya. Tinjaua
 - Keterbatasan: jumlah percobaannya kecil. Dua yang masih salah di pengukuran terakhir: "berapa lama maksimalnya?" dijawab untuk cuti akademik, padahal topiknya tidak disebut, dan satu jawaban yang isinya benar ditolak karena kutipannya berasal dari potongan lain. Semua pertanyaan di pengukuran ini dipakai menyetel instruksi, jadi tidak boleh masuk set evaluasi.
 - Keterbatasan tanggal lengkap: satu tanggal lengkap selalu dipakai apa adanya, juga bila hanya cerita tentang diri sendiri ("lulus SMA 5 Mei 2024"). Tanggal yang dipakai tampil di bawah jawaban.
 - Keterbatasan kalender: kalender tahun berikutnya terbit sebelum tahun akademik berjalan selesai (kalender 2026/2027 berlaku sejak 26 April 2026). Sejak saat itu, pertanyaan tentang tahun akademik berjalan dicari di kalender baru, dan pilihan "Akhir 2026/2027" pada tanya balik juga membuka kalender baru. Instruksi menyuruh menolak bila tahunnya tidak sama, tetapi untuk tahun akademik ini belum diukur. Korpus v1.0 belum terkena karena hanya memuat kalender 2026/2027.
+
+## Addendum 2026-12-24: perbaikan dari evaluasi putaran 1
+
+Pemicu: enam soal meleset di [putaran 1](../evaluasi/asisten.md). Calon perbaikannya dicoba Arif di VM produksi, hanya membaca, sebelum masuk ke kode. Ini bukan putaran evaluasi, dan tidak satu pun soalnya held-out. Kolom kode lama menggabungkan putaran 1 dan ulangannya.
+
+| Soal | Sesuai dengan kode lama | Sesuai dengan calon perbaikan |
+|---|---|---|
+| ISI-17, lama waktu dalam tahun | 0 dari 3 | 3 dari 3 |
+| AMB-09, masa masuk kuliah penanya | 0 dari 3 | 3 dari 3 |
+| ANT-03, beda dua versi | 2 dari 3 | 3 dari 3 |
+| ISI-18, daftar berkas | 1 dari 2 | 2 dari 2 |
+| AMB-03, tanpa topik | 0 dari 3 | 0 dari 3 |
+| AMB-06, tiga beasiswa sekaligus | 0 dari 3 | 0 dari 2 |
+
+- **Petunjuk waktu** (`tanggal.py`). Lama waktu ("2 tahun sebelumnya") tidak lagi dibaca sebagai waktu lampau. Sebaliknya, masa masuk kuliah penanya ("waktu saya baru masuk") diminta tanggal lengkapnya, karena tahunnya hanya dia yang tahu.
+- **Perbandingan antarversi.** Instruksi baru: pertanyaan yang membandingkan dua versi ditolak `versi_tidak_tersedia`, dan pembandingnya tidak boleh diganti dengan angka lain dari versi yang sama. Pesan penolakannya menjelaskan bahwa asisten hanya membaca satu versi.
+- **Batas token** (F-45 butir 2). `max_output_tokens` 8.192 per panggilan [ASUMSI], sekitar sepuluh kali keluaran terpanjang di putaran 1 (849 token). Keluaran yang terpotong bukan JSON yang sah, jadi tidak pernah ditampilkan.
+- **Dicoba lalu dicabut.** Aturan yang lebih tegas untuk pertanyaan tanpa topik (AMB-03) dan untuk beberapa regulasi sekaligus (AMB-06) tidak menghasilkan tanya balik. Keduanya diterima sebagai keterbatasan: pada AMB-03 satu ulangan kode lama menebak topiknya, sisanya menolak.
+- Keterbatasan: jumlah percobaannya kecil, dan percobaan yang kena galat 5xx tidak dihitung. ISI-18 dan ANT-03 juga benar saat kode lama diulang, jadi sebagian selisihnya variasi model. Soal yang sudah benar di putaran 1 baru diulang di putaran 2.

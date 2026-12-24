@@ -10,7 +10,8 @@ from google.adk.models.base_llm import BaseLlm
 from google.adk.models.llm_response import LlmResponse
 from google.genai import errors, types
 
-from kyrion_asisten.agen import BATAS_LANGKAH_TOOL, INSTRUKSI, MAKS_PANGGILAN_MODEL, Agen, GalatKuota, GalatLayananSibuk
+from kyrion_asisten.agen import (
+    BATAS_LANGKAH_TOOL, INSTRUKSI, MAKS_PANGGILAN_MODEL, MAKS_TOKEN_KELUARAN, Agen, GalatKuota, GalatLayananSibuk)
 from kyrion_asisten.data import HasilPencarian, PotonganTerambil, VersiBerlaku
 from kyrion_asisten.kontrak import PermintaanTanya
 from kyrion_asisten.router import HasilRouter, Lanjut
@@ -216,6 +217,25 @@ def test_batas_panggilan_model_menjadi_batas_langkah():
     hasil, utama, _ = jalankan([cari()])
     assert (hasil.kejadian, hasil.keluaran) == ("batas_langkah", None)
     assert hasil.jumlah_panggilan_model == len(utama.permintaan) == MAKS_PANGGILAN_MODEL == 6
+
+
+def test_setiap_panggilan_model_berbatas_token_keluaran():
+    _, utama, cadangan = jalankan([cari(), galat(503)])
+    assert [p.config.max_output_tokens for p in utama.permintaan + cadangan.permintaan] == [MAKS_TOKEN_KELUARAN] * 3
+
+
+@pytest.mark.parametrize(
+    "respons",
+    [
+        teks('{"status": "JAWABAN", "jawaban": "Maksimal 22').model_copy(
+            update={"finish_reason": types.FinishReason.MAX_TOKENS}),
+        LlmResponse(error_code=types.FinishReason.MAX_TOKENS, finish_reason=types.FinishReason.MAX_TOKENS),
+    ],
+    ids=["teks-terpotong", "tanpa-isi"],
+)
+def test_keluaran_yang_terpotong_batas_token_tidak_dipakai(respons):
+    hasil, utama, _ = jalankan([respons])
+    assert (hasil.kejadian, hasil.keluaran, len(utama.permintaan)) == ("json_tidak_valid", None, 1)
 
 
 def test_penanda_acak_berbeda_dan_penanda_palsu_tidak_mengubah_struktur():

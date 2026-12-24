@@ -2,20 +2,20 @@
 
 Satu baris untuk tiap kebutuhan fungsional di [kebutuhan.md](kebutuhan.md): dari kebutuhan pengguna sampai hasil ujinya. Matriks ini dipakai bersama oleh Pengembangan Aplikasi Web, Kriptografi, dan Keamanan Komputasi dan Siber.
 
-> **Status: kandidat v1.0.** Saat tag `v1.0` dibuat, tautan CI di bawah diganti ke run pada commit bertag itu, dan baris yang menunggu diisi hasilnya.
+> **Status: kandidat v1.0.** Saat tag `v1.0` dibuat, tautan CI di bawah diganti ke run pada commit bertag itu, dan angka evaluasinya diganti dengan putaran pada kandidat rilis akhir.
 
 | Hasil | Arti |
 |---|---|
-| **Lulus** | Semua kriteria penerimaan dibuktikan uji otomatis yang berjalan di [CI][ci] pada setiap pull request dan setiap commit di `main` |
-| **Menunggu** | Masih ada kriteria yang butuh laporan evaluasi atau perbaikan; alasannya tertulis di baris itu |
+| **Lulus** | Semua kriteria penerimaan dibuktikan uji otomatis yang berjalan di [CI][ci] pada setiap pull request dan setiap commit di `main`, atau oleh [evaluasi asisten][evaluasi] bila kriterianya meminta itu |
+| **Sebagian** | Ada kriteria yang tidak terpenuhi penuh; alasannya tertulis di baris itu |
 | **Tidak dibuat** | Kebutuhan prioritas S yang tidak masuk v1.0 |
 
 ## Ringkasan
 
-| Prioritas | Lulus | Menunggu | Tidak dibuat |
+| Prioritas | Lulus | Sebagian | Tidak dibuat |
 |---|---|---|---|
-| W (24) | 20: F-01 sampai F-05, F-10 sampai F-15, F-20 sampai F-22, F-30 sampai F-33, F-44, F-50 | 4: F-40, F-41, F-42, F-45 | 0 |
-| S (7) | 3: F-35, F-43, F-47 | 1: F-46 | 3: F-34, F-36, F-48 |
+| W (24) | 23: F-01 sampai F-05, F-10 sampai F-15, F-20 sampai F-22, F-30 sampai F-33, F-40, F-41, F-44, F-45, F-50 | 1: F-42 | 0 |
+| S (7) | 4: F-35, F-43, F-46, F-47 | 0 | 3: F-34, F-36, F-48 |
 
 Syarat minimal adalah 20 dari 24 kebutuhan W (kebutuhan.md bagian 3).
 
@@ -67,13 +67,13 @@ Kode T di kolom kontrol keamanan merujuk ancaman di [threat-model.md](../securit
 
 | ID | Kebutuhan pengguna | Fitur | Mekanisme kriptografi | Kontrol keamanan | Skenario uji | Hasil pada rilis |
 |---|---|---|---|---|---|---|
-| F-40 | Bertanya dengan bahasa sendiri dan tahu sumber jawabannya | Asisten (`/tanya`) | Sumbernya hanya versi yang tanda tangannya lolos verifikasi (F-44) | Kutipan dicocokkan dengan potongan yang diambil; agen hanya punya alat baca; jawaban tampil sebagai teks biasa (T-10) | Sitasi tidak sah ditolak: [test_validator][ai-validator]. Bentuk jawaban: [test_kontrak][ai-kontrak]. Gambar dan tautan tidak dirender: [JawabanAsisten.test][f40-teks]. Jawaban dan sumbernya di layar: [tanya][e2e-tanya] | Menunggu butir 3: ketepatan jawaban dan sitasi dari [evaluasi][protokol] |
-| F-41 | Dijawab dari versi yang berlaku, bukan versi lama | Router tanggal acuan | Versi yang tanda tangannya tidak sah tidak pernah terindeks | Versi ditentukan kode, bukan model | Tanggal dan versi: [test_router][ai-router], [test_tanggal][ai-tanggal]. Fungsi SQL yang sama dengan F-03: [test_data][ai-data] | Menunggu butir 3: ketepatan versi dari [evaluasi][protokol] |
-| F-42 | Asisten mengaku tidak tahu, bukan mengarang | Penolakan sebelum dan sesudah model | Tidak ada | Gagal tertutup; pesan penolakan ditulis server | Tanpa potongan relevan tidak memanggil model: [test_router][ai-router], [test_layanan][ai-layanan] | Menunggu butir 1 dan 2: log dan ketepatan penolakan dari [evaluasi][protokol] |
+| F-40 | Bertanya dengan bahasa sendiri dan tahu sumber jawabannya | Asisten (`/tanya`) | Sumbernya hanya versi yang tanda tangannya lolos verifikasi (F-44) | Kutipan dicocokkan dengan potongan yang diambil; agen hanya punya alat baca; jawaban tampil sebagai teks biasa (T-10) | Sitasi tidak sah ditolak: [test_validator][ai-validator]. Bentuk jawaban: [test_kontrak][ai-kontrak]. Gambar dan tautan tidak dirender: [JawabanAsisten.test][f40-teks]. Jawaban dan sumbernya di layar: [tanya][e2e-tanya]. Soal isi pada set evaluasi: 18 dari 20 benar dan sitasinya sah: [evaluasi][evaluasi] | Lulus |
+| F-41 | Dijawab dari versi yang berlaku, bukan versi lama | Router tanggal acuan | Versi yang tanda tangannya tidak sah tidak pernah terindeks | Versi ditentukan kode, bukan model | Tanggal dan versi: [test_router][ai-router], [test_tanggal][ai-tanggal]. Fungsi SQL yang sama dengan F-03: [test_data][ai-data]. Soal tanggal pada set evaluasi: 10 dari 10 versi tepat: [evaluasi][evaluasi] | Lulus |
+| F-42 | Asisten mengaku tidak tahu, bukan mengarang | Penolakan sebelum dan sesudah model | Tidak ada | Gagal tertutup; pesan penolakan ditulis server | Tanpa potongan relevan tidak memanggil model: [test_router][ai-router], [test_layanan][ai-layanan]. Soal di luar cakupan pada set evaluasi: 12 dari 12 ditolak: [evaluasi][evaluasi] | Sebagian. Butir 1: 4 dari 12 ditolak tanpa memanggil model. Sisanya mirip isi dokumen, jadi baru ditolak oleh model |
 | F-43 | Membaca dan menghapus percakapan lama | Riwayat di bilah sisi, `/tanya/[id]` | Tidak ada | Hanya milik sendiri (F-22); pemberitahuan bahwa Admin bisa membaca | Daftar, isi, dan hapus lunak: [percakapan][f22-integrasi]. Membuka dan menghapus dari bilah sisi: [tanya][e2e-tanya]. Pemberitahuan: [page.test][f43-hal] | Lulus |
 | F-44 | Versi baru bisa ditanyakan tanpa langkah manual | Antrean indeks dan statusnya di Kelola Versi | SHA-256, HMAC-SHA256, dan Ed25519 diverifikasi ulang sebelum diindeks; SHA-256 tiap potongan | Indexer punya peran basis data sendiri; peran aplikasi tidak bisa menulis potongan (T-18) | Pengesahan langsung masuk antrean dan statusnya terlihat: [penerbitan][e2e-terbit]. Verifikasi gagal berarti tidak diindeks dan tercatat: [test_pipeline][ai-pipeline]. Potongan yang hash-nya salah dibuang: [test_data][ai-data]. Peran aplikasi ditolak: [uji peran][uji-peran] | Lulus |
-| F-45 | Asisten tidak habis dipakai satu orang | Batas pertanyaan | Tidak ada | 3 per menit; 10 (Sivitas) atau 20 (Admin) per 24 jam; 100 per 24 jam untuk semua Sivitas; 4 langkah alat per giliran | Pertanyaan keempat ditolak dengan pesan jelas: [tanya][e2e-tanya]. Permintaan bersamaan: [percobaan-tanya][f45-integrasi]. Langkah alat: [test_agen][ai-agen] | Menunggu butir 2: batas token per giliran belum dipasang |
-| F-46 | Ditanya balik saat pertanyaannya kurang jelas | Tanya balik dengan pilihan | Tidak ada | Pilihan dibatasi jumlah dan panjangnya | Tanggal ambigu dan kabur: [test_router][ai-router]. Tombol pilihan: [tanya-balik.test][f46-tombol], [tanya][e2e-tanya] | Menunggu ketepatan tanya balik dari [evaluasi][protokol] |
+| F-45 | Asisten tidak habis dipakai satu orang | Batas pertanyaan | Tidak ada | 3 per menit; 10 (Sivitas) atau 20 (Admin) per 24 jam; 100 per 24 jam untuk semua Sivitas; 4 langkah alat dan 6 panggilan model per giliran, masing-masing paling banyak 8.192 token keluaran | Pertanyaan keempat ditolak dengan pesan jelas: [tanya][e2e-tanya]. Permintaan bersamaan: [percobaan-tanya][f45-integrasi]. Langkah alat dan token: [test_agen][ai-agen] | Lulus |
+| F-46 | Ditanya balik saat pertanyaannya kurang jelas | Tanya balik dengan pilihan | Tidak ada | Pilihan dibatasi jumlah dan panjangnya | Tanggal ambigu dan kabur: [test_router][ai-router]. Tombol pilihan: [tanya-balik.test][f46-tombol], [tanya][e2e-tanya]. Soal ambigu pada set evaluasi: 7 dari 10 ditanya balik: [evaluasi][evaluasi] | Lulus |
 | F-47 | Admin menilai mutu jawaban, dan pengguna tahu percakapannya bisa dibaca | Baca percakapan (`/admin/percakapan`) | Tidak ada | Alasan wajib, tercatat di audit dalam satu transaksi dengan pembacaannya | Tanpa alasan atau audit gagal berarti isi tidak terbuka: [actions.test][f47-aksi], [percakapan][f22-integrasi] | Lulus |
 
 ## Layanan eksternal
@@ -83,7 +83,7 @@ Kode T di kolom kontrol keamanan merujuk ancaman di [threat-model.md](../securit
 | F-50 | Kode masuk sampai ke email, dan aplikasi tetap jalan bila layanan email gagal | Pengiriman email lewat Mailtrap | HTTPS | Token hanya ada di server; batas waktu; galat tanpa isi rahasia (T-22) | Permintaan, batas waktu, setiap jenis galat, dan tanpa kebocoran: [mailtrap.test][f50-kirim]. Konfigurasi salah ditolak: [konfigurasi.test][f50-konf] | Lulus |
 
 [ci]: https://github.com/arifmuftitharsa/kyrion/actions/workflows/ci.yml?query=branch%3Amain
-[protokol]: evaluasi/PROTOKOL.md
+[evaluasi]: evaluasi/asisten.md
 [uji-peran]: ../deploy/db/uji-negatif-peran.sh
 [e2e-akses]: ../apps/web/e2e/matriks-akses.spec.ts
 [e2e-login]: ../apps/web/e2e/akses.spec.ts

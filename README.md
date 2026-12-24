@@ -105,7 +105,9 @@ Layanannya ada di `services/ai` (Python, FastAPI, Google ADK). Rancangannya di [
 | [docs/api/openapi.yaml](docs/api/openapi.yaml) | Spesifikasi API |
 | [docs/keamanan.md](docs/keamanan.md), [security/](security/) | Matriks akses, pemetaan OWASP, model ancaman, dan bukti |
 | [docs/evaluasi/PROTOKOL.md](docs/evaluasi/PROTOKOL.md) | Protokol evaluasi empat dimensi |
+| [docs/evaluasi/asisten.md](docs/evaluasi/asisten.md) | Hasil evaluasi asisten dengan 60 soal |
 | [docs/evaluasi/performa.md](docs/evaluasi/performa.md) | Hasil Lighthouse |
+| [docs/evaluasi/daftar-perbaikan.md](docs/evaluasi/daftar-perbaikan.md) | Temuan, perbaikannya, dan persentase kebutuhan terpenuhi |
 | [deploy/README-produksi.md](deploy/README-produksi.md) | Deployment produksi |
 | [docs/ciptaan/panduan-penggunaan.md](docs/ciptaan/panduan-penggunaan.md) | Panduan penggunaan bergambar untuk Sivitas dan Admin |
 | [docs/ciptaan/README.md](docs/ciptaan/README.md) | Berkas pencatatan ciptaan |
