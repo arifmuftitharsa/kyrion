@@ -1,42 +1,25 @@
-import { expect, test } from "@playwright/test";
-import { berkasSesi } from "./sesi";
+import { test } from "@playwright/test";
+import { regulasiUji } from "../tests/fixture";
+import { periksaSemuaLebar } from "./periksa-tampilan";
+import { berkasSesi, type Akun } from "./sesi";
 
-test.use({ storageState: berkasSesi("sivitasA") });
+const REGULASI = `/regulasi/${regulasiUji().slug}`;
 
-const LEBAR = [320, 360, 768, 1024, 1280, 1920, 2560];
+/** Halaman yang sudah memakai tampilan baru, menurut siapa yang membukanya. */
+const HALAMAN: [Akun | undefined, string[]][] = [
+  [undefined, ["/masuk"]],
+  ["sivitasA", ["/", "/?cari=tidak+ada", REGULASI, "/akun/sesi", "/tidak-ada"]],
+  ["admin", [REGULASI, `${REGULASI}?dari=&ke=#banding`]],
+];
 
-/** Halaman yang sudah memakai tampilan baru. */
-const HALAMAN = ["/akun/sesi", "/tidak-ada"];
+for (const [akun, daftar] of HALAMAN) {
+  test.describe(akun ?? "tamu", () => {
+    test.use({ storageState: akun && berkasSesi(akun) });
 
-/** Dijalankan di dalam peramban: penyimpangan dari aturan tampilan di halaman yang sedang terbuka. */
-function penyimpangan(sasaranMinimal: number) {
-  const nama = (e: Element) => (e.getAttribute("aria-label") ?? e.textContent ?? "").trim().slice(0, 40);
-  const terlihat = [...document.body.querySelectorAll("*")].filter((e) => {
-    const { width, height } = e.getBoundingClientRect();
-    return e.checkVisibility() && width > 1 && height > 1;
-  });
-  const { scrollWidth, clientWidth } = document.documentElement;
-  return {
-    pikselKeluarLayar: scrollWidth - clientWidth,
-    bergarisBawah: terlihat.filter((e) => getComputedStyle(e).textDecorationLine !== "none").map(nama),
-    sasaranTerlaluKecil: terlihat
-      .filter((e) => e.matches("a[href], button, input, select, textarea, summary"))
-      .filter((e) => Math.round(e.getBoundingClientRect().height) < sasaranMinimal)
-      .map(nama),
-    jumlahJudul: terlihat.filter((e) => e.matches("h1")).length,
-  };
-}
-
-for (const jalur of HALAMAN) {
-  test(`${jalur} rapi di ${LEBAR.length} lebar layar (N-02)`, async ({ page }) => {
-    await page.goto(jalur);
-    for (const lebar of LEBAR) {
-      await page.setViewportSize({ width: lebar, height: 800 });
-      expect(await page.evaluate(penyimpangan, lebar < 768 ? 44 : 24), `lebar ${lebar}`).toEqual({
-        pikselKeluarLayar: 0,
-        bergarisBawah: [],
-        sasaranTerlaluKecil: [],
-        jumlahJudul: 1,
+    for (const jalur of daftar) {
+      test(`${jalur} rapi di semua lebar layar (N-02)`, async ({ page }) => {
+        await page.goto(jalur);
+        await periksaSemuaLebar(page);
       });
     }
   });

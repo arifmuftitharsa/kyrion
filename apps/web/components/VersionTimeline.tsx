@@ -1,54 +1,42 @@
+import Ikon from "@/components/Ikon";
+import RentangBerlaku from "@/components/RentangBerlaku";
 import StatusBadge from "@/components/StatusBadge";
-import { sortVersionsNewestFirst } from "@/lib/domain/versi";
-import { formatDate, formatUkuranBerkas } from "@/lib/format";
+import type { MasaBerlaku } from "@/lib/domain/versi";
+import { KELAS_TOMBOL_IKON } from "@/lib/styles";
 import type { Version } from "@/lib/types";
 
 interface VersionTimelineProps {
-  versions: Version[];
+  /** Terbaru lebih dulu, dari hitungMasaBerlaku. */
+  masa: MasaBerlaku<Version>[];
   /** Pembuat URL unduh berkas versi; tanpa prop ini tidak ada tautan unduh (peran non-admin). */
   tautanBerkas?: (versionId: string) => string;
-  /** Tanggal acuan WIB (ISO "YYYY-MM-DD") dari halaman, untuk membedakan versi yang belum berlaku. */
-  today: string;
 }
 
-export default function VersionTimeline({ versions, tautanBerkas, today }: VersionTimelineProps) {
-  if (versions.length === 0) {
-    return <p className="text-slate-700">Belum ada versi.</p>;
-  }
-
-  // Versi terbaru di atas karena pengguna paling sering mencari aturan yang berlaku.
-  const sortedVersions = sortVersionsNewestFirst(versions);
-
+export default function VersionTimeline({ masa, tautanBerkas }: VersionTimelineProps) {
   return (
     // <ol> dipakai karena urutan riwayat versi bermakna (kronologis).
-    <ol className="space-y-4 border-l-2 border-slate-300 pl-6">
-      {sortedVersions.map((version) => (
-        <li key={version.versionNumber} className="relative">
-          <span
-            aria-hidden="true"
-            className="absolute -left-[31px] top-1.5 h-3 w-3 rounded-full border-2 border-white bg-slate-500"
-          />
-          <div className="flex flex-wrap items-center gap-2">
-            <h3 className="font-semibold text-slate-900">
-              Versi {version.versionNumber}
-            </h3>
-            <StatusBadge status={version.status} />
-          </div>
-          <p className="text-sm text-slate-600">
-            {version.effectiveDate > today ? "Mulai berlaku" : "Berlaku sejak"}{" "}
-            <time dateTime={version.effectiveDate}>
-              {formatDate(version.effectiveDate)}
-            </time>
-          </p>
-          {tautanBerkas && version.fileSize !== null && (
-            <p className="mt-1 text-sm">
-              <a
-                href={tautanBerkas(version.id)}
-                className="text-blue-800 underline underline-offset-4 hover:text-blue-900"
-              >
-                Unduh PDF versi {version.versionNumber} ({formatUkuranBerkas(version.fileSize)})
-              </a>
+    <ol className="border-t border-line">
+      {masa.map((m) => (
+        <li key={m.versi.id} className="flex items-center gap-4 border-b border-line py-3.5">
+          <div className="grid min-w-0 flex-1 grid-cols-1 gap-0.5">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <h3 className="min-w-0 font-semibold">Versi {m.versi.versionNumber}</h3>
+              <StatusBadge status={m.versi.status} berlaku={m.waktu === "BERLAKU"} />
+            </div>
+            <p className="text-sm text-ink-2">
+              <RentangBerlaku {...m} />
             </p>
+          </div>
+          {/* <a> biasa seperti di VersiBerlaku: Link akan mengambil berkasnya lebih dulu. */}
+          {tautanBerkas && m.versi.fileSize !== null && (
+            <a
+              href={tautanBerkas(m.versi.id)}
+              aria-label={`Download PDF, ${m.versi.versionNumber}`}
+              lang="en"
+              className={KELAS_TOMBOL_IKON}
+            >
+              <Ikon nama="download" />
+            </a>
           )}
         </li>
       ))}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { NAMA_BULAN, pecahTanggalIso, susunTanggalIso, todayInJakarta } from "./tanggal";
+import { NAMA_BULAN, pecahTanggalIso, sehariSebelum, susunTanggalIso, todayInJakarta } from "./tanggal";
 
 describe("todayInJakarta", () => {
   it("masih tanggal yang sama pada 23.59.59 WIB", () => {
@@ -31,5 +31,15 @@ describe("NAMA_BULAN", () => {
     expect(NAMA_BULAN).toHaveLength(12);
     expect(NAMA_BULAN[0]).toBe("Januari");
     expect(NAMA_BULAN[11]).toBe("Desember");
+  });
+});
+
+describe("sehariSebelum", () => {
+  it.each([
+    ["2026-08-01", "2026-07-31"],
+    ["2026-01-01", "2025-12-31"],
+    ["2028-03-01", "2028-02-29"],
+  ])("%s menjadi %s", (iso, expected) => {
+    expect(sehariSebelum(iso)).toBe(expected);
   });
 });

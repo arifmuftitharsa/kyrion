@@ -39,6 +39,11 @@
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
+:root {
+  --gambar-panah: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23475167' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --gambar-centang: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f172b' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+}
+
 /* Sasaran sentuh minimal 44 px. */
 @media (width < 48rem), (pointer: coarse) {
   :root {
@@ -80,6 +85,117 @@
 }
 
 @layer components {
+  /* Isian formulir: satu bentuk untuk input, textarea, dan select. */
+  .isian {
+    width: 100%;
+    min-height: var(--spacing-isian);
+    padding: 0.4375rem 0.75rem;
+    border: 1px solid var(--color-control);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-surface);
+    text-overflow: ellipsis;
+
+    &::placeholder {
+      color: var(--color-ink-3);
+    }
+
+    &:hover {
+      border-color: var(--color-ink-3);
+    }
+
+    &[aria-invalid="true"] {
+      border-color: var(--color-red);
+    }
+
+    &:focus-visible {
+      border-color: transparent;
+      outline-offset: -1px;
+    }
+  }
+
+  select.isian {
+    appearance: none;
+    padding-right: 2.25rem;
+    background-image: var(--gambar-panah);
+    background-position: right 0.75rem center;
+    background-size: 1rem;
+    background-repeat: no-repeat;
+    cursor: pointer;
+  }
+
+  /* Daftar pilihannya ikut bergaya Kyrion di peramban yang mendukung; yang lain memakai daftar bawaannya. */
+  @supports (appearance: base-select) {
+    select.isian,
+    select.isian::picker(select) {
+      appearance: base-select;
+    }
+
+    select.isian {
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      padding-right: 0.75rem;
+      background-image: none;
+      white-space: nowrap;
+
+      &::picker-icon {
+        content: "";
+        width: 1rem;
+        height: 1rem;
+        margin-left: auto;
+        background: var(--gambar-panah) center / 1rem no-repeat;
+        transition: rotate 0.16s;
+      }
+
+      &:open::picker-icon {
+        rotate: 180deg;
+      }
+
+      &::picker(select) {
+        /* Selebar isiannya, dan tidak pernah lebih tinggi dari ruang di bawah atau di atasnya. */
+        max-width: anchor-size(self-inline);
+        max-height: min(22rem, calc(100% - 0.875rem));
+        margin-block: 0.375rem;
+        padding: 0.375rem;
+        border: 1px solid var(--color-line-2);
+        border-radius: var(--radius-xl);
+        background: var(--color-surface);
+        box-shadow: var(--shadow-melayang);
+      }
+
+      option {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        min-height: var(--spacing-kontrol);
+        padding: 0.25rem 0.625rem;
+        border-radius: var(--radius-lg);
+        font-size: var(--text-sm);
+        white-space: normal;
+        overflow-wrap: anywhere;
+
+        &:hover,
+        &:focus-visible {
+          background: var(--color-fill);
+          outline: none;
+        }
+
+        &:checked {
+          font-weight: var(--font-weight-medium);
+        }
+
+        &::checkmark {
+          order: 1;
+          content: "";
+          width: 1rem;
+          height: 1rem;
+          margin-left: auto;
+          background: var(--gambar-centang) center / 1rem no-repeat;
+        }
+      }
+    }
+  }
+
   /*
    * Menu popover. Lembar di bawah layar pada HP dan peramban tanpa CSS anchor positioning;
    * menempel ke tombol pembukanya di layar lebar.

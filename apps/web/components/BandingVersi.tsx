@@ -1,8 +1,11 @@
+import Ikon from "@/components/Ikon";
+import Kabar from "@/components/Kabar";
+import Kolom from "@/components/Kolom";
+import Tanggal from "@/components/Tanggal";
+import Tombol from "@/components/Tombol";
 import { getPublicVersionsForComparison } from "@/lib/data/changes";
-import { perubahanAntaraVersi, type GalatBanding } from "@/lib/domain/banding";
-import { formatDate } from "@/lib/format";
+import { perubahanAntaraVersi, type GalatBanding, type HasilBanding } from "@/lib/domain/banding";
 import { skemaBanding } from "@/lib/skema";
-import { focusRing } from "@/lib/styles";
 import { SUMBER_PERUBAHAN_LABEL, VERSION_STATUS_LABEL, type Version } from "@/lib/types";
 
 const PESAN_GALAT: Record<GalatBanding, string> = {
@@ -10,8 +13,6 @@ const PESAN_GALAT: Record<GalatBanding, string> = {
   // Sengaja tanpa kata "disahkan": Draf dan id asing mendapat pesan yang sama.
   TIDAK_DITEMUKAN: "Salah satu versi tidak ditemukan. Pilih dari daftar versi yang tersedia.",
 };
-
-const selectClass = `mt-1 block rounded border border-slate-300 px-3 py-2 ${focusRing}`;
 
 interface BandingVersiProps {
   slug: string;
@@ -39,99 +40,101 @@ export default async function BandingVersi({ slug, versions, dari, ke }: Banding
   }
 
   return (
-    <section
-      id="banding"
-      aria-labelledby="banding-judul"
-      className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm"
-    >
-      <h2 id="banding-judul" className="mb-4 text-xl font-semibold text-slate-900">
-        Bandingkan Versi
+    <section id="banding" aria-labelledby="banding-judul">
+      <h2 id="banding-judul" className="text-lg/snug font-semibold tracking-tight">
+        Bandingkan versi
       </h2>
-      <form method="get" action={`/regulasi/${slug}#banding`} className="flex flex-wrap items-end gap-4">
-        <div>
-          <label htmlFor="dari" className="font-medium">Versi lama</label>
-          <select
-            id="dari" name="dari" required
-            defaultValue={masukan.success ? masukan.data.dari : ""} className={selectClass}
-          >
-            <option value="">Pilih versi</option>
-            {versions.map((v) => (
-              <option key={v.id} value={v.id}>
-                {v.versionNumber} ({VERSION_STATUS_LABEL[v.status]})
-              </option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label htmlFor="ke" className="font-medium">Versi baru</label>
-          <select
-            id="ke" name="ke" required
-            defaultValue={masukan.success ? masukan.data.ke : ""} className={selectClass}
-          >
-            <option value="">Pilih versi</option>
-            {versions.map((v) => (
-              <option key={v.id} value={v.id}>
-                {v.versionNumber} ({VERSION_STATUS_LABEL[v.status]})
-              </option>
-            ))}
-          </select>
-        </div>
-        <button
-          type="submit"
-          className={`rounded bg-blue-800 px-4 py-2 font-medium text-white hover:bg-blue-900 ${focusRing}`}
-        >
-          Bandingkan
-        </button>
+      <p className="pt-1 pb-4 text-ink-2">Daftar perubahan dicatat manual oleh Admin.</p>
+      <form
+        method="get"
+        action={`/regulasi/${slug}#banding`}
+        className="grid grid-cols-1 items-end gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]"
+      >
+        <PilihanVersi id="dari" label="Versi lama" versions={versions} terpilih={masukan.data?.dari} />
+        <PilihanVersi id="ke" label="Versi baru" versions={versions} terpilih={masukan.data?.ke} />
+        <Tombol type="submit" diFormulir>
+          Compare
+        </Tombol>
       </form>
 
-      {galat && (
-        <p role="alert" className="mt-4 font-medium text-red-800">{galat}</p>
-      )}
-
-      {hasil?.ok && (
-        <div className="mt-6 space-y-4">
-          <h3 className="text-lg font-semibold text-slate-900">
-            Perubahan dari versi {hasil.dari.versionNumber} ke versi {hasil.ke.versionNumber}
-          </h3>
-          {hasil.ditukar && (
-            <p role="status" className="text-sm text-slate-700">
-              Urutan dibalik: ditampilkan dari versi lama ke versi baru.
-            </p>
-          )}
-          {hasil.kelompok.map(({ versi, perubahan }) => (
-            <div key={versi.id}>
-              <h4 className="font-semibold text-slate-900">
-                Versi {versi.versionNumber}{" "}
-                <span className="text-sm font-normal text-slate-600">
-                  (berlaku sejak{" "}
-                  <time dateTime={versi.effectiveDate}>{formatDate(versi.effectiveDate)}</time>)
-                </span>
-              </h4>
-              {perubahan.length === 0 ? (
-                <p className="text-slate-700">Tidak ada perubahan tercatat untuk versi ini.</p>
-              ) : (
-                <ul className="list-disc space-y-1 pl-6 text-slate-800">
-                  {perubahan.map((p) => (
-                    <li key={p.id}>
-                      {p.description}{" "}
-                      <span className="text-sm text-slate-600">
-                        ({SUMBER_PERUBAHAN_LABEL[p.source]}
-                        {p.page !== null && `, hlm. ${p.page}`})
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          ))}
-          {hasil.kelompok.every((k) => k.perubahan.length === 0) && (
-            <p className="text-slate-700">Tidak ada perubahan tercatat di antara kedua versi ini.</p>
-          )}
-          <p className="text-sm text-slate-600">Daftar ini dicatat manual oleh Admin.</p>
-        </div>
-      )}
+      <div className="mt-5 grid grid-cols-1 gap-4 empty:hidden">
+        {galat && (
+          <Kabar ragam="merah" ikon="circle-alert" role="alert">
+            {galat}
+          </Kabar>
+        )}
+        {hasil?.ok && hasil.ditukar && (
+          <Kabar ikon="info" role="status">
+            Urutan dibalik: ditampilkan dari versi lama ke versi baru.
+          </Kabar>
+        )}
+        {hasil?.ok && <DaftarPerubahan kelompok={hasil.kelompok} />}
+      </div>
     </section>
   );
+}
+
+interface PilihanVersiProps {
+  id: "dari" | "ke";
+  label: string;
+  versions: Version[];
+  terpilih: string | undefined;
+}
+
+function PilihanVersi({ id, label, versions, terpilih = "" }: PilihanVersiProps) {
+  return (
+    <Kolom id={id} label={label}>
+      {(atribut) => (
+        <select {...atribut} name={id} required defaultValue={terpilih}>
+          <option value="">Pilih versi</option>
+          {versions.map((v) => (
+            <option key={v.id} value={v.id}>
+              {v.versionNumber} ({VERSION_STATUS_LABEL[v.status]})
+            </option>
+          ))}
+        </select>
+      )}
+    </Kolom>
+  );
+}
+
+function DaftarPerubahan({ kelompok }: Pick<Extract<HasilBanding, { ok: true }>, "kelompok">) {
+  if (kelompok.every((k) => k.perubahan.length === 0)) {
+    return (
+      <Kabar ikon="info" role="status">
+        Tidak ada perubahan tercatat di antara kedua versi ini.
+      </Kabar>
+    );
+  }
+
+  return kelompok.map(({ versi, perubahan }) => (
+    <div key={versi.id}>
+      <h3 className="font-semibold">Versi {versi.versionNumber}</h3>
+      <p className="text-sm text-ink-2">
+        Mulai berlaku <Tanggal iso={versi.effectiveDate} />
+      </p>
+      {perubahan.length > 0 ? (
+        <ul className="pt-1">
+          {perubahan.map((p) => (
+            <li key={p.id} className="flex gap-2.5 border-t border-line py-3 first:border-t-0">
+              <span className="mt-0.75 text-ink-3">
+                <Ikon nama="file-pen-line" />
+              </span>
+              <div className="min-w-0">
+                <p>{p.description}</p>
+                <p className="text-sm text-ink-2">
+                  {SUMBER_PERUBAHAN_LABEL[p.source]}
+                  {p.page !== null && `, hlm. ${p.page}`}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="pt-2 text-ink-2">Tidak ada perubahan tercatat untuk versi ini.</p>
+      )}
+    </div>
+  ));
 }
 
 async function bandingkan(slug: string, dari: string, ke: string) {

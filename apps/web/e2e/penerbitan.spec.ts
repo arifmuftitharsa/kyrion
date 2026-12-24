@@ -154,9 +154,9 @@ test("Sivitas melihat versi yang berlaku, tanpa tautan unduh (F-01, F-02)", asyn
   const halaman = await sivitas.newPage();
   await halaman.goto(`/?kategori=kategori-${KODE}`);
   await expect(halaman.getByRole("article")).toHaveCount(1);
-  await expect(halaman.getByRole("article")).toContainText("Versi berlaku hari ini 2.0");
+  await expect(halaman.getByRole("article")).toContainText("Versi 2.0 sejak 1 Januari 2026");
   await halaman.getByRole("link", { name: REGULASI }).click();
   await expect(halaman.getByRole("heading", { level: 1, name: REGULASI })).toBeVisible();
-  await expect(halaman.getByText("Unduh PDF")).toHaveCount(0);
+  await expect(halaman.getByRole("link", { name: /Download PDF/ })).toHaveCount(0);
   await sivitas.close();
 });

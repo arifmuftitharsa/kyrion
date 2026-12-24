@@ -34,3 +34,10 @@ export function pecahTanggalIso(iso: string): { hari: number; bulan: number; tah
   const [tahun, bulan, hari] = iso.split("-").map(Number);
   return { hari, bulan, tahun };
 }
+
+/** Tanggal kalender sehari sebelum `iso`. */
+export function sehariSebelum(iso: string): string {
+  const hari = new Date(`${iso}T00:00:00Z`);
+  hari.setUTCDate(hari.getUTCDate() - 1);
+  return hari.toISOString().slice(0, 10);
+}

@@ -11,6 +11,7 @@ export default function NotFound() {
   return (
     <Halaman>
       <Kosong
+        halaman
         ikon="text-search"
         judul="Halaman tidak ditemukan"
         aksi={<TautanTombol href="/">Regulations</TautanTombol>}

@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { Version, VersionStatus } from "../types";
-import { findEffectiveVersion, sortVersionsNewestFirst, terapkanStatusTurunan } from "./versi";
+import {
+  findEffectiveVersion,
+  hitungMasaBerlaku,
+  sortVersionsNewestFirst,
+  terapkanStatusTurunan,
+} from "./versi";
 
 const version = (
   versionNumber: string,
@@ -109,5 +114,34 @@ describe("sortVersionsNewestFirst", () => {
     const input = [A, C, B];
     expect(sortVersionsNewestFirst(input)).toEqual([C, B, A]);
     expect(input).toEqual([A, C, B]);
+  });
+});
+
+describe("hitungMasaBerlaku", () => {
+  const ringkas = (versions: Version[], today: string) =>
+    hitungMasaBerlaku(versions, today).map((m) => [m.versi.versionNumber, m.sampai, m.waktu]);
+
+  it("satu versi berlaku sampai sehari sebelum versi sah berikutnya, terbaru lebih dulu", () => {
+    expect(ringkas([A, B, C], "2026-02-15")).toEqual([
+      ["2026/2027", null, "NANTI"],
+      ["2025/2026", "2026-07-31", "BERLAKU"],
+      ["2024/2025", "2025-07-31", "LALU"],
+    ]);
+  });
+
+  it("versi yang berlaku tanpa pengganti belum punya hari terakhir", () => {
+    expect(ringkas([A, B], "2026-02-15")[0]).toEqual(["2025/2026", null, "BERLAKU"]);
+  });
+
+  it("Draf dan Dibatalkan tidak mengakhiri masa berlaku versi lain", () => {
+    expect(ringkas([C, D, E], "2026-12-24")).toEqual([["2026/2027", null, "BERLAKU"]]);
+  });
+
+  it("tanggal berlaku kembar: versi yang kalah tidak diberi rentang", () => {
+    const kalah = version("kalah", "2025-08-01", "DIGANTIKAN");
+    expect(ringkas([B, kalah], "2026-02-15")).toEqual([
+      ["2025/2026", null, "BERLAKU"],
+      ["kalah", null, "LALU"],
+    ]);
   });
 });

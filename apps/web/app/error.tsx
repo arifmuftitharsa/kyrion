@@ -26,6 +26,7 @@ export default function Galat({ error, retry }: { error: unknown; retry: () => v
     <Halaman>
       <div role="alert">
         <Kosong
+          halaman
           ikon="circle-alert"
           judul="Data belum dapat dimuat"
           aksi={

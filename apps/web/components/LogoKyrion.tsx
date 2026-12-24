@@ -1,6 +1,6 @@
 // Dua mata rantai yang saling mengunci, dari satu bentuk kait yang diputar empat kali.
 // Arti, warna, dan aturan pakainya ada di docs/merek/README.md.
-const KAIT = "M-9 3.5V-10a9 9 0 0 1 18 0h-4.5a4.5 4.5 0 0 0-9 0V3.5z";
+export const KAIT = "M-9 3.5V-10a9 9 0 0 1 18 0h-4.5a4.5 4.5 0 0 0-9 0V3.5z";
 
 export default function LogoKyrion({ tinggi = 28 }: { tinggi?: number }) {
   return (

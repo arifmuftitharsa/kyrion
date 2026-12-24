@@ -18,7 +18,7 @@ interface KepalaHalamanProps {
 export default function KepalaHalaman({ judul, bahasa = "en", kembali, aksi, children }: KepalaHalamanProps) {
   return (
     <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
-      <div className="grid min-w-[min(100%,16rem)] flex-1 gap-1.5">
+      <div className="grid min-w-[min(100%,16rem)] flex-1 grid-cols-1 gap-1.5">
         {kembali && (
           <Link
             href={kembali.href}
@@ -35,7 +35,7 @@ export default function KepalaHalaman({ judul, bahasa = "en", kembali, aksi, chi
         <h1 lang={bahasa} className="text-2xl/tight font-semibold tracking-tight text-balance">
           {judul}
         </h1>
-        {children && <div className="grid max-w-[68ch] gap-1.5 text-pretty text-ink-2">{children}</div>}
+        {children && <div className="grid max-w-[68ch] grid-cols-1 gap-1.5 text-pretty text-ink-2">{children}</div>}
       </div>
       {aksi && <div className="flex flex-wrap items-center gap-2.5">{aksi}</div>}
     </header>

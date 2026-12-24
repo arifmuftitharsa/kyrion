@@ -4,7 +4,8 @@ import { KODE_GALAT } from "@/lib/auth/kode-galat";
 
 export type GalatMasuk = { status: number; kode?: string } | "jaringan";
 
-export const PESAN_KODE_TERKIRIM = "Jika alamat dapat menerima email, kode sudah dikirim.";
+export const PESAN_KODE_TERKIRIM = "Jika alamat dapat menerima email, kode sudah dikirim. Periksa juga folder spam.";
+export const PESAN_KODE_BARU = "Kode baru sudah diminta. Pakai kode yang terakhir masuk.";
 
 const PESAN_UMUM = "Terjadi kesalahan. Coba lagi.";
 const PESAN_TUNGGU = "Terlalu banyak percobaan. Tunggu sekitar satu menit lalu coba lagi.";
