@@ -10,6 +10,7 @@ Kode Kyrion berlisensi Apache-2.0 (`LICENSE`), hak cipta 2026 Arif Mufti Tharsa.
 ## Gagasan dan penelitian yang dirujuk
 
 - Alghifari Rasyid Zola, *Versioned Retrieval-Augmented Generation (VersionRAG) untuk Penanganan Perubahan Versi pada Dokumen Legal*, Tugas Akhir, Universitas Pertamina, 2026. Pembimbing: Ade Irawan, Ph.D. Gagasan pencarian yang sadar versi berangkat dari penelitian ini.
+- Huwiler, D., Stockinger, K., dan Fürst, J. (2025). *VersionRAG: Version-Aware Retrieval-Augmented Generation for Evolving Documents*. arXiv:2510.08109. Metode asal yang dipakai penelitian di atas; kodenya tidak dipakai.
 - Sharfina, Z., dan Santoso, H. B. (2016). SUS versi Indonesia. doi:10.1109/ICACSIS.2016.7872776. Diturunkan dari Brooke (1996).
 
 ## Aplikasi web (`apps/web`), dependensi langsung

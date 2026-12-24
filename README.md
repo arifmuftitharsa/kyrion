@@ -73,7 +73,7 @@ Semua masukan admin divalidasi di server dengan Zod, dengan galat per field. Atu
 
 ## Asisten Tanya-Jawab (v1.0)
 
-Asisten menjawab pertanyaan berbahasa sehari-hari hanya dari versi regulasi yang berlaku, lalu menyebut dokumen, versi, dan halamannya.
+Asisten menjawab pertanyaan berbahasa sehari-hari hanya dari versi regulasi yang berlaku, lalu menyebut dokumen, versi, dan bagiannya (misalnya pasal).
 
 ```mermaid
 flowchart LR
@@ -107,6 +107,8 @@ Layanannya ada di `services/ai` (Python, FastAPI, Google ADK). Rancangannya di [
 | [docs/evaluasi/PROTOKOL.md](docs/evaluasi/PROTOKOL.md) | Protokol evaluasi empat dimensi |
 | [docs/evaluasi/performa.md](docs/evaluasi/performa.md) | Hasil Lighthouse |
 | [deploy/README-produksi.md](deploy/README-produksi.md) | Deployment produksi |
+| [docs/ciptaan/panduan-penggunaan.md](docs/ciptaan/panduan-penggunaan.md) | Panduan penggunaan bergambar untuk Sivitas dan Admin |
+| [docs/ciptaan/README.md](docs/ciptaan/README.md) | Berkas pencatatan ciptaan |
 | [docs/merek/README.md](docs/merek/README.md) | Arti logo, berkas, dan warnanya |
 | [CHANGELOG.md](CHANGELOG.md), [ATTRIBUTION.md](ATTRIBUTION.md), [LICENSE](LICENSE), [AI_LOG.md](AI_LOG.md) | Riwayat rilis, atribusi, lisensi, dan log AI |
 
