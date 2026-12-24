@@ -57,21 +57,75 @@ jobs:
       - run: npm test
       - run: npm run build
 
-  ai:
+  # Uji yang butuh PostgreSQL sungguhan dan peramban. Tidak digabung ke job web agar
+  # kegagalan lint atau tipe tetap terlihat cepat.
+  integrasi:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/web
+    # Akun basis data TIRUAN: hanya ada di runner ini dan hilang bersamanya.
+    env:
+      POSTGRES_USER: uji
+      POSTGRES_PASSWORD: uji
+      POSTGRES_DB: kyrion_uji
+      DATABASE_URL: postgresql://uji:uji@127.0.0.1:5433/kyrion_uji
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+
+      - run: npm ci
+      - run: npx prisma generate
+      # compose.yaml dipakai langsung agar versi PostgreSQL di CI sama dengan pengembangan.
+      - run: docker compose -f ../../compose.yaml up -d --wait db
+      - run: sed 's/USER_DB:KATA_SANDI_DB/uji:uji/' .env.test.example > .env.test
+      - run: npm run db:uji
+      - run: npm run test:integrasi
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npm run e2e
+      # Kontainer sementara sendiri: roles.sql, migrasi sebagai kyrion_ddl, lalu uji izin tiap peran.
+      - run: bash ../../deploy/db/uji-kontainer-sementara.sh
+
+  ai:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    # Akun dan sandi TIRUAN, sama seperti di job integrasi.
+    env:
+      POSTGRES_USER: uji
+      POSTGRES_PASSWORD: uji
+      POSTGRES_DB: kyrion_uji
+      SANDI_PERAN: sandi-peran-tiruan-khusus-ci-0000
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Tanpa basis data, uji bertanda "integrasi" dilewati diam-diam.
+      - name: PostgreSQL, migrasi, dan peran
+        run: |
+          db() { docker compose exec -T db psql -U uji -d kyrion_uji -X -q -v ON_ERROR_STOP=1 "$@"; }
+          docker compose up -d --wait db
+          for f in apps/web/prisma/migrations/*/migration.sql; do db < "$f"; done
+          db -v ddl_pw="$SANDI_PERAN" -v app_pw="$SANDI_PERAN" -v agent_pw="$SANDI_PERAN" \
+            -v indexer_pw="$SANDI_PERAN" < deploy/db/roles.sql
 
       # Image dibaca dari Dockerfile agar tes dan runtime tidak bisa berbeda.
       - name: pytest services/ai
         run: |
           image="$(sed -n 's/^ARG PYTHON_IMAGE=//p' services/ai/Dockerfile)"
           [[ "$image" == python:*@sha256:* ]] || { echo "PYTHON_IMAGE tidak terbaca" >&2; exit 1; }
-          docker run --rm \
+          docker run --rm --network host \
             --user "$(id -u):$(id -g)" \
+            -e KYRION_UJI_DB_URL=postgresql://uji:uji@127.0.0.1:5433/kyrion_uji \
+            -e KYRION_INDEXER_DB_URL="postgresql://kyrion_indexer:$SANDI_PERAN@127.0.0.1:5433/kyrion_uji" \
             -e HOME=/tmp -e PYTHONDONTWRITEBYTECODE=1 \
             -v "$GITHUB_WORKSPACE:/repo:ro" -w /repo/services/ai \
             "$image" sh -ec '

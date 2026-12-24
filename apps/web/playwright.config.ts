@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { parseEnv } from "node:util";
 import { defineConfig, devices } from "@playwright/test";
@@ -20,8 +21,15 @@ if (belumAda.length > 0) throw new Error(`.env.test belum mendefinisikan: ${belu
 if (path.resolve(__dirname, envUji.KYRION_STORAGE_DIR || "storage") === path.join(__dirname, "storage")) {
   throw new Error("KYRION_STORAGE_DIR di .env.test harus diisi dan bukan storage pengembangan");
 }
+// Kunci sekali pakai dari kunci.setup.ts. Lokasinya tetap, dan nilai di .env.test diabaikan,
+// karena folder ini dihapus setiap kali uji dijalankan.
+const FOLDER_KUNCI = path.join(tmpdir(), "kyrion-kunci-uji");
 // .env.test menimpa variabel shell; server web mewarisi process.env ini.
-Object.assign(process.env, envUji);
+Object.assign(process.env, envUji, {
+  KYRION_MASTER_KEY_FILE: path.join(FOLDER_KUNCI, "master.key"),
+  KYRION_SIGNING_KEY_FILE: path.join(FOLDER_KUNCI, "signing.pem"),
+  KYRION_KEYRING_FILE: path.join(FOLDER_KUNCI, "keyring.json"),
+});
 
 const BASE_URL = "http://localhost:3100";
 

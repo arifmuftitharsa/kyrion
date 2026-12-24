@@ -53,7 +53,7 @@ Catatan: sejak v0.3 aplikasi hanya untuk akun yang sudah masuk. Tamu yang membuk
 
 4. **Masuk dengan kode OTP** (`/masuk`). Pengguna mengisi email kampus, lalu memasukkan kode 8 digit yang dikirim ke email (berlaku 5 menit, maksimal 3 percobaan; permintaan kode dibatasi jeda dan batas laju). Tanpa kata sandi. Email di luar dua domain kampus ditolak dan akun nonaktif tidak dapat membuat sesi. Sesi berlaku 7 hari. Header menampilkan Daftar Regulasi dan Keluar bagi Sivitas; Admin juga melihat Kelola Regulasi dan Periksa Berkas.
 5. **Kelola regulasi** (`/admin/regulasi`). Daftar semua regulasi beserta jumlah versinya; tambah, ubah, dan hapus regulasi. Kategori dipilih dari tabel kategori. Slug dibuat server dari nama, dan hanya regulasi tanpa versi yang dapat dihapus.
-6. **Kelola versi** (`/admin/regulasi/[slug]/versi`). Daftar semua versi dengan keempat status (Draf, Sah, Digantikan, Dibatalkan). Versi baru selalu Draf, dan hanya Draf yang dapat diubah atau dihapus. Tanggal mulai berlaku diisi lewat tiga kolom (tanggal, nama bulan, tahun). Form versi menerima unggah PDF opsional (maksimal 10 MB, divalidasi dengan magic bytes `%PDF-`); daftar menampilkan tautan Unduh PDF dan jumlah perubahan tiap versi. Admin dapat mengesahkan versi Draf (syarat: berkas lengkap dan tanggal berlaku belum dipakai versi sah lain) atau membatalkannya lewat UI, keduanya dicatat di log audit.
+6. **Kelola versi** (`/admin/regulasi/[slug]/versi`). Daftar semua versi dengan keempat status (Draf, Sah, Digantikan, Dibatalkan). Versi baru selalu Draf, dan hanya Draf yang dapat diubah atau dihapus. Tanggal mulai berlaku diisi lewat tiga kolom (tanggal, nama bulan, tahun). Form versi menerima unggah PDF opsional (maksimal 10 MB, divalidasi dengan magic bytes `%PDF-`); daftar menampilkan tautan Unduh PDF dan jumlah perubahan tiap versi. Admin dapat mengesahkan versi Draf (syarat: berkas lengkap dan tanggal berlaku belum dipakai versi sah lain) atau membatalkannya lewat UI, keduanya dicatat di log audit. Versi yang disahkan masuk antrean indeks asisten, dan statusnya tampil di daftar ini.
 7. **Kelola kategori** (`/admin/kategori`, dari tombol di halaman Kelola Regulasi). Tambah, ganti nama, dan hapus kategori. Slug dibuat server dari nama sehingga nama serupa (beda huruf besar-kecil atau spasi) ditolak, dan hanya kategori tanpa regulasi yang dapat dihapus.
 8. **Kelola perubahan** (`/admin/regulasi/[slug]/versi/[versionId]/perubahan`). Mencatat butir perubahan sebuah versi: deskripsi, sumber (Changelog atau Perbandingan), dan halaman opsional. Hanya versi Draf yang perubahannya dapat ditambah, diubah, atau dihapus; versi Sah, Digantikan, dan Dibatalkan terkunci.
 
@@ -100,6 +100,7 @@ Layanannya ada di `services/ai` (Python, FastAPI, Google ADK). Rancangannya di [
 | Dokumen | Isi |
 |---|---|
 | [docs/kebutuhan.md](docs/kebutuhan.md) | Kebutuhan bernomor dan kriteria penerimaan |
+| [docs/keterlacakan.md](docs/keterlacakan.md) | Matriks keterlacakan: kebutuhan, fitur, kriptografi, kontrol keamanan, uji, dan hasilnya |
 | [docs/arsitektur.md](docs/arsitektur.md), [docs/adr/](docs/adr/README.md) | Arsitektur, kontrak antarkomponen, dan keputusan rancangan |
 | [docs/api/openapi.yaml](docs/api/openapi.yaml) | Spesifikasi API |
 | [docs/keamanan.md](docs/keamanan.md), [security/](security/) | Matriks akses, pemetaan OWASP, model ancaman, dan bukti |
@@ -254,6 +255,15 @@ npx tsc --noEmit
 npm run lint
 npm test
 ```
+
+Uji integrasi dan uji peramban butuh basis data khusus bernama `kyrion_uji`. Salin `.env.test.example` ke `.env.test`, isi nilainya, lalu jalankan:
+
+```bash
+npm run test:integrasi
+npm run e2e
+```
+
+`npm run e2e` menghapus dan mengisi ulang basis data itu. Semua uji di atas, uji `services/ai`, dan uji peran basis data berjalan di [CI](https://github.com/arifmuftitharsa/kyrion/actions/workflows/ci.yml) pada setiap pull request.
 
 ## Tugas 2 (v0.2): PostgreSQL, Prisma, dan CRUD Admin
 

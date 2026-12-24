@@ -12,7 +12,9 @@ Satu produk dirilis untuk tiga mata kuliah. Tag PAW memakai `v0.x`, Kriptografi 
 - Riwayat percakapan milik sendiri, pembacaan percakapan oleh Admin dengan alasan wajib, dan halaman log audit (F-43, F-47, F-15, #38).
 - Deployment publik di https://kyrion.app dengan Nginx dan Let's Encrypt (#49), serta pengiriman email produksi (#48).
 - CI untuk aplikasi web (#30) dan layanan AI (#39), serta uji Playwright (#40).
-- Kebutuhan dan kriteria penerimaan (#29), protokol evaluasi, dan runner evaluasi (#59, #60).
+- Status indeks asisten di halaman Kelola Versi (F-44).
+- Uji integrasi PostgreSQL, uji peramban, dan uji peran basis data di CI, termasuk matriks akses untuk setiap halaman dan endpoint.
+- Kebutuhan dan kriteria penerimaan (#29), matriks keterlacakan, protokol evaluasi, dan runner evaluasi (#59, #60).
 
 ### Diubah
 - Petunjuk waktu seperti "semester ganjil" dan "2023/2024" dipahami asisten, dan beberapa regulasi sekaligus dibedakan namanya (#58).

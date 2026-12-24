@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import StatusBadge from "@/components/StatusBadge";
+import StatusIndeks from "@/components/StatusIndeks";
 import { getAdminRegulationBySlug } from "@/lib/data/regulations";
 import { getAdminVersions } from "@/lib/data/versions";
 import { versiBolehDibatalkan, versiBolehDihapus, versiBolehDiubah } from "@/lib/domain/versi-admin";
@@ -62,7 +63,10 @@ export default async function HalamanKelolaVersi({ params }: HalamanKelolaVersiP
                 <td className="py-2 pr-4">
                   <time dateTime={version.effectiveDate}>{formatDate(version.effectiveDate)}</time>
                 </td>
-                <td className="py-2 pr-4"><StatusBadge status={version.status} /></td>
+                <td className="py-2 pr-4">
+                  <StatusBadge status={version.status} />
+                  <StatusIndeks indeks={version.indexJob} />
+                </td>
                 <td className="py-2 pr-4">{version.changeSummary ?? "—"}</td>
                 <td className="py-2 pr-4">
                   <Link
