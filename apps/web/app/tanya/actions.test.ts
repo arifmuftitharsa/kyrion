@@ -1,3 +1,4 @@
+import { refresh } from "next/cache";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { tanyaAsisten } from "@/lib/asisten/klien";
 import { cariPercakapanMilik, riwayatTerakhir, simpanGiliran } from "@/lib/data/percakapan";
@@ -7,6 +8,7 @@ import { wajibMasuk } from "@/lib/sesi";
 import { tanya } from "./actions";
 
 vi.mock("server-only", () => ({}));
+vi.mock("next/cache", () => ({ refresh: vi.fn() }));
 vi.mock("@/lib/sesi", () => ({ wajibMasuk: vi.fn() }));
 vi.mock("@/lib/asisten/klien", () => ({ tanyaAsisten: vi.fn() }));
 vi.mock("@/lib/data/percakapan", () => ({ cariPercakapanMilik: vi.fn(), riwayatTerakhir: vi.fn(), simpanGiliran: vi.fn() }));
@@ -14,6 +16,27 @@ vi.mock("@/lib/data/percobaan-tanya", () => ({ catatPercobaan: vi.fn() }));
 vi.mock("@/lib/log/keamanan", () => ({ catatKejadian: vi.fn() }));
 
 const ID = "0198a3a0-0000-7000-8000-000000000001";
+
+const TOLAK = {
+  status: "TOLAK" as const,
+  jawaban: "teks",
+  pilihan: [],
+  tanggal_pilihan: [],
+  tanggal_acuan: null,
+  sitasi: [],
+  alasan: "di_luar_cakupan" as const,
+  regulasi_belum_tersedia: [],
+  meta: { model: "m", panggilan_model: 0, durasi_ms: 1 },
+};
+
+/** Semua dependensi berhasil dan asisten menjawab dengan penolakan. */
+function siapkanBerhasil() {
+  vi.mocked(cariPercakapanMilik).mockResolvedValue({ id: ID, title: "t" });
+  vi.mocked(catatPercobaan).mockResolvedValue({ diizinkan: true, percobaanId: ID });
+  vi.mocked(riwayatTerakhir).mockResolvedValue([]);
+  vi.mocked(tanyaAsisten).mockResolvedValue({ ok: true, respons: TOLAK });
+  vi.mocked(simpanGiliran).mockResolvedValue(true);
+}
 
 function tidakAdaEfek() {
   expect(cariPercakapanMilik).not.toHaveBeenCalled();
@@ -39,23 +62,7 @@ describe("tanya", () => {
     ["riwayatTerakhir", riwayatTerakhir],
     ["simpanGiliran", simpanGiliran],
   ])("galat dari %s: hasil seragam, log hanya kode galat_internal", async (_nama, dependensi) => {
-    vi.mocked(cariPercakapanMilik).mockResolvedValue({ id: ID, title: "t" });
-    vi.mocked(catatPercobaan).mockResolvedValue({ diizinkan: true, percobaanId: ID });
-    vi.mocked(riwayatTerakhir).mockResolvedValue([]);
-    vi.mocked(tanyaAsisten).mockResolvedValue({
-      ok: true,
-      respons: {
-        status: "TOLAK",
-        jawaban: "teks",
-        pilihan: [],
-        tanggal_pilihan: [],
-        tanggal_acuan: null,
-        sitasi: [],
-        alasan: "di_luar_cakupan",
-        regulasi_belum_tersedia: [],
-        meta: { model: "m", panggilan_model: 0, durasi_ms: 1 },
-      },
-    });
+    siapkanBerhasil();
     vi.mocked(dependensi).mockRejectedValueOnce(new Error("postgres://rahasia isi pertanyaan"));
 
     expect(await tanya({ pertanyaan: "isi pertanyaan", percakapanId: ID })).toEqual({
@@ -65,6 +72,13 @@ describe("tanya", () => {
     });
     expect(dependensi).toHaveBeenCalled();
     expect(vi.mocked(catatKejadian).mock.calls).toEqual([["asisten_gagal", { kode: "galat_internal" }]]);
+    expect(refresh).not.toHaveBeenCalled();
+  });
+
+  it.each([undefined, ID])("giliran tersimpan (percakapan %s): riwayat di bilah sisi disegarkan", async (percakapanId) => {
+    siapkanBerhasil();
+    expect(await tanya({ pertanyaan: "a", percakapanId })).toMatchObject({ ok: true });
+    expect(refresh).toHaveBeenCalledOnce();
   });
 
   it.each([
@@ -86,5 +100,6 @@ describe("tanya", () => {
     vi.mocked(catatPercobaan).mockResolvedValue({ diizinkan: false, sisaDetik: 5, batas: "pribadi" });
     expect(await tanya({ pertanyaan: "😀".repeat(1000) })).toMatchObject({ kode: "batas_laju" });
     expect(catatPercobaan).toHaveBeenCalledWith("u1", "SIVITAS");
+    expect(refresh).not.toHaveBeenCalled();
   });
 });

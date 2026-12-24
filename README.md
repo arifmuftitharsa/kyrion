@@ -51,7 +51,7 @@ Catatan: sejak v0.3 aplikasi hanya untuk akun yang sudah masuk. Tamu yang membuk
 
 **Masuk dan halaman admin**
 
-4. **Masuk dengan kode OTP** (`/masuk`). Pengguna mengisi email kampus, lalu memasukkan kode 8 digit yang dikirim ke email (berlaku 5 menit, maksimal 3 percobaan; permintaan kode dibatasi jeda dan batas laju). Tanpa kata sandi. Email di luar dua domain kampus ditolak dan akun nonaktif tidak dapat membuat sesi. Sesi berlaku 7 hari. Bilah sisi menampilkan New chat dan Regulations bagi semua pengguna, dan lima menu tambahan bagi Admin; Active sessions dan Sign out ada di menu akun.
+4. **Masuk dengan kode OTP** (`/masuk`). Pengguna mengisi email kampus, lalu memasukkan kode 8 digit yang dikirim ke email (berlaku 5 menit, maksimal 3 percobaan; permintaan kode dibatasi jeda dan batas laju). Tanpa kata sandi. Email di luar dua domain kampus ditolak dan akun nonaktif tidak dapat membuat sesi. Sesi berlaku 7 hari. Bilah sisi menampilkan New chat, Regulations, dan riwayat percakapan bagi semua pengguna, serta lima menu tambahan bagi Admin; Active sessions dan Sign out ada di menu akun.
 5. **Kelola regulasi** (`/admin/regulasi`). Daftar semua regulasi beserta jumlah versinya; tambah, ubah, dan hapus regulasi. Kategori dipilih dari tabel kategori. Slug dibuat server dari nama, dan hanya regulasi tanpa versi yang dapat dihapus.
 6. **Kelola versi** (`/admin/regulasi/[slug]/versi`). Daftar semua versi dengan keempat status (Draf, Sah, Digantikan, Dibatalkan). Versi baru selalu Draf, dan hanya Draf yang dapat diubah atau dihapus. Tanggal mulai berlaku diisi lewat tiga kolom (tanggal, nama bulan, tahun). Form versi menerima unggah PDF opsional (maksimal 10 MB, divalidasi dengan magic bytes `%PDF-`); daftar menampilkan tautan Unduh PDF dan jumlah perubahan tiap versi. Admin dapat mengesahkan versi Draf (syarat: berkas lengkap dan tanggal berlaku belum dipakai versi sah lain) atau membatalkannya lewat UI, keduanya dicatat di log audit. Versi yang disahkan masuk antrean indeks asisten, dan statusnya tampil di daftar ini.
 7. **Kelola kategori** (`/admin/kategori`). Tambah, ganti nama, dan hapus kategori. Slug dibuat server dari nama sehingga nama serupa (beda huruf besar-kecil atau spasi) ditolak, dan hanya kategori tanpa regulasi yang dapat dihapus.
@@ -61,7 +61,7 @@ Semua masukan admin divalidasi di server dengan Zod, dengan galat per field. Atu
 
 **Percakapan dan audit (v1.0)**
 
-9. **Tanya** (`/tanya`). Asisten tanya-jawab dengan sitasi; lihat bagian berikutnya. Pengguna melihat dan menghapus percakapannya sendiri.
+9. **New chat dan percakapan** (`/tanya`, `/tanya/[id]`). Asisten tanya-jawab dengan sitasi; lihat bagian berikutnya. Percakapan milik pengguna ada di bilah sisi, dikelompokkan menurut waktu, dan bisa dibuka atau dihapus dari sana. Bila asisten gagal menjawab, pertanyaannya kembali ke kotak tulis.
 10. **Percakapan (Admin)** (`/admin/percakapan`). Admin dapat membuka isi percakapan hanya dengan alasan wajib, dan pembukaannya tercatat di log audit. Pengguna diberi tahu soal ini.
 11. **Log audit (Admin)** (`/admin/audit`). Baca saja, 200 entri terbaru.
 12. **Active sessions** (`/akun/sesi`, dari menu akun). Daftar dan pencabutan sesi milik sendiri.
@@ -181,7 +181,7 @@ kyrion/
     │   ├── email/                  # Pengirim email: konsol, memori, Mailtrap
     │   ├── api/                    # Pemeta respons dan galat problem+json untuk API v1
     │   ├── data/                   # Repositori Prisma: regulations, versions, categories, users, changes, pengesahan, audit, versi-tulis
-    │   ├── domain/                 # Aturan murni beserta ujinya: slug, regulasi, kategori, versi, versi-admin, tanggal, berkas-pdf, perubahan, banding, akun-kampus
+    │   ├── domain/                 # Aturan murni beserta ujinya: slug, regulasi, kategori, versi, versi-admin, tanggal, berkas-pdf, perubahan, banding, akun-kampus, percakapan
     │   ├── crypto/
     │   │   ├── fingerprint.ts      # Sidik SHA-256 berkas (F-30); dipakai saat unggah dan unduh PDF
     │   │   ├── kanonis.ts          # Byte kanonis tujuh field versi (F-31); uji: kanonis.test.ts
@@ -215,16 +215,23 @@ kyrion/
 |---|---|
 | `Kerangka` | Bilah atas (di bawah 1024 px) dan panel menu untuk pengguna yang sudah masuk, dengan isi menurut peran dari `lib/menu.ts` (hanya tampilan; otorisasi di `wajibMasuk()`, `wajibAdmin()`, dan `jagaRoute()`). |
 | `Laci` | Client Component. Wadah panel menu: laci (Popover API) di layar sempit, menempel di kiri di layar lebar; menutup setelah pindah halaman. |
-| `TautanPanel` | Client Component. Satu baris menu dengan `aria-current` pada halaman aktif dan penanda saat halaman tujuan sedang dimuat. |
+| `TautanPanel` | Client Component. Satu baris menu dengan `aria-current` pada halaman aktif dan penanda saat halaman tujuan sedang dimuat. New chat selalu dimuat penuh supaya layarnya kosong lagi. |
+| `KelompokPanel`, `RiwayatPercakapan` | Kelompok berlabel di panel menu, dan riwayat percakapan milik pengguna per kelompok waktu (`kelompokWaktu` di `lib/domain/percakapan.ts`). |
+| `MenuPercakapan`, `DialogKonfirmasi` | Client Component. Menu titik tiga satu percakapan, dan dialog modal yang bertanya sekali lagi sebelum menghapus. |
+| `PercakapanTampil` | Client Component. Memberi tahu bilah sisi percakapan mana yang sedang tampil selama alamatnya masih `/tanya`. |
 | `Menu` | Client Component. Menu popover yang menempel ke tombolnya, atau lembar di bawah layar pada HP. |
 | `Ikon` | Ikon Lucide sebagai SVG inline, disembunyikan dari pembaca layar. |
+| `Tautan` | `Link` tanpa pengambilan awal. Semua halaman dinamis, jadi memintanya lebih dulu hanya menambah query. |
 | `Tombol`, `TautanTombol` | Tombol dan tautan berbentuk tombol dalam empat ragam. Saat menunggu, `Tombol` memakai `aria-disabled` supaya fokus tidak hilang. |
 | `Halaman`, `KepalaHalaman` | Kolom isi dengan satu lebar, dan judul halaman beserta penjelasan, tautan kembali, dan tombolnya. |
 | `Kosong` | Halaman atau daftar tanpa isi: ikon, judul, penjelasan, dan satu langkah berikutnya. |
 | `Kolom`, `Galat` | Satu isian formulir dengan label, petunjuk, dan galatnya; `aria-invalid` dan `aria-describedby` diisi di sini. |
 | `Kabar` | Pemberitahuan pendek di dalam halaman. |
 | `Tanggal`, `Waktu` | Tanggal, dan tanggal beserta jam WIB, dalam elemen `<time>` yang tidak patah di tengah. |
-| `LogoKyrion` | Logo Kyrion (SVG inline). |
+| `LogoKyrion`, `SimbolKyrion` | Logo lengkap, dan simbolnya saja (SVG inline). |
+| `Obrolan` | Client Component. Layar asisten: layar awal New chat, lalu pertanyaan dan jawaban, beserta keadaan menunggu, tanya balik, dan gagal. |
+| `KotakTanya`, `ContohPertanyaan` | Bagian dari `Obrolan`: kotak tulis (Enter mengirim di laptop, baris baru di HP), dan tiga contoh pertanyaan. |
+| `PesanPengguna`, `JawabanAsisten` | Satu pertanyaan, dan satu jawaban beserta sumbernya. Selalu teks biasa, tanpa HTML dan Markdown. |
 | `PencarianRegulasi` | Client Component. Kotak cari dan pilihan kategori yang menulis saringan ke alamat halaman; hasilnya tetap disaring dan dirender server. |
 | `BarisRegulasi` | Satu regulasi di daftar beserta versi yang berlaku hari ini; susunannya mengikuti lebar ruang isi. |
 | `StatusBadge` | Penanda status versi (Draf, Sah, Digantikan, Dibatalkan, atau Berlaku hari ini) berupa warna, ikon, dan teks. |
@@ -237,6 +244,7 @@ kyrion/
 | `FormKonfirmasi` | Client Component. Tombol konfirmasi untuk Server Action yang sudah diikat ke ID (`useActionState`). |
 | `FormMasuk` | Client Component. Dua langkah: meminta kode OTP ke email, lalu memasukkan kode. Galat tampil di bawah isiannya dan fokus pindah ke sana. |
 | `FormRegulasi`, `FormKategori`, `FormVersi`, `FormPerubahan` | Client Component. Formulir dengan `useActionState` yang memanggil Server Action dan menampilkan galat per field. `FormVersi` juga memuat unggah PDF dengan cek ukuran di klien. |
+| `FormBacaPercakapan` | Client Component. Alasan wajib sebelum Admin membaca percakapan pengguna, lalu isinya. |
 | `FormHapus` | Client Component. Tombol konfirmasi hapus (regulasi, versi, kategori, dan perubahan) yang menampilkan pesan penolakan dari server. |
 
 Client Component hanya yang disebut di tabel ini dan berkas `error.tsx`; selebihnya Server Component.
@@ -275,7 +283,7 @@ npm run test:integrasi
 npm run e2e
 ```
 
-`npm run e2e` menghapus dan mengisi ulang basis data itu. Semua uji di atas, uji `services/ai`, dan uji peran basis data berjalan di [CI](https://github.com/arifmuftitharsa/kyrion/actions/workflows/ci.yml) pada setiap pull request.
+`npm run e2e` menghapus dan mengisi ulang basis data itu, dan memakai asisten tiruan (`e2e/asisten-tiruan.ts`), jadi tidak pernah memanggil Gemini. Semua uji di atas, uji `services/ai`, dan uji peran basis data berjalan di [CI](https://github.com/arifmuftitharsa/kyrion/actions/workflows/ci.yml) pada setiap pull request.
 
 ## Tugas 2 (v0.2): PostgreSQL, Prisma, dan CRUD Admin
 

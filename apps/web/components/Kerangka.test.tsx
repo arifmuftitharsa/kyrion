@@ -4,9 +4,13 @@ import Kerangka from "./Kerangka";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/admin/kategori" }));
 vi.mock("@/app/masuk/actions", () => ({ keluar: vi.fn() }));
+vi.mock("@/app/tanya/actions", () => ({ hapusPercakapanSaya: vi.fn() }));
 
-const sivitas = renderToStaticMarkup(<Kerangka email="105229901@student.contoh.ac.id" role="SIVITAS" />);
-const admin = renderToStaticMarkup(<Kerangka email="admin.akademik@contoh.ac.id" role="ADMIN" />);
+const PERCAKAPAN = [{ id: "a", title: "Syarat cuti akademik", updatedAt: new Date() }];
+const sivitas = renderToStaticMarkup(
+  <Kerangka email="105229901@student.contoh.ac.id" role="SIVITAS" percakapan={PERCAKAPAN} />,
+);
+const admin = renderToStaticMarkup(<Kerangka email="admin.akademik@contoh.ac.id" role="ADMIN" percakapan={[]} />);
 
 describe("Kerangka", () => {
   it("Sivitas mendapat menu utama tanpa menu Admin", () => {
@@ -22,6 +26,11 @@ describe("Kerangka", () => {
     const ditandai = admin.match(/<a [^>]*aria-current="page"[^>]*>/g);
     expect(ditandai).toHaveLength(1);
     expect(ditandai![0]).toContain('href="/admin/kategori"');
+  });
+
+  it("riwayat percakapan milik pengguna ada di panel, untuk Sivitas maupun Admin", () => {
+    expect(sivitas).toContain('href="/tanya/a"');
+    expect(admin).toContain("Belum ada percakapan");
   });
 
   it("menu akun menampilkan nama pendek, peran, email lengkap, dan jalan keluar", () => {

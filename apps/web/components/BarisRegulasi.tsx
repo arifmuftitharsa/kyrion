@@ -1,6 +1,6 @@
-import Link from "next/link";
 import Ikon from "@/components/Ikon";
 import Tanggal from "@/components/Tanggal";
+import Tautan from "@/components/Tautan";
 import type { Regulation, Version } from "@/lib/types";
 
 interface BarisRegulasiProps {
@@ -28,9 +28,9 @@ export default function BarisRegulasi({ regulasi, berlaku }: BarisRegulasiProps)
         }
       >
         <h2 className="text-base/snug font-medium text-ink">
-          <Link href={`/regulasi/${regulasi.slug}`} className="outline-none after:absolute after:inset-0">
+          <Tautan href={`/regulasi/${regulasi.slug}`} className="outline-none after:absolute after:inset-0">
             {regulasi.name}
-          </Link>
+          </Tautan>
         </h2>
         {regulasi.description && <p className="col-start-1 hidden truncate @2xl/isi:block">{regulasi.description}</p>}
         <p className="order-1 col-start-1 @2xl/isi:order-none @4xl/isi:col-start-2 @4xl/isi:row-[1/span_2]">

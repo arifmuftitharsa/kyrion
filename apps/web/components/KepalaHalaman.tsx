@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
 import Ikon from "@/components/Ikon";
+import Tautan from "@/components/Tautan";
 
 type Bahasa = "en" | "id";
 
@@ -20,7 +20,7 @@ export default function KepalaHalaman({ judul, bahasa = "en", kembali, aksi, chi
     <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
       <div className="grid min-w-[min(100%,16rem)] flex-1 grid-cols-1 gap-1.5">
         {kembali && (
-          <Link
+          <Tautan
             href={kembali.href}
             lang={kembali.bahasa ?? "en"}
             className={
@@ -30,7 +30,7 @@ export default function KepalaHalaman({ judul, bahasa = "en", kembali, aksi, chi
           >
             <Ikon nama="chevron-left" />
             {kembali.label}
-          </Link>
+          </Tautan>
         )}
         <h1 lang={bahasa} className="text-2xl/tight font-semibold tracking-tight text-balance">
           {judul}

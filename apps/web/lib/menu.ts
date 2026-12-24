@@ -7,8 +7,11 @@ export interface ItemMenu {
   ikon: NamaIkon;
 }
 
+/** Percakapan baru. */
+export const ALAMAT_TANYA = "/tanya";
+
 export const MENU_UTAMA: ItemMenu[] = [
-  { href: "/tanya", label: "New chat", ikon: "square-pen" },
+  { href: ALAMAT_TANYA, label: "New chat", ikon: "square-pen" },
   { href: "/", label: "Regulations", ikon: "book-open" },
 ];
 
@@ -23,6 +26,6 @@ export const MENU_ADMIN: ItemMenu[] = [
 /** Menu dengan alamat `href` menyala di halaman `jalur`? */
 export function menuAktif(href: string, jalur: string): boolean {
   if (jalur === href) return true;
-  if (href === "/tanya") return false; // percakapan lama punya barisnya sendiri
+  if (href === ALAMAT_TANYA) return false; // percakapan lama punya barisnya sendiri
   return jalur.startsWith(href === "/" ? "/regulasi/" : `${href}/`);
 }

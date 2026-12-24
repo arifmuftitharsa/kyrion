@@ -87,7 +87,17 @@ test.describe("panel di laptop", () => {
     await page.goto("/");
     await expect(bukaMenu(page)).toBeHidden();
     await expect(panel(page).getByRole("link", { name: "Regulations" })).toHaveAttribute("aria-current", "page");
-    await expect(panel(page).getByRole("link")).toHaveCount(2);
+    await expect(panel(page).locator('a[href^="/admin"]')).toHaveCount(0);
+  });
+
+  test("halaman lain tidak ikut diminta hanya karena tautannya terlihat", async ({ page }) => {
+    const diambilAwal: string[] = [];
+    page.on("request", (permintaan) => {
+      if ("next-router-prefetch" in permintaan.headers()) diambilAwal.push(new URL(permintaan.url()).pathname);
+    });
+    await page.goto("/");
+    await page.waitForLoadState("networkidle");
+    expect(diambilAwal).toEqual([]);
   });
 
   test("menu akun menempel di atas tombolnya dan tertutup setelah dipilih", async ({ page }) => {

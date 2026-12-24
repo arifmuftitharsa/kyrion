@@ -1,4 +1,4 @@
-import { revalidatePath } from "next/cache";
+import { refresh } from "next/cache";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { daftarPercakapanMilik } from "@/lib/data/percakapan";
 import { findActiveUserById } from "@/lib/data/users";
@@ -9,7 +9,7 @@ import { hapusPercakapanSaya } from "./actions";
 const h = vi.hoisted(() => ({ prisma: undefined as unknown, getSession: vi.fn() }));
 vi.mock("server-only", () => ({}));
 vi.mock("next/headers", () => ({ headers: vi.fn(async () => new Headers()) }));
-vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("next/cache", () => ({ refresh: vi.fn() }));
 vi.mock("next/navigation", () => ({
   redirect: vi.fn((url: string) => {
     throw new Error(`REDIRECT:${url}`);
@@ -77,17 +77,17 @@ describe("daftarPercakapanMilik", () => {
 });
 
 describe("hapusPercakapanSaya", () => {
-  it("milik sendiri: hilang dari daftar dan halaman dimuat ulang", async () => {
+  it("milik sendiri: hilang dari daftar dan bilah sisi disegarkan", async () => {
     expect(await hapusPercakapanSaya(MILIK_A)).toEqual({});
     expect((await daftarPercakapanMilik(A)).map((b) => b.id)).toEqual([DIHAPUS_ADMIN]);
-    expect(revalidatePath).toHaveBeenCalledWith("/tanya");
+    expect(refresh).toHaveBeenCalledOnce();
   });
 
   it("BOLA: milik orang lain ditolak dan barisnya tidak berubah", async () => {
     const sebelum = salinan(MILIK_B);
     expect((await hapusPercakapanSaya(MILIK_B)).pesan).toBeTruthy();
     expect(salinan(MILIK_B)).toEqual(sebelum);
-    expect(revalidatePath).not.toHaveBeenCalled();
+    expect(refresh).not.toHaveBeenCalled();
   });
 
   it("id tidak ada, milik orang lain, dan sudah dihapus dijawab sama persis", async () => {

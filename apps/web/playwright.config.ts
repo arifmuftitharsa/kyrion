@@ -24,8 +24,12 @@ if (path.resolve(__dirname, envUji.KYRION_STORAGE_DIR || "storage") === path.joi
 // Kunci sekali pakai dari kunci.setup.ts. Lokasinya tetap, dan nilai di .env.test diabaikan,
 // karena folder ini dihapus setiap kali uji dijalankan.
 const FOLDER_KUNCI = path.join(tmpdir(), "kyrion-kunci-uji");
-// .env.test menimpa variabel shell; server web mewarisi process.env ini.
+// .env.test menimpa variabel shell; server web mewarisi process.env ini. Layanan asistennya tiruan, jadi uji ini
+// tidak pernah memanggil Gemini.
+const PORT_ASISTEN = 3101; // sama dengan e2e/asisten-tiruan.ts
 Object.assign(process.env, envUji, {
+  KYRION_AI_URL: `http://127.0.0.1:${PORT_ASISTEN}`,
+  KYRION_AI_TOKEN: "token-tiruan-khusus-uji-peramban-0000",
   KYRION_MASTER_KEY_FILE: path.join(FOLDER_KUNCI, "master.key"),
   KYRION_SIGNING_KEY_FILE: path.join(FOLDER_KUNCI, "signing.pem"),
   KYRION_KEYRING_FILE: path.join(FOLDER_KUNCI, "keyring.json"),
@@ -53,10 +57,13 @@ export default defineConfig({
       dependencies: ["chromium"],
     },
   ],
-  webServer: {
-    command: "npm run build && npm run start -- -p 3100",
-    url: BASE_URL,
-    reuseExistingServer: false,
-    timeout: 180_000,
-  },
+  webServer: [
+    { command: "npx tsx e2e/asisten-tiruan.ts", port: PORT_ASISTEN, reuseExistingServer: false },
+    {
+      command: "npm run build && npm run start -- -p 3100",
+      url: BASE_URL,
+      reuseExistingServer: false,
+      timeout: 180_000,
+    },
+  ],
 });

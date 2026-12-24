@@ -224,8 +224,10 @@ Tanpa autentikasi, hanya di jaringan internal; mengembalikan `{"status":"ok"}` u
    - Tanya balik dari model: ditambah `pilihan_dipilih`; teks pertanyaan tidak diubah.
    - `tanggal_dipilih` dari giliran sebelumnya ikut dikirim selama melanjutkan pertanyaan asal yang sama.
    - Tanggal kabur (pilihan tanpa `tanggal_pilihan`): pilihan pertama dipetakan ke `tanggal_dipilih` =
-     `tanggal_hari_ini`; pilihan kedua tidak dikirim ke server (UI memfokuskan kotak input).
-8. Pemilik melihat daftar (`/tanya`), membuka, dan menghapus lunak percakapannya sendiri (`deleted_at`). Admin melihat daftar semua percakapan, membuka isi hanya dengan alasan wajib dan audit `BUKA_PERCAKAPAN`, dan menghapus dari sisi Admin (`deleted_by_admin_at`, audit `PENGHAPUSAN`); hapus di satu sisi tidak memengaruhi sisi lain (F-15, F-22, F-43, F-47). Perubahan ini melampaui rancangan 17 Des 2026 yang hanya untuk pemilik; implementasi: `lib/data/percakapan.ts`, `app/tanya`, `app/admin/percakapan`, `app/admin/audit`.
+     `tanggal_hari_ini`; pilihan kedua tidak dikirim ke server (UI memfokuskan kotak tulis). Pertanyaan asal
+     dikembalikan ke kotak itu supaya tanggalnya ditambahkan di sana: potongan dicari hanya dengan pertanyaan
+     terbaru, jadi tanggal tanpa pertanyaannya tidak menemukan apa-apa.
+8. Pemilik melihat daftar (bilah sisi semua halaman), membuka, dan menghapus lunak percakapannya sendiri (`deleted_at`). Admin melihat daftar semua percakapan, membuka isi hanya dengan alasan wajib dan audit `BUKA_PERCAKAPAN`, dan menghapus dari sisi Admin (`deleted_by_admin_at`, audit `PENGHAPUSAN`); hapus di satu sisi tidak memengaruhi sisi lain (F-15, F-22, F-43, F-47). Perubahan ini melampaui rancangan 17 Des 2026 yang hanya untuk pemilik; implementasi: `lib/data/percakapan.ts`, `app/layout.tsx`, `app/tanya`, `app/admin/percakapan`, `app/admin/audit`.
 9. UI `/tanya` menampilkan catatan agar pengguna tidak mengetik data pribadi (ketentuan layanan Gemini tidak
    berbayar).
 10. `tanggal_acuan`, `regulasi_belum_tersedia`, dan `alasan` tidak disimpan di `messages` (tidak ada migrasi). Jawaban
