@@ -13,7 +13,7 @@ Satu produk dirilis untuk tiga mata kuliah. Tag PAW memakai `v0.x`, Kriptografi 
 - Deployment publik di https://kyrion.app dengan Nginx dan Let's Encrypt (#49), serta pengiriman email produksi (#48).
 - CI untuk aplikasi web (#30) dan layanan AI (#39), serta uji Playwright (#40).
 - Status indeks asisten di daftar versi (F-44).
-- Uji integrasi PostgreSQL, uji peramban, dan uji peran basis data di CI, termasuk matriks akses untuk setiap halaman dan endpoint.
+- Uji integrasi PostgreSQL, uji peramban, dan uji peran basis data di CI, termasuk matriks akses untuk setiap halaman dan endpoint, serta tata letak di Firefox dan WebKit.
 - Kebutuhan dan kriteria penerimaan (#29), matriks keterlacakan, protokol evaluasi, dan runner evaluasi (#59, #60).
 - Hasil putaran pertama evaluasi asisten dengan 60 soal, dan daftar perbaikan.
 - Panduan penggunaan bergambar dan berkas pencatatan ciptaan.
@@ -37,6 +37,7 @@ Satu produk dirilis untuk tiga mata kuliah. Tag PAW memakai `v0.x`, Kriptografi 
 - Tabel dan rumus berupa gambar di PDF kini terbaca, begitu juga tabel jadwal kalender (#54, #55).
 - Sapaan dikenali tanpa memanggil model, dan giliran yang ditolak tidak ikut terkirim sebagai riwayat (#57).
 - Kutipan yang hanya berbeda spasi atau pergantian baris tidak lagi ditolak (#58).
+- Uji pemulihan cadangan memakai image basis data yang sama dengan server. Sebelumnya uji itu gagal sejak pgvector dipakai.
 - "2 tahun sebelumnya" tidak lagi dibaca asisten sebagai waktu lampau, sedangkan "waktu saya baru masuk" kini ditanya balik tanggalnya.
 
 ### Keamanan

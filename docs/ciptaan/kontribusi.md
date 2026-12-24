@@ -25,11 +25,11 @@ Algoritma kriptografinya sendiri (SHA-256, HMAC, HKDF, dan Ed25519) adalah stand
 
 ## Peran penulis dan AI
 
-Sebagian besar kode dan dokumen ditulis Claude (Anthropic) berdasarkan rencana yang ditelaah dan disetujui penulis. Catatannya per tanggal ada di [AI_LOG.md](../../AI_LOG.md).
+Sebagian besar kode, rancangan tampilan, dan dokumen ditulis Claude (Anthropic) berdasarkan rencana yang disetujui penulis. Soal evaluasi asisten dan penilaian jawabannya juga dikerjakan Claude, dengan sampel yang diperiksa penulis ([PROTOKOL.md](../evaluasi/PROTOKOL.md)). Catatannya per tanggal ada di [AI_LOG.md](../../AI_LOG.md).
 
 Yang dikerjakan penulis:
 
 - Memilih masalah, pengguna, dan lingkup produk, lalu menetapkan keputusan teknisnya.
-- Menelaah setiap rencana dan perubahan kode, lalu menyetujui, merevisi, atau menolaknya.
+- Menelaah rencana dan hasil perubahannya, lalu menyetujui, merevisi, atau menolaknya sebelum digabung ke `main`.
 - Menyiapkan server, domain, basis data, dan kunci produksi, serta memasang aplikasinya.
 - Menjalankan uji manual, uji di server produksi, dan pengukuran yang menjadi bukti, termasuk menemukan kesalahan yang lolos dari uji otomatis.

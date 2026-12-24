@@ -1,9 +1,9 @@
 import type { NextConfig } from "next";
 
-
 const isDev = process.env.NODE_ENV !== "production";
 
-// (React/Turbopack memakainya untuk debugging). Rancangan nonce dicatat sebagai risiko yang belum ditutup.
+// 'unsafe-eval' hanya di pengembangan (React dan Turbopack memakainya untuk debugging). 'unsafe-inline' masih perlu
+// karena CSP-nya statis; rancangan nonce dicatat sebagai risiko yang belum ditutup.
 const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,

@@ -33,30 +33,36 @@ const ketik = async (p, pemilih, teks) => {
   await p.click(pemilih); await p.type(pemilih, teks, { delay: 60 });
   for (let i = 0; i < teks.length; i++) await p.keyboard.press("Backspace", { delay: 20 });
 };
+const pilihBerikutnya = async (p, pemilih) => {
+  await p.click(pemilih); await jeda(300);
+  await p.keyboard.press("ArrowDown"); await p.keyboard.press("Enter"); await jeda(1200);
+};
 const HALAMAN = [
   ["masuk", "/masuk", false, (p) => ketik(p, "input[type=email]", "contoh@contoh.id")],
   ["beranda", "/", true, async (p) => {
-    const n = await p.$$eval('a[href*="kategori="]', (x) => x.length);
-    if (!n) throw new Error("filter kategori tidak ditemukan");
-    for (let i = 0; i < n; i++) { await (await p.$$('a[href*="kategori="]'))[i].click(); await jeda(1200); }
+    await ketik(p, "input[name=cari]", "peraturan"); await jeda(1200);
+    for (let i = 0; i < 3; i++) await pilihBerikutnya(p, "select[name=kategori]");
   }],
   ["detail", "/regulasi/peraturan-akademik-universitas-pertamina", true, async (p) => {
-    for (const s of await p.$$("select")) { await s.click(); await jeda(300); await p.keyboard.press("ArrowDown"); await p.keyboard.press("Enter"); await jeda(500); }
+    for (const nama of ["dari", "ke"]) await pilihBerikutnya(p, `select[name=${nama}]`);
   }],
   ["tanya", "/tanya", true, (p) => ketik(p, "textarea", "berapa sks maksimal")],
 ];
 
 const peramban = await puppeteer.launch({ executablePath: CHROME, headless: false, defaultViewport: null,
-  userDataDir: mkdtempSync(join(tmpdir(), "kyrion-inp-")), args: process.env.CHROME_ARGS?.split(" ") ?? [] });
+  userDataDir: process.env.PROFIL ?? mkdtempSync(join(tmpdir(), "kyrion-inp-")), args: process.env.CHROME_ARGS?.split(" ") ?? [] });
 const baris = [];
 try {
-  const p = (await peramban.pages())[0];
+  const anggota = (await peramban.pages())[0];
+  const tamu = await (await peramban.createBrowserContext()).newPage(); // tetap tanpa sesi walau PROFIL sudah login
   let sudahLogin = false;
   for (const [nama, jalur, login, aksi] of HALAMAN) {
+    const p = login ? anggota : tamu;
+    await p.bringToFront();
     if (login && !sudahLogin) {
       await p.goto(`${ASAL}/masuk`);
       const tanya = createInterface({ input: process.stdin, output: process.stdout });
-      await tanya.question("\nLogin ke Kyrion di jendela Chrome yang terbuka. Sesudah daftar regulasi tampil, tekan Enter di sini. ");
+      await tanya.question("\nLogin ke Kyrion di jendela Chrome yang terbuka, kecuali kalau sudah masuk. Sesudah daftar regulasi tampil, tekan Enter di sini. ");
       tanya.close(); sudahLogin = true;
     }
     const nilai = [];

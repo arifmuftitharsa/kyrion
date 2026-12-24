@@ -9,6 +9,10 @@ Kyrion, dari kata Yunani *kyrion* yang berarti "yang sah, yang berlaku", adalah 
 
 > Status: **kandidat rilis v1.0**, berjalan di https://kyrion.app (khusus akun kampus Universitas Pertamina). Riwayat rilis ada di [CHANGELOG.md](CHANGELOG.md). Rilis sebelumnya: `v0.3`, `v0.2`, dan `v0.1`.
 
+![Asisten Kyrion menjawab pertanyaan beserta sumbernya](docs/ciptaan/panduan/tanya.png)
+
+*Contoh dengan data sintetis. Gambar halaman lain ada di [panduan penggunaan](docs/ciptaan/panduan-penggunaan.md).*
+
 ## Daftar Isi
 
 - [Permasalahan](#permasalahan)
@@ -291,7 +295,7 @@ npm run test:integrasi
 npm run e2e
 ```
 
-`npm run e2e` menghapus dan mengisi ulang basis data itu, dan memakai asisten tiruan (`e2e/asisten-tiruan.ts`), jadi tidak pernah memanggil Gemini. Semua uji di atas, uji `services/ai`, dan uji peran basis data berjalan di [CI](https://github.com/arifmuftitharsa/kyrion/actions/workflows/ci.yml) pada setiap pull request.
+`npm run e2e` menghapus dan mengisi ulang basis data itu, dan memakai asisten tiruan (`e2e/asisten-tiruan.ts`), jadi tidak pernah memanggil Gemini. Semua uji di atas, uji `services/ai`, dan uji peran basis data berjalan di [CI](https://github.com/arifmuftitharsa/kyrion/actions/workflows/ci.yml) pada setiap pull request. Di sana, tata letak semua halaman juga diperiksa di Firefox dan di WebKit, mesin peramban Safari.
 
 ## Tugas 2 (v0.2): PostgreSQL, Prisma, dan CRUD Admin
 
@@ -791,17 +795,18 @@ Pengembangan Kyrion dibantu oleh Claude, asisten AI dari Anthropic. Bagian ini m
 3. **Menyusun dan menyesuaikan PRD.** Claude membantu menyusun dokumen kebutuhan produk Kyrion dan menyesuaikannya ketika ada keputusan baru.
 4. **Menulis kode.** Sebagian besar kode ditulis oleh Claude berdasarkan instruksi dan rencana yang terlebih dahulu saya telaah dan setujui. Claude juga menjalankan pemeriksaan otomatis, yaitu uji Vitest, pemeriksaan tipe, lint, dan build.
 5. **Merancang pengujian.** Claude membantu merancang skenario uji manual, termasuk kasus penolakan dan uji keamanan, yang kemudian saya jalankan sendiri.
+6. **Merancang tampilan v1.0.** Claude membuat purwarupa, mengukur, dan membangun tampilan baru. Arah dan logonya saya pilih, dan rancangannya saya setujui sebelum dibangun.
 
 ### Peran dan tanggung jawab saya
 
-- **Menetapkan keputusan.** Kebutuhan produk dan keputusan teknis ditetapkan oleh saya. Setiap rencana perubahan kode saya telaah sebelum dijalankan, lalu saya setujui, revisi, atau tolak. Contohnya, masukan tanggal diganti menjadi tiga kolom setelah saya menilai format tanggal bawaan browser membingungkan.
+- **Menetapkan keputusan.** Kebutuhan produk dan keputusan teknis ditetapkan oleh saya. Sampai v0.3, setiap rencana perubahan kode saya telaah sebelum dijalankan, lalu saya setujui, revisi, atau tolak. Contohnya, masukan tanggal diganti menjadi tiga kolom setelah saya menilai format tanggal bawaan browser membingungkan. Pada v1.0, sebagian besar perubahan disiapkan Claude sebagai patch: saya menyetujui rencananya, memasangnya, dan menggabungkannya ke `main` setelah CI lulus.
 - **Menjalankan pengujian.** Pada v0.1 saya menjalankan audit Lighthouse dan memeriksa tampilan di tiga ukuran layar. Pada v0.2 saya menjalankan 20 skenario CRUD dan relasi, 4 uji penolakan Zod, serta pengecekan langsung ke basis data dengan `psql`. Uji manual ini menemukan masalah yang lolos dari uji otomatis, yaitu dua bug pada tahap awal, dua bug pada unggah PDF, dan satu masalah tata letak formulir perubahan, ditambah satu kejadian pada skenario 16 yang penyebabnya belum dipastikan (lihat Tugas 2, bagian 8).
 - **Memahami kode.** Saya memastikan dapat menjelaskan setiap bagian kode yang dikumpulkan, termasuk alasan di balik setiap keputusan rancangan.
 
 ### Batasan penggunaan
 
 - Claude tidak menerima isi berkas `.env`, kata sandi, token, maupun kredensial lain.
-- Hasil uji, tangkapan layar, dan skor Lighthouse berasal dari perintah yang saya jalankan sendiri. Claude tidak mengarang data bukti.
+- Bukti yang dinilai, yaitu uji di server, skor Lighthouse, dan hasil evaluasi, berasal dari perintah yang saya jalankan sendiri atau dari CI. Uji yang dijalankan Claude ditandai "di lingkungan AI" di [AI_LOG.md](AI_LOG.md), dan gambar di panduan pengguna diambilnya dari aplikasi dengan data sintetis. Claude tidak mengarang data bukti.
 - Pada evaluasi asisten v1.0, soal, kunci, dan penilaian isi jawaban disusun Claude, dan saya memeriksa sampelnya ([PROTOKOL.md](docs/evaluasi/PROTOKOL.md) bagian 9 dan 11).
 - Commit memakai identitas saya, tanpa mencantumkan Claude sebagai kontributor.
 - Penggunaan AI mengikuti ketentuan setiap mata kuliah dan arahan dosennya.

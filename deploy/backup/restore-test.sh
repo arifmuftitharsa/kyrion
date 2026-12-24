@@ -11,7 +11,7 @@ set -euo pipefail
 umask 077
 
 BACKUP_DIR="${BACKUP_DIR:-/srv/kyrion/backup}"
-PG_IMAGE=postgres:18.6-trixie
+DB_CONTAINER=kyrion-vm-db-1
 CONTAINER=kyrion-restore-test
 GAGAL=0
 
@@ -29,6 +29,9 @@ for perintah in docker age sha256sum tar openssl; do
 done
 BERKAS="${2:-$(find "$BACKUP_DIR" -maxdepth 1 -name 'kyrion-backup-*.tar.age' -printf '%T@ %p\n' | sort -n | tail -n 1 | awk '{print $2}')}"
 [ -n "$BERKAS" ] && [ -r "$BERKAS" ] || die "berkas backup tidak ditemukan"
+# Image yang sama dengan basis data yang sedang berjalan: dump v1.0 butuh ekstensi pgvector dan versi PostgreSQL yang cocok.
+# Di server baru yang container-nya belum ada, isi PG_IMAGE dari compose.vm.yaml.
+PG_IMAGE="${PG_IMAGE:-$(docker inspect -f '{{.Config.Image}}' "$DB_CONTAINER")}" || die "container $DB_CONTAINER tidak ada; isi PG_IMAGE"
 
 WORK=$(mktemp -d /dev/shm/kyrion-restore.XXXXXX)
 bersihkan() {

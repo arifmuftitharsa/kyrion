@@ -2,7 +2,7 @@
 
 Berkas persiapan untuk satu permohonan pencatatan ciptaan ke Direktorat Jenderal Kekayaan Intelektual (DJKI). Permohonannya satu untuk produk bersama Pengembangan Aplikasi Web, Kriptografi, serta Keamanan Komputasi dan Siber.
 
-> **Status: persiapan.** Permohonan diajukan setelah tag `v1.0` dibuat, supaya versi yang dicatat sama dengan versi yang dirilis.
+> **Status: belum diajukan.** Isi folder ini disiapkan supaya permohonannya bisa dibuat dari tag `v1.0`.
 
 ## Identitas ciptaan
 
