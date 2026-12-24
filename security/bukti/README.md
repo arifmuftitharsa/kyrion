@@ -56,6 +56,9 @@ Disusun 2026-11-25. Jalur relatif terhadap `security/`. Isi tabel hanya dari ber
 | `egress-sesudah-2026-12-23.txt` | 2026-12-23 | commit server ea5e1f7 (keterangan Arif) | skrip uji yang sama ditambah `iptables -nvL DOCKER-USER`, direkam langsung dengan `tee` (keterangan Arif) |
 | `peran-db-produksi-2026-12-23.txt` | 2026-12-23 | commit server ea5e1f7 (keterangan Arif) | `deploy/db/uji-negatif-peran.sh` tanpa `--terapkan-roles`, `DOCKER_CMD="sudo docker"`, direkam lewat `KELUARAN` (keterangan Arif) |
 | `akses-produksi-2026-12-24.txt` | 2026-12-24 | commit server cfed2b4; image asisten dari fe9eb25 | `curl.exe` dan `Test-NetConnection` dari laptop tanpa login; `fetch` dari container `app` dan `docker run --network bridge` di server. Dijalankan Arif, disalin dari keluaran terminal |
+| `cadangan-produksi-2026-12-24.txt` | 2026-12-24 | commit server 50d98a8 | `deploy/uji/03-backup-vm.sh pasang` di server (disalin dari keluaran terminal), lalu `deploy/backup/restore-test.sh` lewat ssh dari laptop, direkam dengan `Tee-Object`. Dijalankan Arif; nama host disamarkan |
+| `uji-keamanan-rilis-2026-12-24.txt` | 2026-12-24 | commit server 50d98a8 | `node docs/evaluasi/alat/uji-keamanan.mjs` dari laptop, dijalankan Arif. Salinan utuh ringkasan yang ditulis skripnya |
+| `pemindaian-rilis-2026-12-24.txt` | 2026-12-24 | main 50d98a8 ditambah commit yang memuat berkas ini | gitleaks, `npm audit`, dan `pip-audit`; perintah lengkapnya tertulis di berkas. Dijalankan Arif di laptop |
 
 ## Berkas lain di `security/`
 

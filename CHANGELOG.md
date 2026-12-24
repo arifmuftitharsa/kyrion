@@ -5,7 +5,7 @@ Satu produk dirilis untuk tiga mata kuliah. Tag PAW memakai `v0.x`, Kriptografi 
 ## [Belum dirilis] v1.0
 
 ### Ditambahkan
-- Asisten tanya-jawab yang menjawab dari versi regulasi yang berlaku, dengan sitasi dokumen, versi, dan halaman (F-40, F-41, #38).
+- Asisten tanya-jawab yang menjawab dari versi regulasi yang berlaku, dengan sitasi dokumen, versi, dan bagiannya (F-40, F-41, #38).
 - Penolakan bila tidak ada dasar di dokumen, dan tanya balik untuk pertanyaan ambigu (F-42, F-46).
 - Indexer dokumen dengan verifikasi sidik, tag integritas, dan tanda tangan sebelum mengindeks (F-44, #33).
 - Skema pgvector, percakapan, potongan dokumen, antrean indeks, dan peran basis data terpisah (#32).
@@ -15,7 +15,8 @@ Satu produk dirilis untuk tiga mata kuliah. Tag PAW memakai `v0.x`, Kriptografi 
 - Status indeks asisten di daftar versi (F-44).
 - Uji integrasi PostgreSQL, uji peramban, dan uji peran basis data di CI, termasuk matriks akses untuk setiap halaman dan endpoint, serta tata letak di Firefox dan WebKit.
 - Kebutuhan dan kriteria penerimaan (#29), matriks keterlacakan, protokol evaluasi, dan runner evaluasi (#59, #60).
-- Hasil putaran pertama evaluasi asisten dengan 60 soal, dan daftar perbaikan.
+- Hasil evaluasi: asisten dengan 60 soal dalam dua putaran, performa, dan uji keamanan pada rilis, serta daftar perbaikannya.
+- Spesifikasi API versi 1.0.0 dengan alamat produksi dan lisensi.
 - Panduan penggunaan bergambar dan berkas pencatatan ciptaan.
 - Pencarian regulasi menurut nama, dan gambar letak hari ini di antara masa berlaku versi-versinya.
 - Riwayat percakapan di bilah sisi semua halaman, dikelompokkan menurut waktu.
@@ -46,6 +47,7 @@ Satu produk dirilis untuk tiga mata kuliah. Tag PAW memakai `v0.x`, Kriptografi 
 - Batas pertanyaan per pengguna dan batas gabungan harian (F-45, #52).
 - Akses keluar container dibatasi, termasuk ke metadata cloud (#50, #53).
 - Keluaran model asisten dibatasi per panggilan (F-45), dan HSTS dinaikkan menjadi satu tahun.
+- Risiko dinilai ulang sesudah web, kriptografi, asisten, dan server digabung. Red team asisten dan audit paket Python diulang pada rilis.
 - Pembaruan dependensi: cross-spawn (#35), vite (#37), dan mysql2 (#47).
 
 ## v0.3, krip-0.3, sec-0.3 (26 November 2026)

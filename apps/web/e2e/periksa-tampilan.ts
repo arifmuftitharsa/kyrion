@@ -1,6 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 
-const LEBAR = [320, 360, 768, 1024, 1280, 1920, 2560];
+const LEBAR = [320, 360, 640, 768, 1024, 1280, 1920, 2560];
 
 /** Dijalankan di dalam peramban: penyimpangan dari aturan tampilan di halaman yang sedang terbuka. */
 function penyimpangan(sasaranMinimal: number) {

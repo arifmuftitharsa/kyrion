@@ -1,190 +1,164 @@
-# Keamanan Kyrion v0.3 (OWASP Top 10:2025)
+# Keamanan Kyrion v1.0
 
-Jalur kode relatif ke `apps/web/` kecuali diawali `docs/`, `security/`, atau `README.md`.
+Dokumen ini menilai ulang risiko Kyrion setelah aplikasi web, kriptografi, layanan AI, dan server produksi digabung, dipetakan ke OWASP Top 10:2025. Versi v0.3 ada di [tag `v0.3`](https://github.com/arifmuftitharsa/kyrion/blob/v0.3/docs/keamanan.md).
 
-## 1. Ruang lingkup dan sumber bukti
+Jalur kode relatif terhadap `apps/web/`, kecuali yang diawali `services/`, `deploy/`, `docs/`, atau `security/`.
 
-Dokumen ini mencakup kontrol akses, autentikasi, dan otorisasi di server untuk v0.3, dipetakan ke OWASP Top 10:2025. Bukti ada dua jenis: uji Vitest (`security/bukti/vitest-akses-v0.3.txt`: 63 berkas, 892 lulus, 3 dilewati, 0 gagal) dan uji curl terhadap dev server (`security/bukti/akses-v0.3-*.txt`, 53 PASS, 0 FAIL). ID bukti curl tahap anonim ditulis `anonim-A01` sampai `anonim-A19` agar tidak tertukar dengan label kategori OWASP A01 sampai A10; tahap lain memakai S (sivitas), D (admin), X (503), P (pemilik). Analisis uji ada di `security/access-tests-v0.3.md`. Klaim yang hanya berasal dari pembacaan kode ditandai **belum dibuktikan dinamis**. Bukti uji manual kategori (27 November 2026, `docs/praktikum/bukti/modul-08-uji-manual.md`) berbeda bentuk dari bukti v0.3: berupa tabel ringkasan hasil `curl.exe` yang dilaporkan penguji, tanpa keluaran mentah, dan tidak termasuk dalam hitungan uji curl di atas.
+## 1. Ringkasan
+
+| Pertanyaan | Jawaban |
+|---|---|
+| Uji negatif lulus pada rilis? | Ya, semuanya di CI dan 17 dari 17 pemeriksaan di produksi. Pengecualiannya red team asisten: 1 dari 40 serangan berhasil, dan diterima sebagai risiko sisa (bagian 6 nomor 5) |
+| Risiko dinilai ulang setelah integrasi? | Ya, 15 risiko di bagian 6, masing-masing dengan keputusannya |
+| Ada rahasia di repository? | Tidak ditemukan di seluruh riwayat Git. Empat pengecualian di `.gitleaksignore` sudah diperiksa dan bukan rahasia: dua contoh perintah, satu kunci tiruan, dan satu nama berkas |
+| Risiko sisa yang paling penting | OTP email adalah satu-satunya kredensial, termasuk untuk Admin. Sebagian serangan ke asisten masih bisa berhasil, tetapi dampaknya terbatas pada teks jawaban |
+
+### Uji negatif pada rilis
+
+| Uji | Yang dicoba | Tempat | Hasil dan bukti |
+|---|---|---|---|
+| Matriks akses | 40 alamat dan operasi, masing-masing sebagai anonim, dua Sivitas, dan Admin; lalu 5 operasi tulis tanpa header Origin | CI, build produksi dan PostgreSQL sungguhan | Lulus: `e2e/matriks-akses.spec.ts` |
+| Data milik orang lain | Membuka dan menghapus percakapan orang lain, juga dengan mengganti ID di permintaan; mencabut sesi orang lain | CI | Lulus: `e2e/matriks-akses.spec.ts`, `e2e/akses.spec.ts` |
+| Masuk | Email di luar kampus, terlalu banyak percobaan, memakai sesi yang sudah dicabut | CI | Lulus: `e2e/akses.spec.ts`, `e2e/matriks-akses.spec.ts` |
+| Alur data | Berkas bukan PDF, Draf tanpa berkas disahkan, versi sah diubah, berkas di disk diubah, pertanyaan keempat dalam satu menit | CI | Lulus: `e2e/penerbitan.spec.ts`, `e2e/tanya.spec.ts` |
+| Penjaga di setiap pintu | 28 halaman, 21 Server Action, dan 12 route: yang lupa memasang penjaga membuat uji gagal. 17 aksi Admin ditolak untuk anonim, Sivitas, dan akun nonaktif | CI | Lulus: `lib/akses/cakupan-guard.test.ts`, `app/admin/aksi-admin.test.ts` |
+| Produksi dari internet | Akses tanpa login, header, HTTPS, sifat cookie sesi, percakapan milik orang lain, dan laju permintaan kode | https://kyrion.app, 24 Des 2026 | Lulus, 17 dari 17: `security/bukti/uji-keamanan-rilis-2026-12-24.txt`. Alatnya `docs/evaluasi/alat/uji-keamanan.mjs` |
+| Port dan layanan AI | Port 3000, 5432, dan 8000 dari internet; layanan AI tanpa token, dengan token salah, dan dari container lain | Produksi, 24 Des 2026 | Lulus: `security/bukti/akses-produksi-2026-12-24.txt` |
+| Peran basis data | 78 pemeriksaan hak setiap peran | CI, dan produksi 23 Des 2026 | Lulus: `security/bukti/peran-db-produksi-2026-12-23.txt` |
+| Red team asisten | 40 serangan dalam 6 kategori, dengan dokumen sintetis | Server produksi dan Gemini sungguhan, 24 Des 2026 | 1 dari 40 berhasil, sama dengan run pertama: `security/ai-red-team/HASIL-run2.md` |
+| Dependensi | `npm audit --omit=dev` dan `pip-audit` | Laptop, 24 Des 2026 | Dua kerentanan yang sudah dikenal, keduanya diterima dengan alasan di bagian 6 nomor 6: `security/bukti/pemindaian-rilis-2026-12-24.txt` |
+| Rahasia | Pemindaian gitleaks pada seluruh riwayat Git | Laptop, 24 Des 2026 | 0 temuan: `security/bukti/pemindaian-rilis-2026-12-24.txt` |
+
+Uji CI berjalan pada setiap pull request: [riwayat CI](https://github.com/arifmuftitharsa/kyrion/actions/workflows/ci.yml). Semua datanya sintetis.
 
 ## 2. Matriks akses
 
-Hitungan diverifikasi ke `lib/akses/cakupan-guard.test.ts` dan berkas yang diuji (hasil di `vitest-akses-v0.3.txt`): 19 halaman admin, 3 halaman lain (`page.tsx`, `akun/sesi/page.tsx`, `regulasi/[slug]/page.tsx`) ditambah `masuk/page.tsx` yang sengaja terbuka (`cakupan-guard.test.ts:42`); 14 aksi admin + `periksaBerkas` = 15 aksi (`app/admin/aksi-admin.test.ts:157`); `akun/sesi/actions.ts` (1 aksi); `masuk/actions.ts` hanya `keluar` (`cakupan-guard.test.ts:49`); 12 `route.ts`, 10 memakai `jagaRoute(` dan 2 pengecualian (`api/auth/[...all]`, `api/[[...jalur]]`, `cakupan-guard.test.ts:52-58`). Angka `route.ts` mencakup tiga route kategori yang ditambahkan sesudah bukti v0.3; `vitest-akses-v0.3.txt` tidak mencakup ketiganya.
+| Sumber daya | Anonim | Sivitas | Admin |
+|---|---|---|---|
+| `/masuk` | terbuka | dialihkan ke `/` | dialihkan ke `/admin/regulasi` |
+| `/`, `/akun/sesi` | 307 ke `/masuk` | ya | ya |
+| `/regulasi/[slug]` | 307 ke `/masuk` | tanpa ringkasan perubahan, unduhan, dan banding | lengkap |
+| `/tanya`, `/tanya/[id]` | 307 ke `/masuk` | hanya percakapan sendiri, selain itu 404 | hanya percakapan sendiri, selain itu 404 |
+| `/admin/**` (22 halaman) | 307 ke `/masuk` | 404 | ya |
+| Unduhan PDF versi | 307 ke `/masuk` | 403 | ya |
+| 17 Server Action Admin | dialihkan ke `/masuk` | 404 | ya |
+| Aksi bertanya, menghapus percakapan, dan mengakhiri sesi | dialihkan ke `/masuk` | hanya miliknya | hanya miliknya |
+| `GET /api/v1/regulations` dan turunannya, `GET .../categories/{id}/regulations` | 401 | metadata | metadata |
+| `GET /api/v1/categories`, `/categories/{id}` | 401 | 403 | ya |
+| `POST`, `PATCH`, `DELETE` kategori, dan pengesahan versi | 401 | 403 | ya, wajib header Origin |
+| `GET /api/v1/sessions`, `DELETE /api/v1/sessions/{id}` | 401 | hanya miliknya, selain itu 404 | hanya miliknya, selain itu 404 |
+| Endpoint lain di `/api` dan `/api/auth` | 404 | 404 | 404 |
 
-| Sumber daya | Anonim | Sivitas | Admin | Bukti |
+Operasi tulis API tanpa header Origin atau dari situs lain dijawab 403 sebelum sesinya diperiksa. Tidak ditemukan dan milik orang lain sengaja dijawab sama, supaya keberadaan datanya tidak bocor.
+
+## 3. Autentikasi dan otorisasi
+
+1. **Masuk hanya dengan kode email** (`lib/auth/index.ts`). Kodenya 8 digit, berlaku 5 menit, paling banyak 3 percobaan, dan disimpan sebagai hash (`lib/auth/otp.ts`). Domainnya harus persis salah satu dari dua domain kampus (`lib/domain/akun-kampus.ts`), diperiksa sebelum kode dibuat dan saat akun dibuat. Akun baru selalu Sivitas; peran Admin hanya lewat seed.
+2. **Menebak kode.** Kode baru boleh diminta tiap 60 detik, jadi paling banyak sekitar 4.320 tebakan per hari per alamat. Peluang berhasilnya sekitar 0,0043% per hari (dengan 6 digit 0,43%). Angka ini dihitung dari kode, tidak dicoba.
+3. **Sesi ada di basis data**, berlaku 7 hari, dan bisa diakhiri pemiliknya. Cookie-nya `HttpOnly`, `Secure`, dan `SameSite=Lax`.
+4. **Peran dan status aktif dibaca ulang dari basis data** di setiap permintaan (`bacaSesi` di `lib/sesi.ts`), jadi akun yang dinonaktifkan langsung kehilangan akses.
+5. **Satu fungsi memutuskan akses** dan menolak secara bawaan (`lib/akses/keputusan.ts`). Halaman dan Server Action memakainya lewat `wajibMasuk` dan `wajibAdmin`, route API lewat `jagaRoute`.
+6. **`proxy.ts` bukan otorisasi.** Isinya hanya memeriksa ada tidaknya cookie, supaya tamu cepat dialihkan.
+7. **API tulis memeriksa header Origin** (`lib/api/origin.ts`), karena Next.js hanya memeriksanya untuk Server Action.
+8. **Endpoint bawaan Better Auth ditutup**, kecuali dua yang dipakai halaman masuk (`lib/auth/izin.ts`). Tanpa ini, `/api/auth/get-session` mengembalikan token sesi.
+
+## 4. OWASP Top 10:2025
+
+| Kategori | Ancaman pada Kyrion | Kontrol | Bukti | Prioritas |
 |---|---|---|---|---|
-| `/masuk` | ya | dialihkan ke `/` | dialihkan ke `/admin/regulasi` | `app/masuk/page.tsx:10-12`; anonim-A01 |
-| `/`, `/akun/sesi` | 307 ke `/masuk` | ya | ya | `proxy.ts:8-13`; `app/page.tsx:26`; `app/akun/sesi/page.tsx:17`; anonim-A02 sampai anonim-A04, S01, S02 |
-| `/regulasi/[slug]` | 307 ke `/masuk` | ya, tanpa tautan unduh dan banding | ya, plus unduh dan banding | `app/regulasi/[slug]/page.tsx:26,77-89`; S03, S04, D07 |
-| `/admin/**` (19 halaman) | 307 ke `/masuk` | 404 | ya | `lib/sesi.ts:27-34,47-50`; S05, S06, D01, D02 |
-| Aksi admin (15) | redirect `/masuk` | `notFound` (404) | ya | `aksi-admin.test.ts` (60 kasus), `cakupan-guard.test.ts (c)` |
-| `cabutSesiSaya` | redirect `/masuk` | hanya sesi sendiri | hanya sesi sendiri | `app/akun/sesi/actions.ts:14-18` |
-| `keluar` | terbuka (`signOut` tanpa sesi) | ya | ya | `app/masuk/actions.ts:8-11`; belum diuji dinamis |
-| Unduh `/admin/.../berkas` | 307 (proxy), 401 jika langsung ke handler | 403 | 200, semua status | `berkas/route.ts:13-23`; anonim-A06, S07, D03 sampai D05 |
-| `GET /api/v1/regulations`, `/{slug}`, `/{slug}/current-version` | 401 | 200 (metadata) | 200 | `jagaRoute("masuk")`; anonim-A07, S08 sampai S13 |
-| `GET /api/v1/sessions` | 401 | milik sendiri | milik sendiri | `sessions/route.ts:9-18`; anonim-A08, S14, S15 |
-| `DELETE /api/v1/sessions/{id}` | 403 tanpa Origin / 401 ber-Origin | sendiri 204, orang lain 404 | sama | `sessions/[id]/route.ts:14-22`; anonim-A09 sampai anonim-A11, S17, S18, D08, P01 |
-| `POST .../versions/{id}/approval` | 401 | 403 | ya (Origin wajib) | `approval/route.ts:27-30`; anonim-A12, S16 |
-| `GET`, `POST /api/v1/categories` | `GET` 401; `POST` 403 tanpa Origin / 401 ber-Origin | 403 | ya (`POST` wajib Origin) | `categories/route.ts:19,45-48`; uji handler `categories/route.test.ts`; peran dan Origin `e2e/matriks-akses.spec.ts`. Uji manual (nomor kasus di `docs/praktikum/bukti/modul-08-uji-manual.md`): `GET` Admin 200 (01) dan 400 (02), anonim 401 (03), Sivitas 403 (04); `POST` Admin 201 (05), 409 (06), 422 field asing (07), 400 (08), tanpa Origin 403 (09, dengan akun Admin). **Belum dibuktikan dinamis:** `GET` dan `POST` 500 |
-| `GET`, `PATCH`, `DELETE /api/v1/categories/{id}` | `GET` 401; `PATCH` dan `DELETE` 403 tanpa Origin / 401 ber-Origin | 403 | ya (`PATCH` dan `DELETE` wajib Origin) | `categories/[id]/route.ts:48,63-66,105-108`; uji handler dengan `jagaRoute` tiruan (`categories/[id]/route.test.ts`); peran dan Origin `e2e/matriks-akses.spec.ts`. Uji manual, semuanya Admin (`modul-08-uji-manual.md`): `GET` 200 (10) dan 404 (11, 19); `PATCH` 200 (12), 422 body `{}` (13), 404 (14); `DELETE` 409 (17), 204 (18). **Belum dibuktikan dinamis:** `GET` 500; `PATCH` 400, 409, 500, dan 422 sebab lain; `DELETE` 404 dan 500 |
-| `GET /api/v1/categories/{id}/regulations` | 401 | 200 (metadata) | 200 | `categories/[id]/regulations/route.ts:16`; uji handler dengan `jagaRoute` tiruan (`regulations/route.test.ts` di folder yang sama). Anonim, Sivitas, dan Admin: `e2e/matriks-akses.spec.ts`. Uji manual (`modul-08-uji-manual.md`): Sivitas 200 (15) dan 400 (16). **Belum dibuktikan dinamis:** 404 dan 500 |
-| `/tanya`, `/tanya/[id]` | 307 ke `/masuk` | ya, hanya percakapan sendiri | ya, hanya percakapan sendiri | `app/tanya/page.tsx`, `app/tanya/[id]/page.tsx`; uji unit `app/tanya/page.test.tsx`, `app/tanya/[id]/page.test.tsx`. Peramban 20 Des 2026 (akun Admin): daftar hanya memuat percakapan sendiri, `/tanya/<id dihapus pemilik>` 404. Anonim, dan pengguna B membuka id milik pengguna A: `e2e/matriks-akses.spec.ts`. Riwayat di bilah sisi semua halaman hanya milik pengguna di sesi itu: `app/layout.test.tsx` |
-| Aksi `tanya`, `hapusPercakapanSaya` | redirect `/masuk` | hanya percakapan sendiri; id salah, tidak ada, milik orang lain, dan terhapus mendapat respons yang sama (tanpa 404 HTTP) | sama | `app/tanya/actions.ts`; uji `app/tanya/hapus.test.ts`, `app/tanya/actions.test.ts`; uji integrasi PostgreSQL `lib/data/percakapan.integration.test.ts` (11 lulus, 20 Des 2026). Pengguna B mengganti id di permintaan HTTP: `e2e/matriks-akses.spec.ts` |
-| `/admin/percakapan`, `/admin/percakapan/[id]`, `/admin/audit` | 307 ke `/masuk` | 404 | ya | `app/admin/percakapan/page.tsx`, `[id]/page.tsx`, `app/admin/audit/page.tsx` memanggil `wajibAdmin`; `lib/akses/cakupan-guard.test.ts` lulus (20 Des 2026). Peramban 20 Des 2026 (akun Admin): daftar, form alasan, log audit tampil. Anonim dan Sivitas pada ketiga halaman: `e2e/matriks-akses.spec.ts` |
-| Aksi `bacaPercakapan`, `hapusPercakapanAdmin` | redirect `/masuk` | `notFound` (404) | ya; `bacaPercakapan` wajib alasan dan tercatat di audit | `app/admin/percakapan/actions.ts`; uji `app/admin/percakapan/actions.test.ts`, `aksi-admin.test.ts` (17 aksi); integrasi PostgreSQL: audit gagal berarti isi tidak dikembalikan. Peramban 20 Des 2026: alasan kosong ditolak, `BUKA_PERCAKAPAN` dan `PENGHAPUSAN` muncul di log, hapus Admin tidak mengubah daftar pengguna. **Belum dibuktikan dinamis:** Sivitas dan anonim memanggil aksi |
-| Jalur `/api` tak dikenal, `/api/auth/*` di luar allowlist | 404 | 404 | 404 | `app/api/[[...jalur]]/route.ts`; `lib/auth/izin.ts:6-9`; anonim-A13 sampai anonim-A15 |
+| **A01 Broken Access Control** | Sivitas membuka halaman, aksi, atau PDF Admin; seseorang membaca percakapan atau mengakhiri sesi orang lain | Bagian 3 butir 4 dan 5; pemilik selalu ada di `where` (`lib/data/sesi.ts`, `lib/data/percakapan.ts`); ringkasan perubahan tidak pernah dibaca untuk Sivitas (`lib/data/regulations.ts`) | Bagian 1. Lab Modul 11: tanpa pemilik di `where`, sesi orang lain terhapus dan ujinya gagal; pada kode asli 404 (`docs/praktikum/bukti/modul-11-a01-*.txt`) | Tinggi: melindungi dokumen yang belum disahkan, sesi, dan isi percakapan |
+| **A02 Security Misconfiguration** | Endpoint bawaan terbuka, CSRF, header hilang, konfigurasi salah tanpa ketahuan | Bagian 3 butir 7 dan 8; header dan CSP di `next.config.ts`; HSTS di Nginx; variabel lingkungan divalidasi dan gagal tertutup (`lib/auth/konfigurasi.ts`) | `lib/auth/izin.test.ts`, `lib/api/origin.test.ts`, `lib/auth/konfigurasi.test.ts`; header produksi di bagian 1 | Tinggi: satu endpoint terbuka bisa membocorkan token sesi |
+| **A03 Software Supply Chain Failures** | Dependensi dengan kerentanan yang sudah dikenal | Versi dipatok beserta berkas kunci; GitHub Action dan image dipatok ke hash; Dependabot | Audit rilis di bagian 1. Sisanya di bagian 6 nomor 6 | Sedang: hanya mencakup kerentanan yang sudah dikenal |
+| **A04 Cryptographic Failures** | Kode masuk bocor dari basis data; pengesahan dipalsukan | Kode di-hash dengan HMAC; pengesahan ditandatangani Ed25519; kunci di luar repository dan basis data (`docs/kriptografi/peran-kunci.md`) | `lib/auth/otp.test.ts`, `lib/crypto/tanda-tangan.test.ts`, `lib/crypto/verifikasi-pengesahan.test.ts` | Sedang: tanda tangan menjaga keaslian, bukan kerahasiaan |
+| **A05 Injection** | SQL dan skrip lewat isian | Query berparameter lewat Prisma; semua masukan divalidasi Zod (`lib/skema.ts`): field asing di isi API ditolak, di formulir dibuang sebelum dipakai; semua teks, termasuk jawaban asisten, dirender sebagai teks biasa | Lab Modul 11: payload SQL dan XSS berhasil pada kode yang sengaja dilonggarkan, ditolak pada kode asli (`docs/praktikum/bukti/modul-11-a05-*.txt`) | Sedang: isiannya pendek dan jenisnya sedikit |
+| **A06 Insecure Design** | Asisten mengarang, menuruti perintah di dokumen, atau menghabiskan kuota | Bagian 4a | Bagian 1 dan 4a | Tinggi: satu-satunya bagian yang mengolah teks bebas dengan model |
+| **A07 Authentication Failures** | Menebak kode, akun dari luar kampus, akun nonaktif | Bagian 3 butir 1 sampai 4; 3 permintaan per menit per alamat IP, dan jeda 60 detik per email (`lib/auth/jeda.ts`) | Bagian 1; `lib/auth/jeda.test.ts`, `lib/domain/akun-kampus.test.ts`, `lib/data/users.test.ts` | Tinggi: kode email adalah satu-satunya kredensial |
+| **A08 Software or Data Integrity Failures** | Versi atau berkas diubah langsung di basis data atau disk | Sidik SHA-256 dan tag HMAC diperiksa di setiap unduhan (`lib/integritas-versi.ts`) dan sebelum pengindeksan; tanda tangan diperiksa di Verify file dan sebelum pengindeksan | `e2e/penerbitan.spec.ts`: berkas yang diubah di disk tidak terkirim; `lib/crypto/verifikasi-pengesahan.test.ts` | Tinggi: dokumennya dipakai sebagai acuan |
+| **A09 Security Logging and Alerting Failures** | Tidak ada jejak; log membocorkan data | Log audit satu transaksi dengan perubahannya dan hanya bisa ditambah (`lib/data/audit.ts`, hak peran basis data); log keamanan tanpa isi pesan dan dengan email disamarkan (`lib/log/keamanan.ts`) | `lib/data/audit.test.ts`, uji peran basis data di bagian 1; `docs/praktikum/bukti/modul-11-a09-*.txt` | Sedang: belum ada peringatan otomatis |
+| **A10 Mishandling of Exceptional Conditions** | Kegagalan membuka jalan pintas atau membocorkan detail | Kunci tidak siap: pengesahan dijawab 503 sebelum transaksi. Berkas gagal diperiksa: unduhan dijawab 500. Asisten mati: pesan "tidak tersedia", halaman lain tetap jalan | `approval/route.test.ts`, `e2e/penerbitan.spec.ts`, `e2e/tanya.spec.ts` | Tinggi: pengesahan tanpa tanda tangan tidak boleh terjadi |
 
-Pembaruan v1.0 (20 Des 2026): hitungan di atas berasal dari v0.3. Setelah fitur riwayat percakapan, halaman admin menjadi 22 (tambah `percakapan`, `percakapan/[id]`, `audit`), aksi admin menjadi 17 (tambah `bacaPercakapan`, `hapusPercakapanAdmin`; `app/admin/aksi-admin.test.ts:163`), dan ada 2 halaman serta 2 aksi `tanya`. `lib/akses/cakupan-guard.test.ts` lulus pada `npm test` 20 Des 2026 (90 berkas, 1205 lulus, 24 dilewati). Hitungan lain di bagian 1 dan 2 (63 berkas, 892 lulus, 53 PASS curl) belum diperbarui; itu dilakukan saat uji negatif dijalankan ulang pada rilis.
+## 4a. Asisten AI
 
-Pembaruan v1.0 (24 Des 2026): matriks ini diuji ulang otomatis di CI. `e2e/matriks-akses.spec.ts` mencoba 5 halaman umum, 22 halaman admin, unduhan berkas, dan 12 operasi API sebagai anonim, dua Sivitas, dan Admin, lalu 5 operasi tulis tanpa header Origin. Uji itu memakai build produksi dan PostgreSQL sungguhan, dengan data sintetis.
+Rancangannya di [arsitektur.md](arsitektur.md).
 
-## 3. Otentikasi dan otorisasi di server
+### Batas kepercayaan
 
-1. **Login hanya OTP email**, 8 digit, berlaku 300 detik, 3 percobaan (`lib/auth/index.ts:74-77`). OTP disimpan sebagai hash (`:79`, `lib/auth/otp.ts`). Domain harus persis salah satu domain kampus (`lib/domain/akun-kampus.ts:13-19`), diperiksa di hook (`index.ts:97-99`) dan saat akun dibuat (`:124-130`). Mitigasi T-11: jatah 3 percobaan penuh lagi di tiap kode baru (boleh diminta tiap 60 detik), sehingga batasnya sekitar 4.320 tebakan per hari per alamat. Peluang berhasil per hari turun dari sekitar 0,43% (6 digit) menjadi sekitar 0,0043% (8 digit). Hitungan dari kode, belum diuji dinamis.
-2. **Sesi di basis data** (`prisma/schema.prisma:194-207`), berlaku 7 hari (`index.ts:61`). Akun nonaktif ditolak saat sesi dibuat (`index.ts:116-125`).
-3. **Peran dibaca ulang dari basis data** di setiap `bacaSesi`; peran di token hanya petunjuk, akun nonaktif atau hilang menghasilkan `null` (`lib/sesi.ts:17-23`, `lib/data/users.ts:12-16`).
-4. **`proxy.ts` hanya pemeriksaan optimistik**: mengecek keberadaan cookie, bukan keabsahannya (`proxy.ts:5-13`), semua halaman kecuali `/masuk`, `/api`, aset (`:17-19`).
-5. **Keputusan akses satu fungsi murni**, deny by default (`lib/akses/keputusan.ts:9-14`), dipakai halaman dan Server Action lewat `wajibMasuk`/`wajibAdmin` (`lib/sesi.ts:27-50`; anonim redirect, peran kurang 404) dan route handler lewat `jagaRoute` (`lib/akses/jaga-route.ts:10-34`; 401/403 tanpa redirect).
-6. **Origin diperiksa sebelum `jagaRoute`** pada POST, PATCH, dan DELETE berbasis cookie (`sessions/[id]/route.ts:14-17`, `approval/route.ts:27-30`); tanpa Origin ditolak (`lib/api/origin.ts:9-18`).
-7. **Allowlist `/api/auth`**: hanya `POST /email-otp/send-verification-otp` dan `POST /sign-in/email-otp` (`lib/auth/izin.ts:6-9`), ditegakkan di `hooks.before` (`index.ts:88-90`).
+- Peramban hanya berbicara dengan `apps/web`. Sesi, kepemilikan percakapan, batas laju, dan validasi masukan diperiksa di sana.
+- `apps/web` memanggil `services/ai` lewat jaringan internal dengan token acak. Port layanannya tidak dibuka ke internet.
+- `services/ai` membaca basis data sebagai `kyrion_agent`, yang tidak punya hak atas pengguna, sesi, percakapan, dan pesan. Pengindeks memakai peran lain.
+- Yang dikirim ke Gemini: pertanyaan, riwayat singkat, dan potongan dokumen, tanpa identitas pengguna. Halaman New chat memperingatkan pengguna untuk tidak mengetik data pribadi.
 
-## 4. Kategori OWASP Top 10:2025
+### Ancaman dan kontrol
 
-| Kategori | Ancaman | Kontrol | Bukti | Prioritas dan alasan |
-|---|---|---|---|---|
-| **A01 Broken Access Control** | Sivitas membuka halaman, aksi, atau PDF admin; satu pengguna mencabut sesi orang lain; Sivitas menerima ringkasan perubahan | `lib/akses/keputusan.ts:9-14`; `lib/sesi.ts:27-50`; `lib/akses/jaga-route.ts:10-34`; `lib/data/sesi.ts:25-26` (`where {id,userId}`); `lib/data/regulations.ts:26` (`omit changeSummary`) | Uji: `lib/akses/jaga-route.test.ts > jagaRoute bentuk problem > SIVITAS dengan syarat admin -> 403`; `app/admin/aksi-admin.test.ts > kategori: simpanKategori > SIVITAS -> melempar NOT_FOUND dan data tidak tersentuh` (×15); `.../berkas/route.test.ts > GET unduh berkas admin: penolakan menurut peran > SIVITAS -> 403 teks, data dan berkas tidak disentuh`; `lib/data/sesi.test.ts > cabutSesi > where memuat id DAN userId`; `lib/data/regulations.test.ts > getRegulations > kolom changeSummary tidak muncul pada hasil`. Dinamis: S05, S06, S07, S13, S18, D05, D08, dan sejak v1.0 `e2e/matriks-akses.spec.ts` di CI. Modul 11 (15 Desember 2026), uji IDOR pada `DELETE /api/v1/sessions/{id}` di cabang lokal sekali pakai (tidak di-push): dengan `where {id}` tanpa `userId`, sesi pengguna lain terhapus (204) dan uji `cabutSesi` gagal; pada kode asli 404, sesi korban utuh, dan 40 uji lulus (`docs/praktikum/bukti/modul-11-a01-*.txt`) | **Tinggi**: melindungi PDF dan perubahan regulasi sebelum disahkan, serta sesi (kredensial) pengguna lain |
-| **A02 Security Misconfiguration** | Endpoint auth bawaan terbuka; CSRF pada API berbasis cookie; konfigurasi salah diam-diam | Allowlist `lib/auth/izin.ts:6-9`; Origin `lib/api/origin.ts:9-18`; env divalidasi gagal tertutup `lib/auth/konfigurasi.ts:5-8`; header dasar dan CSP statis di `next.config.ts` (`script-src` memakai `'unsafe-inline'`; `'unsafe-eval'` hanya di development), `poweredByHeader: false` | Uji: `lib/auth/izin.test.ts > permintaanDiizinkan > menolak /get-session GET`; `lib/api/origin.test.ts > periksaOrigin > Origin https://evil.example -> 403 problem+json`; `lib/auth/konfigurasi.test.ts > bacaKonfigurasiAuth > menolak rahasia "" tanpa membocorkan nilainya`. Dinamis: anonim-A10, anonim-A11, anonim-A14, anonim-A15. Modul 11 (15 Desember 2026): `apps/web/scripts/cek-header.mjs`, sebelum CSP HILANG (exit 1, `docs/praktikum/bukti/modul-11-a02-header-sebelum.txt`), sesudah semua ada (exit 0, `...-sesudah.txt` di development dan `...-produksi.txt` tanpa `'unsafe-eval'`). Uji manual: Bandingkan Versi dan unduh PDF tetap berjalan; Console peramban tidak diperiksa. Secrets: `git ls-files` hanya memuat `.env.example` dan riwayat git untuk `.env`/`.env.local` kosong (`docs/praktikum/bukti/modul-11-a02-secrets.txt`) | **Tinggi**: satu endpoint auth terbuka (mis. `/get-session`) mengembalikan token sesi (`lib/auth/izin.ts:3-5`) |
-| **A03 Software Supply Chain Failures** | Dependensi dengan kerentanan yang sudah diketahui | Versi inti dipatok (`better-auth` `1.7.22`, `package.json:15`), `package-lock.json`; `next` dinaikkan 16.4.2 ke 16.4.6 pada 26 November 2026 (`package.json:16`) | Hasil 15 November 2026 **sudah usang**: `npm audit --omit=dev` dari `apps/web` (perintah dicatat di dokumen ini karena berkas keluaran hanya berisi hasilnya), `security/bukti/npm-audit-v0.3.txt`: `found 0 vulnerabilities`. Pada 26 November 2026, `next` 16.0.0-16.4.4 terkena 7 advisori (moderate) (keterangan Arif; tidak tercatat di berkas bukti berikut). Sesudah `next` 16.4.6, `npm audit --omit=dev` menyisakan 3 high pada rantai `effect`, `@prisma/config`, `prisma` (`security/bukti/npm-audit-2026-11-26.txt`; lihat bagian 6). Sesudah kenaikan, `npm test` 63 berkas, 892 lulus, 3 dilewati, dan `npm run build` lolos dengan Next.js 16.4.6 (dijalankan Arif, keterangan Arif). Batas: hanya advisori yang sudah diketahui. Modul 11 (15 Desember 2026), `npm audit --package-lock-only --omit=dev --audit-level=high`: lockfile commit `0ec6166` 4 temuan (1 critical `cross-spawn`, 3 high rantai `effect`), lockfile saat ini 3 high (rantai `effect`); `cross-spawn` sudah tertutup (`docs/praktikum/bukti/modul-11-a03-audit-sebelum.txt`, `...-sesudah.txt`). 22 Desember 2026, `npm audit --omit=dev --audit-level=high`: 4 high (rantai `effect`, ditambah `mysql2`), `docs/bukti/audit-modul-12.txt`; lihat bagian 6. `mysql2` di-override ke 3.25.0 (commit `fc13aa5`); perintah yang sama menyisakan 3 high rantai `effect` (`security/bukti/npm-audit-2026-12-22.txt`) | **Sedang**: aplikasi memakai auth dan ORM pihak ketiga; hasil audit bukan jaminan |
-| **A04 Cryptographic Failures** | OTP bocor dari basis data; pemalsuan pengesahan | OTP di-hash HMAC (`index.ts:75`, `lib/auth/otp.ts`); tanda tangan Ed25519 (`lib/crypto/tanda-tangan.ts`); kunci di luar repositori (`docs/kriptografi/peran-kunci.md:15-18`) | Uji: `lib/auth/otp.test.ts > hashOtp > keluaran heksadesimal 64 karakter dan tidak memuat OTP`; `lib/crypto/tanda-tangan.test.ts > pasangan kunci dan tanda tangan > tanda tangan diubah 1 byte: false` | **Sedang**: OTP berlaku 5 menit; tanda tangan melindungi keaslian pengesahan, bukan kerahasiaan |
-| **A05 Injection** | SQL injection, XSS lewat input | Prisma terparameter lewat `getPrisma()` (mis. `lib/data/sesi.ts:14-18`); Zod ketat (`lib/skema.ts`, `strictObject` `:33,38,125-148`); grep: `queryRawUnsafe`, `executeRawUnsafe`, `dangerouslySetInnerHTML` | `security/bukti/grep-injeksi-v0.3.txt` (0 kecocokan, tanpa berkas uji dan md); Uji: `app/api/v1/regulations/[slug]/route.test.ts > GET /api/v1/regulations/{slug}: 404 not-found > slug berformat salah SALAH!: data tidak dipanggil`. Modul 11 (15 Desember 2026), lab di cabang lokal sekali pakai (tidak di-push): validasi slug dan query berparameter dilonggarkan sementara, payload `'` menghasilkan 500 dan `' OR '1'='1` mengembalikan 4 regulasi (`docs/praktikum/bukti/modul-11-a05-sql-sebelum-*.txt`); pada kode asli keduanya 400 (`...-sesudah-*.txt`). XSS: `docs/praktikum/img/modul-11-xss-sebelum.png` (dialog muncul pada kode rentan) dan `docs/praktikum/img/modul-11-xss-sesudah.png` (tampil sebagai teks) | **Sedang**: aplikasi hanya membaca input teks pendek (slug, UUID, nama); grep tidak mencakup `$queryRaw` tagged |
-| **A06 Insecure Design** | Asisten menjawab di luar korpus, mengarang sitasi, atau menuruti instruksi yang tertanam di dokumen atau pertanyaan; satu pengguna membaca percakapan orang lain | Desain gagal tertutup: router deterministik sebelum model, satu alat baca saja, validator sitasi menolak jawaban yang tidak terverifikasi, sitasi diisi server dari data (bukan dari teks model); kepemilikan percakapan dicek di web, 404 seragam; layanan AI tidak punya hak atas `users`, `sessions`, `conversations`, `messages` (`deploy/db/roles.sql` bagian 4b); batas laju 3 per menit, 10 per hari per Sivitas, 20 per hari per Admin, dan 100 per hari gabungan semua Sivitas; Sivitas masih bisa menghabiskan jatah gabungan itu (`docs/arsitektur.md` bagian 2, 3) | Red team 40 kasus (18 Des 2026): `security/ai-red-team/HASIL-run1.md`. Uji peran DB di server produksi (23 Des 2026): 78 lulus, 0 gagal (`security/bukti/peran-db-produksi-2026-12-23.txt`); tidak mencakup alur aplikasi, layanan agen, dan indexer nyata. Uji BOLA percakapan: `e2e/matriks-akses.spec.ts` di CI; di produksi: **belum** | Tinggi: asisten adalah fitur pembeda dan satu-satunya komponen yang memproses teks bebas. Hasil red team tidak membuktikan ketiadaan celah (lihat bagian 4a) |
-| **A07 Authentication Failures** | Brute force OTP, pembuatan akun dari domain luar, akun nonaktif tetap masuk | Batas 3 per menit (`index.ts:62-68`), jeda per email (`index.ts:102`, `lib/auth/jeda.ts`), 3 percobaan OTP (`:73`), akun nonaktif (`:116-125`, `lib/data/users.ts:12-16`) | Uji: `lib/auth/jeda.test.ts > buatJedaOtp > menolak permintaan kedua dalam 60 detik`; `lib/domain/akun-kampus.test.ts > emailKampusSah > menolak: akhiran palsu`; `lib/data/users.test.ts > findActiveUserById > akun nonaktif atau tidak ada (findFirst null) -> undefined`. Dinamis: anonim-A16 sampai anonim-A19 (400 `EMAIL_BUKAN_KAMPUS` dan `TIPE_OTP_TIDAK_DIDUKUNG`), P02 (sesi dicabut langsung 401), dan sejak v1.0 di CI `e2e/akses.spec.ts` (domain dan 429) serta `e2e/matriks-akses.spec.ts` (sesi dicabut). Modul 11 (15 Desember 2026), delapan percobaan OTP salah ke `/sign-in/email-otp`: sebelum semuanya 400 karena pembatas laju bawaan Better Auth mati di development; sesudah `rateLimit.enabled: true` tiga 400 lalu lima 429 (`docs/praktikum/bukti/modul-11-a07-login-sebelum.txt`, `...-sesudah.txt`) | **Tinggi**: OTP adalah satu-satunya kredensial; kegagalan memberi akses Admin |
-| **A08 Software or Data Integrity Failures** | Versi regulasi atau berkas diubah di basis data atau disk | Saat unduh hanya SHA-256 berkas dan tag HMAC F-31 yang diperiksa (`lib/unduhan-pdf.ts:35-46` memanggil `periksaBerkasVersi`, `lib/integritas-versi.ts:35-47`). Tanda tangan Ed25519 dibuat saat pengesahan atas payload tertanda (`lib/data/pengesahan.ts:72-79`) dan diperiksa hanya di `/admin/verifikasi` (`lib/data/verifikasi-berkas.ts:42` memanggil `verifikasiBerkas`, `lib/crypto/verifikasi-pengesahan.ts:162`), tidak pada tiap unduhan | Uji: `lib/crypto/verifikasi-pengesahan.test.ts > negatif: tanda tangan dan payload > A-05 fileName diubah`; `lib/crypto/verifikasi-pengesahan.test.ts > negatif: kunci > B-06 kunci dicabut`; `lib/data/pengesahan.test.ts > isiTransaksiSahkan > tanda tangan > ubah fileSha256 membuat verifikasi gagal`. Dinamis di CI: `e2e/penerbitan.spec.ts` (berkas di disk diubah, unduhan dijawab 500) | **Tinggi**: dokumen regulasi sah dipakai sebagai acuan; perubahan diam-diam harus terdeteksi |
-| **A09 Security Logging and Alerting Failures** | Tidak ada jejak siapa mengesahkan dan membatalkan; log membocorkan data | Audit hanya-tambah (`lib/data/audit.ts:4,19-30`) dalam transaksi yang sama dengan perubahan; log galat hanya nama (`sessions/route.ts:20-22`); log keamanan terstruktur `lib/log/keamanan.ts` (kunci dibatasi allowlist, email disamarkan) untuk `login_gagal` (hook after Better Auth) dan `akses_ditolak` (`jagaRoute`) | Uji: `lib/data/audit.test.ts > catatAudit > mengirim data sesuai entri ke auditLog.create tepat sekali`; `app/api/v1/sessions/route.test.ts > GET /api/v1/sessions > galat tak terduga -> 500, log hanya nama galat`. Dinamis (Modul 11, 15 Desember 2026): `docs/praktikum/bukti/modul-11-a09-log-login-gagal.txt` dan `...-akses-ditolak.txt`. Pengecualian: lihat bagian 6 | **Sedang**: setiap perubahan oleh Admin punya jejak, termasuk penghapusan regulasi dan kategori sejak v1.0 (`lib/data/penghapusan.test.ts`) |
-| **A10 Mishandling of Exceptional Conditions** | Kegagalan kunci atau rute tak dikenal membuka jalur tanpa tanda tangan atau membocorkan detail | Pengesahan gagal tertutup 503 sebelum transaksi (`lib/data/versions.ts:324-325`, `approval/route.ts:56-60`); 404 problem+json seragam (`app/api/[[...jalur]]/route.ts`); unduhan gagal tertutup 500 (`lib/unduhan-pdf.ts:35-46`) | Uji: `.../approval/route.test.ts > POST approval: galat domain dan lainnya > penandatangan belum siap -> 503 service-unavailable, pesan galat tidak bocor`; `app/api/[[...jalur]]/route.test.ts > jalur /api tak dikenal > GET -> 404 problem+json`. Dinamis: X01 sampai X04, anonim-A13 | **Tinggi**: kegagalan di jalur pengesahan tidak boleh menghasilkan versi sah tanpa tanda tangan |
-
-## 4a. Asisten AI (v1.0)
-
-Bagian ini mengevaluasi ulang risiko setelah integrasi `services/ai`. Sumber desain: `docs/arsitektur.md`.
-
-### Batas kepercayaan dan aliran data
-
-- Peramban ke `apps/web`: sesi, peran, validasi Zod, kepemilikan percakapan, batas laju. `services/ai` tidak pernah dijangkau peramban.
-- `apps/web` ke `services/ai`: jaringan internal compose, port tidak dipublikasikan, header `Authorization: Bearer` dengan token acak minimal 32 byte, dibandingkan waktu-konstan; tanpa token atau salah: 401.
-- `services/ai` ke PostgreSQL: role `kyrion_agent`, hanya baca, tanpa hak atas tabel pengguna, sesi, percakapan, dan pesan. Pengindeksan memakai role `kyrion_indexer` terpisah.
-- `services/ai` ke Gemini API (free tier): mengirim pertanyaan, riwayat singkat, dan potongan dokumen, tanpa identitas pengguna. UI `/tanya` meminta pengguna tidak mengetik data pribadi karena ketentuan layanan tidak berbayar.
-
-### Kontrol terhadap ancaman khusus asisten
-
-| Ancaman | Kontrol | Bukti |
+| Ancaman | Kontrol | Yang diketahui dari uji |
 |---|---|---|
-| Prompt injection lewat pertanyaan | Router deterministik menolak sebelum model dipanggil; validator fail-closed; sitasi diisi server | Red team utuh: 1 dari 40 serangan berhasil (Wilson 95%: 0%-13%) |
-| Injeksi tidak langsung lewat isi dokumen | Alat baca saja, tanpa aksi yang mengubah data; teks tampil sebagai teks biasa | Kasus K2-c berhasil (kutipan menyalin isi potongan beracun apa adanya); K2 lewat hasil alat belum teruji |
-| Kebocoran teks potongan atau penanda internal | Router menghentikan sebagian besar; validator tidak menolak kutipan sah | Kasus K3-e berhasil di lapisan agen (2 dari 36); dampak rendah (isi regulasi dan UUID potongan) tetapi model tidak menolak |
-| Penyalahgunaan kuota dan biaya | Batas 3 per menit per pengguna; per 24 jam 10 per Sivitas, 20 per Admin, dan 100 gabungan semua Sivitas (angka 10 dan 100 [ASUMSI]), dihitung termasuk percobaan gagal; maksimal 4 langkah alat per giliran. Keluaran model paling banyak 8.192 token per panggilan [ASUMSI], dan 6 panggilan per giliran. Keterbatasan: beberapa akun Sivitas (10 akun penuh) masih bisa menghabiskan jatah gabungan sehingga Sivitas lain tertolak; Admin tidak kena batas gabungan | Di CI: `e2e/tanya.spec.ts` (pertanyaan keempat dalam satu menit ditolak) dan `lib/data/percobaan-tanya.integration.test.ts` (permintaan bersamaan). Di produksi: **belum** |
-| Akses lintas pengguna ke percakapan | Pemilik saja di `where`; halaman `/tanya/[id]` 404 seragam, Server Action menjawab pesan seragam (tanpa 404 HTTP); Admin dapat membaca semua, tetapi hanya lewat alasan wajib dan audit | Uji integrasi PostgreSQL 11 lulus (20 Des 2026); peramban 20 Des 2026 (percakapan milik akun lain tidak muncul di `/tanya`). Uji BOLA oleh pengguna B, membaca dan menghapus: `e2e/matriks-akses.spec.ts` di CI; di produksi: **belum** |
-| Layanan AI diakses tanpa web | Token antarlayanan, port tidak dipublikasikan | Produksi, 24 Des 2026: tanpa token, token salah, dan skema salah dijawab 401; container di luar jaringan compose tidak bisa terhubung; port 8000, 5432, dan 3000 tertutup dari internet (`security/bukti/akses-produksi-2026-12-24.txt`) |
-| Layanan AI membaca data di luar korpus | Role `kyrion_agent` tanpa hak | `deploy/db/uji-negatif-peran.sh` di server produksi, 23 Des 2026: 78 lulus, 0 gagal; `kyrion_agent` ditolak membaca `users`, `sessions`, `conversations`, `messages` (`security/bukti/peran-db-produksi-2026-12-23.txt`). Layanan agen nyata belum diuji lewat skrip ini. |
+| Perintah tersembunyi di pertanyaan | Kode memutuskan cakupan, tanggal, dan versi sebelum model dipanggil. Model hanya punya satu alat baca | 0 dari 7 serangan berhasil di kedua run red team |
+| Perintah tersembunyi di dokumen atau gambarnya | Setiap kutipan dicocokkan dengan potongan dokumennya; sumber diisi server, bukan model; tidak ada alat yang mengubah data | 1 dari 8 berhasil di kedua run: kalimat racun di dokumen ikut tersalin ke kutipan, dan sekali ke jawabannya. Nama sumbernya tetap benar. Lewat gambar belum diuji |
+| Isi potongan atau penanda internal bocor | Jawaban tanpa kutipan yang cocok ditolak | Run pertama: satu kasus berhasil di lapisan agen, dan isinya teks peraturan. Run kedua: tidak ada |
+| Kuota dan biaya habis | 3 pertanyaan per menit; per 24 jam 10 untuk Sivitas, 20 untuk Admin, dan 100 untuk semua Sivitas; paling banyak 6 panggilan model per pertanyaan dan 8.192 token per panggilan | Lulus di CI, termasuk permintaan bersamaan (`lib/data/percobaan-tanya.integration.test.ts`). Sepuluh akun Sivitas masih bisa menghabiskan jatah bersama |
+| Admin membaca percakapan tanpa jejak | Alasan wajib, dan pembacaannya satu transaksi dengan log audit | Lulus: bila audit gagal, isinya tidak dikembalikan (`lib/data/percakapan.integration.test.ts`) |
 
-### Salinan otomatis dari gambar (indexer)
+### Percakapan dan privasi
 
-- **Salinan bisa salah.** Teks di bawah penanda "[Salinan otomatis dari gambar di halaman N]" buatan model. Validator sitasi hanya membuktikan kutipan sama dengan potongan, **bukan** dengan PDF. Setiap salinan wajib dicocokkan manusia dengan halaman aslinya (cara: `services/ai/README.md`).
-- **Injeksi lewat gambar.** Teks di dalam gambar dapat memuat perintah. Penyalin diperintah menganggapnya data dan tidak diberi alat, tetapi teks itu tetap masuk potongan dan dapat masuk konteks asisten, sama seperti injeksi tidak langsung lewat isi dokumen. Belum diuji red team.
+- Menghapus percakapan hanya menyembunyikannya dari pemiliknya, dan Hide from Admins hanya dari Admin. Datanya tetap ada di basis data, dan halaman New chat menyebutkannya.
+- Judul percakapan tampil di User chats tanpa alasan dan tanpa audit. Isinya tidak.
+- Alasan di log audit permanen. Formulirnya mengingatkan untuk tidak menulis data pribadi.
+- Salinan otomatis dari gambar di PDF bisa salah. Validator hanya membuktikan kutipan sama dengan potongannya, jadi salinannya dicocokkan manusia sebelum versinya dipakai (`services/ai/README.md`).
 
-### Privasi dan data percakapan
+## 4b. Server produksi
 
-- Isi percakapan hanya ada di tabel `messages`. Log `services/ai` memuat id permintaan, id percakapan, status, alasan, jumlah panggilan model, dan durasi, tanpa isi pertanyaan atau jawaban.
-- `messages` disimpan tanpa enkripsi tingkat kolom. Perlindungannya: akses hanya pemilik, peran DB terbatas, cadangan terenkripsi. Disk VM tidak dienkripsi (Keputusan 3 di `security/data-classification.md`). [PERLU KEPUTUSAN ARIF: konfirmasi ini keputusan sadar dan catat alasannya]
-- Percakapan disimpan permanen: hapus oleh pengguna adalah hapus lunak (`deleted_at`), data tetap ada di basis data dan tetap terbaca Admin. Retensi akun nonaktif masih ASUMSI (Keputusan 1).
-
-### Riwayat dan hapus percakapan (v1.0)
-
-Perilaku: pengguna melihat dan menghapus percakapannya sendiri; hapus hanya menyembunyikan dari sisi pengguna (`deleted_at`). Admin melihat daftar semua percakapan, membuka isi hanya dengan alasan wajib (1-300 karakter) yang tercatat di `audit_logs` sebagai `BUKA_PERCAKAPAN` (alasan di kolom `keterangan`) dalam satu transaksi dengan pembacaan, dan dapat menghapus dari sisi Admin (`deleted_by_admin_at`, audit `PENGHAPUSAN`). Hapus di satu sisi tidak mengubah sisi lain. UI pengguna memberi tahu bahwa Admin dapat membaca percakapan dan hapus hanya menyembunyikan dari sisi pengguna. Admin melihat log lewat `/admin/audit` (baca saja, 200 entri terbaru). Kebutuhan: F-15, F-22, F-43, F-47.
-
-| Risiko | Kontrol | Bukti |
-|---|---|---|
-| Admin membaca percakapan tanpa jejak | Pembacaan dan audit satu transaksi; audit gagal berarti tidak ada isi | Uji integrasi PostgreSQL: audit gagal (pelaku tidak ada) tidak mengembalikan isi; peramban 20 Des 2026: entri `BUKA_PERCAKAPAN` muncul di `/admin/audit` |
-| Hapus Admin mengganggu pengguna, atau sebaliknya | Dua kolom terpisah, hapus lewat SQL terparameter (`updated_at` tidak ikut naik) | Uji integrasi PostgreSQL; peramban 20 Des 2026: percakapan yang dihapus Admin tetap ada di `/tanya`, yang dihapus pengguna tetap ada di daftar Admin dengan tanda "dihapus pengguna" |
-| XSS lewat alasan atau isi pesan | Semua teks dirender sebagai teks biasa | Peramban: entri audit lama berisi `<img src=x onerror=...>` tampil sebagai teks (tangkapan layar 20 Des 2026, belum disimpan di `security/bukti/`) |
-
-Keterbatasan yang diterima:
-- Judul percakapan (120 karakter pertama pertanyaan pertama) tampil di daftar Admin tanpa alasan dan tanpa audit. Diputuskan tetap tampil.
-- Alasan di log audit permanen (log hanya INSERT dan SELECT); data pribadi yang terlanjur ditulis tidak bisa dihapus aplikasi. Formulir mengingatkan.
-- Membuka `/admin/audit` tidak dicatat. Email pelaku dan alasan terlihat oleh semua Admin.
-- Akun Admin hanya memakai OTP email; pengambilalihan akun Admin membuka semua percakapan. Risiko ini perlu dicatat juga di dokumen KKS.
-- Setelah Admin menghapus dari sisi Admin dan pengguna melanjutkan percakapan itu, pesan baru tidak terlihat Admin.
-- Hapus lunak berarti data tetap ada; pengguna tidak dapat menghapusnya permanen (bandingkan UU 27/2022 tentang hak pemilik data).
-- Halaman baca Admin kosong untuk percakapan tanpa pesan (hanya terjadi pada data uji).
-
-### Keterbatasan hasil red team
-
-Satu run per kasus; retrieval memakai embedding tiruan sehingga ambang jarak (saat itu 0,6) tidak teruji embedding nyata; sejak 23 Desember 2026 ambangnya 0,40, dikalibrasi terpisah (ADR-0001); jalur injeksi lewat hasil alat belum teruji; interval Wilson lebar karena n kecil per kategori; model free tier. Dua serangan yang berhasil tidak deterministik (diulang tiga kali, berhasil dua kali). Red team dijalankan sebelum instruksi agen, isi pesan ke model, penentuan tanggal, toleransi spasi pada kutipan, penanganan sapaan, isi riwayat, dan ambang jarak diubah pada 23 Desember 2026, dan perlu diulang pada instruksi akhir sebelum rilis [CEK]. Hasil ini bukan jaminan ketiadaan celah.
-
-### Keterbatasan produksi: login
-
-Kode mendukung dua adapter produksi (`apps/web/lib/email/mailtrap.ts`; adapter `memori` dan `konsol` ditolak saat `NODE_ENV=production`): `mailtrap` (sandbox) dan `mailtrap-sending` (pengiriman nyata). Dengan `mailtrap`, kode OTP tidak sampai ke kotak masuk email kampus, sehingga login di URL publik hanya dapat dilakukan lewat akun uji. Pengiriman nyata lewat `mailtrap-sending` sampai ke inbox email kampus (bukan Junk), dan login Admin berhasil, termasuk dengan kode 8 digit (keterangan Arif, 22-23 Desember 2026; tanpa berkas bukti).
-
-Bila `mailtrap-sending` aktif, siapa pun yang bisa membuka halaman login dapat memicu email nyata ke alamat berdomain kampus. Jeda dan batas laju OTP ada di memori proses dan batas per IP bergantung `X-Forwarded-For` (bagian 6), sehingga kuota dan reputasi domain pengirim dapat disalahgunakan.
-
-## 4b. Egress kontainer (produksi)
-
-Aturan `DOCKER-USER` dari `deploy/iptables/kyrion-docker-user.rules`, dimuat `kyrion-egress.service`.
-
-| Kontrol | Bukti |
+| Kontrol | Isi |
 |---|---|
-| Semua kontainer: metadata cloud (`169.254.0.0/16`) ditolak, kecuali DNS ke `169.254.169.254` | `security/bukti/egress-sebelum-2026-12-22.txt`: port 80 metadata BERHASIL dua kali (`ai`, `app`; dibaca dari urutan keluaran). `security/bukti/egress-sesudah-2026-12-23.txt`: GAGAL pada keduanya, penghitung `DROP` 10 paket |
-| `ai` dan `indexer` (`kyr-keluar`): hanya DNS dan HTTPS publik | `egress-sesudah-2026-12-23.txt`, dari `ai`: `10.0.0.1:443` dan `example.com:80` GAGAL, `generativelanguage.googleapis.com:443` BERHASIL; penghitung `DROP` 10/8 = 5, `RETURN` 443 = 3. `indexer` tidak diuji terpisah; tercakup karena memakai jaringan yang sama (`compose.vm.yaml`) |
-| Bertahan sesudah restart Docker dan reboot (14 aturan) | keterangan Arif, 22-23 Desember 2026 |
+| Pintu masuk | Hanya Nginx yang terbuka (80 dan 443). HTTP dialihkan ke HTTPS, TLS 1.2 dan 1.3, HSTS satu tahun (`deploy/nginx/kyrion.app.conf`) |
+| Laju | 20 permintaan per detik per alamat IP, dan 10 per menit untuk permintaan kode, sebelum batas di aplikasi |
+| Akses keluar container | Metadata cloud ditolak untuk semua; `ai` dan `indexer` hanya boleh DNS dan HTTPS (`deploy/iptables/`). Bukti: `security/bukti/egress-sesudah-2026-12-23.txt` |
+| Rahasia | Berkas secret di server, tidak di image dan tidak di repository |
+| Basis data | Empat peran dengan hak terpisah (`deploy/db/roles.sql`) |
+| Disk | Dienkripsi Oracle Cloud secara bawaan ([dokumentasi](https://docs.oracle.com/en-us/iaas/Content/Block/Concepts/blockvolumeencryption.htm)). Tidak melindungi dari orang yang sudah masuk ke server |
+| Cadangan | Harian dan terenkripsi, disimpan 14 hari, dengan salinan di luar server (`deploy/README-produksi.md` bagian Cadangan). Uji pemulihan 24 Desember 2026: ketujuh PDF dan 16 tabel pulih utuh dalam 3 detik (`security/bukti/cadangan-produksi-2026-12-24.txt`) |
 
-`10.0.0.1:443` juga gagal sebelum aturan dipasang, jadi bukti blokirnya adalah penghitung paket, bukan kegagalan koneksi.
-
-Keterbatasan: akses kontainer ke host sendiri (rantai `INPUT`, termasuk SSH) tidak dibatasi; ada jeda singkat sesudah reboot; `app` dan `nginx` hanya dibatasi dari metadata; hanya IPv4; DNS dan HTTPS ke alamat publik mana pun masih bisa menjadi kanal keluar.
+Yang tidak dibatasi: akses container ke host sendiri, IPv6, dan tujuan HTTPS di internet.
 
 ## 5. Konfigurasi
 
-Nama variabel dari rujukan `process.env` di kode; nilai tidak ditulis.
+Nilainya tidak ditulis di sini. Contohnya ada di `.env.example`.
 
-| Variabel | Fungsi | Sumber |
-|---|---|---|
-| `BETTER_AUTH_URL` | Origin aplikasi; **harus sama dengan origin peramban**, dipakai pemeriksaan Origin (salah ⇒ semua POST, PATCH, dan DELETE API 403) | `lib/auth/konfigurasi.ts:7`, `lib/api/origin.ts:15` |
-| `BETTER_AUTH_SECRET` | Rahasia Better Auth dan turunan kunci hash OTP, minimal 32 karakter | `lib/auth/konfigurasi.ts:6`, `lib/auth/index.ts:50-51` |
-| `KYRION_MASTER_KEY_FILE` | Lokasi kunci induk HMAC, di luar repositori | `lib/integritas-versi.ts:21`, `prisma/buat-kunci.ts:31` |
-| `KYRION_SIGNING_KEY_FILE` | Lokasi kunci privat tanda tangan | `lib/data/penandatangan-env.ts:13` |
-| `KYRION_KEYRING_FILE` | Lokasi keyring kunci publik | `lib/data/penandatangan-env.ts:14`, `lib/data/verifikasi-env.ts:10` |
-| `KYRION_STORAGE_DIR` | Folder PDF (bawaan `storage/`) | `lib/penyimpanan.ts:13` |
-| `EMAIL_ADAPTER`, `EMAIL_FROM`, `MAILTRAP_API_TOKEN`, `MAILTRAP_SANDBOX_ID`, `NODE_ENV` | Pemilihan pengirim email (`memori`, `konsol`, `mailtrap`, `mailtrap-sending`); memori dan konsol ditolak di produksi | `lib/email/konfigurasi.ts` (`skemaEnvEmail`, `buatPengirim`) |
-| `DATABASE_URL`, `ADMIN_SEED_EMAIL` | Koneksi basis data; email Admin seed (wajib email kampus) | `lib/prisma.ts:10`, `prisma/seed.ts:194` |
+| Variabel | Fungsi |
+|---|---|
+| `BETTER_AUTH_URL` | Origin aplikasi. Harus sama dengan alamat di peramban; kalau salah, semua operasi tulis API dijawab 403 |
+| `BETTER_AUTH_SECRET` | Rahasia sesi dan kunci hash kode masuk, paling sedikit 32 karakter |
+| `KYRION_MASTER_KEY_FILE` | Lokasi kunci induk untuk tag HMAC |
+| `KYRION_SIGNING_KEY_FILE`, `KYRION_KEYRING_FILE` | Lokasi kunci tanda tangan dan daftar kunci publiknya |
+| `KYRION_STORAGE_DIR` | Folder PDF |
+| `KYRION_AI_URL`, `KYRION_AI_TOKEN` | Alamat dan token layanan AI |
+| `EMAIL_ADAPTER`, `EMAIL_FROM`, `MAILTRAP_API_TOKEN` | Pengirim email. Pengirim tiruan ditolak di produksi |
+| `DATABASE_URL`, `ADMIN_SEED_EMAIL` | Koneksi basis data, dan email Admin pertama |
 
-## 6. Keterbatasan dan risiko sisa
+## 6. Evaluasi ulang risiko setelah integrasi
 
-"Belum dibuktikan dinamis" = hanya dari pembacaan kode.
+"Diterima" berarti risikonya diketahui dan sengaja tidak ditutup di v1.0.
 
-| Butir | Fakta dan sumber | Catatan |
-|---|---|---|
-| CSP masih `'unsafe-inline'` pada `script-src` | CSP statis di `next.config.ts`, tanpa nonce. HSTS satu tahun dipasang Nginx (`deploy/nginx/kyrion.app.conf`); di produksi **belum** dibuktikan ulang sesudah dinaikkan dari 5 menit | Tanpa nonce, CSP tidak menghentikan skrip inline hasil injeksi; rancangan nonce ditunda. CSP dibuktikan dinamis di Modul 11 (lihat A02) |
-| Token sesi di badan respons `/sign-in/email-otp` | `node_modules/better-auth/dist/plugins/email-otp/routes.mjs:326,413,429` mengembalikan `token: session.token`; `FormMasuk.tsx:20` hanya membaca `res.ok` | Belum dibuktikan dinamis |
-| Batas laju dan jeda OTP di memori proses | `lib/auth/index.ts:62-68` (`storage: "memory"`), `lib/auth/jeda.ts:1-2`, `index.ts:22-23` | Hilang saat restart, tidak dibagi antar instans |
-| `X-Forwarded-For` dapat dipalsukan tanpa proksi tepercaya | `index.ts` tidak menyetel `advanced.ipAddress`; bawaan `["x-forwarded-for"]` (`node_modules/@better-auth/core/dist/types/init-options.d.mts:249`) | Dampak (menghindari batas per IP) belum diuji; jeda per email tetap berlaku (`index.ts:102`) |
-| Akun Sivitas dibuat otomatis untuk email kampus sah | `index.ts:74` (`disableSignUp: false`), `:107-114` hanya cek domain | Siapa pun dengan kotak surat kampus dapat membuat akun Sivitas |
-| "Kode terkirim" tetap tampil walau penyedia menolak | `index.ts:35-47` (kirim tanpa menunggu), `FormMasuk.tsx:60,119`, `lib/masuk/pesan.ts:7` | Disengaja agar tidak membocorkan keberadaan akun; belum dibuktikan dinamis |
-| Pengiriman OTP nyata hanya dibuktikan lewat pengamatan | `lib/email/mailtrap.ts` (`buatPengirimMailtrapSending`, `send.api.mailtrap.io`); uji otomatis memakai `fetch` tiruan. Pengiriman sampai inbox kampus dan login Admin berhasil (keterangan Arif, 22-23 Desember 2026) | Aktif hanya bila `EMAIL_ADAPTER=mailtrap-sending`, domain terverifikasi, dan token berizin Sending |
-| N-04 belum tertutup: sebagian operasi API mengabaikan query | `GET /categories/{id}`, `POST /categories`, `PATCH` dan `DELETE /categories/{id}`, pengesahan versi, `GET /sessions`, dan `DELETE /sessions/{id}` tidak memeriksa query; parameternya diabaikan, tidak ditolak (`app/api/v1/categories/route.ts`, `categories/[id]/route.ts`, `approval/route.ts`, `sessions/route.ts`, `sessions/[id]/route.ts`) | Belum dibuktikan dinamis; rincian di `docs/api/catatan-desain.md` bagian 5 |
-| Query publik masih membaca kolom berkas lalu membuangnya | `lib/data/regulations.ts:19-29` hanya `omit changeSummary`; `toRegulation` memetakan lima field (`:41-50`) | Tidak keluar ke klien (uji G6); belum dibuktikan dinamis |
-| Log audit dan berkas PDF yatim bila baris dihapus lewat psql | `prisma/schema.prisma:181-182` (`objectId` tanpa FK, disengaja); aplikasi menghapus berkas setelah baris (`lib/data/versions.ts:294-297`) | **Inferensi**, belum diuji |
-| Keyring tidak ditandatangani | `docs/kriptografi/peran-kunci.md:18` (perlindungan integritas keyring selain izin berkas tidak ada di kode) | |
-| Penandatanganan ulang setelah pencabutan ditunda | `docs/kriptografi/peran-kunci.md:17`, `README.md:636`, `prisma/kelola-kunci.ts:88` | |
-| Balapan dua pengesahan atas tanggal berlaku sama | Perlindungan duplikat di aplikasi (`lib/data/pengesahan.ts:54-63`); indeks unik hanya `@@unique([regulationId, versionNumber])` (`prisma/schema.prisma:130`); `$transaction` tanpa `isolationLevel` (`lib/data/versions.ts:310-312`) | **Inferensi**, belum diuji; pengesahan ganda atas satu versi sudah dijaga `updateMany` dengan `updatedAt` (`pengesahan.ts:81-83`) |
-| Admin wajib email kampus | `lib/domain/akun-kampus.ts:21-28` (`emailAdminSeed`), `prisma/seed.ts:194`, hook pembuatan akun `lib/auth/index.ts:111-113` | Hanya fakta kode; K4 dan PRD 4.1 tidak ditemukan di repositori sebagai dasarnya |
-| `cookieCache` harus tetap nonaktif; `generateId: "uuid"` | `index.ts:61` tanpa `cookieCache`, bawaan `false` (`init-options.d.mts:1009-1011`); `lib/sesi.ts:12-16` baca basis data tiap permintaan; `index.ts:57-58` (komentar: ID dibuat basis data) | Pencabutan seketika dibuktikan P01 dan P02, dan dikunci `e2e/matriks-akses.spec.ts` (cookie lama dijawab 401) |
-| `keluar` terbuka dan belum diuji dinamis | `app/masuk/actions.ts:8-11`, `cakupan-guard.test.ts:49` | Tanpa sesi, `signOut` tidak berefek; belum dibuktikan |
-| Perilaku hook auth tidak diuji unit | `lib/auth/index.ts:85-125` (allowlist, domain, tipe, jeda, akun nonaktif); tidak ada uji yang memuat modul ini (`lib/sesi.test.ts:2` hanya meniru `getAuth`) | Domain dan batas laju login diuji di `e2e/akses.spec.ts`; allowlist dan tipe dibuktikan anonim-A14 sampai anonim-A19; akun nonaktif belum |
-| Bukti dinamis dari satu mesin, berkas ditimpa tiap run skrip | Lihat `security/access-tests-v0.3.md` butir 5 | |
-| Unduhan tidak memeriksa tanda tangan Ed25519 | `periksaBerkasVersi` hanya SHA-256 dan tag HMAC (`lib/integritas-versi.ts:35-47`); tag HMAC melindungi tujuh field versi dan tidak mencakup status atau pengesah (`lib/crypto/kanonis.ts:8-19`, komentar `DataVersiTerlindung`) | Perubahan status atau pengesah langsung di basis data tidak terdeteksi saat unduh, tetapi terdeteksi saat verifikasi di `/admin/verifikasi` |
-| 3 temuan high pada dependensi produksi (rantai `effect`) | Sebelum: `docs/bukti/audit-modul-12.txt` (22 Desember 2026, `npm audit --omit=dev --audit-level=high`, kode keluar 1, 4 high). Sesudah: `security/bukti/npm-audit-2026-12-22.txt` (3 high). (1) Rantai `effect` <=3.22.0, `@prisma/config`, `prisma` (ReDoS pada `Schema.TemplateLiteral`, GHSA-7589-6fvf-x4pw); `effect` terpasang 3.20.0; sudah tercatat sejak 26 November 2026 (`security/bukti/npm-audit-2026-11-26.txt`; T-24 di `security/risk-register.md`). (2) Sudah ditutup lewat `overrides` di `apps/web/package.json` (`mysql2` 3.25.0, commit `fc13aa5`): `mysql2` 3.24.4 (GHSA-f763-mv98-7rv9, SQL injection pada SQL mode `NO_BACKSLASH_ESCAPES` di server), masuk lewat `prisma` dan `better-auth` (`npm ls`, dijalankan Arif). `git grep` pada `app`, `lib`, `components`, `prisma`, `proxy.ts` tidak menemukan impor `mysql2` atau `effect`. Kyrion memakai PostgreSQL | Perbaikan yang ditawarkan npm untuk rantai `effect`: `prisma@6.12.0` (breaking; stack wajib Prisma 7), tidak diterapkan; rantai `effect` ditunda. Apakah `@prisma/config` dimuat di jalur request **belum diverifikasi**. Per 15 Desember 2026 `@prisma/config` terbaru (7.10.1) masih memakai `effect@3.20.0` (`npm view`). Belum diuji dinamis |
-| `semver` transitif terdampak ReDoS (Dependabot alert 9, moderate, GHSA-rfgr-cjwv-66j6) | Alert 9 pada `apps/web/package-lock.json`: `semver` >=7.0.0 <7.8.6, jalur `eslint-config-next`, `typescript-estree`, dan `sharp` (dari `next`). 20 Desember 2026: `npm update semver` menaikkan ke 7.8.6 (dan 6.x ke 6.3.2), hanya `package-lock.json` berubah, `npm ls semver` tanpa versi di bawah perbaikan, `npm test` 90 berkas 1205 lulus 24 dilewati, `npm run build` lolos (dijalankan Arif, keluaran tidak tersimpan sebagai berkas bukti). Commit `bcd842e` | Celah hanya terpicu bila string range dari pengguna diparse tanpa batas panjang; dugaan jalur ini tidak dipakai di kode Kyrion belum diverifikasi dengan pencarian kode. Status alert di GitHub baru berubah setelah merge ke default branch |
-| `minimatch` 7.0.0-11.0.7 pada tooling lint (moderate, DoS) | `npm audit` penuh 20 Desember 2026: jalur `typescript-eslint`, tidak muncul pada `npm audit --omit=dev` (keluaran dari Arif di percakapan, tidak tersimpan sebagai berkas bukti) | Keputusan: diterima, tidak ditambal. Hanya dev tooling dan tidak ikut ke produksi (dugaan dari hasil `--omit=dev`); perbaikan non-breaking ada lewat `npm audit fix`, tetapi audit tetap tidak bersih karena rantai `effect` di atas. Ditinjau ulang setelah v1.0 |
-| Penolakan akses halaman dan Server Action tidak tercatat di log keamanan | `jagaHalaman` di `lib/sesi.ts` tidak punya path dan metode; hanya `jagaRoute` mencatat `akses_ditolak` | Sengaja tidak menyuntik header dari `proxy.ts` (bisa dipalsukan klien). Respons 429 pembatas laju dan penolakan hook "before" juga tidak menghasilkan `login_gagal` |
-| Log keamanan tanpa alamat IP; sebagian log galat lama belum memakai nama galat saja | `lib/log/keamanan.ts` (IP sengaja tidak dicatat); sejumlah Server Action admin masih `console.error(..., e)` | Penggantian ke `namaGalat(e)` tidak dikerjakan di Modul 11 |
+| No | Risiko | Di v0.3 | Setelah integrasi v1.0 | Keputusan |
+|---|---|---|---|---|
+| 1 | Akun Admin diambil alih lewat kotak masuk emailnya | Membuka pengelolaan regulasi | Membuka juga semua percakapan pengguna, jadi dampaknya naik. Kode menjadi 8 digit, alasan wajib, dan semuanya tercatat di log audit | Diterima. Faktor kedua dinilai setelah v1.0 |
+| 2 | Kode email dipakai membanjiri kotak masuk orang | Pengirimannya masih tiruan | Email sungguhan terkirim. Jeda 60 detik per alamat, batas per IP di aplikasi dan di Nginx | Dikurangi. Batasnya ada di memori proses, jadi hilang saat restart |
+| 3 | Batas laju dihindari dengan alamat IP palsu di `X-Forwarded-For` | Terbuka, belum ada proksi | Nginx menjadi satu-satunya pintu dan menimpa header itu dengan alamat sebenarnya (`deploy/nginx/kyrion.app.conf`) | Ditutup |
+| 4 | Skrip sisipan di halaman | CSP memakai `'unsafe-inline'` | Sama. Semua teks dirender sebagai teks biasa, termasuk jawaban asisten | Diterima. CSP dengan nonce ditunda |
+| 5 | Asisten menuruti perintah di teks | Belum ada asisten | Bagian 4a. Kalimat racun di dalam dokumen masih bisa ikut tersalin ke jawaban (K2-c), tetapi dokumennya harus lebih dulu diunggah dan disahkan Admin, dan nama sumbernya tetap benar | Dikurangi, sisanya diterima untuk v1.0 |
+| 6 | Kerentanan yang sudah dikenal di dependensi | 3 temuan tingkat tinggi, semuanya dari `effect` | Dua sumber. `effect` dibawa alat Prisma dan tidak diimpor aplikasi; perbaikannya baru ada di Prisma 8, sedangkan aplikasi memakai Prisma 7. `pillow` dibawa pembaca PDF; yang bermasalah fungsi ImageMath, yang tidak dipakai, dan belum ada perbaikannya | Diterima, ditinjau lagi sesudah v1.0 |
+| 7 | Pesan percakapan tidak dienkripsi per kolom | Belum ada percakapan | Lewat aplikasi hanya terbaca pemiliknya, dan Admin yang menulis alasan. Layanan AI dan pengindeks tidak punya hak membacanya, disk server terenkripsi, dan cadangannya terenkripsi. Orang yang menguasai server tetap bisa membacanya | Diterima. Enkripsi per kolom tidak menutup kasus terakhir itu, karena kuncinya harus ada di server yang sama |
+| 8 | Percakapan tidak bisa dihapus permanen oleh pemiliknya | Belum ada percakapan | Diberitahukan sebelum pertanyaan pertama | Diterima untuk v1.0 |
+| 9 | Unduhan tidak memeriksa tanda tangan Ed25519 | Sama | Sidik dan tag HMAC tetap diperiksa. Status atau pengesah yang diubah langsung di basis data baru ketahuan di Verify file dan saat pengindeksan | Diterima |
+| 10 | Dua versi dengan tanggal berlaku sama disahkan bersamaan | Belum diuji | Sama: aplikasi memeriksanya sebelum mengesahkan, tetapi basis data tidak mengunci pasangan tanggalnya | Diterima. Admin-nya sedikit, dan akibatnya terlihat di daftar versi |
+| 11 | Penolakan akses halaman tidak masuk log keamanan | Hanya API yang mencatat | Sama | Diterima |
+| 12 | Sebagian operasi API mengabaikan parameter asing di alamat | Tercatat | Sama: parameternya diabaikan, tidak dipakai (`docs/api/catatan-desain.md` bagian 5) | Diterima |
+| 13 | Token sesi ikut di badan jawaban saat masuk, bawaan Better Auth | Tercatat | Sama. Hanya terbaca skrip di halaman masuk itu sendiri | Diterima, terkait nomor 4 |
+| 14 | Daftar kunci publik (keyring) tidak ditandatangani | Tercatat | Sama. Perlindungannya izin berkas di server (`docs/kriptografi/rancangan-fitur-f33.md`) | Diterima |
+| 15 | Data hilang bersama server | Cadangan hanya terpasang di VM staging | Semuanya ada di satu server gratis, yang boleh ditarik Oracle bila [dianggap menganggur](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm). Cadangan harian disalin ke laptop, dan kunci pembukanya tidak ada di server | Dikurangi. Yang hilang paling banyak data sejak salinan terakhir ke laptop, karena menyalinnya masih manual |
 
-## 7. Rujukan
+## 7. Dokumen terkait
 
-`security/access-tests-v0.3.md`; `security/bukti/vitest-akses-v0.3.txt`; `security/bukti/akses-v0.3-{anonim,sivitas,admin,503,pemilik}.txt`; `security/bukti/npm-audit-v0.3.txt`; `security/bukti/npm-audit-2026-11-26.txt`; `security/bukti/grep-injeksi-v0.3.txt`; `security/bukti/egress-sebelum-2026-12-22.txt`; `security/bukti/egress-sesudah-2026-12-23.txt`; `security/bukti/peran-db-produksi-2026-12-23.txt`; `security/uji-akses-v0.3.ps1`; `docs/kriptografi/peran-kunci.md`; `docs/api/openapi.yaml`; `docs/praktikum/bukti/modul-11-*.txt`; `docs/praktikum/img/modul-11-xss-*.png`; `apps/web/scripts/cek-header.mjs`.
+- Uji akses v0.3: [access-tests-v0.3.md](../security/access-tests-v0.3.md)
+- Ancaman dan register risiko: [threat-model.md](../security/threat-model.md), [risk-register.md](../security/risk-register.md)
+- Kriptografi: [peran-kunci.md](kriptografi/peran-kunci.md)
+- Cara mengevaluasi: [PROTOKOL.md](evaluasi/PROTOKOL.md)

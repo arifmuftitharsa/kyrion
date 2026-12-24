@@ -1,0 +1,93 @@
+Cadangan server produksi https://kyrion.app dan uji pemulihannya (N-13, R-12). Dijalankan Arif, 24 Desember 2026.
+Commit server 50d98a8. Bagian A disalin dari keluaran terminal di server, bagian B direkam di laptop dengan Tee-Object.
+Nama host diganti SERVER. Isi selain itu apa adanya.
+
+== A. Cadangan dibuat lewat unit systemd (deploy/README-produksi.md bagian Cadangan, langkah 1)
+[2026-12-24T14:29:23Z] Fase pasang
+age: 1.1.1
+-- sumber daya (untuk staging tmpfs)
+               total        used        free      shared  buff/cache   available
+Mem:           11925        1277        8059          27        2838       10647
+Swap:           4095           0        4095
+Filesystem      Size  Used Avail Use% Mounted on
+tmpfs           5.9G     0  5.9G   0% /dev/shm
+/dev/sda1        45G   17G   28G  38% /
+Created symlink /etc/systemd/system/timers.target.wants/kyrion-backup.timer → /etc/systemd/system/kyrion-backup.timer.
+-- timer
+NEXT                        LEFT LAST PASSED UNIT                ACTIVATES
+Fri 2026-12-25 02:00:00 UTC  11h -         - kyrion-backup.timer kyrion-backup.service
+
+1 timers listed.
+Pass --all to see loaded but inactive timers, too.
+TimersCalendar={ OnCalendar=*-*-* 02:00:00 UTC ; next_elapse=Fri 2026-12-25 02:00:00 UTC }
+AccuracyUSec=1s
+Persistent=yes
+[2026-12-24T14:29:24Z] Menjalankan backup lewat unit systemd
+kode keluar unit: 0
+2026-12-24T14:29:24.174244+00:00 SERVER systemd[1]: Starting kyrion-backup.service - Backup terenkripsi Kyrion (dump db, volume storage, kunci; age)...
+2026-12-24T14:29:24.255651+00:00 SERVER backup.sh[974309]: [2026-12-24T14:29:24Z] mulai backup ke /srv/kyrion/backup
+2026-12-24T14:29:24.257624+00:00 SERVER backup.sh[974309]: [2026-12-24T14:29:24Z] menunggu database siap (maksimal 120 detik)
+2026-12-24T14:29:24.364585+00:00 SERVER backup.sh[974309]: [2026-12-24T14:29:24Z] database siap
+2026-12-24T14:29:24.366013+00:00 SERVER backup.sh[974309]: [2026-12-24T14:29:24Z] 1/4 dump PostgreSQL
+2026-12-24T14:29:24.851613+00:00 SERVER backup.sh[974309]: [2026-12-24T14:29:24Z] 2/4 volume kyrion-storage
+2026-12-24T14:29:24.868968+00:00 SERVER backup.sh[974309]: [2026-12-24T14:29:24Z] 3/4 folder kunci dan kunci induk HMAC
+2026-12-24T14:29:24.890763+00:00 SERVER backup.sh[974309]: [2026-12-24T14:29:24Z] 4/4 enkripsi age dan checksum
+2026-12-24T14:29:24.922658+00:00 SERVER backup.sh[974309]: [2026-12-24T14:29:24Z] selesai: kyrion-backup-20261224T142924Z.tar.age (3800152 byte)
+2026-12-24T14:29:24.931801+00:00 SERVER backup.sh[974309]: [2026-12-24T14:29:24Z] jumlah cadangan tersisa: 1
+2026-12-24T14:29:24.935174+00:00 SERVER systemd[1]: kyrion-backup.service: Deactivated successfully.
+2026-12-24T14:29:24.935480+00:00 SERVER systemd[1]: Finished kyrion-backup.service - Backup terenkripsi Kyrion (dump db, volume storage, kunci; age).
+-- isi folder backup
+total 3720
+drwxr-x--- 2 root arif    4096 2026-12-24 14:29:23.476000354 +0000 bin
+-rw-r----- 1 root arif 3800152 2026-12-24 14:29:24.907008740 +0000 kyrion-backup-20261224T142924Z.tar.age
+-rw-r----- 1 root arif     105 2026-12-24 14:29:24.915008787 +0000 kyrion-backup-20261224T142924Z.tar.age.sha256
+root:arif 750 /srv/kyrion/backup
+root:arif 640 /srv/kyrion/backup/kyrion-backup-20261224T142924Z.tar.age
+-- verifikasi checksum cadangan terbaru di VM
+kyrion-backup-20261224T142924Z.tar.age: OK
+-- cek: berkas cadangan tidak berisi teks terang (header age)
+0000000   a   g   e   -   e   n   c   r   y   p   t   i   o   n   .   o
+0000020   r   g   /   v   1  \n
+
+== B. Salinan di laptop, lalu uji pemulihan (langkah 2 dan 3)
+SALINAN DI LAPTOP COCOK: kyrion-backup-20261224T142924Z.tar.age, 3.6 MB
+[2026-12-24T14:36:12Z] MULAI uji pemulihan: 2026-12-24T14:36:12Z; berkas kyrion-backup-20261224T142924Z.tar.age
+[2026-12-24T14:36:12Z] 1. checksum berkas terenkripsi
+kyrion-backup-20261224T142924Z.tar.age: OK
+[2026-12-24T14:36:12Z] LULUS  checksum berkas terenkripsi
+[2026-12-24T14:36:12Z] 2. dekripsi dan ekstraksi ke tmpfs
+[2026-12-24T14:36:12Z] LULUS  dekripsi age dan ekstraksi
+[2026-12-24T14:36:12Z] 3. checksum komponen
+db.dump: OK
+storage.tar: OK
+keys.tar: OK
+kyrion_master_key: OK
+[2026-12-24T14:36:12Z] LULUS  checksum komponen (db.dump, storage.tar, keys.tar, kunci induk)
+[2026-12-24T14:36:12Z] 4. checksum PDF di volume storage
+[2026-12-24T14:36:12Z] LULUS  checksum 7 berkas di storage sama dengan saat backup
+[2026-12-24T14:36:12Z] 5. container PostgreSQL sementara (tanpa jaringan, data di tmpfs)
+[2026-12-24T14:36:15Z] 6. pemulihan dump (tanpa pemilik dan hak: hanya isi data yang diuji)
+[2026-12-24T14:36:15Z] LULUS  pg_restore selesai tanpa galat
+[2026-12-24T14:36:15Z] 7. hitungan baris per tabel
+tabel<TAB>jumlah (hasil pemulihan):
+_prisma_migrations	19
+accounts	0
+audit_logs	14
+categories	3
+changes	0
+conversations	8
+document_chunks	139
+index_jobs	7
+messages	48
+percobaan_tanya	24
+regulations	5
+sessions	3
+signing_keys	1
+users	2
+verifications	0
+versions	7
+[2026-12-24T14:36:15Z] LULUS  hitungan baris semua tabel sama dengan saat backup
+[2026-12-24T14:36:15Z] SELESAI uji pemulihan: 2026-12-24T14:36:15Z
+[2026-12-24T14:36:15Z] Ringkasan: mulai 2026-12-24T14:36:12Z, selesai 2026-12-24T14:36:15Z, durasi 3 detik, gagal 0
+[2026-12-24T14:36:15Z] pembersihan: container sisa=0, folder kerja ada=tidak
+KUNCI SUDAH DIHAPUS DARI SERVER
