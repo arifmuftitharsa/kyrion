@@ -54,11 +54,13 @@ Dari keluhan Arif, 36 tangkapan layar, dan 204 pengukuran pada 34 keadaan halama
 
 | No | Temuan | Dimensi | Perbaikan | PR | Status |
 |---|---|---|---|---|---|
-| C-1 | Isi keluar layar sampai 439 piksel di HP | Usability | Tabel dan formulir menyesuaikan lebar ruangnya | #68, #69 | Halaman Admin menyusul |
+| C-1 | Isi keluar layar sampai 439 piksel di HP | Usability | Tabel dan formulir menyesuaikan lebar ruangnya | #68, #69, #72 | Selesai |
 | C-2 | Bilah atas memakan 217 piksel di HP | Usability | Bilah 56 piksel dan laci menu | #68 | Selesai |
-| C-3 | 293 sasaran klik di bawah 24 piksel di HP | Usability | Paling kecil 44 piksel di layar sentuh | #68, #69 | Halaman Admin menyusul |
-| C-4 | Judul halaman mulai di 9 posisi berbeda | Usability | Satu kerangka untuk semua halaman | #68 | Halaman Admin menyusul |
+| C-3 | 293 sasaran klik di bawah 24 piksel di HP | Usability | Paling kecil 44 piksel di layar sentuh | #68, #69, #72 | Selesai |
+| C-4 | Judul halaman mulai di 9 posisi berbeda | Usability | Satu kerangka untuk semua halaman | #68, #69, #72 | Selesai |
 | C-5 | 14 regulasi memakan 5 layar HP | Usability | Satu baris per regulasi, dan pencarian nama | #69 | Selesai |
 | C-6 | Percakapan baru tidak masuk riwayat sebelum halaman dimuat ulang | Fungsionalitas | Riwayat di bilah sisi, diperbarui setiap jawaban | #70 | Selesai |
 | C-7 | Setiap tautan yang terlihat ikut dimuat lebih dulu. Dengan riwayat di bilah sisi, satu halaman memicu 60 query (ditemukan sebelum dirilis) | Performa | Pengambilan awal dimatikan, menjadi 4 query. Waktu klik tetap sama | #70 | Selesai |
 | C-8 | Halaman galat bawaan Next.js tampil saat basis data mati | Fungsionalitas | Halaman gangguan Kyrion | #68 | Selesai |
+| C-9 | PDF yang sudah dipilih hilang saat isian lain salah, dan seluruh formulir diganti halaman gangguan saat koneksi putus | Fungsionalitas | Formulir dikirim tanpa dikosongkan, dan koneksi putus menjadi pesan di dalam formulir | #72 | Selesai |
+| C-10 | Hasil pemeriksaan berkas tetap tampil setelah berkas lain dipilih, sehingga bisa dikira hasil berkas yang baru | Fungsionalitas | Hasilnya hilang begitu berkas lain dipilih, dan berkas dikunci selama diperiksa | #72 | Selesai |

@@ -1,70 +1,106 @@
 import type { Metadata } from "next";
+import Halaman from "@/components/Halaman";
+import Ikon from "@/components/Ikon";
+import KepalaHalaman from "@/components/KepalaHalaman";
+import Kosong from "@/components/Kosong";
+import Rincian, { type BarisRincian } from "@/components/Rincian";
 import { daftarAudit } from "@/lib/data/audit";
+import { kelompokHari, uraikanAudit } from "@/lib/domain/audit";
+import { formatJam } from "@/lib/format";
 import { getPrisma } from "@/lib/prisma";
 import { wajibAdmin } from "@/lib/sesi";
-import { focusRing } from "@/lib/styles";
 
-export const metadata: Metadata = { title: "Log Audit | Kyrion" };
+export const metadata: Metadata = { title: "Audit log | Kyrion" };
 
-const PANJANG_RINGKAS = 80;
+type Entri = Awaited<ReturnType<typeof daftarAudit>>[number];
 
-/** "2026-12-20 03:00:00 UTC". */
+/** "2026-12-20 03:00:00 UTC", sama seperti di basis data. */
 const waktuUtc = (waktu: Date) => `${waktu.toISOString().slice(0, 19).replace("T", " ")} UTC`;
 
-// Teks bebas (bisa berisi alasan dari Admin): selalu teks biasa. Dipotong per code point.
-function Keterangan({ isi }: { isi: string | null }) {
-  if (!isi) return "-";
-  const huruf = Array.from(isi);
-  if (huruf.length <= PANJANG_RINGKAS) return isi;
-  return (
-    <details>
-      <summary className={`cursor-pointer rounded ${focusRing}`}>{huruf.slice(0, PANJANG_RINGKAS).join("")}…</summary>
-      <p className="mt-1 whitespace-pre-wrap">{isi}</p>
-    </details>
-  );
-}
+const rincianEntri = ({ actor, action, objectType, objectId, createdAt }: Entri): BarisRincian[] => {
+  const baris: BarisRincian[] = [
+    ["Kode aksi", action],
+    ["Jenis objek", objectType],
+    ["ID objek", objectId],
+    ["Waktu UTC", waktuUtc(createdAt)],
+  ];
+  return actor ? [["Pelaku", actor.email], ...baris] : baris;
+};
 
 export default async function HalamanAudit() {
   await wajibAdmin();
   const daftar = await daftarAudit(getPrisma());
 
   return (
-    <div className="mx-auto max-w-6xl space-y-4 p-4">
-      <h1 className="text-3xl font-bold">Log Audit</h1>
-      <p className="text-sm text-slate-700">Baca saja, terbaru dulu, paling banyak 200 entri. Waktu dalam UTC.</p>
+    <Halaman>
+      <KepalaHalaman judul="Audit log">
+        Paling banyak 200 entri terbaru, hanya untuk dibaca. Waktu dalam WIB.
+      </KepalaHalaman>
+
       {daftar.length === 0 ? (
-        <p>Belum ada entri.</p>
+        <Kosong ikon="scroll-text" judul="Belum ada entri">
+          Aksi penting Admin akan tercatat di sini.
+        </Kosong>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-left text-sm">
-            <caption className="sr-only">Entri log audit terbaru</caption>
-            <thead>
-              <tr className="border-b border-slate-300">
-                {["Waktu (UTC)", "Pelaku", "Aksi", "Jenis objek", "ID objek", "Keterangan"].map((kolom) => (
-                  <th key={kolom} scope="col" className="py-2 pr-4">{kolom}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {daftar.map((e) => (
-                <tr key={e.id} className="border-b border-slate-200 align-top">
-                  <td className="py-2 pr-4 whitespace-nowrap">
-                    <time dateTime={e.createdAt.toISOString()}>{waktuUtc(e.createdAt)}</time>
-                  </td>
-                  {/* Pelaku kosong hanya untuk aksi sistem (indexer). */}
-                  <td className="py-2 pr-4 break-all">{e.actor?.email ?? "Sistem (tanpa pengguna)"}</td>
-                  <td className="py-2 pr-4">{e.action}</td>
-                  <td className="py-2 pr-4">{e.objectType}</td>
-                  <td className="py-2 pr-4 font-mono break-all">{e.objectId}</td>
-                  <td className="py-2 pr-4 break-words">
-                    <Keterangan isi={e.keterangan} />
-                  </td>
-                </tr>
+        kelompokHari(daftar, new Date()).map(([hari, isi]) => (
+          <section key={hari}>
+            <h2 className="pb-2.5 text-sm font-semibold">{hari}</h2>
+            <ul className="border-t border-line">
+              {isi.map((entri) => (
+                <BarisAudit key={entri.id} entri={entri} />
               ))}
-            </tbody>
-          </table>
-        </div>
+            </ul>
+          </section>
+        ))
       )}
-    </div>
+    </Halaman>
+  );
+}
+
+function BarisAudit({ entri }: { entri: Entri }) {
+  const { ikon, kalimat, keterangan } = uraikanAudit(entri);
+  const waktu = entri.createdAt.toISOString();
+
+  return (
+    <li
+      className={
+        "grid grid-cols-[1.25rem_minmax(0,1fr)_auto] items-start gap-x-3.5 border-b border-line py-3.25 " +
+        "md:grid-cols-[4rem_1.25rem_minmax(0,1fr)]"
+      }
+    >
+      <time dateTime={waktu} className="order-1 text-sm/6 text-ink-2 tabular-nums md:order-none">
+        {formatJam(waktu)}
+      </time>
+      <span className="pt-0.75 text-ink-2">
+        <Ikon nama={ikon} />
+      </span>
+      <div className="grid grid-cols-1 gap-0.5 wrap-anywhere">
+        <p>
+          {/* Pelaku kosong hanya untuk aksi sistem (pengindeks). */}
+          <strong className="font-semibold">{entri.actor?.email.split("@")[0] ?? "Sistem"}</strong> {kalimat}
+        </p>
+        {/* Teks bebas, bisa berisi alasan dari Admin: selalu teks biasa. */}
+        {keterangan && (
+          <p className="text-sm whitespace-pre-wrap text-ink-2 first-letter:uppercase">{keterangan}</p>
+        )}
+        <details className="group/rinci">
+          <summary
+            lang="en"
+            className={
+              "-my-1 flex min-h-kontrol w-fit cursor-pointer list-none items-center gap-1 rounded-md text-sm text-ink-2 " +
+              "hover:text-ink [&::-webkit-details-marker]:hidden"
+            }
+          >
+            <span className="transition-[rotate] group-open/rinci:rotate-90">
+              <Ikon nama="chevron-right" ukuran={14} />
+            </span>
+            Details
+          </summary>
+          <div className="pt-1 pb-1.5">
+            <Rincian data={rincianEntri(entri)} rapat />
+          </div>
+        </details>
+      </div>
+    </li>
   );
 }

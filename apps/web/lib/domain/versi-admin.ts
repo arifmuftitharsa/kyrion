@@ -49,7 +49,7 @@ export function versiBolehDisahkan(b: BahanSahkan): boolean {
 }
 
 export const PESAN_TANPA_BERKAS =
-  "Versi belum punya berkas PDF lengkap. Unggah berkas lewat Ubah sebelum mengesahkan.";
+  "Versi belum punya berkas PDF lengkap. Tambahkan berkasnya dulu, lalu sahkan.";
 export const PESAN_TANGGAL_KEMBAR =
   "Sudah ada versi lain yang disahkan dengan tanggal berlaku yang sama. Ubah tanggal berlaku versi ini.";
 

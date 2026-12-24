@@ -48,9 +48,9 @@ describe("halaman Admin percakapan", () => {
     const html = renderToStaticMarkup(await HalamanDaftar());
 
     expect(html).toContain(`href="/admin/percakapan/${ID}"`);
-    expect(html).toContain("pemilik@contoh.invalid");
-    expect(html.split("dihapus pengguna")).toHaveLength(2);
-    expect(html).toContain("Ya, hapus &quot;Batas SKS&quot;");
+    expect(html).toContain('title="pemilik@contoh.invalid"');
+    expect(html.match(/Dihapus pengguna/g)).toHaveLength(1);
+    expect(html).toContain('aria-label="Options for Batas SKS"');
   });
 
   it("GET baca: hanya form alasan, isi tidak dibaca", async () => {

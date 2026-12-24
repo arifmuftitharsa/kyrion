@@ -1,41 +1,50 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import FormHapus from "@/components/FormHapus";
 import { hapusRegulasi } from "@/app/admin/regulasi/actions";
+import Halaman from "@/components/Halaman";
+import KartuDitolak from "@/components/KartuDitolak";
+import KartuKonfirmasi from "@/components/KartuKonfirmasi";
+import KepalaHalaman from "@/components/KepalaHalaman";
+import type { BarisRincian } from "@/components/Rincian";
 import { getAdminRegulationBySlug } from "@/lib/data/regulations";
+import { pesanTolakHapus, regulasiBolehDihapus } from "@/lib/domain/regulasi";
 import { wajibAdmin } from "@/lib/sesi";
 
-export const metadata: Metadata = { title: "Hapus Regulasi | Kyrion" };
+export const metadata: Metadata = { title: "Delete regulation | Kyrion" };
 
-interface HalamanHapusRegulasiProps {
-  params: Promise<{ slug: string }>;
-}
+const DAFTAR = "/admin/regulasi";
 
-export default async function HalamanHapusRegulasi({ params }: HalamanHapusRegulasiProps) {
+export default async function HalamanHapusRegulasi({ params }: PageProps<"/admin/regulasi/[slug]/hapus">) {
   await wajibAdmin();
-  const { slug } = await params;
-  const regulation = await getAdminRegulationBySlug(slug);
+  const regulation = await getAdminRegulationBySlug((await params).slug);
   if (!regulation) notFound();
 
+  const boleh = regulasiBolehDihapus(regulation.versionCount);
+  const data: BarisRincian[] = [
+    ["Regulasi", regulation.name],
+    ["Kategori", regulation.category],
+  ];
+
   return (
-    <div className="mx-auto max-w-2xl space-y-4 p-4">
-      <Link href="/admin/regulasi" className="text-sm underline">
-        ← Kembali ke Kelola Regulasi
-      </Link>
-      <h1 className="text-3xl font-bold">Hapus Regulasi</h1>
-      <p>
-        Anda akan menghapus <strong>{regulation.name}</strong> secara permanen.
-        Regulasi ini memiliki {regulation.versionCount} versi; hanya regulasi
-        tanpa versi yang dapat dihapus.
-      </p>
-      <FormHapus
-        aksi={hapusRegulasi.bind(null, regulation.id)}
-        labelTombol={`Hapus regulasi ${regulation.name}`}
+    <Halaman>
+      <KepalaHalaman
+        judul={boleh ? "Delete regulation?" : "Delete regulation"}
+        kembali={{ href: DAFTAR, label: "Manage regulations" }}
       />
-      <Link href="/admin/regulasi" className="inline-block underline">
-        Batal
-      </Link>
-    </div>
+      {boleh ? (
+        <KartuKonfirmasi
+          data={data}
+          akibat="Regulasi ini dihapus permanen."
+          aksi={hapusRegulasi.bind(null, regulation.id)}
+          ragam="bahaya"
+          ikon="trash-2"
+          labelTombol="Delete regulation"
+          labelProses="Deleting…"
+          batal={DAFTAR}
+        />
+      ) : (
+        <KartuDitolak data={data} sebab={pesanTolakHapus(regulation.versionCount)} kembali={DAFTAR} />
+      )}
+    </Halaman>
   );
 }

@@ -3,14 +3,44 @@ import { percakapanUji, regulasiUji } from "../tests/fixture";
 import { periksaSemuaLebar } from "./periksa-tampilan";
 import { berkasSesi, type Akun } from "./sesi";
 
-const REGULASI = `/regulasi/${regulasiUji().slug}`;
-const PERCAKAPAN = `/tanya/${percakapanUji().milikA.id}`;
+const { slug, versi, category } = regulasiUji();
+const { milikA } = percakapanUji();
+const REGULASI = `/regulasi/${slug}`;
+const KELOLA = `/admin/regulasi/${slug}`;
+const KATEGORI = `/admin/kategori/${category.slug}`;
+const VERSI = `${KELOLA}/versi/${versi.berlaku.id}`;
 
-/** Halaman yang sudah memakai tampilan baru, menurut siapa yang membukanya. */
+/** Semua halaman menurut siapa yang membukanya. Halaman untuk Draf diperiksa di penerbitan.spec.ts. */
 const HALAMAN: [Akun | undefined, string[]][] = [
   [undefined, ["/masuk"]],
-  ["sivitasA", ["/", "/?cari=tidak+ada", REGULASI, "/tanya", PERCAKAPAN, "/akun/sesi", "/tidak-ada"]],
-  ["admin", [REGULASI, `${REGULASI}?dari=&ke=#banding`]],
+  ["sivitasA", ["/", "/?cari=tidak+ada", REGULASI, "/tanya", `/tanya/${milikA.id}`, "/akun/sesi", "/tidak-ada"]],
+  [
+    "admin",
+    [
+      REGULASI,
+      `${REGULASI}?dari=&ke=#banding`,
+      "/admin/regulasi",
+      "/admin/regulasi/baru",
+      `${KELOLA}/ubah`,
+      `${KELOLA}/hapus`,
+      `${KELOLA}/versi`,
+      `${KELOLA}/versi/baru`,
+      `${VERSI}/ubah`,
+      `${VERSI}/hapus`,
+      `${VERSI}/sahkan`,
+      `${VERSI}/batalkan`,
+      `${VERSI}/perubahan`,
+      `${VERSI}/perubahan/baru`,
+      "/admin/kategori",
+      "/admin/kategori/baru",
+      `${KATEGORI}/ubah`,
+      `${KATEGORI}/hapus`,
+      "/admin/verifikasi",
+      "/admin/percakapan",
+      `/admin/percakapan/${milikA.id}`,
+      "/admin/audit",
+    ],
+  ],
 ];
 
 for (const [akun, daftar] of HALAMAN) {

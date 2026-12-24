@@ -1,6 +1,5 @@
-import { execFileSync } from "node:child_process";
-import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
+import { kosongkanPercobaan } from "./percobaan";
 import { periksaSemuaLebar } from "./periksa-tampilan";
 import { berkasSesi } from "./sesi";
 
@@ -31,12 +30,7 @@ async function tahanJawaban(page: Page) {
   return lepaskan;
 }
 
-test.beforeEach(() => {
-  execFileSync(process.execPath, [require.resolve("tsx/cli"), "e2e/hapus-percobaan.ts"], {
-    cwd: path.join(__dirname, ".."),
-    stdio: "inherit",
-  });
-});
+test.beforeEach(kosongkanPercobaan);
 
 test("percakapan baru: jawaban tampil sekali beserta sumbernya, dan masuk riwayat (F-40, F-43)", async ({ page }) => {
   await page.goto("/tanya");

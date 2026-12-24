@@ -60,25 +60,35 @@ describe("halaman /admin/audit", () => {
     expect(h.findMany).not.toHaveBeenCalled();
   });
 
-  it("menampilkan kolom entri, waktu UTC berlabel, terbaru dulu", async () => {
+  it("tiap entri: siapa melakukan apa dan alasannya, jam WIB, terbaru dulu", async () => {
     const html = await render();
-    for (const isi of ["2026-12-20 03:00:02 UTC", "admin@contoh.invalid", "BUKA_PERCAKAPAN", "conversation", "objek-2", "alasan-2"]) {
-      expect(html).toContain(isi);
-    }
+    expect(html).toContain("20 Desember 2026");
+    expect(html).toMatch(/<time dateTime="2026-12-20T03:00:02\.000Z"[^>]*>10\.00<\/time>/);
+    expect(html).toMatch(/<strong[^>]*>admin<\/strong> membuka percakapan pengguna/);
+    expect(html).toContain("Alasan: alasan-2");
     expect(html.indexOf("objek-2")).toBeLessThan(html.indexOf("objek-1"));
+  });
+
+  it("rinciannya memuat catatan asli: email pelaku, kode aksi, objek, dan waktu UTC", async () => {
+    const html = await render();
+    for (const isi of ["admin@contoh.invalid", "BUKA_PERCAKAPAN", "conversation", "objek-2", "2026-12-20 03:00:02 UTC"]) {
+      expect(html).toMatch(new RegExp(`<dd[^>]*>${isi}</dd>`));
+    }
   });
 
   it("paling banyak 200 entri terbaru", async () => {
     tabel = Array.from({ length: 201 }, (_, i) => entri(i));
     const html = await render();
-    expect(html.split("<tr")).toHaveLength(1 + 200 + 1); // satu baris kepala
+    expect(html.match(/<li/g)).toHaveLength(200);
     expect(html).toContain(">objek-200<");
     expect(html).not.toContain(">objek-0<");
   });
 
   it("pelaku kosong (aksi sistem) dan keterangan kosong tidak membuat galat", async () => {
     tabel = [entri(1, { actor: null, keterangan: null, action: "GAGAL_VERIFIKASI" })];
-    expect(await render()).toContain("Sistem (tanpa pengguna)");
+    const html = await render();
+    expect(html).toMatch(/<strong[^>]*>Sistem<\/strong> menemukan berkas yang gagal diverifikasi/);
+    expect(html).not.toContain(">Pelaku<");
   });
 
   it("keterangan bertanda HTML tampil sebagai teks", async () => {
@@ -88,14 +98,10 @@ describe("halaman /admin/audit", () => {
     expect(html).toContain("&lt;img");
   });
 
-  it("keterangan panjang dipotong per code point; teks penuh tetap bisa dibuka", async () => {
-    const panjang = "😀".repeat(200);
+  it("keterangan sepanjang batasnya tampil utuh", async () => {
+    const panjang = "alasan ".repeat(42);
     tabel = [entri(1, { keterangan: panjang })];
-    const html = await render();
-    expect(html).toContain(`<summary`);
-    expect(html).toContain(`${"😀".repeat(80)}…`);
-    expect(html).toContain(panjang);
-    expect(html.isWellFormed()).toBe(true);
+    expect(await render()).toContain(`Alasan: ${panjang}`);
   });
 
   it("tanpa tombol, form, atau input: baca saja", async () => {

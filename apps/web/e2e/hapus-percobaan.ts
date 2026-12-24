@@ -1,4 +1,4 @@
-// Dijalankan lewat tsx oleh tanya.spec.ts, supaya batas 3 pertanyaan per menit tidak terbawa ke uji berikutnya.
+// Dijalankan lewat tsx oleh percobaan.ts, karena Playwright tidak bisa memuat Prisma.
 import { prismaUji } from "../tests/prisma-uji";
 
 async function main() {

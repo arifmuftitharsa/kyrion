@@ -11,11 +11,11 @@ describe("StatusIndeks (F-44 butir 1)", () => {
     expect(renderToStaticMarkup(<StatusIndeks indeks={{ status, failureReason: null }} />)).toContain(teks);
   });
 
-  it("GAGAL menyebut kode alasannya", () => {
+  it("GAGAL menyebut alasannya dengan kata", () => {
     const html = renderToStaticMarkup(
       <StatusIndeks indeks={{ status: "GAGAL", failureReason: "tag-integritas-tidak-cocok" }} />,
     );
-    expect(html).toContain("Indeks: gagal (tag-integritas-tidak-cocok)");
+    expect(html).toContain("Indeks: gagal, tag integritas tidak cocok");
   });
 
   it("versi yang belum masuk antrean (Draf, Dibatalkan) tidak menampilkan apa pun", () => {

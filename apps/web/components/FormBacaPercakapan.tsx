@@ -1,19 +1,27 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import { unstable_rethrow } from "next/navigation";
 import { bacaPercakapan, type PesanTersimpan } from "@/app/admin/percakapan/actions";
 import JawabanAsisten from "@/components/JawabanAsisten";
+import Kabar from "@/components/Kabar";
+import KepalaHalaman from "@/components/KepalaHalaman";
+import Kolom from "@/components/Kolom";
 import PesanPengguna from "@/components/PesanPengguna";
-import { focusRing } from "@/lib/styles";
+import TautanTombol from "@/components/TautanTombol";
+import Tombol from "@/components/Tombol";
+import { KELAS_FORMULIR } from "@/lib/styles";
+
+const DAFTAR = "/admin/percakapan";
+const KEMBALI = { href: DAFTAR, label: "User chats" };
 
 /** Isi percakapan baca saja; semua teks dirender sebagai teks biasa. */
 export function IsiPercakapan({ daftar }: { daftar: PesanTersimpan[] }) {
   return (
-    <div className="space-y-4">
+    <div className="grid max-w-176 grid-cols-1 gap-6">
       {daftar.map((p) =>
         p.role === "PENGGUNA" ? (
-          <PesanPengguna key={p.id} isi={p.content} label="Pengguna" />
+          <PesanPengguna key={p.id} isi={p.content} dibacaAdmin />
         ) : (
           <JawabanAsisten key={p.id} status={p.responseType} jawaban={p.content} sitasi={p.sitasi} />
         ),
@@ -22,51 +30,75 @@ export function IsiPercakapan({ daftar }: { daftar: PesanTersimpan[] }) {
   );
 }
 
+/** Isi halaman Open chat: alasan dulu, baru percakapannya. Isinya hanya ada di jawaban aksi yang diaudit (F-47). */
 export default function FormBacaPercakapan({ id, maksAlasan }: { id: string; maksAlasan: number }) {
-  const [alasan, setAlasan] = useState("");
   const [daftar, setDaftar] = useState<PesanTersimpan[]>();
-  const [galat, setGalat] = useState("");
-  const [pending, startTransition] = useTransition();
+  const [tanpaAlasan, setTanpaAlasan] = useState(false);
+  const [gagal, setGagal] = useState("");
+  const [menunggu, mulai] = useTransition();
+  const isian = useRef<HTMLTextAreaElement>(null);
 
-  function kirim(e: React.FormEvent<HTMLFormElement>) {
+  // Formulir yang tadinya memegang fokus sudah diganti isi percakapan.
+  useEffect(() => {
+    if (daftar) document.getElementById("konten")?.focus();
+  }, [daftar]);
+
+  function kirim(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setGalat("");
-    startTransition(async () => {
+    const alasan = isian.current!.value;
+    setGagal("");
+    setTanpaAlasan(!alasan.trim());
+    if (!alasan.trim()) return isian.current!.focus();
+
+    mulai(async () => {
       try {
         const hasil = await bacaPercakapan({ id, alasan });
         if (hasil.ok) setDaftar(hasil.daftar);
-        else setGalat(hasil.galat);
-      } catch (e) {
-        unstable_rethrow(e); // redirect atau 404 dari penjaga harus tetap jalan
-        setGalat("Percakapan tidak dapat dibuka. Coba lagi.");
+        else setGagal(hasil.galat);
+      } catch (galat) {
+        unstable_rethrow(galat); // redirect atau 404 dari penjaga harus tetap jalan
+        setGagal("Percakapan tidak dapat dibuka. Coba lagi.");
       }
     });
   }
 
-  if (daftar) return <IsiPercakapan daftar={daftar} />;
+  if (daftar) {
+    return (
+      <>
+        <KepalaHalaman judul="User chat" kembali={KEMBALI} />
+        <Kabar ikon="eye">Hanya untuk dibaca. Pembukaan percakapan ini sudah tercatat di log audit.</Kabar>
+        <IsiPercakapan daftar={daftar} />
+      </>
+    );
+  }
 
   return (
-    <form onSubmit={kirim} className="space-y-2">
-      <label htmlFor="alasan" className="block font-medium">Alasan membuka percakapan</label>
-      <textarea
-        id="alasan"
-        rows={3}
-        required
-        maxLength={maksAlasan}
-        value={alasan}
-        onChange={(e) => setAlasan(e.target.value)}
-        aria-describedby="catatan-alasan status-baca"
-        className={`block w-full rounded border bg-white px-3 py-2 ${focusRing}`}
-      />
-      <p id="catatan-alasan" className="text-sm text-slate-700">
-        Alasan disimpan permanen di log audit. Jangan menulis data pribadi.
-      </p>
-      <button type="submit" disabled={pending} className={`rounded bg-blue-700 px-4 py-2 text-white disabled:opacity-60 ${focusRing}`}>
-        {pending ? "Membuka..." : "Buka percakapan"}
-      </button>
-      <p id="status-baca" role="status" aria-live="polite" className="text-sm text-red-700">
-        {galat}
-      </p>
-    </form>
+    <>
+      <KepalaHalaman judul="Open chat" kembali={KEMBALI} />
+      {/* POST supaya alasan tidak masuk ke alamat halaman bila terkirim sebelum JavaScript siap. */}
+      <form method="post" onSubmit={kirim} className={KELAS_FORMULIR}>
+        <Kolom
+          id="alasan"
+          label="Alasan membuka percakapan"
+          bantu="Alasan disimpan permanen di log audit. Jangan menulis data pribadi."
+          galat={tanpaAlasan ? "Alasan wajib diisi" : undefined}
+        >
+          {(atribut) => <textarea {...atribut} ref={isian} name="alasan" rows={3} maxLength={maksAlasan} />}
+        </Kolom>
+        {gagal && (
+          <Kabar ragam="merah" ikon="circle-alert" role="alert">
+            {gagal}
+          </Kabar>
+        )}
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Tombol type="submit" ragam="utama" diFormulir menunggu={menunggu}>
+            {menunggu ? "Opening…" : "Open chat"}
+          </Tombol>
+          <TautanTombol href={DAFTAR} ragam="polos" diFormulir>
+            Cancel
+          </TautanTombol>
+        </div>
+      </form>
+    </>
   );
 }

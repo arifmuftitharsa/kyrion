@@ -1,40 +1,29 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { notFound } from "next/navigation";
-import FormVersi from "@/components/FormVersi";
 import { ubahVersi } from "@/app/admin/regulasi/[slug]/versi/actions";
-import { getAdminRegulationBySlug } from "@/lib/data/regulations";
-import { findVersion } from "@/lib/data/versions";
+import { bacaVersi } from "@/app/admin/regulasi/[slug]/versi/baca-versi";
+import { rincianVersi } from "@/app/admin/regulasi/[slug]/versi/rincian-versi";
+import FormVersi from "@/components/FormVersi";
+import Halaman from "@/components/Halaman";
+import KartuDitolak from "@/components/KartuDitolak";
+import KepalaHalaman from "@/components/KepalaHalaman";
 import { pecahTanggalIso } from "@/lib/domain/tanggal";
-import { formatUkuranBerkas } from "@/lib/format";
 import { pesanTolakUbahVersi, versiBolehDiubah } from "@/lib/domain/versi-admin";
-import { skemaIdVersi } from "@/lib/skema";
+import { formatUkuranBerkas } from "@/lib/format";
 import { wajibAdmin } from "@/lib/sesi";
 
-export const metadata: Metadata = { title: "Ubah Versi | Kyrion" };
+export const metadata: Metadata = { title: "Edit version | Kyrion" };
 
-interface HalamanUbahVersiProps {
-  params: Promise<{ slug: string; versionId: string }>;
-}
+type Props = PageProps<"/admin/regulasi/[slug]/versi/[versionId]/ubah">;
 
-export default async function HalamanUbahVersi({ params }: HalamanUbahVersiProps) {
+export default async function HalamanUbahVersi({ params }: Props) {
   await wajibAdmin();
-  const { slug, versionId } = await params;
-  const regulation = await getAdminRegulationBySlug(slug);
-  if (!regulation || !skemaIdVersi.safeParse(versionId).success) notFound();
-  // Versi hanya ditemukan bila milik regulasi pada URL.
-  const version = await findVersion(regulation.id, versionId);
-  if (!version) notFound();
-
-  const kembali = `/admin/regulasi/${regulation.slug}/versi`;
+  const { regulation, version } = await bacaVersi(params);
+  const daftar = `/admin/regulasi/${regulation.slug}/versi`;
   const { hari, bulan, tahun } = pecahTanggalIso(version.effectiveDate);
 
   return (
-    <div className="mx-auto max-w-2xl p-4">
-      <Link href={kembali} className="text-sm underline">
-        ← Kembali ke Versi {regulation.name}
-      </Link>
-      <h1 className="mt-2 text-3xl font-bold">Ubah Versi {version.versionNumber}</h1>
+    <Halaman>
+      <KepalaHalaman judul="Edit version" kembali={{ href: daftar, label: regulation.name, bahasa: "id" }} />
       {versiBolehDiubah(version.status) ? (
         <FormVersi
           aksi={ubahVersi.bind(null, regulation.id, version.id)}
@@ -50,14 +39,16 @@ export default async function HalamanUbahVersi({ params }: HalamanUbahVersiProps
               ? { nama: version.fileName, ukuran: formatUkuranBerkas(version.fileSize) }
               : undefined
           }
-          labelTombol="Simpan perubahan"
+          labelTombol="Save changes"
+          batal={daftar}
         />
       ) : (
-        // Tanpa form; server juga menolak bila action dipanggil langsung.
-        <p role="status" className="mt-6 font-medium text-red-800">
-          {pesanTolakUbahVersi(version.status)}
-        </p>
+        <KartuDitolak
+          data={rincianVersi(regulation.name, version)}
+          sebab={pesanTolakUbahVersi(version.status)}
+          kembali={daftar}
+        />
       )}
-    </div>
+    </Halaman>
   );
 }

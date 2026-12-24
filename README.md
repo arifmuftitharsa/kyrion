@@ -47,23 +47,23 @@ Catatan: sejak v0.3 aplikasi hanya untuk akun yang sudah masuk. Tamu yang membuk
 
 1. **Daftar regulasi dengan pencarian dan filter kategori** (`/`). Hanya untuk akun yang sudah masuk. Satu baris satu regulasi: nama, deskripsi, kategori, nomor versi yang berlaku, dan tanggal mulai berlakunya. Versi berlaku dihitung dari tanggal hari ini (WIB); regulasi tanpa versi menampilkan "Belum ada versi". Daftar tersaring sambil mengetik. Saringannya disimpan di alamat halaman (`?cari=` dan `?kategori=`), sehingga bertahan saat tombol Kembali ditekan dan tetap jalan tanpa JavaScript. Kategori yang tidak dikenal diabaikan.
 2. **Detail regulasi dengan riwayat versi** (`/regulasi/[slug]`). Bagian atas menampilkan versi yang berlaku hari ini, rentang berlakunya, dan letak hari ini di antara versi sebelum dan sesudahnya. Riwayat versi diurutkan dari yang terbaru, dan hanya versi berstatus **Sah** atau **Digantikan** yang ditampilkan; status dibedakan dengan warna, ikon, dan teks, dan versi yang belum berlaku diberi keterangan "Mulai berlaku". Slug yang tidak ada menampilkan halaman 404. Sivitas melihat metadata dan riwayat versi saja: tanpa ringkasan perubahan, tanpa unduhan PDF, dan tanpa Bandingkan versi. Admin melihat halaman yang sama dengan **Download PDF** pada tiap versi berberkas (`/admin/regulasi/[slug]/versi/[versionId]/berkas`; hash dan tag integritas diperiksa sebelum dikirim) dan bagian **Bandingkan versi** (`?dari=&ke=`) bila regulasi punya minimal dua versi. Sivitas yang membuka halaman `/admin/**` mendapat 404, dan unduh berkas admin menjawab 403 bagi Sivitas serta 401 bagi tamu.
-3. **Periksa Berkas (Admin)** (`/admin/verifikasi`). Halaman hanya untuk Admin. Admin mengunggah PDF (maksimal 10 MB, magic bytes `%PDF-`); server menghitung SHA-256 dan mencocokkannya dengan catatan versi, lalu memeriksa tag integritas dan tanda tangan pengesahan terhadap keyring. Hasilnya: asli dan sah, asli dan digantikan, atau tidak cocok. Berkas tidak disimpan. `/verifikasi` publik sudah tidak ada.
+3. **Verify file (Admin)** (`/admin/verifikasi`). Halaman hanya untuk Admin. Admin mengunggah PDF (maksimal 10 MB, magic bytes `%PDF-`); server menghitung SHA-256 dan mencocokkannya dengan catatan versi, lalu memeriksa tag integritas dan tanda tangan pengesahan terhadap keyring. Hasilnya: asli dan sah, asli dan digantikan, atau tidak cocok. Berkas tidak disimpan. `/verifikasi` publik sudah tidak ada.
 
 **Masuk dan halaman admin**
 
 4. **Masuk dengan kode OTP** (`/masuk`). Pengguna mengisi email kampus, lalu memasukkan kode 8 digit yang dikirim ke email (berlaku 5 menit, maksimal 3 percobaan; permintaan kode dibatasi jeda dan batas laju). Tanpa kata sandi. Email di luar dua domain kampus ditolak dan akun nonaktif tidak dapat membuat sesi. Sesi berlaku 7 hari. Bilah sisi menampilkan New chat, Regulations, dan riwayat percakapan bagi semua pengguna, serta lima menu tambahan bagi Admin; Active sessions dan Sign out ada di menu akun.
-5. **Kelola regulasi** (`/admin/regulasi`). Daftar semua regulasi beserta jumlah versinya; tambah, ubah, dan hapus regulasi. Kategori dipilih dari tabel kategori. Slug dibuat server dari nama, dan hanya regulasi tanpa versi yang dapat dihapus.
-6. **Kelola versi** (`/admin/regulasi/[slug]/versi`). Daftar semua versi dengan keempat status (Draf, Sah, Digantikan, Dibatalkan). Versi baru selalu Draf, dan hanya Draf yang dapat diubah atau dihapus. Tanggal mulai berlaku diisi lewat tiga kolom (tanggal, nama bulan, tahun). Form versi menerima unggah PDF opsional (maksimal 10 MB, divalidasi dengan magic bytes `%PDF-`); daftar menampilkan tautan Unduh PDF dan jumlah perubahan tiap versi. Admin dapat mengesahkan versi Draf (syarat: berkas lengkap dan tanggal berlaku belum dipakai versi sah lain) atau membatalkannya lewat UI, keduanya dicatat di log audit. Versi yang disahkan masuk antrean indeks asisten, dan statusnya tampil di daftar ini.
-7. **Kelola kategori** (`/admin/kategori`). Tambah, ganti nama, dan hapus kategori. Slug dibuat server dari nama sehingga nama serupa (beda huruf besar-kecil atau spasi) ditolak, dan hanya kategori tanpa regulasi yang dapat dihapus.
-8. **Kelola perubahan** (`/admin/regulasi/[slug]/versi/[versionId]/perubahan`). Mencatat butir perubahan sebuah versi: deskripsi, sumber (Changelog atau Perbandingan), dan halaman opsional. Hanya versi Draf yang perubahannya dapat ditambah, diubah, atau dihapus; versi Sah, Digantikan, dan Dibatalkan terkunci.
+5. **Manage regulations** (`/admin/regulasi`). Daftar semua regulasi beserta jumlah versinya; tambah, ubah, dan hapus regulasi. Kategori dipilih dari tabel kategori. Slug dibuat server dari nama, dan hanya regulasi tanpa versi yang dapat dihapus.
+6. **Versi regulasi** (`/admin/regulasi/[slug]/versi`). Daftar semua versi dengan keempat status (Draf, Sah, Digantikan, Dibatalkan). Versi baru selalu Draf, dan hanya Draf yang dapat diubah atau dihapus. Tanggal mulai berlaku diisi lewat tiga kolom (tanggal, nama bulan, tahun). Form versi menerima unggah PDF opsional (maksimal 10 MB, divalidasi dengan magic bytes `%PDF-`); daftar menampilkan unduhan PDF dan jumlah perubahan tiap versi. Admin dapat mengesahkan versi Draf (syarat: berkas lengkap dan tanggal berlaku belum dipakai versi sah lain) atau membatalkannya lewat UI, keduanya dicatat di log audit. Versi yang disahkan masuk antrean indeks asisten, dan statusnya tampil di daftar ini.
+7. **Categories** (`/admin/kategori`). Tambah, ganti nama, dan hapus kategori. Slug dibuat server dari nama sehingga nama serupa (beda huruf besar-kecil atau spasi) ditolak, dan hanya kategori tanpa regulasi yang dapat dihapus.
+8. **Changes** (`/admin/regulasi/[slug]/versi/[versionId]/perubahan`). Mencatat butir perubahan sebuah versi: deskripsi, sumber (Changelog atau Perbandingan), dan halaman opsional. Hanya versi Draf yang perubahannya dapat ditambah, diubah, atau dihapus; versi Sah, Digantikan, dan Dibatalkan terkunci.
 
 Semua masukan admin divalidasi di server dengan Zod, dengan galat per field. Aturan dan hasil uji ada di bagian Tugas 2.
 
 **Percakapan dan audit (v1.0)**
 
 9. **New chat dan percakapan** (`/tanya`, `/tanya/[id]`). Asisten tanya-jawab dengan sitasi; lihat bagian berikutnya. Percakapan milik pengguna ada di bilah sisi, dikelompokkan menurut waktu, dan bisa dibuka atau dihapus dari sana. Bila asisten gagal menjawab, pertanyaannya kembali ke kotak tulis.
-10. **Percakapan (Admin)** (`/admin/percakapan`). Admin dapat membuka isi percakapan hanya dengan alasan wajib, dan pembukaannya tercatat di log audit. Pengguna diberi tahu soal ini.
-11. **Log audit (Admin)** (`/admin/audit`). Baca saja, 200 entri terbaru.
+10. **User chats (Admin)** (`/admin/percakapan`). Admin dapat membuka isi percakapan hanya dengan alasan wajib, dan pembukaannya tercatat di log audit. Pengguna diberi tahu soal ini. Percakapan bisa disembunyikan dari semua Admin; pemiliknya tetap melihatnya.
+11. **Audit log (Admin)** (`/admin/audit`). Baca saja, 200 entri terbaru, dikelompokkan per hari dalam WIB. Waktu UTC dan kode aslinya ada di rincian setiap entri.
 12. **Active sessions** (`/akun/sesi`, dari menu akun). Daftar dan pencabutan sesi milik sendiri.
 
 **Batasan:**
@@ -170,7 +170,7 @@ kyrion/
     │   └── admin/
     │       ├── percakapan/         # Percakapan pengguna (alasan wajib, tercatat di audit)
     │       ├── audit/              # Log audit, baca saja
-    │       ├── verifikasi/         # Periksa Berkas (Admin): unggah PDF, cocokkan dengan catatan versi dan tanda tangan
+    │       ├── verifikasi/         # Verify file: unggah PDF, cocokkan dengan catatan versi dan tanda tangan
     │       ├── kategori/           # Kelola kategori: daftar, baru, [slug]/ubah, [slug]/hapus
     │       └── regulasi/           # Kelola regulasi: daftar, baru, [slug]/ubah, [slug]/hapus
     │           └── [slug]/versi/   # Kelola versi: daftar, baru, [versionId]/ubah, [versionId]/hapus,
@@ -183,7 +183,7 @@ kyrion/
     │   ├── email/                  # Pengirim email: konsol, memori, Mailtrap
     │   ├── api/                    # Pemeta respons dan galat problem+json untuk API v1
     │   ├── data/                   # Repositori Prisma: regulations, versions, categories, users, changes, pengesahan, audit, versi-tulis
-    │   ├── domain/                 # Aturan murni beserta ujinya: slug, regulasi, kategori, versi, versi-admin, tanggal, berkas-pdf, perubahan, banding, akun-kampus, percakapan
+    │   ├── domain/                 # Aturan murni beserta ujinya: slug, regulasi, kategori, versi, versi-admin, tanggal, berkas-pdf, perubahan, banding, akun-kampus, percakapan, audit
     │   ├── crypto/
     │   │   ├── fingerprint.ts      # Sidik SHA-256 berkas (F-30); dipakai saat unggah dan unduh PDF
     │   │   ├── kanonis.ts          # Byte kanonis tujuh field versi (F-31); uji: kanonis.test.ts
@@ -199,8 +199,9 @@ kyrion/
     │   ├── unduhan-pdf.ts          # Respons unduhan PDF; hash dicocokkan ulang sebelum dikirim
     │   ├── skema.ts                # Skema Zod: regulasi, kategori, versi, perubahan, banding, masuk
     │   ├── status-form.ts          # Tipe state formulir Server Action
-    │   ├── format.ts               # formatDate "1 Agustus 2025"; formatWaktu "24 Des 2026, 08.31" (WIB)
-    │   ├── styles.ts               # Kelas tombol bersama
+    │   ├── aksi.ts, formulir.ts    # Menjalankan Server Action dari formulir tanpa kehilangan isian bila ditolak atau koneksi putus
+    │   ├── format.ts               # formatDate "1 Agustus 2025"; formatWaktu "24 Des 2026, 08.31" dan formatJam "08.31" (WIB)
+    │   ├── styles.ts               # Kelas tombol, baris, dan formulir yang dipakai bersama
     │   └── types.ts                # Tipe dan konstanta bersama (VersionStatus, ChangeSource, label tampilan, ...)
     ├── prisma/
     │   ├── schema.prisma
@@ -219,16 +220,19 @@ kyrion/
 | `Laci` | Client Component. Wadah panel menu: laci (Popover API) di layar sempit, menempel di kiri di layar lebar; menutup setelah pindah halaman. |
 | `TautanPanel` | Client Component. Satu baris menu dengan `aria-current` pada halaman aktif dan penanda saat halaman tujuan sedang dimuat. New chat selalu dimuat penuh supaya layarnya kosong lagi. |
 | `KelompokPanel`, `RiwayatPercakapan` | Kelompok berlabel di panel menu, dan riwayat percakapan milik pengguna per kelompok waktu (`kelompokWaktu` di `lib/domain/percakapan.ts`). |
-| `MenuPercakapan`, `DialogKonfirmasi` | Client Component. Menu titik tiga satu percakapan, dan dialog modal yang bertanya sekali lagi sebelum menghapus. |
+| `MenuPercakapan`, `MenuPercakapanAdmin`, `DialogKonfirmasi` | Client Component. Titik tiga satu percakapan di bilah sisi dan di User chats, dan dialog modal yang bertanya sekali lagi sebelum menghapus atau menyembunyikannya. |
 | `PercakapanTampil` | Client Component. Memberi tahu bilah sisi percakapan mana yang sedang tampil selama alamatnya masih `/tanya`. |
-| `Menu` | Client Component. Menu popover yang menempel ke tombolnya, atau lembar di bawah layar pada HP. |
+| `Menu`, `MenuOpsi` | Client Component. Menu popover yang menempel ke tombolnya, atau lembar di bawah layar pada HP. `MenuOpsi` adalah titik tiga satu benda di dalam daftar. |
 | `Ikon` | Ikon Lucide sebagai SVG inline, disembunyikan dari pembaca layar. |
-| `Tautan` | `Link` tanpa pengambilan awal. Semua halaman dinamis, jadi memintanya lebih dulu hanya menambah query. |
+| `Tautan`, `TautanBaris` | `Link` tanpa pengambilan awal: semua halaman dinamis, jadi memintanya lebih dulu hanya menambah query (ESLint menolak `next/link` di tempat lain). `TautanBaris` membuat seluruh baris daftar bisa diklik. |
 | `Tombol`, `TautanTombol` | Tombol dan tautan berbentuk tombol dalam empat ragam. Saat menunggu, `Tombol` memakai `aria-disabled` supaya fokus tidak hilang. |
 | `Halaman`, `KepalaHalaman` | Kolom isi dengan satu lebar, dan judul halaman beserta penjelasan, tautan kembali, dan tombolnya. |
 | `Kosong` | Halaman atau daftar tanpa isi: ikon, judul, penjelasan, dan satu langkah berikutnya. |
 | `Kolom`, `Galat` | Satu isian formulir dengan label, petunjuk, dan galatnya; `aria-invalid` dan `aria-describedby` diisi di sini. |
 | `Kabar` | Pemberitahuan pendek di dalam halaman. |
+| `Tabel` | Tabel Admin beserta baris dan selnya. Di ruang sempit setiap barisnya bertumpuk, di ruang lebar kolomnya sejajar. |
+| `Kartu`, `Rincian` | Kotak bergaris selebar formulir, dan daftar istilah beserta isinya. |
+| `KartuKonfirmasi`, `KartuDitolak` | Isi halaman Sahkan, Batalkan, dan Delete: yang diubah, akibatnya, lalu tombolnya; atau sebab penolakannya. `KartuKonfirmasi` adalah Client Component. |
 | `Tanggal`, `Waktu` | Tanggal, dan tanggal beserta jam WIB, dalam elemen `<time>` yang tidak patah di tengah. |
 | `LogoKyrion`, `SimbolKyrion` | Logo lengkap, dan simbolnya saja (SVG inline). |
 | `Obrolan` | Client Component. Layar asisten: layar awal New chat, lalu pertanyaan dan jawaban, beserta keadaan menunggu, tanya balik, dan gagal. |
@@ -241,13 +245,15 @@ kyrion/
 | `PitaMasaBerlaku` | Gambar letak hari ini di antara versi sebelum dan sesudahnya, dari `hitungMasaBerlaku` (`lib/domain/versi.ts`). |
 | `VersionTimeline`, `RentangBerlaku` | Riwayat versi dari yang terbaru beserta rentang berlakunya; tautan unduh hanya tampil bila halaman memberi prop `tautanBerkas` (hanya Admin). |
 | `BandingVersi` | Server Component, hanya dirender untuk Admin. Formulir GET `?dari=&ke=` dan hasil perbandingan perubahan antarversi (butir, sumber, halaman), dengan pesan galat untuk pilihan yang tidak valid. |
-| `FormPeriksaBerkas` | Client Component. Unggah PDF dengan cek ukuran di klien, memanggil Server Action `periksaBerkas` (`app/admin/verifikasi/actions.ts`) lewat `useActionState`. |
+| `StatusIndeks` | Status versi di antrean indeks asisten, beserta alasannya bila gagal. |
+| `AreaUnggah` | Client Component. Isian PDF: dipilih atau diseret, dengan cek ukuran sebelum dikirim. |
+| `FormPeriksaBerkas` | Client Component. Isi Verify file: memanggil Server Action `periksaBerkas` (`app/admin/verifikasi/actions.ts`), lalu menampilkan hasilnya. |
 | `HasilVerifikasiBerkas` | Menampilkan hasil pemeriksaan berkas (asli-sah, asli-digantikan, tidak-cocok) dengan judul dan alasan; warna hanya penguat. |
-| `FormKonfirmasi` | Client Component. Tombol konfirmasi untuk Server Action yang sudah diikat ke ID (`useActionState`). |
+| `FormKonfirmasi` | Client Component. Satu tombol di baris daftar yang menjalankan Server Action, misalnya End session. |
 | `FormMasuk` | Client Component. Dua langkah: meminta kode OTP ke email, lalu memasukkan kode. Galat tampil di bawah isiannya dan fokus pindah ke sana. |
-| `FormRegulasi`, `FormKategori`, `FormVersi`, `FormPerubahan` | Client Component. Formulir dengan `useActionState` yang memanggil Server Action dan menampilkan galat per field. `FormVersi` juga memuat unggah PDF dengan cek ukuran di klien. |
+| `Formulir` | Client Component. Rangka formulir Admin: pesan kegagalan, tombol simpan, dan Cancel. Isian dan PDF yang sudah dipilih tidak hilang bila ditolak, dan fokus pindah ke isian pertama yang salah. |
+| `FormRegulasi`, `FormKategori`, `FormVersi`, `FormPerubahan` | Client Component. Isian masing-masing formulir di dalam `Formulir`, dengan galat per field dari Server Action. |
 | `FormBacaPercakapan` | Client Component. Alasan wajib sebelum Admin membaca percakapan pengguna, lalu isinya. |
-| `FormHapus` | Client Component. Tombol konfirmasi hapus (regulasi, versi, kategori, dan perubahan) yang menampilkan pesan penolakan dari server. |
 
 Client Component hanya yang disebut di tabel ini dan berkas `error.tsx`; selebihnya Server Component.
 

@@ -12,6 +12,8 @@ interface AtributIsian {
 interface KolomProps {
   id: string;
   label: string;
+  /** Boleh dikosongkan; ditandai di labelnya. */
+  opsional?: boolean;
   bantu?: ReactNode;
   galat?: string;
   /** Menggambar isiannya (input, select, atau textarea) dengan atribut dari sini. */
@@ -19,7 +21,7 @@ interface KolomProps {
 }
 
 /** Satu isian formulir: label di atas, petunjuk dan galat di bawah. */
-export default function Kolom({ id, label, bantu, galat, children }: KolomProps) {
+export default function Kolom({ id, label, opsional = false, bantu, galat, children }: KolomProps) {
   const idBantu = `${id}-bantu`;
   const idGalat = `${id}-galat`;
 
@@ -27,6 +29,7 @@ export default function Kolom({ id, label, bantu, galat, children }: KolomProps)
     <div className="grid grid-cols-1 gap-1.5">
       <label htmlFor={id} className="text-sm font-medium">
         {label}
+        {opsional && <span className="font-normal text-ink-2"> (opsional)</span>}
       </label>
       {children({
         id,

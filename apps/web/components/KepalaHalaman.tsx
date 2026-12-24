@@ -24,12 +24,12 @@ export default function KepalaHalaman({ judul, bahasa = "en", kembali, aksi, chi
             href={kembali.href}
             lang={kembali.bahasa ?? "en"}
             className={
-              "-mt-3 -mb-1.5 -ml-1.25 inline-flex min-h-kontrol w-fit items-center gap-0.5 rounded-md pr-1.5 text-sm " +
-              "text-ink-2 hover:bg-fill hover:text-ink"
+              "-mt-3 -mb-1.5 -ml-1.25 inline-flex min-h-kontrol w-fit max-w-full items-center gap-0.5 rounded-md pr-1.5 " +
+              "text-sm text-ink-2 hover:bg-fill hover:text-ink"
             }
           >
             <Ikon nama="chevron-left" />
-            {kembali.label}
+            <span className="truncate">{kembali.label}</span>
           </Tautan>
         )}
         <h1 lang={bahasa} className="text-2xl/tight font-semibold tracking-tight text-balance">

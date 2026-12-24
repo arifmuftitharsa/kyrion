@@ -26,6 +26,9 @@
   --font-weight-medium: 550;
   --tracking-tight: -0.018em;
 
+  /* Lebar ruang isi tempat Tabel mulai berkolom; di bawahnya setiap baris bertumpuk. */
+  --container-tabel: 52rem;
+
   /* Tinggi tombol dan menu; tinggi isian formulir. Membesar di layar sentuh (lihat di bawah). */
   --spacing-kontrol: 2.25rem;
   --spacing-isian: 2.5rem;
@@ -130,6 +133,10 @@
       border-color: transparent;
       outline-offset: -1px;
     }
+  }
+
+  textarea.isian {
+    min-height: 6rem;
   }
 
   select.isian {
@@ -246,11 +253,25 @@
       font-size: var(--text-sm);
       text-align: left;
 
+      > svg {
+        color: var(--color-ink-2);
+      }
+
       @media (hover: hover) {
         &:hover {
           background: var(--color-fill);
         }
       }
+
+      &[data-bahaya],
+      &[data-bahaya] > svg {
+        color: var(--color-red-ink);
+      }
+    }
+
+    hr {
+      margin: 0.375rem 0.25rem;
+      border-color: var(--color-line);
     }
 
     @supports (position-area: block-end) {

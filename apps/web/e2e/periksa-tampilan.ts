@@ -11,7 +11,7 @@ function penyimpangan(sasaranMinimal: number) {
   });
   const { scrollWidth, clientWidth } = document.documentElement;
   // Tautan yang ::after-nya menutupi seluruh baris: sasarannya baris itu, bukan teksnya.
-  const sasaran = (e: Element) => (getComputedStyle(e, "::after").position === "absolute" ? e.closest("article")! : e);
+  const sasaran = (e: Element) => (getComputedStyle(e, "::after").position === "absolute" ? e.closest("article, tr")! : e);
   return {
     pikselKeluarLayar: scrollWidth - clientWidth,
     bergarisBawah: terlihat.filter((e) => getComputedStyle(e).textDecorationLine !== "none").map(nama),
@@ -25,7 +25,7 @@ function penyimpangan(sasaranMinimal: number) {
 
 /** Nama dan keterangan yang ditulis pengguna bisa berupa satu kata yang sangat panjang. */
 function isiKataPanjang() {
-  for (const e of document.querySelectorAll("main :is(h1, h2, h3, p, strong)")) {
+  for (const e of document.querySelectorAll("main :is(h1, h2, h3, p, strong, dd, td, [data-baris], [data-baris] *)")) {
     if (e.childElementCount === 0) e.textContent = "Katasangatpanjang".repeat(7);
   }
 }

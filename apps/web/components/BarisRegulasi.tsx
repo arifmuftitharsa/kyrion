@@ -1,6 +1,7 @@
 import Ikon from "@/components/Ikon";
 import Tanggal from "@/components/Tanggal";
-import Tautan from "@/components/Tautan";
+import TautanBaris from "@/components/TautanBaris";
+import { KELAS_BARIS } from "@/lib/styles";
 import type { Regulation, Version } from "@/lib/types";
 
 interface BarisRegulasiProps {
@@ -18,19 +19,13 @@ export default function BarisRegulasi({ regulasi, berlaku }: BarisRegulasiProps)
     <li className="border-b border-line">
       <article
         className={
-          "relative isolate grid grid-cols-[minmax(0,1fr)_1.25rem] items-center gap-x-6 gap-y-0.5 py-3.25 text-sm " +
+          `${KELAS_BARIS} grid grid-cols-[minmax(0,1fr)_1.25rem] items-center gap-x-6 gap-y-0.5 py-3.25 text-sm ` +
           "text-ink-2 @2xl/isi:grid-cols-[minmax(0,1fr)_13.5rem_1.25rem] @2xl/isi:py-3.75 " +
-          "@4xl/isi:grid-cols-[minmax(0,1fr)_13rem_13.5rem_1.25rem] " +
-          "before:absolute before:-inset-x-2 before:inset-y-0 before:-z-1 before:rounded-[0.625rem] before:bg-fill " +
-          "before:opacity-0 hover:before:opacity-100 has-focus-visible:before:opacity-100 " +
-          "has-focus-visible:before:outline-2 has-focus-visible:before:-outline-offset-2 " +
-          "has-focus-visible:before:outline-blue @2xl/isi:before:-inset-x-3"
+          "@4xl/isi:grid-cols-[minmax(0,1fr)_13rem_13.5rem_1.25rem]"
         }
       >
         <h2 className="text-base/snug font-medium text-ink">
-          <Tautan href={`/regulasi/${regulasi.slug}`} className="outline-none after:absolute after:inset-0">
-            {regulasi.name}
-          </Tautan>
+          <TautanBaris href={`/regulasi/${regulasi.slug}`}>{regulasi.name}</TautanBaris>
         </h2>
         {regulasi.description && <p className="col-start-1 hidden truncate @2xl/isi:block">{regulasi.description}</p>}
         <p className="order-1 col-start-1 @2xl/isi:order-none @4xl/isi:col-start-2 @4xl/isi:row-[1/span_2]">

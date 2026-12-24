@@ -1,21 +1,19 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import FormKategori from "@/components/FormKategori";
 import { simpanKategori } from "@/app/admin/kategori/actions";
+import FormKategori from "@/components/FormKategori";
+import Halaman from "@/components/Halaman";
+import KepalaHalaman from "@/components/KepalaHalaman";
 import { wajibAdmin } from "@/lib/sesi";
 
-export const metadata: Metadata = { title: "Tambah Kategori | Kyrion" };
+export const metadata: Metadata = { title: "New category | Kyrion" };
 
 export default async function HalamanTambahKategori() {
   await wajibAdmin();
 
   return (
-    <div className="mx-auto max-w-2xl p-4">
-      <Link href="/admin/kategori" className="text-sm underline">
-        ← Kembali ke Kelola Kategori
-      </Link>
-      <h1 className="mt-2 text-3xl font-bold">Tambah Kategori</h1>
-      <FormKategori aksi={simpanKategori} labelTombol="Simpan" />
-    </div>
+    <Halaman>
+      <KepalaHalaman judul="New category" kembali={{ href: "/admin/kategori", label: "Categories" }} />
+      <FormKategori aksi={simpanKategori} labelTombol="Create category" batal="/admin/kategori" />
+    </Halaman>
   );
 }

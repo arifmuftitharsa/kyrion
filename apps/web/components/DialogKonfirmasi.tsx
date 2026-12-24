@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useId, useRef } from "react";
 import Kabar from "@/components/Kabar";
 import Tombol from "@/components/Tombol";
+import { jalankanAksi } from "@/lib/aksi";
 import type { StatusForm } from "@/lib/status-form";
 
 interface DialogKonfirmasiProps {
@@ -30,7 +31,7 @@ export default function DialogKonfirmasi({
 }: DialogKonfirmasiProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const id = useId();
-  const [status, kirim, menunggu] = useActionState(aksi, {});
+  const [status, kirim, menunggu] = useActionState(() => jalankanAksi(aksi), {});
   const tutup = () => dialog.current?.close();
 
   useEffect(() => dialog.current?.showModal(), []);

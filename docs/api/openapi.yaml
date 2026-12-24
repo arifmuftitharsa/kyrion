@@ -964,7 +964,7 @@ components:
                 type: /problems/state-conflict
                 title: Keadaan tidak mengizinkan
                 status: 409
-                detail: Versi belum punya berkas PDF lengkap. Unggah berkas lewat Ubah sebelum mengesahkan.
+                detail: Versi belum punya berkas PDF lengkap. Tambahkan berkasnya dulu, lalu sahkan.
                 instance: /api/v1/regulations/regulasi-contoh-satu/versions/00000000-0000-7000-8000-000000000003/approval
             tanggalKembar:
               summary: Tanggal berlaku sudah dipakai versi sah lain

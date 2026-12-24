@@ -51,7 +51,7 @@ function MenuAkun({ email, admin }: { email: string; admin: boolean }) {
         <Ikon nama="monitor-smartphone" />
         Active sessions
       </Tautan>
-      <hr className="mx-1 my-1.5 border-line" />
+      <hr />
       {/* Keluar mengubah keadaan, jadi POST lewat Server Action, bukan tautan GET. */}
       <form action={keluar}>
         <button type="submit">

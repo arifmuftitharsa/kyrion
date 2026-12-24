@@ -1,139 +1,171 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import Halaman from "@/components/Halaman";
+import Ikon from "@/components/Ikon";
+import KepalaHalaman from "@/components/KepalaHalaman";
+import Kosong from "@/components/Kosong";
+import MenuOpsi from "@/components/MenuOpsi";
 import StatusBadge from "@/components/StatusBadge";
 import StatusIndeks from "@/components/StatusIndeks";
+import Tabel, { Baris, Sel, SelAksi, SelNama } from "@/components/Tabel";
+import Tanggal from "@/components/Tanggal";
+import Tautan from "@/components/Tautan";
+import TautanTombol from "@/components/TautanTombol";
 import { getAdminRegulationBySlug } from "@/lib/data/regulations";
-import { getAdminVersions } from "@/lib/data/versions";
-import { versiBolehDibatalkan, versiBolehDihapus, versiBolehDiubah } from "@/lib/domain/versi-admin";
-import { formatDate, formatUkuranBerkas } from "@/lib/format";
+import { getAdminVersions, type AdminVersion } from "@/lib/data/versions";
+import { todayInJakarta } from "@/lib/domain/tanggal";
+import { findEffectiveVersion } from "@/lib/domain/versi";
+import { formatUkuranBerkas } from "@/lib/format";
 import { wajibAdmin } from "@/lib/sesi";
 
-export const metadata: Metadata = { title: "Kelola Versi | Kyrion" };
+export const metadata: Metadata = { title: "Manage versions | Kyrion" };
 
-interface HalamanKelolaVersiProps {
-  params: Promise<{ slug: string }>;
-}
-
-export default async function HalamanKelolaVersi({ params }: HalamanKelolaVersiProps) {
+export default async function HalamanKelolaVersi({ params }: PageProps<"/admin/regulasi/[slug]/versi">) {
   await wajibAdmin();
-  const { slug } = await params;
-  const regulation = await getAdminRegulationBySlug(slug);
+  const regulation = await getAdminRegulationBySlug((await params).slug);
   if (!regulation) notFound();
   // Semua status ditampilkan untuk admin, berbeda dengan halaman publik.
   const versions = await getAdminVersions(regulation.id);
+  const berlaku = findEffectiveVersion(versions, todayInJakarta(new Date()));
   const dasar = `/admin/regulasi/${regulation.slug}/versi`;
+  const tombolBaru = (
+    <TautanTombol href={`${dasar}/baru`} ragam="utama">
+      <Ikon nama="plus" />
+      New version
+    </TautanTombol>
+  );
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 p-4">
-      <Link href="/admin/regulasi" className="text-sm underline">
-        ← Kembali ke Kelola Regulasi
-      </Link>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold">Versi {regulation.name}</h1>
-        <Link href={`${dasar}/baru`} className="rounded bg-blue-700 px-4 py-2 text-white">
-          Tambah Versi
-        </Link>
-      </div>
-      <p className="text-sm text-gray-600">
-        Hanya versi Draf yang dapat diubah, dihapus, disahkan, atau dibatalkan.
-        Pengesahan tidak dapat dibatalkan.
-      </p>
+    <Halaman>
+      <KepalaHalaman
+        judul={regulation.name}
+        bahasa="id"
+        kembali={{ href: "/admin/regulasi", label: "Manage regulations" }}
+        aksi={versions.length > 0 && tombolBaru}
+      >
+        Hanya versi Draf yang dapat diubah, dihapus, disahkan, atau dibatalkan. Pengesahan tidak dapat dibatalkan.
+      </KepalaHalaman>
 
       {versions.length === 0 ? (
-        <p className="text-slate-700">Belum ada versi.</p>
+        <Kosong ikon="layers" judul="Belum ada versi" aksi={tombolBaru}>
+          Buat Draf pertama, unggah PDF, lalu sahkan.
+        </Kosong>
       ) : (
-        <table className="w-full border-collapse text-left">
-          <caption className="sr-only">Daftar semua versi {regulation.name}</caption>
-          <thead>
-            <tr className="border-b border-slate-300">
-              <th scope="col" className="py-2 pr-4">Nomor</th>
-              <th scope="col" className="py-2 pr-4">Mulai berlaku</th>
-              <th scope="col" className="py-2 pr-4">Status</th>
-              <th scope="col" className="py-2 pr-4">Ringkasan</th>
-              <th scope="col" className="py-2 pr-4">Perubahan</th>
-              <th scope="col" className="py-2 pr-4">Berkas</th>
-              <th scope="col" className="py-2">Aksi</th>
-            </tr>
-          </thead>
-          <tbody>
-            {versions.map((version) => (
-              <tr key={version.id} className="border-b border-slate-200 align-top">
-                <td className="py-2 pr-4">{version.versionNumber}</td>
-                <td className="py-2 pr-4">
-                  <time dateTime={version.effectiveDate}>{formatDate(version.effectiveDate)}</time>
-                </td>
-                <td className="py-2 pr-4">
-                  <StatusBadge status={version.status} />
-                  <StatusIndeks indeks={version.indexJob} />
-                </td>
-                <td className="py-2 pr-4">{version.changeSummary ?? "—"}</td>
-                <td className="py-2 pr-4">
-                  <Link
-                    href={`${dasar}/${version.id}/perubahan`}
-                    aria-label={`Perubahan versi ${version.versionNumber}`}
-                    className="underline"
-                  >
-                    {version.changeCount} perubahan
-                  </Link>
-                </td>
-                <td className="py-2 pr-4">
-                  {version.fileSize !== null ? (
-                    <Link
-                      href={`${dasar}/${version.id}/berkas`}
-                      aria-label={`Unduh PDF versi ${version.versionNumber}`}
-                      className="underline"
-                    >
-                      Unduh PDF ({formatUkuranBerkas(version.fileSize)})
-                    </Link>
-                  ) : (
-                    "—"
-                  )}
-                </td>
-                <td className="flex gap-3 py-2">
-                  {/* Tombol hanya untuk DRAF; server tetap menolak status lain. */}
-                  {versiBolehDiubah(version.status) && (
-                    <Link
-                      href={`${dasar}/${version.id}/ubah`}
-                      aria-label={`Ubah versi ${version.versionNumber}`}
-                      className="underline"
-                    >
-                      Ubah
-                    </Link>
-                  )}
-                  {versiBolehDihapus(version.status) && (
-                    <Link
-                      href={`${dasar}/${version.id}/hapus`}
-                      aria-label={`Hapus versi ${version.versionNumber}`}
-                      className="text-red-800 underline"
-                    >
-                      Hapus
-                    </Link>
-                  )}
-                  {versiBolehDibatalkan(version.status) && (
-                    <>
-                      <Link
-                        href={`${dasar}/${version.id}/sahkan`}
-                        aria-label={`Sahkan versi ${version.versionNumber}`}
-                        className="underline"
-                      >
-                        Sahkan
-                      </Link>
-                      <Link
-                        href={`${dasar}/${version.id}/batalkan`}
-                        aria-label={`Batalkan versi ${version.versionNumber}`}
-                        className="underline"
-                      >
-                        Batalkan
-                      </Link>
-                    </>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <Tabel
+          keterangan={`Semua versi ${regulation.name}`}
+          kolom={["Versi", "Status", "Mulai berlaku", "Perubahan", "Berkas"]}
+          lebar="minmax(0,1.15fr) minmax(8rem,1fr) 8.5rem 4.75rem 5.5rem calc(5.75rem + var(--spacing-kontrol))"
+        >
+          {versions.map((version) => (
+            <BarisVersi key={version.id} version={version} berlaku={version === berlaku} dasar={dasar} />
+          ))}
+        </Tabel>
       )}
-    </div>
+    </Halaman>
+  );
+}
+
+// Di baris yang bertumpuk cukup dibacakan, supaya jumlah selnya tetap sama dengan jumlah judul kolom.
+const HANYA_DI_KOLOM = "sr-only @tabel/isi:not-sr-only";
+
+interface BarisVersiProps {
+  version: AdminVersion;
+  berlaku: boolean;
+  /** Alamat halaman ini. */
+  dasar: string;
+}
+
+function BarisVersi({ version, berlaku, dasar }: BarisVersiProps) {
+  const { versionNumber, status, effectiveDate, changeSummary, changeCount, fileSize, indexJob } = version;
+  const alamat = `${dasar}/${version.id}`;
+  // Hanya tampilan: server tetap menolak mengubah versi yang bukan Draf.
+  const draf = status === "DRAF";
+
+  return (
+    <Baris bertombol={draf}>
+      <SelNama sebaris>
+        {versionNumber}
+        {changeSummary && (
+          <span className="hidden truncate font-normal text-ink-2 @tabel/isi:block">{changeSummary}</span>
+        )}
+      </SelNama>
+      <Sel>
+        <StatusBadge status={status} berlaku={berlaku} />
+        {indexJob && (
+          <span className="mt-0.5 hidden @tabel/isi:block">
+            <StatusIndeks indeks={indexJob} />
+          </span>
+        )}
+      </Sel>
+      <Sel className="flex basis-full flex-wrap gap-x-3.5 @tabel/isi:block">
+        <span>
+          <span className="@tabel/isi:hidden">Mulai </span>
+          <Tanggal iso={effectiveDate} />
+        </span>
+        <span className="empty:hidden @tabel/isi:hidden">
+          <StatusIndeks indeks={indexJob} />
+        </span>
+      </Sel>
+      <Sel className={`tabular-nums ${changeCount === 0 ? HANYA_DI_KOLOM : ""}`}>
+        {changeCount}
+        <span className="@tabel/isi:hidden"> perubahan</span>
+      </Sel>
+      {fileSize === null ? (
+        <Sel className={HANYA_DI_KOLOM}>Belum ada</Sel>
+      ) : (
+        <Sel className="flex">
+          {/* <a> biasa: Link akan mengambil berkasnya lebih dulu. */}
+          <a
+            href={`${alamat}/berkas`}
+            aria-label={`Download PDF, ${versionNumber}, ${formatUkuranBerkas(fileSize)}`}
+            lang="en"
+            className={
+              "-my-2 -ml-2 inline-flex min-h-kontrol items-center gap-1.5 rounded-lg px-2 font-medium text-ink-2 " +
+              "whitespace-nowrap hover:bg-fill hover:text-ink"
+            }
+          >
+            <Ikon nama="download" ukuran={16} />
+            {formatUkuranBerkas(fileSize)}
+          </a>
+        </Sel>
+      )}
+      <SelAksi>
+        {draf &&
+          (fileSize === null ? (
+            <TautanTombol href={`${alamat}/ubah`} aria-label={`Add file, ${versionNumber}`}>
+              Add file
+            </TautanTombol>
+          ) : (
+            <TautanTombol href={`${alamat}/sahkan`} aria-label={`Sahkan versi ${versionNumber}`} lang="id">
+              Sahkan
+            </TautanTombol>
+          ))}
+        <MenuOpsi milik={versionNumber}>
+          {draf && (
+            <Tautan href={`${alamat}/ubah`}>
+              <Ikon nama="pencil" />
+              Edit
+            </Tautan>
+          )}
+          <Tautan href={`${alamat}/perubahan`}>
+            <Ikon nama="git-compare-arrows" />
+            Changes
+          </Tautan>
+          {draf && (
+            <>
+              <hr />
+              <Tautan href={`${alamat}/batalkan`} lang="id">
+                <Ikon nama="ban" />
+                Batalkan versi
+              </Tautan>
+              <Tautan href={`${alamat}/hapus`} data-bahaya>
+                <Ikon nama="trash-2" />
+                Delete
+              </Tautan>
+            </>
+          )}
+        </MenuOpsi>
+      </SelAksi>
+    </Baris>
   );
 }
