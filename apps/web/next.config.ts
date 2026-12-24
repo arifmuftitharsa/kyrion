@@ -20,9 +20,8 @@ const nextConfig: NextConfig = {
   /* config options here */
   poweredByHeader: false,
   // Header keamanan dasar untuk semua rute (OWASP A02). Lapisan tambahan, bukan pengganti otorisasi.
-  // CSP sengaja belum ada: butuh rancangan nonce untuk Next, dikerjakan bila waktu ada.
-  // HSTS sengaja belum ada: hanya bermakna di atas HTTPS publik, diputuskan saat deployment,
-  // dan tidak boleh dikirim dari server HTTP lokal.
+  // CSP-nya statis: rancangan nonce untuk Next ditunda (docs/keamanan.md bagian 6).
+  // HSTS dipasang Nginx, karena tidak boleh dikirim dari server HTTP lokal.
   async headers() {
     return [
       {

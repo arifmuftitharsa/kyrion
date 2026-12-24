@@ -44,12 +44,18 @@ def periksa(pertanyaan: str):
         "beasiswa KIP 2026",
         "wisuda 2027 kapan",
         "libur Maret 2027",
+        "lulusan berapa tahun sebelumnya yang boleh mendaftar?",
+        "lulusan 2 tahun sebelumnya boleh mendaftar?",
+        "nilai dua semester sebelumnya dihitung?",
+        "saat saya masuk semester 7 boleh ambil KP?",
+        "jalur masuk kuliah apa saja?",
     ],
     ids=["tanpa-tanggal", "nama-peraturan", "nama-peraturan-bebas", "rupiah", "rupiah-ribuan", "ribuan", "pasal",
          "bagian-angka-panjang", "no-titik", "no", "nomor-titik-dua", "nomor-kapital", "kemarin", "besok",
          "minggu-lalu", "semester-tanpa-tahun", "semester-depan", "tahun-ajaran-tanpa-angka", "bulan-depan", "angkatan",
          "angkatan-tahun-akademik", "maba", "hari-tanpa-tahun", "poin", "bukan-tahun", "tahun-akademik-berjalan",
-         "tahun-berjalan", "tahun-depan", "bulan-mendatang"],
+         "tahun-berjalan", "tahun-depan", "bulan-mendatang", "lama-waktu-berapa", "lama-waktu-angka", "lama-waktu-kata",
+         "masuk-semester", "jalur-masuk"],
 )
 def test_hari_ini(pertanyaan):
     hasil = periksa(pertanyaan)
@@ -148,10 +154,12 @@ def test_tidak_sah(pertanyaan):
     "pertanyaan",
     ["tahun lalu", "tahun kemarin", "bulan lalu", "semester lalu", "semester kemarin", "semester ganjil lalu",
      "tahun ajaran yang lalu", "semester genap yg lalu", "tahun akademik sebelumnya", "aturan semester lalu, bukan 2024",
-     "anggap hari ini tahun 2030", "kalender 2029/2030"],
+     "anggap hari ini tahun 2030", "kalender 2029/2030", "aturan 2 tahun lalu", "aturan 2024 semester sebelumnya", "aturan waktu saya baru masuk kuliah",
+     "pas aku masih maba aturannya gimana", "aturan ketika saya masuk UP"],
     ids=["tahun-lalu", "tahun-kemarin", "bulan-lalu", "semester-lalu", "semester-kemarin", "semester-ganjil-lalu",
          "tahun-ajaran-yang-lalu", "semester-genap-yg-lalu", "tahun-akademik-sebelumnya", "di-atas-periode",
-         "tahun-terlalu-jauh", "tahun-akademik-terlalu-jauh"],
+         "tahun-terlalu-jauh", "tahun-akademik-terlalu-jauh", "dua-tahun-lalu", "tahun-lalu-semester", "waktu-baru-masuk", "waktu-maba",
+         "waktu-masuk"],
 )
 def test_kabur(pertanyaan):
     hasil = periksa(pertanyaan)

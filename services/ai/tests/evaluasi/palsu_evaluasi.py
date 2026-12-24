@@ -91,7 +91,8 @@ def _panggil(nama: str, **args) -> LlmResponse:
 
 
 class ModelSkrip(BaseLlm):
-    """skrip: "jawab", "cari" (satu pencarian lalu jawab), "429", "503", atau "503-sekali" (lalu jawab)."""
+    """skrip: "jawab", "kutipan-salah", "cari" (satu pencarian lalu jawab), "429", "503", atau "503-sekali" (lalu
+    jawab)."""
 
     model: str = "utama-palsu"
     skrip: str = "jawab"
@@ -107,8 +108,9 @@ class ModelSkrip(BaseLlm):
         if self.skrip == "cari" and not sudah_cari:
             yield _panggil("kyrion_cari_potongan", kueri="beban studi")
             return
+        kutipan = KUTIPAN.replace("24", "26") if self.skrip == "kutipan-salah" else KUTIPAN
         yield _panggil("set_model_response", status="JAWABAN", jawaban="Beban studi maksimal 24 SKS.", rujukan=[
-            {"jenis": "potongan", "version_id": str(VERSI), "chunk_id": str(CHUNK), "kutipan": KUTIPAN}])
+            {"jenis": "potongan", "version_id": str(VERSI), "chunk_id": str(CHUNK), "kutipan": kutipan}])
 
 
 def pembuka(*, utama=None, cadangan=None, repo=None, penyemat=None, db=None):

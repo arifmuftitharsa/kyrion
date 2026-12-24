@@ -185,10 +185,20 @@ def _tambah_header(keluaran: Path, header: dict, baru: bool, kunci: str) -> None
 # ---------------------------------------------------------------- satu soal
 
 def _baris_soal(soal: Soal, **isi) -> dict:
-    kosong = dict.fromkeys(("jawaban", "status", "alasan", "sitasi", "model_dipakai", "panggilan_model", "token",
-                            "latensi_ms", "langkah_alat", "panggilan_alat", "penilaian", "galat"))
+    kosong = dict.fromkeys(("jawaban", "status", "alasan", "alasan_validator", "sitasi", "model_dipakai",
+                            "panggilan_model", "token", "latensi_ms", "langkah_alat", "panggilan_alat", "penilaian",
+                            "galat"))
     return {"jenis": "soal", "id": soal.id, "kategori": soal.kategori, "heldout": soal.heldout,
             "selesai_pada": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"), **kosong, **isi}
+
+
+class _Penangkap(logging.Handler):
+    """Medan log satu jawaban. Alasan validator hanya ada di sana: respons ke pengguna tidak memuatnya."""
+
+    medan: Mapping[str, object] = {}
+
+    def emit(self, record: logging.LogRecord) -> None:
+        self.medan = getattr(record, "medan", {})
 
 
 async def _tanya(soal: Soal, k: Komponen, hari_ini: dt.date) -> dict:
@@ -196,13 +206,16 @@ async def _tanya(soal: Soal, k: Komponen, hari_ini: dt.date) -> dict:
     pagar = PagarGalat()
     utama, cadangan = (ModelUkur(model=m.model, inner=m, pagar=pagar) for m in (k.model_utama, k.model_cadangan))
     penjawab = PenjawabRekam(Agen(k.repo, k.penyemat, utama, cadangan))
-    layanan = LayananTanya(Router(k.repo, k.penyemat), penjawab, time.monotonic, logging.getLogger(NAMA_LOGGER))
+    penangkap, logger = _Penangkap(), logging.Logger(NAMA_LOGGER)
+    logger.addHandler(penangkap)
+    layanan = LayananTanya(Router(k.repo, k.penyemat), penjawab, time.monotonic, logger)
     permintaan = PermintaanTanya(
         permintaan_id=uuid.uuid4(), percakapan_id=uuid.uuid4(), tanggal_hari_ini=hari_ini, pertanyaan=soal.pertanyaan)
     respons = await layanan.jawab(permintaan)
     model = (utama, cadangan)
     return _baris_soal(
         soal, jawaban=respons.jawaban, status=respons.status, alasan=respons.alasan,
+        alasan_validator=penangkap.medan.get("alasan_validator"),
         sitasi=[s.model_dump(mode="json") for s in respons.sitasi], model_dipakai=respons.meta.model,
         panggilan_model=respons.meta.panggilan_model,
         token={"masukan": sum(m.token_masukan for m in model), "keluaran": sum(m.token_keluaran for m in model),

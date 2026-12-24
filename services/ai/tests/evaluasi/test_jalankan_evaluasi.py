@@ -103,10 +103,11 @@ def test_header_dan_baris_soal(tmp_path):
     assert header["model_utama"] == "gemini-3.5-flash-lite"
     assert [b["id"] for b in baris] == ["ISI-01", "ISI-02"]
     b = baris[0]
-    assert set(b) == {"jenis", "id", "kategori", "heldout", "selesai_pada", "jawaban", "status", "alasan", "sitasi",
-                      "model_dipakai", "panggilan_model", "token", "latensi_ms", "langkah_alat", "panggilan_alat",
+    assert set(b) == {"jenis", "id", "kategori", "heldout", "selesai_pada", "jawaban", "status", "alasan",
+                      "alasan_validator", "sitasi", "model_dipakai", "panggilan_model", "token", "latensi_ms", "langkah_alat", "panggilan_alat",
                       "penilaian", "galat"}
     assert b["status"] == "JAWABAN" and b["galat"] is None and b["model_dipakai"] == "utama-palsu"
+    assert b["alasan_validator"] is None
     assert b["sitasi"][0]["versi"] == "2025" and b["sitasi"][0]["page_start"] == 9
     assert b["penilaian"]["sitasi_sah"] is True
     assert b["panggilan_model"] == 1 and b["token"] == {"masukan": 100, "keluaran": 20, "total": 120}
@@ -119,6 +120,14 @@ def test_token_dijumlahkan_dan_alat_dicatat(tmp_path):
         assert b["panggilan_model"] == 2 and b["token"] == {"masukan": 200, "keluaran": 40, "total": 240}
         assert b["langkah_alat"] == 1
         assert b["panggilan_alat"] == [{"nama": "kyrion_cari_potongan", "args": {"kueri": "beban studi"}}]
+
+
+def test_alasan_validator_dicatat_untuk_jawaban_yang_ditolak(tmp_path):
+    lari = Lari(tmp_path, [blok("ISI-01")])
+    lari(utama=ModelSkrip(skrip="kutipan-salah"))
+    baris = lari.baris()[1]
+    assert (baris["status"], baris["alasan"]) == ("TOLAK", "tidak_terverifikasi")
+    assert "kutipan bukan substring persis" in baris["alasan_validator"]
 
 
 def test_tanggal_dibaca_dari_pertanyaan_bukan_dikirim_terpisah(tmp_path):

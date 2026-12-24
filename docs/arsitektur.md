@@ -133,15 +133,16 @@ Router mencari di versi yang berlaku pada tanggal acuan untuk semua regulasi sek
 keras: hanya potongan dari versi berlaku yang status `index_jobs`-nya `SELESAI` yang dicari, dan validator menolak
 rujukan ke versi di luar himpunan itu.
 
-Tanggal acuan ditentukan `tanggal.py` dari pertanyaan terbaru saja (ADR-0001 addendum ketiga 2026-12-23):
+Tanggal acuan ditentukan `tanggal.py` dari pertanyaan terbaru saja (ADR-0001 addendum ketiga 2026-12-23 dan addendum
+2026-12-24):
 
 | Yang ditulis pengguna | Tanggal acuan |
 |---|---|
-| Tanpa petunjuk waktu, "semester ganjil", "semester depan", "angkatan 2026", atau periode yang belum lewat ("2026/2027") | Hari ini |
+| Tanpa petunjuk waktu, "semester ganjil", "semester depan", "angkatan 2026", "2 tahun sebelumnya", atau periode yang belum lewat ("2026/2027") | Hari ini |
 | Satu tanggal lengkap (periode di kalimat yang sama diabaikan) | Tanggal itu |
 | Lebih dari satu tanggal lengkap | Tanya balik; pilihannya tanggal-tanggal itu |
 | Periode yang sudah lewat: "2023/2024", "Agustus 2025", "2024" | Tanya balik; pilihannya hari ini atau hari terakhir periode itu |
-| Kabur: "semester lalu", atau tahun yang terlalu jauh ke depan | Tanya balik; diminta tanggal lengkap |
+| Kabur: "semester lalu", "waktu saya baru masuk", atau tahun yang terlalu jauh ke depan | Tanya balik; diminta tanggal lengkap |
 | Tanggal yang tidak ada di kalender | Ditolak `tanggal_tidak_sah` |
 
 Pemetaan kejadian di dalam `services/ai` ke `TOLAK`:
@@ -153,7 +154,7 @@ Pemetaan kejadian di dalam `services/ai` ke `TOLAK`:
 | Seluruh pertanyaan berupa sapaan atau ucapan terima kasih (`sapaan.py`) | `di_luar_cakupan` | Tidak (F-42) |
 | Pertanyaan di luar lingkup yang bunyinya masih mirip dokumen; ditolak model | `di_luar_cakupan` atau `tidak_ada_konteks` | Ya |
 | Tidak ada versi berlaku yang terindeks, atau tak ada potongan relevan sementara ada versi berlaku yang status `index_jobs`-nya bukan `SELESAI` (termasuk `GAGAL` karena verifikasi integritas atau tanda tangan) | `versi_tidak_tersedia` | Tidak (F-41 butir 2) |
-| Validator menolak (balas pesan baku tanpa regenerasi, ADR-0001) | `tidak_terverifikasi` | Ya |
+| Validator menolak, atau keluaran model bukan JSON yang sah (balas pesan baku tanpa regenerasi, ADR-0001) | `tidak_terverifikasi` | Ya |
 | Batas 4 langkah tool atau `max_llm_calls` tercapai | `batas_langkah` | Ya |
 | Gemini memblokir (`SAFETY`) | `diblokir_model` | Ya |
 
@@ -166,7 +167,8 @@ sapaan dan tanggal (tidak sah, lebih dari satu, periode yang sudah lewat, atau k
 `TANYA_BALIK`), dan saat tak ada versi
 terindeks.
 
-`max_llm_calls` diset eksplisit di `RunConfig`: 6 [ASUMSI].
+`max_llm_calls` diset eksplisit di `RunConfig`: 6 [ASUMSI]. Keluaran tiap panggilan dibatasi 8.192 token [ASUMSI];
+keluaran yang terpotong batas itu tidak dipakai dan dijawab `tidak_terverifikasi`.
 
 ### Galat
 

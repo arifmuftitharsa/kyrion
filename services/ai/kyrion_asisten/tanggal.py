@@ -5,11 +5,12 @@ Prioritas: tidak_sah > ambigu atau eksplisit (tanggal lengkap) > kabur > ambigu 
   aturan waktu itu, bisa juga cerita tentang diri sendiri ("lulus SMA tahun 2024"). Pilihannya hari ini atau hari
   terakhir periode itu. Tahun akademik dan semester genap dianggap berakhir 31 Juli [ASUMSI]. Periode yang belum lewat
   memakai hari ini.
-- Kabur, sehingga router meminta tanggal lengkap: waktu lampau tanpa tahun ("semester lalu") dan tahun yang terlalu
-  jauh ke depan.
-- Bukan petunjuk waktu: "angkatan 2023", tahun dalam "Nomor <x> Tahun <yyyy>", nilai "Rp", angka di luar 2015-2099,
-  angka yang lebih panjang atau berpemisah ribuan. Waktu tanpa tahun yang bukan lampau ("semester ganjil",
-  "semester depan", "25 Desember") tetap hari_ini, begitu juga "kemarin" dan "besok" [ASUMSI].
+- Kabur, sehingga router meminta tanggal lengkap: waktu lampau tanpa tahun ("semester lalu", "waktu saya baru masuk")
+  dan tahun yang terlalu jauh ke depan.
+- Bukan petunjuk waktu: "angkatan 2023", lama waktu ("2 tahun sebelumnya"), tahun dalam "Nomor <x> Tahun <yyyy>",
+  nilai "Rp", angka di luar 2015-2099, angka yang lebih panjang atau berpemisah ribuan. Waktu tanpa tahun yang bukan
+  lampau ("semester ganjil", "semester depan", "25 Desember") tetap hari_ini, begitu juga "kemarin" dan "besok"
+  [ASUMSI].
 """
 
 from __future__ import annotations
@@ -38,15 +39,19 @@ _TANGGAL = (
     _pola(r"(?<![\d/-])(?P<y>\d{4})-(?P<m>\d{1,2})-(?P<d>\d{1,2})(?![\d/-])"),
     _pola(r"(?<![\d/-])(?P<d>\d{1,2})(?P<p>[/-])(?P<m>\d{1,2})(?P=p)(?P<y>\d{4})(?![\d/-])"),
 )
-# Dibuang sebelum mencari periode: nama peraturan, nilai rupiah, dan angkatan mahasiswa.
+# Dibuang sebelum mencari periode: nama peraturan, nilai rupiah, angkatan mahasiswa, dan lama waktu.
 _BUKAN_WAKTU = (
     _pola(r"\b(?:nomor|no(?![a-z])\.?)\s*:?\s*\S+\s+tahun\s*\d{4}\b"),
     _pola(r"\brp\.?\s*\d[\d.,]*"),
     _pola(r"\b(?:angkatan|maba|masuk)\s+(?:tahun\s+)?\d{4}(?:\s*/\s*\d{4})?\b"),
+    _pola(r"\b(?:berapa|\d{1,2}|satu|dua|tiga)\s+(?:tahun|semester|bulan)\s+sebelumnya\b"),
 )
-_LAMPAU = _pola(
-    r"\b(?:tahun|semester|bulan)(?:\s+(?:ajaran|akademik|ganjil|genap))?"
-    r"\s+(?:(?:yang|yg)\s+)?(?:lalu|kemarin|sebelumnya)\b"
+_LAMPAU = (
+    _pola(r"\b(?:tahun|semester|bulan)(?:\s+(?:ajaran|akademik|ganjil|genap))?"
+          r"\s+(?:(?:yang|yg)\s+)?(?:lalu|kemarin|sebelumnya)\b"),
+    # Masa masuk kuliah penanya: tahunnya hanya dia yang tahu.
+    _pola(r"\b(?:waktu|saat|ketika|pas)\s+(?:saya|aku|gue|gua|gw|kami|kita)\s+(?:(?:dulu|masih|baru|jadi)\s+)*"
+          r"(?:masuk(?!\s+(?:semester|tahun))|maba|mahasiswa\s+baru)\b"),
 )
 _AKHIR_TAHUN_AKADEMIK = (7, 31)
 _THN = r"20(?:1[5-9]|[2-9]\d)"
@@ -123,7 +128,7 @@ def tentukan_tanggal_acuan(pertanyaan: str, tanggal_hari_ini: date) -> HasilTang
     for pola in _BUKAN_WAKTU:
         sisa = pola.sub(" ", sisa)
     periode = _periode(sisa)
-    kabur = [m[0] for m in _LAMPAU.finditer(sisa)]
+    kabur = [m[0] for pola in _LAMPAU for m in pola.finditer(sisa)]
     kabur += [teks for teks, akhir in periode if akhir.year > tanggal_hari_ini.year + 1]
     if kabur:
         return HasilTanggal(jenis="kabur", temuan=kabur)
