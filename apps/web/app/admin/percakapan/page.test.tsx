@@ -86,7 +86,7 @@ describe("halaman Admin percakapan", () => {
     expect(html).not.toContain("<img");
     expect(html).not.toContain("<script");
     expect(html).toContain("&lt;script&gt;");
-    expect(html).toContain(">Pengguna<");
-    expect(html).not.toContain(">Anda<");
+    expect(html).toContain("Pengguna: ");
+    expect(html).not.toContain("Anda: ");
   });
 });

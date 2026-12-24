@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { petakanTombol } from "./tanya-balik";
+import { mintaTanggalDitulis, petakanTombol } from "./tanya-balik";
 
 const asal = { pertanyaan: "Berapa batas SKS tanggal 1/2/2026?", percakapanId: "p-1" };
 const HARI_INI = "2026-12-20";
@@ -48,5 +48,19 @@ describe("petakanTombol", () => {
       HARI_INI,
     );
     expect(tombol.masukan).toEqual({ ...asal, tanggalDipilih: "2026-02-01", pilihanDipilih: "Sarjana" });
+  });
+});
+
+describe("mintaTanggalDitulis", () => {
+  const balik = { status: "TANYA_BALIK" as const, tanggal_pilihan: [], tanggal_acuan: null };
+
+  it("hanya untuk tanya balik tanpa tanggal acuan dan tanpa tanggal pilihan", () => {
+    expect(mintaTanggalDitulis(balik)).toBe(true);
+    expect(mintaTanggalDitulis({ ...balik, tanggal_pilihan: ["2026-02-01", "2026-01-02"] })).toBe(false);
+    expect(mintaTanggalDitulis({ ...balik, tanggal_acuan: HARI_INI })).toBe(false);
+  });
+
+  it("penolakan tanpa tanggal acuan bukan permintaan tanggal", () => {
+    expect(mintaTanggalDitulis({ ...balik, status: "TOLAK" })).toBe(false);
   });
 });

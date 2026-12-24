@@ -12,6 +12,16 @@ export interface TombolTanyaBalik {
 }
 
 /**
+ * Asisten meminta tanggal lengkap yang ditulis sendiri. Tanggal itu harus ditambahkan ke pertanyaan asalnya:
+ * layanan asisten hanya mencari dengan pertanyaan terbaru, jadi "1 Maret 2024" saja tidak menemukan apa-apa.
+ */
+export function mintaTanggalDitulis(
+  respons: Pick<ResponsTanya, "status" | "tanggal_pilihan" | "tanggal_acuan">,
+): boolean {
+  return respons.status === "TANYA_BALIK" && respons.tanggal_pilihan.length === 0 && respons.tanggal_acuan === null;
+}
+
+/**
  * `asal` = masukan yang menghasilkan tanya balik ini. Menyalinnya membawa pertanyaan asal,
  * percakapanId, dan tanggalDipilih giliran sebelumnya ke giliran berikut.
  */

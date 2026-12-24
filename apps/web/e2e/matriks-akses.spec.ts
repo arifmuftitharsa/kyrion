@@ -110,8 +110,9 @@ test("Sivitas B tidak bisa menghapus percakapan A dengan mengganti ID di permint
     idTerganti = true;
     return rute.continue({ postData: isi.replaceAll(milikB.id, milikA.id) });
   });
-  await halaman.getByText(`Hapus percakapan ${milikB.title}`).click();
-  await halaman.getByRole("button", { name: `Ya, hapus "${milikB.title}"` }).click();
+  await halaman.getByRole("button", { name: `Options for ${milikB.title}` }).click();
+  await halaman.getByRole("button", { name: "Delete chat" }).click();
+  await halaman.getByRole("button", { name: "Delete", exact: true }).click();
   await expect(halaman.getByText("Percakapan tidak dapat dihapus.")).toBeVisible();
   expect(idTerganti).toBe(true);
   await b.close();

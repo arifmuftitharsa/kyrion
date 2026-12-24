@@ -18,13 +18,14 @@ Simbolnya dua mata rantai yang saling mengunci, karena regulasi yang berlaku itu
 |---|---|
 | [kyrion-logo.svg](kyrion-logo.svg) | Latar terang |
 | [kyrion-logo-gelap.svg](kyrion-logo-gelap.svg) | Latar gelap |
-| [LogoKyrion.tsx](../../apps/web/components/LogoKyrion.tsx) | Header aplikasi |
+| [LogoKyrion.tsx](../../apps/web/components/LogoKyrion.tsx) | Bilah sisi, bilah atas, dan halaman masuk |
+| [SimbolKyrion.tsx](../../apps/web/components/SimbolKyrion.tsx) | Simbol saja: layar asisten |
 | [icon.svg](../../apps/web/app/icon.svg) | Ikon tab, mengikuti mode terang dan gelap |
 | [favicon.ico](../../apps/web/app/favicon.ico) | Ikon cadangan: 16, 32, dan 48 piksel |
 
 ## Bentuk
 
-Simbol dibuat dari satu bentuk kait yang diputar empat kali (45, 135, 225, dan 315 derajat): tebal 4,5, celah 1, jari-jari luar 9. Ikon kecil memakai gambar sendiri tanpa celah, supaya bagiannya tetap bersih pada 16 piksel. Untuk tinggi simbol di bawah 24 piksel, pakai ikon, bukan logo utama.
+Simbol dibuat dari satu bentuk kait yang diputar empat kali (45, 135, 225, dan 315 derajat): tebal 4,5, celah 1, jari-jari luar 9. Ikon kecil memakai gambar sendiri tanpa celah, supaya bagiannya tetap bersih pada 16 piksel. Untuk tinggi simbol di bawah 20 piksel, pakai ikon, bukan logo utama.
 
 ## Warna
 

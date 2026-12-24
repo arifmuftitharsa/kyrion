@@ -1,8 +1,15 @@
+/** Satu pertanyaan. `data-pertanyaan` dipakai Obrolan untuk menggulir ke pertanyaan terakhir. */
 export default function PesanPengguna({ isi, label = "Anda" }: { isi: string; label?: string }) {
   return (
-    <div className="rounded-lg bg-blue-50 p-4">
-      <p className="text-sm font-medium text-slate-600">{label}</p>
-      <p className="whitespace-pre-wrap break-words">{isi}</p>
-    </div>
+    <p
+      data-pertanyaan
+      className={
+        "ml-auto w-fit max-w-[min(85%,34rem)] rounded-[1.25rem_1.25rem_0.375rem_1.25rem] bg-fill px-4 py-2.5 " +
+        "whitespace-pre-wrap wrap-anywhere"
+      }
+    >
+      <span className="sr-only">{label}: </span>
+      {isi}
+    </p>
   );
 }

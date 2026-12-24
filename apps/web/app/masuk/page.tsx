@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import FormMasuk from "@/components/FormMasuk";
-import LogoKyrion, { KAIT } from "@/components/LogoKyrion";
+import LogoKyrion from "@/components/LogoKyrion";
+import { KAIT } from "@/components/SimbolKyrion";
 import { bacaSesi } from "@/lib/sesi";
 
 export const metadata: Metadata = { title: "Sign in | Kyrion" };

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { unstable_rethrow } from "next/navigation";
 import Kerangka from "@/components/Kerangka";
+import { PenyediaPercakapan } from "@/components/PercakapanTampil";
+import { daftarPercakapanMilik } from "@/lib/data/percakapan";
 import { bacaSesi } from "@/lib/sesi";
 import "./globals.css";
 
@@ -25,9 +27,10 @@ export const metadata: Metadata = {
  * Basis data mati: kerangka ditiadakan, bukan melempar. Galat di layout akar tidak ditangkap error.tsx,
  * sedangkan halaman membaca sesi yang sama dan melempar galat yang sama di tempat yang ditangkap.
  */
-async function sesiKerangka() {
+async function bacaKerangka() {
   try {
-    return await bacaSesi();
+    const sesi = await bacaSesi();
+    return sesi && { ...sesi, percakapan: await daftarPercakapanMilik(sesi.userId) };
   } catch (e) {
     unstable_rethrow(e);
     return null;
@@ -35,7 +38,7 @@ async function sesiKerangka() {
 }
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const sesi = await sesiKerangka();
+  const kerangka = await bacaKerangka();
 
   return (
     // lang="id" agar pembaca layar melafalkan teks dengan aturan Bahasa Indonesia; label Inggris diberi lang="en".
@@ -51,10 +54,12 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         >
           Lewati ke isi
         </a>
-        {sesi && <Kerangka email={sesi.email} role={sesi.role} />}
-        <main id="konten" tabIndex={-1} className={`@container/isi outline-none ${sesi ? "lg:pl-66" : ""}`}>
-          {children}
-        </main>
+        <PenyediaPercakapan>
+          {kerangka && <Kerangka email={kerangka.email} role={kerangka.role} percakapan={kerangka.percakapan} />}
+          <main id="konten" tabIndex={-1} className={`@container/isi outline-none ${kerangka ? "lg:pl-66" : ""}`}>
+            {children}
+          </main>
+        </PenyediaPercakapan>
       </body>
     </html>
   );

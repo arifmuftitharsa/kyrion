@@ -17,16 +17,19 @@ Satu produk dirilis untuk tiga mata kuliah. Tag PAW memakai `v0.x`, Kriptografi 
 - Kebutuhan dan kriteria penerimaan (#29), matriks keterlacakan, protokol evaluasi, dan runner evaluasi (#59, #60).
 - Panduan penggunaan bergambar dan berkas pencatatan ciptaan.
 - Pencarian regulasi menurut nama, dan gambar letak hari ini di antara masa berlaku versi-versinya.
+- Riwayat percakapan di bilah sisi semua halaman, dikelompokkan menurut waktu.
 
 ### Diubah
 - Petunjuk waktu seperti "semester ganjil" dan "2023/2024" dipahami asisten, dan beberapa regulasi sekaligus dibedakan namanya (#58).
 - Kerangka aplikasi baru: bilah sisi di layar lebar, laci di HP, serta satu set warna, ikon, dan ukuran tombol. Nama menu memakai bahasa Inggris.
 - Halaman masuk, daftar regulasi, dan detail regulasi memakai tampilan baru. Daftar berupa satu baris per regulasi, bukan kartu.
+- Layar asisten memakai tampilan baru: kotak tulis di bawah, sumber dalam satu kotak, dan contoh pertanyaan yang bisa diklik.
 - Logo Kyrion dipakai di header, ikon tab, dan README, menggantikan teks polos dan ikon bawaan Next.js.
 - Pesan penolakan memuat contoh pertanyaan, dan ambang kemiripan dikalibrasi dari 0,60 menjadi 0,40 (#56).
 
 ### Diperbaiki
 - Halaman gangguan juga tampil saat basis data mati; sebelumnya yang muncul halaman galat bawaan Next.js.
+- Percakapan baru langsung masuk riwayat, dan menghapus percakapan yang sedang dibuka kembali ke New chat. Sebelumnya keduanya butuh muat ulang.
 - Tabel dan rumus berupa gambar di PDF kini terbaca, begitu juga tabel jadwal kalender (#54, #55).
 - Sapaan dikenali tanpa memanggil model, dan giliran yang ditolak tidak ikut terkirim sebagai riwayat (#57).
 - Kutipan yang hanya berbeda spasi atau pergantian baris tidak lagi ditolak (#58).

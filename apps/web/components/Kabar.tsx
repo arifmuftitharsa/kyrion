@@ -3,14 +3,15 @@ import Ikon, { type NamaIkon } from "@/components/Ikon";
 
 const RAGAM = {
   info: "bg-fill [&>svg]:text-ink-2",
+  kuning: "bg-amber-soft text-amber-ink",
   merah: "bg-red-soft text-red-ink",
 };
 
 interface KabarProps {
   ragam?: keyof typeof RAGAM;
   ikon: NamaIkon;
-  /** "alert" untuk penolakan yang harus segera dibacakan, "status" untuk keterangan. */
-  role: "alert" | "status";
+  /** "alert" untuk penolakan yang harus segera dibacakan, "status" untuk keterangan; kosong bila sudah dibacakan. */
+  role?: "alert" | "status";
   children: ReactNode;
 }
 

@@ -1,35 +1,36 @@
-import Link from "next/link";
 import { keluar } from "@/app/masuk/actions";
 import Ikon from "@/components/Ikon";
+import KelompokPanel from "@/components/KelompokPanel";
 import Laci from "@/components/Laci";
 import LogoKyrion from "@/components/LogoKyrion";
 import Menu from "@/components/Menu";
+import RiwayatPercakapan, { type PercakapanRingkas } from "@/components/RiwayatPercakapan";
+import Tautan from "@/components/Tautan";
 import TautanPanel from "@/components/TautanPanel";
-import { MENU_ADMIN, MENU_UTAMA, type ItemMenu } from "@/lib/menu";
+import { ALAMAT_TANYA, MENU_ADMIN, MENU_UTAMA, type ItemMenu } from "@/lib/menu";
 import type { SesiPengguna } from "@/lib/sesi";
 import { KELAS_TOMBOL_IKON } from "@/lib/styles";
 
 const ID_PANEL = "panel";
 
-function DaftarMenu({ isi }: { isi: ItemMenu[] }) {
-  return (
-    <ul>
-      {isi.map((m) => (
-        <li key={m.href}>
-          <TautanPanel href={m.href}>
-            <Ikon nama={m.ikon} />
-            <span className="truncate">{m.label}</span>
-          </TautanPanel>
-        </li>
-      ))}
-    </ul>
-  );
+function BarisMenu({ isi }: { isi: ItemMenu[] }) {
+  return isi.map((m) => (
+    <li key={m.href}>
+      <TautanPanel href={m.href}>
+        <Ikon nama={m.ikon} />
+        <span className="truncate">{m.label}</span>
+      </TautanPanel>
+    </li>
+  ));
 }
 
 function MenuAkun({ email, admin }: { email: string; admin: boolean }) {
   return (
     <Menu
-      className="flex min-h-12 w-full items-center gap-2.5 rounded-lg px-2 py-1 text-left text-sm hover:bg-fill-2"
+      className={
+        "flex min-h-12 w-full items-center gap-2.5 rounded-lg px-2 py-1 text-left text-sm hover:bg-fill-2 " +
+        "[&>svg]:text-ink-2"
+      }
       kelasMenu="md:w-[anchor-size(width)] md:min-w-0 md:[position-area:block-start]"
       pemicu={
         <>
@@ -46,10 +47,10 @@ function MenuAkun({ email, admin }: { email: string; admin: boolean }) {
       }
     >
       <p className="px-2.5 pt-1.5 pb-2 text-xs wrap-anywhere text-ink-2">{email}</p>
-      <Link href="/akun/sesi">
+      <Tautan href="/akun/sesi">
         <Ikon nama="monitor-smartphone" />
         Active sessions
-      </Link>
+      </Tautan>
       <hr className="mx-1 my-1.5 border-line" />
       {/* Keluar mengubah keadaan, jadi POST lewat Server Action, bukan tautan GET. */}
       <form action={keluar}>
@@ -62,11 +63,16 @@ function MenuAkun({ email, admin }: { email: string; admin: boolean }) {
   );
 }
 
+interface KerangkaProps extends Pick<SesiPengguna, "email" | "role"> {
+  /** Percakapan milik pengguna ini, terbaru dulu. */
+  percakapan: PercakapanRingkas[];
+}
+
 /**
  * Bilah atas (di bawah 1024 px) dan panel menu untuk pengguna yang sudah masuk.
  * Hanya tampilan: otorisasi tetap di wajibMasuk() dan wajibAdmin() pada setiap halaman dan aksi.
  */
-export default function Kerangka({ email, role }: Pick<SesiPengguna, "email" | "role">) {
+export default function Kerangka({ email, role, percakapan }: KerangkaProps) {
   const admin = role === "ADMIN";
 
   return (
@@ -74,25 +80,27 @@ export default function Kerangka({ email, role }: Pick<SesiPengguna, "email" | "
       <header
         data-kerangka
         className={
-          "sticky top-0 z-10 flex h-14 items-center gap-1 border-b border-line bg-surface/95 px-1.5 lg:hidden"
+          "sticky top-0 z-10 flex h-14 items-center gap-1 border-b border-line bg-surface px-1.5 lg:hidden"
         }
       >
         <button type="button" popoverTarget={ID_PANEL} aria-label="Open menu" lang="en" className={KELAS_TOMBOL_IKON}>
           <Ikon nama="menu" ukuran={20} />
         </button>
-        <div className="flex min-w-0 flex-1 justify-center">
+        {/* Di layar percakapan tempatnya dipakai judul percakapan (Obrolan). */}
+        <div className="flex min-w-0 flex-1 justify-center [body:has([data-judul-obrolan])_&]:invisible">
           <LogoKyrion tinggi={20} />
         </div>
-        <Link href="/tanya" aria-label="New chat" lang="en" className={KELAS_TOMBOL_IKON}>
+        {/* Dimuat penuh, bukan lewat Tautan: alasannya di TautanPanel. */}
+        <a href={ALAMAT_TANYA} aria-label="New chat" lang="en" className={KELAS_TOMBOL_IKON}>
           <Ikon nama="square-pen" ukuran={20} />
-        </Link>
+        </a>
       </header>
 
       <Laci id={ID_PANEL}>
         <div className="flex h-14 shrink-0 items-center justify-between pr-2 pl-4.5">
-          <Link href="/" className="flex min-h-kontrol items-center">
+          <Tautan href="/" className="flex min-h-kontrol items-center">
             <LogoKyrion tinggi={23} />
-          </Link>
+          </Tautan>
           <button
             type="button"
             popoverTarget={ID_PANEL}
@@ -113,13 +121,15 @@ export default function Kerangka({ email, role }: Pick<SesiPengguna, "email" | "
             "min-h-0 flex-1 overflow-y-auto overscroll-contain px-2.5 pt-1 pb-4 [scrollbar-width:thin]"
           }
         >
-          <DaftarMenu isi={MENU_UTAMA} />
+          <ul>
+            <BarisMenu isi={MENU_UTAMA} />
+          </ul>
           {admin && (
-            <>
-              <p className="mx-2 mt-5 mb-1 text-xs font-medium text-ink-3">Admin</p>
-              <DaftarMenu isi={MENU_ADMIN} />
-            </>
+            <KelompokPanel label="Admin">
+              <BarisMenu isi={MENU_ADMIN} />
+            </KelompokPanel>
           )}
+          <RiwayatPercakapan daftar={percakapan} />
         </nav>
 
         <div className="shrink-0 border-t border-line px-2.5 py-2">

@@ -1,55 +1,41 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { daftarPercakapanMilik } from "@/lib/data/percakapan";
 import { wajibMasuk } from "@/lib/sesi";
 import HalamanTanya from "./page";
 
 vi.mock("server-only", () => ({}));
+vi.mock("next/navigation", () => ({ usePathname: () => "/tanya", unstable_rethrow: vi.fn() }));
 vi.mock("@/lib/sesi", () => ({ wajibMasuk: vi.fn() }));
-vi.mock("@/lib/data/percakapan", () => ({ daftarPercakapanMilik: vi.fn() }));
 vi.mock("./actions", () => ({ tanya: vi.fn(), hapusPercakapanSaya: vi.fn() }));
 
-const ID = "0198a3a0-0000-7000-8000-000000000001";
 const render = async () => renderToStaticMarkup(await HalamanTanya());
-const pemberitahuan = (html: string) => [
-  html.split("Admin dapat membaca percakapan Anda").length - 1,
-  html.split("hanya menyembunyikannya dari sisi Anda").length - 1,
-];
 
 beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(wajibMasuk).mockResolvedValue({ userId: "u1", sesiId: "s", email: "a@x.id", role: "SIVITAS" });
-  vi.mocked(daftarPercakapanMilik).mockResolvedValue([]);
 });
 
 describe("halaman /tanya", () => {
-  it("anonim dialihkan tanpa membaca percakapan", async () => {
+  it("anonim dialihkan", async () => {
     vi.mocked(wajibMasuk).mockRejectedValue(new Error("REDIRECT:/masuk"));
     await expect(HalamanTanya()).rejects.toThrow("REDIRECT:/masuk");
-    expect(daftarPercakapanMilik).not.toHaveBeenCalled();
   });
 
-  it("daftar kosong: pemberitahuan tetap ada di formulir tanya", async () => {
+  // F-43, F-47, dan ketentuan Gemini tidak berbayar (ADR-0002): diketahui sebelum pertanyaan pertama dikirim.
+  it("sebelum bertanya: ke mana pertanyaan dikirim, siapa yang bisa membaca, dan akibat menghapus", async () => {
     const html = await render();
-    expect(daftarPercakapanMilik).toHaveBeenCalledWith("u1");
-    expect(html).toContain("Percakapan saya");
-    expect(html).toContain("Belum ada percakapan.");
-    expect(pemberitahuan(html)).toEqual([1, 1]);
+    for (const isi of ["Gemini versi gratis", "dapat dibaca Admin", "juga setelah percakapan dihapus", "data pribadi"]) {
+      expect(html).toContain(isi);
+    }
   });
 
-  it("contoh pertanyaan tampil dan ikut menjelaskan kotak input", async () => {
+  it("pemberitahuan itu ikut dibacakan saat kotak pertanyaan difokus", async () => {
     const html = await render();
-    expect(html).toMatch(/<p id="contoh-pertanyaan"[^>]*>Contoh: Berapa SKS maksimal kalau IPS 3,10\?<\/p>/);
-    expect(html).toMatch(/<textarea[^>]* aria-describedby="[^"]*\bcontoh-pertanyaan\b/);
+    const id = html.match(/<textarea[^>]* aria-describedby="([^"]+)"/)?.[1];
+    expect(html).toMatch(new RegExp(`<p id="${id}"[^>]*>Pertanyaan dikirim ke Gemini`));
   });
 
-  it("tiap percakapan tertaut, punya tombol hapus, dan pemberitahuan di konfirmasinya", async () => {
-    vi.mocked(daftarPercakapanMilik).mockResolvedValue([
-      { id: ID, title: "Batas SKS", updatedAt: new Date("2026-12-20T03:00:00Z") },
-    ]);
-    const html = await render();
-    expect(html).toContain(`href="/tanya/${ID}"`);
-    expect(html).toContain("Ya, hapus &quot;Batas SKS&quot;");
-    expect(pemberitahuan(html)).toEqual([2, 2]);
+  it("contoh pertanyaan tampil sebagai tombol", async () => {
+    expect((await render()).match(/<button[^>]*>(?:(?!<\/button>).)*\?<\/span><\/button>/g)).toHaveLength(3);
   });
 });
