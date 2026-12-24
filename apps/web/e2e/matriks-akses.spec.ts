@@ -122,8 +122,12 @@ test("Sivitas B tidak bisa menghapus percakapan A dengan mengganti ID di permint
 });
 
 // Ditaruh terakhir: sesi Sivitas B tidak bisa dipakai lagi sesudah uji ini.
-test("sesi yang dicabut langsung tidak berlaku (F-20)", async ({ playwright, baseURL }) => {
+test("sesi yang dicabut langsung tidak berlaku (F-20)", async ({ browser, playwright, baseURL }) => {
   const opsi = { baseURL, storageState: berkasSesi("sivitasB") };
+  const peramban = await browser.newContext(opsi);
+  const halamanTerbuka = await peramban.newPage();
+  await halamanTerbuka.goto("/");
+
   const pencabut = await playwright.request.newContext(opsi);
   const { data } = await (await pencabut.get("/api/v1/sessions")).json();
   const { id } = data.find((sesi: { current: boolean }) => sesi.current);
@@ -135,4 +139,10 @@ test("sesi yang dicabut langsung tidak berlaku (F-20)", async ({ playwright, bas
   expect((await cookieLama.get("/api/v1/sessions")).status()).toBe(401);
   await pencabut.dispose();
   await cookieLama.dispose();
+
+  // Halaman yang masih terbuka: langkah berikutnya berakhir di halaman masuk, tanpa menu pengguna lama.
+  await halamanTerbuka.getByRole("link", { name: "New chat" }).click();
+  await expect(halamanTerbuka.getByLabel("Email kampus")).toBeVisible();
+  await expect(halamanTerbuka.getByRole("navigation", { name: "Main" })).toBeHidden();
+  await peramban.close();
 });

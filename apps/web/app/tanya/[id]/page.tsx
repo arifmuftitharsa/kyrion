@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import FormTanya from "@/components/FormTanya";
+import Halaman from "@/components/Halaman";
 import JawabanAsisten from "@/components/JawabanAsisten";
 import PesanPengguna from "@/components/PesanPengguna";
 import { sitasiTersimpan } from "@/lib/asisten/sitasi";
@@ -19,7 +20,7 @@ export default async function HalamanPercakapan({ params }: { params: Promise<{ 
   const pesan = await daftarPesan(userId, id);
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
+    <Halaman>
       <h1 className="text-3xl font-bold">Percakapan</h1>
       <FormTanya
         key={id}
@@ -37,6 +38,6 @@ export default async function HalamanPercakapan({ params }: { params: Promise<{ 
           ),
         )}
       />
-    </div>
+    </Halaman>
   );
 }

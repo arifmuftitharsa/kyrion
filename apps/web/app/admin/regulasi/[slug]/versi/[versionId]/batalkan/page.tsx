@@ -47,7 +47,8 @@ export default async function HalamanBatalkanVersi({ params }: HalamanBatalkanVe
             aksi={batalkanVersi.bind(null, regulation.id, version.id)}
             labelTombol={`Batalkan versi ${version.versionNumber}`}
             labelProses="Membatalkan..."
-            varian="bahaya"
+            ragam="bahaya"
+            lang="id"
           />
         </>
       ) : (

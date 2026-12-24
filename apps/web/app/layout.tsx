@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import SiteHeader from "@/components/SiteHeader";
-import { focusRing } from "@/lib/styles";
+import { unstable_rethrow } from "next/navigation";
+import Kerangka from "@/components/Kerangka";
+import { bacaSesi } from "@/lib/sesi";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -20,23 +21,38 @@ export const metadata: Metadata = {
     "Daftar regulasi kampus dan riwayat versinya untuk sivitas akademika Universitas Pertamina.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+/**
+ * Basis data mati: kerangka ditiadakan, bukan melempar. Galat di layout akar tidak ditangkap error.tsx,
+ * sedangkan halaman membaca sesi yang sama dan melempar galat yang sama di tempat yang ditangkap.
+ */
+async function sesiKerangka() {
+  try {
+    return await bacaSesi();
+  } catch (e) {
+    unstable_rethrow(e);
+    return null;
+  }
+}
+
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const sesi = await sesiKerangka();
+
   return (
-    // lang="id" agar pembaca layar melafalkan teks dengan aturan Bahasa Indonesia.
-    <html
-      lang="id"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="flex min-h-full flex-col bg-slate-50 text-slate-900">
-        {/* Skip link: pengguna keyboard bisa melompati navigasi langsung ke konten. */}
+    // lang="id" agar pembaca layar melafalkan teks dengan aturan Bahasa Indonesia; label Inggris diberi lang="en".
+    <html lang="id" className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+      <body className="min-h-dvh bg-surface text-ink">
+        {/* Skip link: pengguna keyboard bisa melompati menu langsung ke isi. */}
         <a
           href="#konten"
-          className={`sr-only rounded bg-white px-4 py-2 font-medium text-blue-800 focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 ${focusRing}`}
+          className={
+            "fixed -top-16 left-2 z-20 flex min-h-11 items-center rounded-lg bg-ink px-4 font-medium text-white " +
+            "focus:top-2"
+          }
         >
-          Lewati ke konten utama
+          Lewati ke isi
         </a>
-        <SiteHeader />
-        <main id="konten" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
+        {sesi && <Kerangka email={sesi.email} role={sesi.role} />}
+        <main id="konten" tabIndex={-1} className={`outline-none ${sesi ? "lg:pl-66" : ""}`}>
           {children}
         </main>
       </body>

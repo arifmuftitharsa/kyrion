@@ -3,6 +3,7 @@ import Link from "next/link";
 import { hapusPercakapanSaya } from "@/app/tanya/actions";
 import FormKonfirmasi from "@/components/FormKonfirmasi";
 import FormTanya from "@/components/FormTanya";
+import Halaman from "@/components/Halaman";
 import { PEMBERITAHUAN_PERCAKAPAN } from "@/lib/asisten/pemberitahuan";
 import { daftarPercakapanMilik } from "@/lib/data/percakapan";
 import { wajibMasuk } from "@/lib/sesi";
@@ -21,7 +22,7 @@ export default async function HalamanTanya() {
   const daftar = await daftarPercakapanMilik(userId);
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
+    <Halaman>
       <h1 className="text-3xl font-bold">Tanya Regulasi</h1>
       <FormTanya />
 
@@ -49,7 +50,8 @@ export default async function HalamanTanya() {
                       aksi={hapusPercakapanSaya.bind(null, p.id)}
                       labelTombol={`Ya, hapus "${judul}"`}
                       labelProses="Menghapus..."
-                      varian="bahaya"
+                      ragam="bahaya"
+                      lang="id"
                     />
                   </details>
                 </li>
@@ -58,6 +60,6 @@ export default async function HalamanTanya() {
           </ul>
         )}
       </section>
-    </div>
+    </Halaman>
   );
 }

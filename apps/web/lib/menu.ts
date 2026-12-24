@@ -1,25 +1,28 @@
-// Pemilihan menu header menurut peran. Murni; hanya tampilan, bukan otorisasi.
-import type { Tautan } from "@/components/TautanNav";
+// Isi menu dan penanda halaman aktif. Murni; hanya tampilan, bukan otorisasi.
+import type { NamaIkon } from "@/components/Ikon";
 
-const daftar: Tautan = { href: "/", label: "Daftar Regulasi" };
-const tanya: Tautan = { href: "/tanya", label: "Tanya" };
-const sesi: Tautan = { href: "/akun/sesi", label: "Sesi" };
+export interface ItemMenu {
+  href: string;
+  label: string;
+  ikon: NamaIkon;
+}
 
-export function pilihMenu(peran: "ADMIN" | "SIVITAS" | null): { tautan: Tautan[]; bisaKeluar: boolean } {
-  if (peran === "ADMIN") {
-    return {
-      tautan: [
-        daftar,
-        tanya,
-        { href: "/admin/regulasi", label: "Kelola Regulasi" },
-        { href: "/admin/verifikasi", label: "Periksa Berkas" },
-        { href: "/admin/percakapan", label: "Percakapan" },
-        { href: "/admin/audit", label: "Log audit" },
-        sesi,
-      ],
-      bisaKeluar: true,
-    };
-  }
-  if (peran === "SIVITAS") return { tautan: [daftar, tanya, sesi], bisaKeluar: true };
-  return { tautan: [{ href: "/masuk", label: "Masuk" }], bisaKeluar: false };
+export const MENU_UTAMA: ItemMenu[] = [
+  { href: "/tanya", label: "New chat", ikon: "square-pen" },
+  { href: "/", label: "Regulations", ikon: "book-open" },
+];
+
+export const MENU_ADMIN: ItemMenu[] = [
+  { href: "/admin/regulasi", label: "Manage regulations", ikon: "files" },
+  { href: "/admin/kategori", label: "Categories", ikon: "tags" },
+  { href: "/admin/verifikasi", label: "Verify file", ikon: "shield-check" },
+  { href: "/admin/percakapan", label: "User chats", ikon: "messages-square" },
+  { href: "/admin/audit", label: "Audit log", ikon: "scroll-text" },
+];
+
+/** Menu dengan alamat `href` menyala di halaman `jalur`? */
+export function menuAktif(href: string, jalur: string): boolean {
+  if (jalur === href) return true;
+  if (href === "/tanya") return false; // percakapan lama punya barisnya sendiri
+  return jalur.startsWith(href === "/" ? "/regulasi/" : `${href}/`);
 }

@@ -61,7 +61,8 @@ export default async function HalamanSahkanVersi({ params }: HalamanSahkanVersiP
             aksi={sahkanVersi.bind(null, regulation.id, version.id, penanda)}
             labelTombol={`Sahkan versi ${version.versionNumber}`}
             labelProses="Mengesahkan..."
-            varian="utama"
+            ragam="utama"
+            lang="id"
           />
         </>
       ) : (

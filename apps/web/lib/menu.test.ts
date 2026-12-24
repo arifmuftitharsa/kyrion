@@ -1,24 +1,44 @@
 import { describe, expect, it } from "vitest";
-import { pilihMenu } from "./menu";
+import { MENU_ADMIN, MENU_UTAMA, menuAktif } from "./menu";
 
-const labels = (peran: Parameters<typeof pilihMenu>[0]) => pilihMenu(peran).tautan.map((t) => t.label);
+const isi = (menu: typeof MENU_UTAMA) => menu.map((m) => `${m.label} ${m.href}`);
 
-describe("pilihMenu", () => {
-  it("tamu: hanya Masuk, tanpa Keluar", () => {
-    expect(labels(null)).toEqual(["Masuk"]);
-    expect(pilihMenu(null).bisaKeluar).toBe(false);
+describe("isi menu", () => {
+  it("menu utama dipakai semua peran", () => {
+    expect(isi(MENU_UTAMA)).toEqual(["New chat /tanya", "Regulations /"]);
   });
 
-  it("Sivitas: Daftar Regulasi, Tanya, dan Sesi, dengan Keluar", () => {
-    expect(labels("SIVITAS")).toEqual(["Daftar Regulasi", "Tanya", "Sesi"]);
-    expect(pilihMenu("SIVITAS").bisaKeluar).toBe(true);
+  it("menu Admin", () => {
+    expect(isi(MENU_ADMIN)).toEqual([
+      "Manage regulations /admin/regulasi",
+      "Categories /admin/kategori",
+      "Verify file /admin/verifikasi",
+      "User chats /admin/percakapan",
+      "Audit log /admin/audit",
+    ]);
+  });
+});
+
+describe("menuAktif", () => {
+  it("halaman turunan menyalakan menu induknya", () => {
+    expect(menuAktif("/admin/regulasi", "/admin/regulasi")).toBe(true);
+    expect(menuAktif("/admin/regulasi", "/admin/regulasi/pedoman/versi/baru")).toBe(true);
+    expect(menuAktif("/admin/regulasi", "/admin/kategori")).toBe(false);
   });
 
-  it("Admin: Daftar Regulasi, Tanya, Kelola Regulasi, Periksa Berkas, Percakapan, Log audit, Sesi; dengan Keluar", () => {
-    expect(labels("ADMIN")).toEqual(["Daftar Regulasi", "Tanya", "Kelola Regulasi", "Periksa Berkas", "Percakapan", "Log audit", "Sesi"]);
-    expect(pilihMenu("ADMIN").tautan.find((t) => t.label === "Log audit")?.href).toBe("/admin/audit");
-    expect(pilihMenu("ADMIN").tautan.find((t) => t.label === "Percakapan")?.href).toBe("/admin/percakapan");
-    expect(pilihMenu("ADMIN").tautan.at(-1)?.href).toBe("/akun/sesi");
-    expect(pilihMenu("ADMIN").bisaKeluar).toBe(true);
+  it("awalan yang kebetulan sama bukan turunan", () => {
+    expect(menuAktif("/admin/audit", "/admin/auditor")).toBe(false);
+  });
+
+  it("Regulations menyala di daftar dan di halaman regulasi, bukan di semua halaman", () => {
+    expect(menuAktif("/", "/")).toBe(true);
+    expect(menuAktif("/", "/regulasi/pedoman-akademik")).toBe(true);
+    expect(menuAktif("/", "/tanya")).toBe(false);
+    expect(menuAktif("/", "/admin/regulasi")).toBe(false);
+  });
+
+  it("New chat hanya menyala di percakapan baru, bukan saat membaca percakapan lama", () => {
+    expect(menuAktif("/tanya", "/tanya")).toBe(true);
+    expect(menuAktif("/tanya", "/tanya/0198a3a0-0000-7000-8000-000000000001")).toBe(false);
   });
 });

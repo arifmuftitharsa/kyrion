@@ -61,7 +61,8 @@ export default async function HalamanPercakapanAdmin() {
                           aksi={hapusPercakapanAdmin.bind(null, p.id)}
                           labelTombol={`Ya, hapus "${judul}"`}
                           labelProses="Menghapus..."
-                          varian="bahaya"
+                          ragam="bahaya"
+                          lang="id"
                         />
                       </details>
                     </td>

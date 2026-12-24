@@ -21,3 +21,14 @@ export function formatUkuranBerkas(bytes: number): string {
   if (bytes < 1024 * 1024) return `${angkaFormatter.format(Math.round(bytes / 1024))} KB`;
   return `${angkaFormatter.format(bytes / (1024 * 1024))} MB`;
 }
+
+const formatterWaktu = new Intl.DateTimeFormat("id-ID", {
+  dateStyle: "medium",
+  timeStyle: "short",
+  timeZone: "Asia/Jakarta",
+});
+
+/** Mengubah waktu ISO menjadi jam WIB, mis. "24 Des 2026, 08.31". */
+export function formatWaktu(iso: string): string {
+  return formatterWaktu.format(new Date(iso));
+}
