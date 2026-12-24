@@ -1,9 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { isiTransaksiSahkan } from "@/lib/data/pengesahan";
 import { siapkanPenandatanganDariEnv } from "@/lib/data/penandatangan-env";
-import { PenandatanganBelumSiapError } from "@/lib/domain/versi-admin";
+import {
+  PenandatanganBelumSiapError,
+  VersionNotEditableError,
+  VersionNumberTakenError,
+} from "@/lib/domain/versi-admin";
+import { Prisma } from "@/generated/prisma/client";
 import { getPrisma } from "@/lib/prisma";
-import { sahkanVersiDenganAudit } from "./versions";
+import { createVersion, getAdminVersions, sahkanVersiDenganAudit, updateDraftVersion } from "./versions";
 
 // Hanya modul yang dibutuhkan jalur sahkan yang dipakai; sisanya ditiru agar impor tidak berefek.
 vi.mock("server-only", () => ({}));
@@ -79,5 +84,52 @@ describe("sahkanVersiDenganAudit", () => {
         admin: { id: "u1" },
       }),
     ).rejects.toBe(galat);
+  });
+});
+
+describe("getAdminVersions", () => {
+  it("status indeks ikut dibaca dan diteruskan (F-44 butir 1)", async () => {
+    const indexJob = { status: "GAGAL", failureReason: "tag-integritas-tidak-cocok" };
+    const findMany = vi.fn().mockResolvedValue([
+      { id: "v1", status: "SAH", effectiveDate: new Date("2026-01-01"), indexJob, _count: { changes: 0 } },
+    ]);
+    vi.mocked(getPrisma).mockReturnValue({ version: { findMany } } as unknown as ReturnType<typeof getPrisma>);
+
+    const [versi] = await getAdminVersions("r1");
+
+    expect(findMany.mock.calls[0][0].select.indexJob).toEqual({ select: { status: true, failureReason: true } });
+    expect(versi.indexJob).toEqual(indexJob);
+  });
+});
+
+const MASUKAN = { versionNumber: "1", effectiveDate: "2026-01-01", changeSummary: null };
+const PELAKU = { actorId: "u1", keterangan: "" };
+
+describe("createVersion", () => {
+  it("nomor versi yang sudah dipakai regulasi itu ditolak (F-12 butir 3)", async () => {
+    const GalatPrisma = Prisma.PrismaClientKnownRequestError as unknown as new () => Error;
+    const bentrok = Object.assign(new GalatPrisma(), { code: "P2002" });
+    vi.mocked(getPrisma).mockReturnValue({
+      $transaction: vi.fn().mockRejectedValue(bentrok),
+    } as unknown as ReturnType<typeof getPrisma>);
+
+    await expect(createVersion("r1", MASUKAN, PELAKU)).rejects.toBeInstanceOf(VersionNumberTakenError);
+  });
+});
+
+describe("updateDraftVersion (F-13)", () => {
+  // Disahkan sebelum dibaca (findFirst kosong) atau tepat di antara baca dan tulis (updateMany 0 baris).
+  it.each([
+    ["sudah disahkan", null],
+    ["disahkan saat sedang diubah", { fileKey: null, fileName: null, fileSize: null, fileSha256: null }],
+  ])("versi yang %s tidak bisa diubah", async (_keadaan, saat) => {
+    const version = { findFirst: vi.fn().mockResolvedValue(saat), updateMany: vi.fn().mockResolvedValue({ count: 0 }) };
+    vi.mocked(getPrisma).mockReturnValue({
+      $transaction: vi.fn((fn: (t: unknown) => Promise<number>) => fn({ version })),
+    } as unknown as ReturnType<typeof getPrisma>);
+
+    await expect(updateDraftVersion("r1", "v1", MASUKAN, PELAKU)).rejects.toBeInstanceOf(VersionNotEditableError);
+    expect(version.findFirst.mock.calls[0][0].where).toEqual({ id: "v1", regulationId: "r1", status: "DRAF" });
+    for (const [panggilan] of version.updateMany.mock.calls) expect(panggilan.where.status).toBe("DRAF");
   });
 });

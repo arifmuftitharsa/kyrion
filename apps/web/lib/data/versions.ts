@@ -1,7 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { connection } from "next/server";
-import { Prisma } from "@/generated/prisma/client";
+import { Prisma, type IndexJobStatus } from "@/generated/prisma/client";
 import { dataTerlindungDariBaris, type BarisVersi } from "@/lib/crypto/data-terlindung";
 import { RegulationNotFoundError } from "@/lib/domain/regulasi";
 import { todayInJakarta } from "@/lib/domain/tanggal";
@@ -41,6 +41,8 @@ export interface AdminVersion {
   fileSize: number | null;
   /** Jumlah butir perubahan (F-04). */
   changeCount: number;
+  /** Status di antrean indeks asisten (F-44); null bila versi belum disahkan. */
+  indexJob: { status: IndexJobStatus; failureReason: string | null } | null;
 }
 
 /** Berkas yang baru disimpan ke disk, siap dicatat di DB. */
@@ -61,6 +63,7 @@ const versionSelect = {
   fileName: true,
   fileSize: true,
   _count: { select: { changes: true } },
+  indexJob: { select: { status: true, failureReason: true } },
 } satisfies Prisma.VersionSelect;
 
 /** Kelima kolom berkas selalu ditulis bersama. */
