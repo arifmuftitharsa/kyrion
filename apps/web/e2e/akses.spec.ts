@@ -1,14 +1,9 @@
-import path from "node:path";
 import { expect, test, type APIRequestContext, type PlaywrightWorkerArgs } from "@playwright/test";
 import { regulasiUji } from "../tests/fixture";
-
-type Akun = "admin" | "sivitasA" | "sivitasB";
+import { berkasSesi, type Akun } from "./sesi";
 
 const sebagai = (playwright: PlaywrightWorkerArgs["playwright"], baseURL: string, akun: Akun) =>
-  playwright.request.newContext({
-    baseURL,
-    storageState: path.join(__dirname, `../playwright/.auth/${akun}.json`),
-  });
+  playwright.request.newContext({ baseURL, storageState: berkasSesi(akun) });
 
 // Isi dicocokkan persis: field tambahan berarti ada data yang ikut terkirim.
 const masalah = (jenis: string, status: number, title: string, detail: string, instance: string) => ({
@@ -45,6 +40,29 @@ test.describe("tanpa login", () => {
     expect(respons.status()).toBe(307);
     expect(new URL(respons.headers().location, baseURL).pathname).toBe("/masuk");
     expect(await respons.text()).not.toContain(regulasiUji().name);
+  });
+
+  test("email di luar domain kampus tidak mendapat kode (F-20)", async ({ request, baseURL }) => {
+    for (const email of ["uji@gmail.com", "uji@student.universitaspertamina.ac.id.evil.example"]) {
+      const respons = await request.post("/api/auth/email-otp/send-verification-otp", {
+        headers: { origin: baseURL! },
+        data: { email, type: "sign-in" },
+      });
+      expect(respons.status()).toBe(400);
+      expect((await respons.json()).code).toBe("EMAIL_BUKAN_KAMPUS");
+    }
+  });
+
+  test("percobaan login dibatasi lajunya (F-20)", async ({ request, baseURL }) => {
+    const status: number[] = [];
+    for (let i = 0; i < 4; i += 1) {
+      const respons = await request.post("/api/auth/sign-in/email-otp", {
+        headers: { origin: baseURL! },
+        data: { email: "uji@student.universitaspertamina.ac.id", otp: "00000000" },
+      });
+      status.push(respons.status());
+    }
+    expect(status.at(-1)).toBe(429);
   });
 });
 

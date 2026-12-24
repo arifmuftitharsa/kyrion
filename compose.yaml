@@ -16,7 +16,9 @@ services:
       # PostgreSQL 18+: volume di /var/lib/postgresql, bukan .../data.
       - kyrion-pgdata:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      # Lewat TCP: server sementara saat inisialisasi hanya membuka soket lokal, jadi tanpa -h
+      # container bisa dianggap siap sebelum waktunya.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
       interval: 5s
       timeout: 5s
       retries: 10

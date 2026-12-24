@@ -100,6 +100,7 @@ Layanannya ada di `services/ai` (Python, FastAPI, Google ADK). Rancangannya di [
 | Dokumen | Isi |
 |---|---|
 | [docs/kebutuhan.md](docs/kebutuhan.md) | Kebutuhan bernomor dan kriteria penerimaan |
+| [docs/keterlacakan.md](docs/keterlacakan.md) | Matriks keterlacakan: kebutuhan, fitur, kriptografi, kontrol keamanan, uji, dan hasilnya |
 | [docs/arsitektur.md](docs/arsitektur.md), [docs/adr/](docs/adr/README.md) | Arsitektur, kontrak antarkomponen, dan keputusan rancangan |
 | [docs/api/openapi.yaml](docs/api/openapi.yaml) | Spesifikasi API |
 | [docs/keamanan.md](docs/keamanan.md), [security/](security/) | Matriks akses, pemetaan OWASP, model ancaman, dan bukti |
@@ -254,6 +255,15 @@ npx tsc --noEmit
 npm run lint
 npm test
 ```
+
+Uji integrasi dan uji peramban butuh basis data khusus bernama `kyrion_uji`. Salin `.env.test.example` ke `.env.test`, isi nilainya, lalu jalankan:
+
+```bash
+npm run test:integrasi
+npm run e2e
+```
+
+`npm run e2e` menghapus dan mengisi ulang basis data itu. Semua uji di atas, uji `services/ai`, dan uji peran basis data berjalan di [CI](https://github.com/arifmuftitharsa/kyrion/actions/workflows/ci.yml) pada setiap pull request.
 
 ## Tugas 2 (v0.2): PostgreSQL, Prisma, dan CRUD Admin
 

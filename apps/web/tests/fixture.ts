@@ -22,6 +22,14 @@ function versi(n: number, versionNumber: string, effectiveDate: string) {
   return { id: idUji(n), versionNumber, effectiveDate, status: "SAH" as const };
 }
 
+export function percakapanUji() {
+  const { sivitasA, sivitasB } = akunUji();
+  return {
+    milikA: { id: idUji(41), ownerId: sivitasA.id, title: "Percakapan uji A" },
+    milikB: { id: idUji(42), ownerId: sivitasB.id, title: "Percakapan uji B" },
+  };
+}
+
 export function regulasiUji() {
   return {
     id: idUji(10),
