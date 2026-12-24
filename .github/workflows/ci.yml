@@ -89,7 +89,7 @@ jobs:
       - run: sed 's/USER_DB:KATA_SANDI_DB/uji:uji/' .env.test.example > .env.test
       - run: npm run db:uji
       - run: npm run test:integrasi
-      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npx playwright install --with-deps --only-shell chromium firefox webkit
       - run: npm run e2e
       # Kontainer sementara sendiri: roles.sql, migrasi sebagai kyrion_ddl, lalu uji izin tiap peran.
       - run: bash ../../deploy/db/uji-kontainer-sementara.sh

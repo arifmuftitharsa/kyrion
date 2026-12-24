@@ -1,8 +1,8 @@
 # Panduan Penggunaan Kyrion
 
-Kyrion membantu sivitas Universitas Pertamina mengetahui ketentuan kampus yang sedang berlaku. Aplikasinya dibuka lewat peramban di https://kyrion.app, tanpa memasang apa pun.
+Kyrion membantu sivitas Universitas Pertamina mengetahui ketentuan kampus yang sedang berlaku. Aplikasinya dibuka lewat peramban di https://kyrion.app, tanpa memasang apa pun, dari HP, tablet, atau laptop.
 
-Semua gambar di panduan ini memakai **data sintetis**, termasuk contoh jawaban asisten. Isinya bukan ketentuan kampus yang sebenarnya.
+Semua gambar di panduan ini memakai **data sintetis**, termasuk contoh jawaban asisten. Isinya bukan ketentuan kampus yang sebenarnya. Nama halaman dan tombol ditulis sama dengan di aplikasinya.
 
 | Peran | Bisa melakukan |
 |---|---|
@@ -15,29 +15,43 @@ Semua gambar di panduan ini memakai **data sintetis**, termasuk contoh jawaban a
 
 ![Halaman masuk](panduan/masuk.png)
 
-1. Isi email kampus (`@student.universitaspertamina.ac.id` atau `@universitaspertamina.ac.id`), lalu tekan **Kirim kode**.
-2. Buka email, salin kode 8 digit, lalu tekan **Masuk**. Kodenya berlaku 5 menit.
+1. Isi email kampus (`@student.universitaspertamina.ac.id` atau `@universitaspertamina.ac.id`), lalu tekan **Send code**.
+2. Buka email, salin kode 8 digit, lalu tekan **Sign in**. Kodenya berlaku 5 menit.
 
 Kyrion tidak memakai kata sandi. Akun dibuat otomatis saat pertama kali masuk.
+
+### Berpindah halaman
+
+Di laptop, menunya selalu ada di sebelah kiri. Di HP, buka lewat ikon tiga garis di kiri atas.
+
+<img src="panduan/menu-hp.png" alt="Menu di HP" width="260"> <img src="panduan/tanya-hp.png" alt="Jawaban asisten di HP" width="260">
+
+| Menu | Isinya |
+|---|---|
+| **New chat** | Bertanya ke asisten |
+| **Regulations** | Daftar regulasi dan versi yang berlaku |
+| Riwayat percakapan | Percakapan lama, dikelompokkan menurut waktu |
+| Nama akun di paling bawah | **Active sessions** dan **Sign out** |
 
 ### Melihat versi yang berlaku
 
 ![Daftar regulasi](panduan/daftar-regulasi.png)
 
-Setiap kartu menampilkan versi yang berlaku hari ini dan tanggal mulai berlakunya. Tombol kategori di atas daftar menyaring kartunya. Tekan nama regulasi untuk melihat riwayat versinya.
+Setiap baris menampilkan versi yang berlaku hari ini dan tanggal mulai berlakunya. Cari lewat nama regulasi, atau saring menurut kategori. Tekan barisnya untuk melihat riwayat versinya.
 
 ![Riwayat versi](panduan/linimasa-versi.png)
 
 | Status | Arti |
 |---|---|
-| Sah | Sudah disahkan. Versi yang belum berlaku diberi keterangan "Mulai berlaku" |
+| Berlaku hari ini | Versi yang dipakai sekarang |
+| Sah | Sudah disahkan, tetapi belum mulai berlaku |
 | Digantikan | Pernah berlaku, tetapi sudah ada versi yang lebih baru |
 
 ### Bertanya ke asisten
 
 ![Asisten menjawab dengan sumbernya](panduan/tanya.png)
 
-1. Buka **Tanya**, tulis pertanyaannya, lalu tekan **Kirim**.
+1. Tekan **New chat**, tulis pertanyaannya, lalu tekan tombol panah.
 2. Baca jawabannya bersama bagian **Sumber**, yang menyebut dokumen, versi, dan bagiannya.
 3. Untuk ketentuan pada waktu lain, sebutkan tanggal, semester, atau tahun akademiknya.
 
@@ -49,54 +63,59 @@ Jawaban asisten bisa berupa:
 
 Batasnya 3 pertanyaan per menit. Dalam 24 jam, Sivitas bisa mengirim 10 pertanyaan dan Admin 20, dengan batas bersama 100 untuk semua Sivitas. Jangan mengetik data pribadi, karena pertanyaannya dikirim ke layanan Gemini dan percakapannya bisa dibaca Admin.
 
-Percakapan lama ada di **Percakapan saya** pada halaman yang sama. Menghapusnya hanya menyembunyikannya dari sisi Anda.
+Untuk menghapus percakapan, tekan titik tiga di sampingnya lalu **Delete chat**. Percakapan itu hilang dari daftar Anda, tetapi Admin tetap bisa membacanya.
 
 ### Mengatur sesi
 
-Buka **Sesi** untuk melihat perangkat yang sedang masuk dengan akun Anda. Cabut sesi yang tidak dikenal; perangkat itu langsung keluar.
+Tekan nama akun, lalu **Active sessions**, untuk melihat perangkat yang sedang masuk dengan akun Anda. Tekan **End session** pada sesi yang tidak dikenal; perangkat itu langsung keluar.
 
 ## Untuk Admin
 
 ### Menerbitkan versi regulasi
 
-1. Buka **Kelola Regulasi**. Tambahkan kategori dan regulasinya bila belum ada, lalu buka daftar versinya.
-2. Tekan **Tambah Versi**. Isi nomor versi, tanggal mulai berlaku, dan berkas PDF-nya (paling besar 10 MB), lalu simpan. Versi baru selalu berstatus Draf.
+1. Buka **Categories** dan **Manage regulations** untuk menambahkan kategori dan regulasinya bila belum ada. Tekan nama regulasinya untuk membuka daftar versinya.
+2. Tekan **New version**. Isi nomor versi, tanggal mulai berlaku, dan berkas PDF-nya (paling besar 10 MB), lalu tekan **Save draft**. Versi baru selalu berstatus Draf dan belum terlihat oleh Sivitas.
 
    ![Formulir versi baru](panduan/unggah-versi.png)
 
-3. Bila perlu, catat butir perubahannya lewat tautan di kolom **Perubahan**.
-4. Tekan **Sahkan**, periksa ringkasannya, lalu sahkan. **Pengesahan tidak bisa dibatalkan**, dan versi yang sudah sah tidak bisa diubah atau dihapus.
+3. Bila perlu, catat butir perubahannya: tekan titik tiga di baris versi itu, lalu **Changes**.
+4. Tekan **Sahkan** di baris versi itu, periksa ringkasannya, lalu tekan **Sahkan versi**. **Pengesahan tidak bisa dibatalkan**, dan versi yang sudah sah tidak bisa diubah atau dihapus.
+
+   ![Halaman pengesahan versi](panduan/sahkan-versi.png)
 
 ![Daftar versi beserta statusnya](panduan/kelola-versi.png)
 
 Begitu disahkan, versi itu masuk antrean indeks asisten. Keterangan "Indeks" berubah dari menunggu, diproses, sampai selesai. Setelah selesai, isinya bisa ditanyakan. Bila gagal, alasannya tampil di tempat yang sama.
 
+Draf yang batal dipakai punya dua pilihan di titik tiga: **Batalkan versi** menyimpannya sebagai jejak, sedangkan **Delete** menghapusnya permanen.
+
 ### Memeriksa keaslian PDF
 
 ![Hasil pemeriksaan berkas](panduan/periksa-berkas.png)
 
-Buka **Periksa Berkas**, pilih PDF-nya, lalu tekan **Periksa berkas**. Berkasnya tidak disimpan.
+Buka **Verify file**, pilih PDF-nya, lalu tekan **Verify**. Berkasnya tidak disimpan.
 
 | Hasil | Arti |
 |---|---|
-| Asli dan sah | Sama persis dengan versi yang disahkan dan masih berlaku |
+| Asli dan sah | Sama persis dengan versi yang disahkan dan belum digantikan |
 | Asli tetapi digantikan | Sama persis dengan versi yang disahkan, tetapi sudah ada versi yang lebih baru |
 | Tidak cocok | Berkasnya tidak dikenal atau sudah berubah, atau tanda tangannya tidak sah |
 
 ### Membaca percakapan dan log audit
 
-Di halaman **Percakapan**, Admin harus menulis alasan sebelum membuka isi percakapan pengguna. Pembukaannya tercatat di log audit.
+Di **User chats**, Admin harus menulis alasan sebelum membuka isi percakapan pengguna. Pembukaannya tercatat di log audit. **Hide from Admins** di titik tiga menyembunyikan sebuah percakapan dari semua Admin; pemiliknya tetap melihatnya.
 
 ![Log audit](panduan/log-audit.png)
 
-**Log audit** hanya bisa dibaca. Isinya siapa melakukan apa, kapan, dan pada objek mana.
+**Audit log** hanya bisa dibaca. Isinya siapa melakukan apa, kapan, dan pada objek mana. Waktunya dalam WIB; waktu UTC dan kode aslinya ada di **Details**.
 
 ## Bila ada masalah
 
 | Yang terjadi | Yang bisa dilakukan |
 |---|---|
-| Kode tidak sampai | Periksa folder spam, lalu minta kode baru setelah 60 detik |
+| Kode tidak sampai | Periksa folder spam. Setelah 60 detik, tekan **Resend code** dan pakai kode yang terakhir masuk |
 | Email ditolak | Pastikan memakai salah satu dari dua alamat email kampus di atas |
-| "Coba lagi dalam ..." saat bertanya | Batas pertanyaan tercapai. Tunggu sesuai waktu yang ditulis |
+| "Batas pertanyaan tercapai" atau "Kuota harian asisten untuk semua pengguna sudah habis" | Tunggu sesuai waktu yang ditulis di pesannya |
 | "Asisten sedang tidak tersedia" | Halaman lain tetap bisa dipakai. Coba bertanya lagi nanti |
-| Halaman tidak ditemukan (404) | Alamatnya salah, atau halaman itu hanya untuk Admin |
+| "Server tidak menjawab" saat menyimpan | Isiannya tidak hilang. Periksa koneksi, lalu simpan lagi |
+| Halaman tidak ditemukan | Alamatnya salah, atau halaman itu hanya untuk Admin |

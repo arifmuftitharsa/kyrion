@@ -2,6 +2,8 @@
 
 Protokol: [PROTOKOL.md](PROTOKOL.md) bagian 1 dan 11. Ini **data lab**, bukan data pengguna nyata.
 
+Hasil di bawah berasal dari tampilan sebelum perombakan v1.0 (PR #68 sampai #72). Pengukurannya diulang sesudah tampilan itu terpasang di produksi.
+
 ## Ringkasan
 
 | Kriteria | Ambang | Hasil terburuk | Status |

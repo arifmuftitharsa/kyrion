@@ -1,5 +1,7 @@
 // Mengukur empat halaman Kyrion dengan Lighthouse (PROTOKOL bagian 1). Dari root repository:
 // node docs/evaluasi/alat/ukur-lighthouse.mjs <folder-hasil>
+// PROFIL: folder profil Chrome yang dipakai bergantian oleh ketiga alat di folder ini, supaya cukup login sekali. Alat ini
+// dijalankan pertama, karena /masuk harus diukur sebelum login.
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -35,7 +37,7 @@ const ukur = (nama, jalur, emulasi, n) => {
 };
 const median = (x) => [...x].sort((a, b) => a - b)[Math.floor(x.length / 2)];
 
-const chrome = spawn(CHROME, [`--remote-debugging-port=${PORT}`, `--user-data-dir=${mkdtempSync(join(tmpdir(), "kyrion-lh-"))}`,
+const chrome = spawn(CHROME, [`--remote-debugging-port=${PORT}`, `--user-data-dir=${process.env.PROFIL ?? mkdtempSync(join(tmpdir(), "kyrion-lh-"))}`,
   "--no-first-run", "--no-default-browser-check", ...(process.env.CHROME_ARGS?.split(" ") ?? []), `${ASAL}/masuk`], { stdio: "ignore" });
 const hasil = [];
 try {
@@ -44,7 +46,7 @@ try {
   for (const [nama, jalur, login] of HALAMAN) {
     if (login && !sudahLogin) {
       const tanya = createInterface({ input: process.stdin, output: process.stdout });
-      await tanya.question("\nLogin ke Kyrion di jendela Chrome yang baru terbuka. Sesudah daftar regulasi tampil, tekan Enter di sini. ");
+      await tanya.question("\nLogin ke Kyrion di jendela Chrome yang baru terbuka, kecuali kalau sudah masuk. Sesudah daftar regulasi tampil, tekan Enter di sini. ");
       tanya.close(); sudahLogin = true;
     }
     for (const emulasi of ["mobile", "desktop"]) for (let n = 1; n <= ULANGAN; n++) {

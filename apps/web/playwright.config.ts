@@ -37,6 +37,14 @@ Object.assign(process.env, envUji, {
 
 const BASE_URL = "http://localhost:3100";
 const SESI_BERAKHIR = /sesi-berakhir\.spec\.ts/;
+// Alurnya cukup diuji di Chromium; tata letaknya juga di dua mesin lain. Hanya di CI, supaya di laptop cukup satu
+// peramban yang dipasang.
+const PERAMBAN_LAIN = process.env.CI
+  ? [
+      { name: "firefox", use: devices["Desktop Firefox"] },
+      { name: "webkit", use: devices["Desktop Safari"] },
+    ]
+  : [];
 
 export default defineConfig({
   testDir: "./e2e",
@@ -49,12 +57,13 @@ export default defineConfig({
   projects: [
     { name: "setup", testMatch: /.*\.setup\.ts/ },
     { name: "chromium", testIgnore: SESI_BERAKHIR, use: { ...devices["Desktop Chrome"] }, dependencies: ["setup"] },
+    ...PERAMBAN_LAIN.map((p) => ({ ...p, testMatch: /tampilan\.spec\.ts/, dependencies: ["setup"] })),
     // Terakhir, karena menghabiskan sesi Admin yang dipakai uji lain.
     {
       name: "sesi-berakhir",
       testMatch: SESI_BERAKHIR,
       use: { ...devices["Desktop Chrome"] },
-      dependencies: ["chromium"],
+      dependencies: ["chromium", ...PERAMBAN_LAIN.map((p) => p.name)],
     },
   ],
   webServer: [
