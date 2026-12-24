@@ -37,6 +37,7 @@ Satu produk dirilis untuk tiga mata kuliah. Tag PAW memakai `v0.x`, Kriptografi 
 - Tabel dan rumus berupa gambar di PDF kini terbaca, begitu juga tabel jadwal kalender (#54, #55).
 - Sapaan dikenali tanpa memanggil model, dan giliran yang ditolak tidak ikut terkirim sebagai riwayat (#57).
 - Kutipan yang hanya berbeda spasi atau pergantian baris tidak lagi ditolak (#58).
+- Uji pemulihan cadangan memakai image basis data yang sama dengan server. Sebelumnya uji itu gagal sejak pgvector dipakai.
 - "2 tahun sebelumnya" tidak lagi dibaca asisten sebagai waktu lampau, sedangkan "waktu saya baru masuk" kini ditanya balik tanggalnya.
 
 ### Keamanan

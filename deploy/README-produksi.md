@@ -211,3 +211,37 @@ sudo iptables -F DOCKER-USER     # kembali kosong seperti semula
 - `app` dan `nginx` hanya dibatasi dari metadata (`169.254.0.0/16`, kecuali DNS); selain itu egress-nya bebas. Aturan hanya untuk IPv4.
 - Jangan jalankan `netfilter-persistent save`: aturan Docker ikut tertulis ke `rules.v4`. Setelah `netfilter-persistent reload` atau `restart`, jalankan `sudo systemctl restart docker` untuk memulihkan aturan Docker dan rantai ini.
 - DNS ke resolver tetap bisa dipakai sebagai kanal keluar, dan `ai`/`indexer` boleh TCP 443 ke alamat publik mana pun.
+
+## Cadangan
+
+`deploy/backup/` membuat satu berkas terenkripsi [age](https://github.com/FiloSottile/age) setiap hari pukul 02.00 UTC. Isinya dump basis data, PDF, kunci tanda tangan dan keyring, serta kunci induk HMAC. Cadangan di server disimpan 14 hari; yang terbaru tidak pernah dihapus.
+
+Yang tidak ikut: `/srv/kyrion/env`, rahasia lain di `/srv/kyrion/secrets`, dan sertifikat TLS. Semuanya dibuat ulang bila server hilang. Rancangan, batas, dan langkah pemulihan penuh ada di [security/backup-restore.md](../security/backup-restore.md).
+
+### 1. Pasang
+
+Grup `arif` adalah grup yang boleh membaca berkas cadangan. Keanggotaan baru berlaku mulai login berikutnya.
+
+```bash
+sudo apt-get install -y age
+sudo groupadd -f arif && sudo usermod -aG arif ubuntu
+kerja=$(mktemp -d) && cp deploy/backup/* deploy/uji/03-backup-vm.sh "$kerja"/
+sudo bash "$kerja"/03-backup-vm.sh pasang    # "kode keluar unit: 0", satu berkas .tar.age, checksum OK
+```
+
+### 2. Salin ke luar server
+
+Dari laptop, ke folder di luar repository. Ulangi sesudah ada versi baru yang disahkan: selama salinannya hanya di server, cadangan ikut hilang bersama server.
+
+```powershell
+scp -i <kunci-ssh> "ubuntu@kyrion.app:/srv/kyrion/backup/kyrion-backup-*" <folder-cadangan>
+```
+
+### 3. Uji pemulihan
+
+Skrip memulihkan dump ke container sementara tanpa jaringan, lalu membandingkan jumlah baris dan checksum PDF. Basis data yang berjalan tidak disentuh. Kunci privat age tidak disimpan di server: kirim dari laptop ke `/dev/shm` (memori), lalu hapus begitu uji selesai.
+
+```bash
+sudo bash /srv/kyrion/backup/bin/restore-test.sh /dev/shm/kunci-age    # "gagal 0"
+shred -u /dev/shm/kunci-age
+```
