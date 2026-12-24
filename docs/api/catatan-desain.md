@@ -1,4 +1,4 @@
-# Catatan Desain API Kyrion (v0.3)
+# Catatan Desain API Kyrion
 
 Dokumen ini menjelaskan **alasan** di balik desain API Kyrion. Bentuk persisnya (path, parameter, skema, contoh) ada di [`openapi.yaml`](./openapi.yaml); dokumen ini tidak mengulanginya.
 
@@ -100,12 +100,12 @@ Semua respons memakai `Cache-Control: no-store`. Isi regulasi bisa berubah saat 
 |---|---|---|
 | Paginasi daftar regulasi | Tidak ada, termasuk daftar regulasi per kategori. Yang berpaginasi hanya `GET /categories`: `page` (bawaan 1, maksimum 10000), `limit` (bawaan 10, maksimum 50), dan `meta: { page, limit, total }`. `total` bisa sesaat tidak sinkron dengan `data` saat ada penulisan bersamaan (isolasi bawaan basis data; belum direproduksi). | Untuk daftar regulasi belum dibutuhkan (YAGNI); pembungkus `data` memungkinkan penambahan kelak |
 | Penentu seri dua versi bertanggal sama | Sisi tulis: pengesahan ditolak bila ada versi lain pada regulasi yang sama berstatus SAH atau DIGANTIKAN dengan tanggal berlaku sama. Pemeriksaannya di `isiTransaksiSahkan` (`lib/data/pengesahan.ts`), di dalam transaksi pengesahan; hasilnya `VersionEffectiveDateTakenError`, dijawab 409 (API) atau `PESAN_TANGGAL_KEMBAR` (UI). UI juga punya pra-cek (`alasanTolakSahkan`) untuk pesan cepat. Sisi baca: tetap mengikuti urutan dari lapisan data, masih sementara. | Perlindungan terhadap dua pengesahan bersamaan atas tanggal yang sama belum diuji. |
-| Lisensi dan URL produksi di spesifikasi | Belum ada; dua peringatan Redocly dibiarkan | Diisi saat berkas lisensi dan deployment tersedia |
 
 ## 10. Pengujian
 
 - Endpoint di `openapi.yaml` punya uji Vitest pada handler-nya. Uji handler mencakup jalur berhasil dan jalur gagal sesuai endpoint: `GET` dan `POST /categories` (`app/api/v1/categories/route.test.ts`), `GET`, `PATCH`, `DELETE /categories/{id}`, dan `GET /categories/{id}/regulations`.
 - `skemaKategoriBaru` (body `POST /categories`) tidak punya uji sendiri, tetapi dijalankan lewat uji handler `POST` (nama kosong, terlalu pendek, bukan string, tanpa huruf atau angka, dan field asing). `cakupan-guard.test.ts` memeriksa bahwa route-nya terdaftar dan memanggil `jagaRoute(`.
+- Sejak v1.0 keduabelas operasinya juga dijalankan di CI terhadap build produksi dan PostgreSQL sungguhan, sebagai anonim, dua Sivitas, dan Admin (`e2e/matriks-akses.spec.ts`).
 - Lapisan data ditiru di uji handler, sehingga uji tidak membutuhkan basis data dan memeriksa handler saja. Yang **tidak** dibuktikan uji ini adalah kueri ke basis data sungguhan. Untuk endpoint selain kategori, itu diperiksa dengan permintaan nyata ke server pengembangan. Endpoint kategori diperiksa dengan cara itu **hanya sebagian** (tabel di bawah).
 - Cakupan uji manual kategori dengan `curl.exe` pada 27 November 2026 ([modul-08-uji-manual.md](../praktikum/bukti/modul-08-uji-manual.md); angka dalam kurung adalah nomor kasus). Hasilnya tabel yang dilaporkan penguji, tanpa keluaran mentah. Yang tidak tercantum di kolom kedua **belum** dibuktikan dengan permintaan nyata:
 
@@ -118,7 +118,7 @@ Semua respons memakai `Cache-Control: no-store`. Isi regulasi bisa berubah saat 
   | `DELETE /categories/{id}` | Admin 409 (17), 204 (18) | 401, 403 (peran maupun tanpa Origin), 404, 500 |
   | `GET /categories/{id}/regulations` | Sivitas 200 (15), 400 (16) | 401, 404, 500, akses Admin |
 - Aturan versi berlaku diuji terpisah sebagai fungsi murni.
-- Spesifikasi diperiksa dengan `npx @redocly/cli lint docs/api/openapi.yaml` (keluarannya: `docs/api/bukti-lint-redocly.txt`).
+- Spesifikasi diperiksa dengan `npx @redocly/cli lint docs/api/openapi.yaml`. Hasil untuk v1.0 ada di [bukti-lint-redocly-v1.0.txt](bukti-lint-redocly-v1.0.txt): sah, dengan satu peringatan karena alamat pengembangan lokal ikut tercantum. Hasil untuk v0.3 ada di [bukti-lint-redocly.txt](bukti-lint-redocly.txt).
 
 Cara menjalankan uji: `npm test` di `apps/web`.
 

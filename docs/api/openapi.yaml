@@ -1,7 +1,10 @@
 openapi: 3.1.0
 info:
   title: Kyrion API
-  version: 0.3.0
+  version: 1.0.0
+  license:
+    name: Apache-2.0
+    identifier: Apache-2.0
   description: |
     API Kyrion untuk membaca regulasi beserta versinya, mengesahkan versi (Admin),
     mengelola kategori (Admin), dan mengelola sesi milik sendiri.
@@ -32,6 +35,8 @@ info:
 
     Seluruh contoh pada dokumen ini adalah data rekaan (sintetis).
 servers:
+  - url: https://kyrion.app/api/v1
+    description: Produksi
   - url: http://localhost:3000/api/v1
     description: Pengembangan lokal
 security:

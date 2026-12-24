@@ -1,8 +1,43 @@
-# Arsitektur Kyrion v1.0: kontrak web ke layanan asisten
+# Arsitektur Kyrion v1.0
 
-- Status: Rancangan (17 Des 2026); angka bertanda [ASUMSI] diukur ulang saat implementasi dan evaluasi.
+- Status: sesuai kode v1.0. Angka bertanda [ASUMSI] adalah pilihan sendiri, bukan dari sumber.
+- Bagian 1 sampai 5 adalah kontrak web ke layanan asisten.
 - Terkait: docs/kebutuhan.md F-21, F-22, F-40, F-41, F-42, F-43, F-44, F-45, F-46, N-05, N-06, N-11, N-13, N-14;
-  [ADR-0001](adr/0001-framework-agen-adk.md) (lihat addendum 2026-12-17), [ADR-0002](adr/0002-model-llm-gemini.md).
+  [ADR-0001](adr/0001-framework-agen-adk.md), [ADR-0002](adr/0002-model-llm-gemini.md).
+
+## Komponen dan kontraknya
+
+```mermaid
+flowchart LR
+    P[Peramban] -->|HTTPS| N[Nginx]
+    N --> W[apps/web<br/>Next.js]
+    W --> C[lib/crypto<br/>SHA-256, HMAC, Ed25519]
+    W -->|kyrion_app| DB[(PostgreSQL<br/>pgvector)]
+    W -->|POST /v1/tanya| A[services/ai<br/>asisten]
+    A -->|kyrion_agent| DB
+    I[indexer] -->|kyrion_indexer| DB
+    A --> G[Gemini API]
+    I --> G
+    W --> M[Mailtrap]
+    K[[Kunci, berkas di server]] -.-> C
+    K -.-> I
+```
+
+Web, Kriptografi, dan KKS bertemu di kontrak berikut.
+
+| Dari, ke | Isi kontrak | Bila gagal | Rincian dan uji |
+|---|---|---|---|
+| Peramban, web | Halaman, Server Action, dan 12 operasi REST `/api/v1` | Galat API berformat RFC 9457: 400, 401, 403, 404, 409, 422, 500, atau 503 | [openapi.yaml](api/openapi.yaml), `e2e/matriks-akses.spec.ts` |
+| Nginx (KKS), web | TLS, batas laju, dan header `X-Forwarded-For` yang selalu ditimpa dengan alamat sebenarnya | 429 sebelum sampai ke web | `deploy/nginx/kyrion.app.conf` |
+| Web, kriptografi: berkas | Masuk: isi PDF dan tujuh field versi. Keluar: sidik SHA-256 (64 hex) dan tag HMAC `v1$` ditambah 64 hex | Unduhan dijawab 500, berkasnya tidak dikirim | [integritas-versi.md](kriptografi/integritas-versi.md), `lib/crypto/verifikasi.test.ts` |
+| Web, kriptografi: pengesahan | Masuk: tujuh field yang sama, status, pengesah, waktu, dan ID kunci, diawali `kyrion/pengesahan-versi/v1`. Keluar: tanda tangan Ed25519 64 byte | Kunci belum siap: 503, dan versinya tetap Draf | [alur-tanda-tangan.md](kriptografi/alur-tanda-tangan.md), `lib/crypto/tanda-tangan.test.ts` |
+| Web, indexer (Python) | Satu baris `index_jobs` di transaksi pengesahan. Indexer menghitung ulang sidik, tag, dan tanda tangan dengan format byte yang sama | Status GAGAL beserta alasannya, tercatat di audit, dan versinya tidak dipakai menjawab | [services/ai/README.md](../services/ai/README.md), vektor uji bersama `services/ai/tests/vektor/pengesahan-v1.json` |
+| Web, asisten | `POST /v1/tanya` dengan token antarlayanan | "Asisten sedang tidak tersedia", halaman lain tetap jalan | Bagian 2 dan 3 di bawah |
+| Semua layanan, basis data (KKS) | Empat peran dengan hak sekecil mungkin | Query ditolak PostgreSQL | `deploy/db/roles.sql`, 78 pemeriksaan di `deploy/db/uji-negatif-peran.sh` |
+| Web, log audit | Satu baris per aksi penting, di transaksi yang sama dengan perubahannya | Perubahannya ikut dibatalkan | `lib/data/audit.ts`, `lib/data/audit.test.ts` |
+| Web, log keamanan (KKS) | Satu baris JSON per kejadian: `waktu`, `jenis`, dan hanya field yang diizinkan untuk jenis itu. Email disamarkan | Field lain dibuang sebelum ditulis | `lib/log/keamanan.ts`, `lib/log/keamanan.test.ts` |
+
+Kunci HMAC dan kunci publik Ed25519 dibaca web dan indexer. Kunci privat Ed25519 hanya dibaca web ([peran-kunci.md](kriptografi/peran-kunci.md)).
 
 ## 1. Gambaran
 
