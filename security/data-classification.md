@@ -125,3 +125,25 @@ Aturan: aset yang memuat data pribadi umum (email kampus, IP, user agent) berkel
 | A-13, A-11 | Internal | Internal (tidak berubah) | Bukan data pribadi menurut Arif (A-11 belum berjalan). Catatan: A-13 menjadi host A-08, tetapi kelas A-13 mengikuti keputusan Arif. |
 
 Selisih dengan asset-inventory.md (tidak diubah di sini): rating C untuk A-05, A-08, A-18, A-19, dan A-24 di inventaris masih Sedang, sedangkan kelas di berkas ini Rahasia. Perlu diselaraskan di tugas lain bila Arif setuju.
+
+## Pembaruan v1.0
+
+Bagian sebelumnya tidak diubah. Kelas di bawah mengikuti aturan di bagian 1 dan Keputusan 7.
+
+| Aset | Kelas | Alasan |
+|------|-------|--------|
+| A-10 Kunci lingkungan dan API key | Rahasia (tetap) | Bertambah kunci Gemini, token layanan asisten, dan URL dua peran basis data. |
+| A-11 Gemini API | Rahasia (sebelumnya Internal) | Pertanyaan pengguna adalah teks bebas yang bisa memuat data pribadi. |
+| A-16 Kunci induk HMAC | Rahasia (tetap) | Di produksi dibaca aplikasi web dan pengindeks. |
+| A-22 Mailtrap | Rahasia (sebelumnya Internal) | Produksi mengirim ke alamat asli, dan satu akun staging memakai alamat asli penulis (Keputusan 7). |
+| A-25 Layanan asisten dan pengindeks | Publik [I] | Kodenya publik, seperti A-15. Rahasianya ada di A-10 dan A-16. |
+| A-26 Percakapan asisten | Rahasia | Teks bebas pengguna. |
+| A-27 Server produksi | Rahasia [I] | Memuat semua data dan kunci produksi. |
+| A-28 Dokumen kampus asli | Internal [I] | Sama dengan A-03: PDF hanya dibuka Admin. Tidak boleh masuk repository. |
+
+**Data yang dikirim ke Gemini:**
+
+- Saat pengguna bertanya: pertanyaan, riwayat singkat, dan potongan dokumen, tanpa identitas pengguna.
+- Saat pengindeks bekerja: potongan dokumen, dan gambar dari PDF (misalnya tabel) untuk disalin menjadi teks.
+
+Aturan lama untuk A-11 adalah tidak mengirim data Rahasia ke pihak ketiga. Isi pertanyaan tidak disaring, jadi aturan itu tidak terjamin. Yang mengurangi risikonya hanya peringatan di halaman New chat. Menurut `../docs/adr/0002-model-llm-gemini.md`, layanan tingkat gratis memakai isi yang dikirim untuk memperbaiki produk Google.

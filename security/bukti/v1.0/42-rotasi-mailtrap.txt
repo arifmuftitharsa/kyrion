@@ -1,0 +1,21 @@
+# Rotasi token Mailtrap staging (R-11), 2026-12-25T16:58:29Z
+10001:10001 400 2026-12-25 16:58:23.255970578 +0000 /srv/kyrion/secrets/kyrion_mailtrap_api_token
+kyrion-vm-app-1  Up 5 seconds (healthy)
+kyrion-vm-nginx-1  Up Less than a second
+kyrion-vm-db-1  Up 7 minutes (healthy)
+
+# Sesi yang dibuat sesudah rotasi (16:58:29Z), dibaca 2026-12-25T17:00:57Z
+ created_at | role 
+------------+------
+(0 rows)
+
+
+# Token pertama salah tempel dan ditolak Mailtrap (401). Diganti lagi, 2026-12-25T17:15:21Z
+10001:10001 400 2026-12-25 17:15:15.429405575 +0000 /srv/kyrion/secrets/kyrion_mailtrap_api_token
+
+# Sesi baru sesudah token diganti, dibaca 2026-12-25T17:18:44Z
+         created_at         | role  
+----------------------------+-------
+ 2026-12-25 17:18:17.071+00 | ADMIN
+(1 row)
+

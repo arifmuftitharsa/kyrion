@@ -2,16 +2,26 @@
 
 | | |
 |---|---|
-| Versi, tanggal | 1, 2026-11-25 (sec-0.3) |
+| Versi, tanggal | 3, 2026-12-25 (v1.0): status sesudah latihan teknis. Versi 2, 2026-12-25: perintah kueri, P-3, dan P-4 ditambahkan. Versi 1: 2026-11-25 (sec-0.3) |
 | Pemicu | Alert D-1 dan/atau D-2 berstatus Firing di Grafana, folder "Kyrion Deteksi" |
 | Risiko | R-14, R-03, R-15 |
-| Technique ATT&CK | D-1: T1110 Brute Force. D-2: T1190 Exploit Public-Facing Application (usulan di rule D-1 dan D-2, belum diverifikasi Arif di attack.mitre.org) |
+| Technique ATT&CK | D-1: T1110.001 Password Guessing. D-2: T1190 Exploit Public-Facing Application. ID dicocokkan dengan attack.mitre.org (v20.2) pada 25 Desember 2026 |
 | Rencana induk | Peran, kontak, severity, dan komunikasi ada di `../ir-plan.md` |
-| Status | Dilatih sekali sebagai tabletop diskusi pada 2026-11-25 (`../tabletop-report.md`); perintah penahanan dan pemulihan tidak dijalankan |
+| Status | Dilatih sekali sebagai tabletop diskusi pada 2026-11-25 (`../tabletop-report.md`); perintah penahanan dan pemulihan tidak dijalankan. Latihan teknis 2026-12-25 dengan alert D-1 sungguhan di staging: triase, DP-1 sampai DP-3, P-2, dan penutupan dijalankan (`../alerts-analysis.md`); P-3, P-4, fase 4, dan fase 5 tidak dijalankan |
 
 D-1: > 10 respons non-2xx pada `/api/auth/sign-in/email-otp` per `ip` dalam 5 menit. D-2: > 10 respons 401/403/404 pada `/admin` atau `/api/v1/` per `ip` dalam 5 menit (307 tidak dihitung). Query: `../detection/D-1-tebak-otp.yml`, `D-2-rute-sensitif.yml`.
 
 Tidak ada notifikasi eksternal: alert hanya terlihat bila operator membuka Grafana. Akses: `ssh -L 3001:127.0.0.1:3001 kyrion-staging`, lalu http://127.0.0.1:3001 (`../monitoring/README.md`).
+
+## Persiapan perintah
+
+Jalankan sekali di VM sebelum memakai perintah di bawah. `kc` menjalankan compose dengan susunan yang sedang dipakai, dan `kq` menjalankan satu kueri di basis data.
+
+```bash
+cd ~/kyrion-v1
+kc() { sudo docker compose -p kyrion-vm --env-file /srv/kyrion/env/kyrion.env -f compose.vm.yaml -f security/monitoring/compose.logging-journald.yaml "$@"; }
+kq() { sudo docker exec kyrion-vm-db-1 sh -c 'exec psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "$1"' _ "$1"; }
+```
 
 ## Peran
 
@@ -35,7 +45,12 @@ Eskalasi pihak luar dan kontak: lihat ../ir-plan.md bagian 2 dan 4.
 
 1. Di Grafana, buka log `{container="kyrion-vm-nginx-1"}` pada rentang alert, saring menurut `ip`. Catat path, status, jumlah, dan urutan waktu. Simpan salinan sebelum bertindak.
 2. Periksa apakah ada 2xx dari `ip` yang sama sesudah rentetan non-2xx.
-3. Periksa `audit_logs` dan `sessions` untuk rentang yang sama. Login gagal tidak tercatat di `audit_logs` (T-21); tabel itu tidak dikirim ke Loki. Perintah kueri tidak ada di dokumen sumber.
+3. Periksa `audit_logs` dan `sessions` untuk rentang yang sama. Login gagal tidak tercatat di `audit_logs` (T-21); tabel itu tidak dikirim ke Loki. Kueri ini tidak menampilkan email atau token:
+
+   ```bash
+   kq "SELECT created_at, action, object_type, object_id, actor_id FROM audit_logs WHERE created_at > now() - interval '1 hour' ORDER BY created_at"
+   kq "SELECT s.created_at, s.ip_address, u.role, s.user_id FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.created_at > now() - interval '1 hour' ORDER BY s.created_at"
+   ```
 
 **Severity** (definisi lengkap di `../ir-plan.md` bagian 3): S3 bila semua percobaan gagal dan tidak ada akses berhasil; S2 bila ada 2xx pada sign-in OTP dari sumber tak dikenal, sesi baru yang tidak dikenal, atau baris `audit_logs` yang tidak dikenal; S1 bila aset berkelas Rahasia terbaca atau berubah, atau rahasia dan kunci diduga dikuasai pihak lain (lanjutkan dengan PB-03). Severity ditentukan oleh fakta yang ditemukan, bukan oleh nama rule, dan boleh direvisi saat analisis.
 
@@ -64,20 +79,46 @@ Eskalasi pihak luar dan kontak: lihat ../ir-plan.md bagian 2 dan 4.
 | No | Tindakan | Status uji |
 |---|---|---|
 | P-1 | Pembatas otomatis yang sudah aktif: Nginx `limit_req` OTP (10r/m, burst 5) dan pembatas aplikasi, jawaban 429. Pastikan 429 muncul. Ini tidak memblokir IP. | diuji (`../bukti/uji-rate-limit.txt`; D-1 serangan 400=3, 429=27) |
-| P-2 | Blok sementara satu IP di port 443 (perintah di bawah). | diuji hanya untuk 192.168.56.1: blokir dan pulih (`../bukti/uji-docker-user-negatif.txt`); saat persis penghapusan oleh timer tidak teramati. IP lain dan IPv6: belum diuji |
-| P-3 | Rotasi `kyrion_better_auth_secret`: nilai baru ke berkas rahasia (0400, UID 10001), lalu ganti-pasang container app. Semua sesi menjadi tidak valid (`../secrets.md` 3). | belum diuji (dibahas di tabletop 2026-11-25, tidak dijalankan); perintah rinci tidak ada di dokumen |
-| P-4 | Hentikan app dan nginx (`../backup-restore.md` 5 langkah 6). | belum diuji (dibahas di tabletop 2026-11-25, tidak dijalankan); perintah stop tidak ada di dokumen |
+| P-2 | Blok sementara satu IP di port 443 (perintah di bawah). | diuji hanya untuk 192.168.56.1: blokir dan pulih (`../bukti/uji-docker-user-negatif.txt`); Diuji ulang 2026-12-25 dengan jeda 120 detik: laptop terblokir (`000`) sampai 17:26:28Z dan pulih (`200`) pada 17:26:34Z, sisa aturan 0 (`../bukti/v1.0/43-pb01-blokir-laptop.txt`, `43-pb01-penanganan.txt`). SSH selama blokir tidak diuji. IP lain dan IPv6: belum diuji |
+| P-3 | Rotasi `kyrion_better_auth_secret`: nilai baru ke berkas rahasia (0400, UID 10001), lalu ganti-pasang container app (perintah di bawah). Semua sesi dan kode OTP yang belum dipakai menjadi tidak valid (`../secrets.md` 3). | nilainya pernah diganti sekali saat pemasangan v1.0 (`../bukti/v1.0/19-rotasi-rahasia.txt`); urutan perintah di bawah belum diuji |
+| P-4 | Hentikan app dan nginx (perintah di bawah). Basis data tetap berjalan untuk analisis. | app dan nginx pernah dihentikan dan dijalankan lagi saat latihan pemulihan (`../bukti/15-rto-latihan-pulih.txt`); urutan perintah di bawah belum diuji |
 
 **Pengingat:** P-2 = blokir IP (hanya 443, sementara); P-3 = rotasi secret better-auth (mematikan SEMUA sesi). Jangan tertukar.
 
 P-2, dijalankan di VM. Ganti `<IP>` di kedua tempat:
 
 ```bash
-sudo iptables -I DOCKER-USER 1 -i enp0s8 -s <IP> -p tcp -m conntrack --ctorigdstport 443 -j DROP && sudo systemd-run --on-active=90s /usr/sbin/iptables -D DOCKER-USER -i enp0s8 -s <IP> -p tcp -m conntrack --ctorigdstport 443 -j DROP
+sudo iptables -I DOCKER-USER 1 -i enp0s8 -s <IP> -p tcp -m conntrack --ctorigdstport 443 -j DROP && sudo systemd-run --on-active=90s --timer-property=AccuracySec=1s /usr/sbin/iptables -D DOCKER-USER -i enp0s8 -s <IP> -p tcp -m conntrack --ctorigdstport 443 -j DROP
 ```
 
-- Aturan dihapus otomatis sesudah sekitar 90 detik (pada uji, penghapusan bisa terlambat; `--timer-property=AccuracySec=1s` disarankan di bukti). Ini penahanan sementara, tidak ditulis ke `after.rules`. Perintah blok permanen tidak ada di dokumen.
+- Aturan dihapus otomatis sesudah sekitar 90 detik (tanpa `--timer-property=AccuracySec=1s`, penghapusan pada uji pertama bisa terlambat). Ini penahanan sementara, tidak ditulis ke `after.rules`. Perintah blok permanen tidak ada di dokumen.
 - Di lab, 192.168.56.1 adalah laptop admin: memblokirnya memutus akses web admin. Aturan ini hanya port 443, bukan SSH.
+
+P-3, dijalankan di VM. Nilai barunya tidak tampil di layar:
+
+```bash
+sudo sh -c 'umask 077; cd /srv/kyrion/secrets && openssl rand -hex 32 | tr -d "\n" > .baru && chown 10001:10001 .baru && chmod 0400 .baru && mv .baru kyrion_better_auth_secret'
+kc up -d --no-deps --force-recreate --wait app
+kc restart nginx
+```
+
+- `--force-recreate` wajib, karena container lama masih memegang berkas yang lama.
+- Nginx dijalankan ulang karena ia hanya mencari alamat `app` saat mulai, dan alamat container baru bisa berbeda.
+- Periksa hasilnya: buka lagi halaman yang tadi sudah masuk. Halaman itu harus dialihkan ke `/masuk`.
+
+P-4, dijalankan di VM:
+
+```bash
+kc stop nginx app
+```
+
+Menjalankannya lagi, sesudah penyebabnya ditahan:
+
+```bash
+kc start app
+kc start nginx
+```
+
 - Pencabutan sesi pengguna lain dan penonaktifan akun: prosedur tidak ada di dokumen sumber. Endpoint DELETE sesi menolak sesi milik orang lain (404, `../access-tests-v0.3.md`).
 
 ## 4. Pemberantasan

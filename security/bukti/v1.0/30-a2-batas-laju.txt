@@ -1,0 +1,12 @@
+﻿2026-12-25T15:04:32Z
+commit izin: cdd917d; POST /api/auth/sign-in/email-otp dengan X-Forwarded-For palsu 10.9.9.N
+permintaan 1 (XFF 10.9.9.1): 400 application/json
+permintaan 2 (XFF 10.9.9.2): 400 application/json
+permintaan 3 (XFF 10.9.9.3): 400 application/json
+permintaan 4 (XFF 10.9.9.4): 429 application/json
+permintaan 5 (XFF 10.9.9.5): 429 application/json
+permintaan 6 (XFF 10.9.9.6): 429 application/json
+permintaan 7 (XFF 10.9.9.7): 429 text/html
+permintaan 8 (XFF 10.9.9.8): 429 text/html
+permintaan 9 (XFF 10.9.9.9): 429 text/html
+permintaan 10 (XFF 10.9.9.10): 429 text/html

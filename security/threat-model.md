@@ -54,3 +54,27 @@ Teks T-01 sampai T-10 tidak diubah. Catatan berikut menjelaskan perubahan kondis
 - T-08: tidak berlaku sejak v0.3: tidak ada hash kata sandi dan kolom users.password_hash sudah dihapus.
 - T-10: alur ekstraksi ke layanan AI belum ada (asisten dijadwalkan v1.0) dan unggah hanya untuk Admin; tetap asumsi.
 - T-03, T-05, T-07, dan T-09 tidak ditinjau ulang pada tahap ini.
+
+## Pembaruan v1.0
+
+Bagian sebelumnya tidak diubah. Kondisi 25 Desember 2026, rilis v1.0 (`45eec74`).
+
+| ID | Elemen DFD | STRIDE | Aset | Threat statement |
+|----|------------|--------|------|------------------|
+| T-28 | P-06 dan P-10 | Elevation of Privilege (E) | A-15, A-25 | Penyerang yang sudah mendapat eksekusi di dalam container dapat menaikkan hak atau mengganggu layanan melalui paket sistem operasi rentan di image runtime dan image asisten (ditemukan Trivy 25 Desember 2026), sehingga dampak kompromi awal meluas. Ditambahkan v1.0. |
+| T-29 | P-03 dan P-10 | Denial of Service (D) | A-11, A-25 | Pengguna kampus yang sah dapat menghabiskan kuota asisten bersama terhadap P-10 melalui pertanyaan berulang dari beberapa akun, sehingga pengguna lain tidak dapat bertanya. Kontrol: batas per menit, per akun, dan harian bersama (`../docs/keamanan.md` bagian 4a). Ditambahkan v1.0. |
+
+### Perubahan kondisi ancaman lama
+
+| ID | Tertulis sebelumnya | Keadaan di v1.0 |
+|----|---------------------|-----------------|
+| T-09 | Integritas metadata dijaga kunci di server | Kunci induk HMAC kini juga dibaca pengindeks di produksi. Penyerang yang menguasainya dan bisa menulis tabel versi dapat membuat tag yang cocok. Tanda tangan Ed25519 tidak ikut terbuka, karena kunci privatnya hanya di aplikasi web. |
+| T-10 | Asumsi, pelakunya pengguna publik | Nyata, karena asisten membaca isi dokumen. Unggahan hanya untuk Admin, jadi pelaku harus membuat Admin mengesahkan PDF yang berisi perintah (`attack-scenarios.md` S2, R-19). |
+| T-11 | Kode 6 digit, sekitar 0,43 persen per hari | Kode 8 digit, sekitar 0,0043 persen per hari per alamat (dihitung, tidak dicoba). |
+| T-13, T-14 | Email ditangkap sandbox | Berlaku di staging. Di produksi email terkirim ke kotak masuk asli, jadi pelaku T-14 adalah orang yang menguasai kotak masuk itu. |
+| T-15 | HTTP tanpa TLS | HTTPS wajib sejak sec-0.3. Produksi memakai Let's Encrypt dan HSTS satu tahun. |
+| T-18 | Peran basis data diduga superuser | Aplikasi memakai `kyrion_app`, yang hanya bisa menambah dan membaca `audit_logs` (`bukti/v1.0/20-peran-db-v1.0.txt`). |
+| T-20 | Belum ada cadangan terjadwal | Cadangan dijadwalkan harian di staging dan produksi, dan pemulihannya diuji (`bukti/v1.0/28-pemulihan-v1.0.txt`, `bukti/cadangan-produksi-2026-12-24.txt`). |
+| T-23 | Jaringan host-only tanpa firewall | UFW dan DOCKER-USER aktif di staging. Server produksi ada di internet; port 3000, 5432, dan 8000 terbukti tertutup (`bukti/akses-produksi-2026-12-24.txt`). Aturan masuk SSH di produksi belum tercatat di repository. |
+| T-24 | `effect` ada di image yang berjalan | Tidak ada lagi di image runtime (`bukti/v1.0/39-a5-trivy.txt`). Masih ada di image `tools` (F-02). |
+| T-26 | Cadangan di luar VM dapat tidak terenkripsi | Semua cadangan dienkripsi `age`. Salinan dan kunci privatnya masih di laptop yang sama. |

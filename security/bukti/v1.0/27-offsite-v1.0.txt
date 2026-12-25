@@ -1,0 +1,7 @@
+﻿2026-12-25T14:43:42Z
+Berkas   : kyrion-backup-20261225T144301Z.tar.age
+Tujuan   : C:\Projects\offsite-kyrion
+SHA-256 (VM)    : 24284608b5aee8cd039ac1705c156c2019d654749cae410dcbe4e7f35689263f
+SHA-256 (laptop): 24284608b5aee8cd039ac1705c156c2019d654749cae410dcbe4e7f35689263f
+LULUS checksum offsite sama dengan checksum di VM
+Get-FileHash: 24284608b5aee8cd039ac1705c156c2019d654749cae410dcbe4e7f35689263f

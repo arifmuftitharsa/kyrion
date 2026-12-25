@@ -1,0 +1,5 @@
+# Versi Node di container app (F-01), 2026-12-25T17:45:23Z
+$ node -v
+v24.22.2
+$ node -p "process.versions.llhttp, process.versions.undici"
+9.4.3 7.30.1

@@ -1,0 +1,9 @@
+# Pemeriksaan versi OpenSSL di container app (F-01), 2026-12-25T16:52:17Z
+image: kyrion-web:hardened sha256:08ae835ef96afd44eb3821d4cad901678096d91296588ebf20e14e03c1e10e2a
+$ node -p process.versions.openssl
+3.5.9
+$ node -p process.config.variables.node_shared_openssl
+false
+$ apk list -I (libssl3, libcrypto3)
+libcrypto3-3.5.9-r0 x86_64 {openssl} (Apache-2.0) [installed]
+libssl3-3.5.9-r0 x86_64 {openssl} (Apache-2.0) [installed]

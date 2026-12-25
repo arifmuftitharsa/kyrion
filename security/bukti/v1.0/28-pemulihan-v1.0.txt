@@ -1,0 +1,40 @@
+[2026-12-25T14:44:43Z] Fase restore
+[2026-12-25T14:44:43Z] MULAI uji pemulihan: 2026-12-25T14:44:43Z; berkas kyrion-backup-20261225T144301Z.tar.age
+[2026-12-25T14:44:43Z] 1. checksum berkas terenkripsi
+kyrion-backup-20261225T144301Z.tar.age: OK
+[2026-12-25T14:44:43Z] LULUS  checksum berkas terenkripsi
+[2026-12-25T14:44:43Z] 2. dekripsi dan ekstraksi ke tmpfs
+[2026-12-25T14:44:43Z] LULUS  dekripsi age dan ekstraksi
+[2026-12-25T14:44:43Z] 3. checksum komponen
+db.dump: OK
+storage.tar: OK
+keys.tar: OK
+kyrion_master_key: OK
+[2026-12-25T14:44:43Z] LULUS  checksum komponen (db.dump, storage.tar, keys.tar, kunci induk)
+[2026-12-25T14:44:43Z] 4. checksum PDF di volume storage
+[2026-12-25T14:44:43Z] LULUS  checksum 2 berkas di storage sama dengan saat backup
+[2026-12-25T14:44:43Z] 5. container PostgreSQL sementara (tanpa jaringan, data di tmpfs)
+[2026-12-25T14:44:44Z] 6. pemulihan dump (tanpa pemilik dan hak: hanya isi data yang diuji)
+[2026-12-25T14:44:45Z] LULUS  pg_restore selesai tanpa galat
+[2026-12-25T14:44:45Z] 7. hitungan baris per tabel
+tabel<TAB>jumlah (hasil pemulihan):
+_prisma_migrations	20
+accounts	0
+audit_logs	4
+categories	2
+changes	6
+conversations	0
+document_chunks	0
+index_jobs	0
+messages	0
+percobaan_tanya	1
+regulations	4
+sessions	3
+signing_keys	1
+users	3
+verifications	0
+versions	10
+[2026-12-25T14:44:45Z] LULUS  hitungan baris semua tabel sama dengan saat backup
+[2026-12-25T14:44:45Z] SELESAI uji pemulihan: 2026-12-25T14:44:45Z
+[2026-12-25T14:44:45Z] Ringkasan: mulai 2026-12-25T14:44:43Z, selesai 2026-12-25T14:44:45Z, durasi 2 detik, gagal 0
+[2026-12-25T14:44:45Z] pembersihan: container sisa=0, folder kerja ada=tidak

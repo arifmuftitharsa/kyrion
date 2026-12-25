@@ -40,7 +40,7 @@ flowchart LR
 ```
 
 - compose.vm.yaml mendaftarkan empat secret untuk service `app` dan **tidak lagi** mengisi DATABASE_URL, BETTER_AUTH_SECRET, dan MAILTRAP_API_TOKEN lewat `environment`.
-- [apps/web/docker-entrypoint.sh](apps/web/docker-entrypoint.sh) memuat tiga nilai (`muat`) dari /run/secrets lalu `exec "$@"`. Gagal tertutup: bila berkas tidak terbaca atau kosong, skrip mencetak `FATAL: rahasia <nama> tidak terbaca|kosong` ke stderr dan keluar dengan kode 1 sebelum aplikasi jalan. Nilai tidak pernah dicetak.
+- [apps/web/docker-entrypoint.sh](../apps/web/docker-entrypoint.sh) memuat tiga nilai (`muat`) dari /run/secrets lalu `exec "$@"`. Gagal tertutup: bila berkas tidak terbaca atau kosong, skrip mencetak `FATAL: rahasia <nama> tidak terbaca|kosong` ke stderr dan keluar dengan kode 1 sebelum aplikasi jalan. Nilai tidak pernah dicetak.
 - Kunci induk HMAC tidak diekspor oleh entrypoint; aplikasi membaca berkasnya sendiri lewat KYRION_MASTER_KEY_FILE.
 - Yang diuji: hanya cabang "berkas tidak terbaca" untuk kyrion_database_url (secrets-efektif.txt: `FATAL: rahasia kyrion_database_url tidak terbaca`, `exit=1`). Cabang "kosong" dan dua rahasia lain **belum diuji**.
 
@@ -58,12 +58,12 @@ Keputusan Arif (2026-11-22): rahasia dirotasi segera bila dicurigai bocor dan se
 | Kunci Ed25519 | Tidak dirotasi rutin (Keputusan Arif 2026-11-22); hanya bila perlu | Rotasi lewat prisma/kelola-kunci.ts (service tools), mengikuti prosedur Kriptografi. | Pengesahan baru memakai kunci baru; kunci lama tetap untuk verifikasi. |
 | Kunci age | Segera bila dicurigai bocor; sekali sebelum tag v1.0 (staging, ditinjau lagi di v1.0) (Keputusan Arif 2026-11-22) | Buat pasangan baru, ganti age-recipient.txt, cadangan lama tetap butuh kunci lama. | Lihat backup-restore.md. |
 
-Rotasi di atas adalah rencana, **belum diuji**.
+Rotasi di atas adalah rencana, **belum diuji**, kecuali token Mailtrap yang sudah dijalankan sekali (bagian 7).
 
 ## 4. Hasil gitleaks dan tiga fingerprint
 
 - gitleaks 8.30.1, `gitleaks git`, riwayat penuh 190 commit (HEAD 44c994d), 2026-11-22 sekitar 07:52 UTC, dengan `--redact`.
-- Sebelum .gitleaksignore: 3 temuan. Sesudah: 0 temuan; [security/gitleaks.json](security/gitleaks.json) berisi `[]`.
+- Sebelum .gitleaksignore: 3 temuan. Sesudah: 0 temuan; [security/gitleaks.json](gitleaks.json) berisi `[]`.
 - Pemeriksaan isi dilakukan Arif secara manual (bukan oleh Claude); ketiganya dinilai false positive:
 
 | # | Aturan | Lokasi | Alasan (dari gitleaks-catatan.txt) |
@@ -102,3 +102,17 @@ Batas: bersih hanya terhadap aturan bawaan 8.30.1; fingerprint berbasis commit s
 | App berfungsi dengan rahasia dari /run/secrets (login berhasil) | keterangan Arif; tidak ada berkas bukti | Belum terbukti oleh berkas |
 | App memakai peran kyrion_app | keterangan Arif | **Belum terbukti langsung** |
 | Rotasi dan penghapusan .bak | - | **Belum terbukti** |
+
+## 7. Pembaruan v1.0 (25 Desember 2026)
+
+| Butir | Keadaan | Bukti (`bukti/v1.0/`) |
+|---|---|---|
+| Rotasi sebelum v1.0 | `kyrion_better_auth_secret`, kata sandi peran app dan DDL diganti; URL database cocok dengan kata sandi baru | `19-rotasi-rahasia.txt` |
+| Berkas `.bak-superuser` | Tercatat masih ada pada 12:24 UTC, tidak ada lagi di daftar berkas pukul 14:39 UTC | `19-rotasi-rahasia.txt`, `24-rahasia-v1.0.txt` |
+| `docker inspect` | Sepuluh nilai rahasia tidak terlihat | `24-rahasia-v1.0.txt` |
+| Gagal tertutup | Entrypoint berhenti bila URL database tidak terbaca | `24-rahasia-v1.0.txt` |
+| Riwayat Git | gitleaks 8.30.1, 396 commit, tanpa temuan | `25-gitleaks-v1.0.txt` |
+| Token Mailtrap | Dirotasi 25 Desember 2026. Percobaan pertama memakai nilai yang salah salin: container tetap `healthy`, tetapi Mailtrap menjawab 401 dan tidak ada sesi baru. Token diganti lagi, lalu login Admin berhasil pada 17:18:17Z. Token lama dihapus di dasbor Mailtrap (diamati penulis; tidak ada berkas bukti). Pelajaran: rotasi baru sah bila OTP benar-benar terkirim, bukan bila container `healthy` | `42-rotasi-mailtrap.txt` |
+| Kunci `age` | **Belum dirotasi**, menyimpang dari keputusan 22 November. Tidak ada tanda bocor. **Dipakai bersama produksi:** penerimanya sama (`../deploy/backup/age-recipient.txt`), jadi rotasinya mengubah cadangan kyrion.app juga. Dikerjakan untuk keduanya sekaligus sesudah semua penilaian, paling lambat 31 Januari 2027, bersama pemindahan kunci ke media terpisah. Kunci lama disimpan selama masih ada cadangan yang memakainya | - |
+| Kunci induk HMAC | Tidak dirotasi. Di produksi dibaca dua proses, aplikasi web dan pengindeks (`../compose.vm.yaml`, `../compose.prod.yaml`) | - |
+| Perintah rotasi `kyrion_better_auth_secret` | Ditulis di `playbooks/PB-01-tebakan-otp-dan-rute-sensitif.md`, P-3 | - |

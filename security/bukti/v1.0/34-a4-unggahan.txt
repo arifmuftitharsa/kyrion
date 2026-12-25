@@ -1,0 +1,29 @@
+﻿2026-12-25T15:24:17Z
+commit izin: cdd917d
+
+## Uji unit validasi berkas (lib/domain/berkas-pdf.test.ts)
+
+ RUN  v5.0.4 C:/Projects/kyrion/apps/web
+
+ Γ£ô |unit| lib/domain/berkas-pdf.test.ts (18 tests) 3ms
+
+ Test Files  1 passed (1)
+      Tests  18 passed (18)
+   Start at  22:24:21
+   Duration  283ms (import 46%, transform 35%, worker 12%, tests 7%)
+
+exit=0
+
+## Kiriman 12 MB ke Nginx
+413 text/html
+
+## Uji lewat browser sebagai Admin uji (New version, nomor uji-a4)
+- palsu.pdf (teks biasa, 20 B): ditolak, "Berkas bukan PDF yang valid." (35-a4-bukan-pdf.png)
+- besar.pdf (12 MB): ditolak, "Ukuran berkas maksimal 10 MB." (36-a4-terlalu-besar.png)
+- Jumlah versi Pedoman Akademik: sebelum uji 5, sesudah uji 5 (37-a4-jumlah-versi-sesudah.png)
+
+## Batas uji
+- Nama berkas berisi jalur tidak diuji lewat browser (Windows tidak mengizinkannya sebagai nama berkas);
+  hanya diuji lewat uji unit sanitasiNamaBerkas di atas.
+- Penolakan ukuran di browser terjadi di sisi klien; pemeriksaan ukuran di server diuji lewat uji unit,
+  dan batas Nginx lewat kiriman 12 MB (413).

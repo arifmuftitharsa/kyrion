@@ -1,0 +1,11 @@
+# Nmap 7.80 scan initiated Fri Dec 25 21:35:54 2026 as: "C:\\Program Files (x86)\\Nmap\\nmap.exe" -sS -p- -T4 --max-retries 1 --min-rate 1000 -oN C:\\Users\\Arif\\kyrion-bukti\\22-nmap-v1.0.txt 192.168.56.101
+Nmap scan report for kyrion.test (192.168.56.101)
+Host is up (0.00s latency).
+Not shown: 65532 filtered ports
+PORT    STATE SERVICE
+22/tcp  open  ssh
+80/tcp  open  http
+443/tcp open  https
+MAC Address: 08:00:27:78:5C:0B (Oracle VirtualBox virtual NIC)
+
+# Nmap done at Fri Dec 25 21:37:20 2026 -- 1 IP address (1 host up) scanned in 86.05 seconds

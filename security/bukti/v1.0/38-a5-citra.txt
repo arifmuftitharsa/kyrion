@@ -1,0 +1,39 @@
+2026-12-25T15:46:33Z
+commit kode: 45eec74
+Version: 0.69.3
+#1 transferring dockerfile: 1.91kB done
+#1 DONE 0.0s
+
+#2 resolve image config for docker-image://docker.io/docker/dockerfile:1
+#2 ERROR: failed to do request: Head "https://registry-1.docker.io/v2/docker/dockerfile/manifests/1": dial tcp: lookup registry-1.docker.io on 127.0.0.53:53: server misbehaving
+------
+ > resolve image config for docker-image://docker.io/docker/dockerfile:1:
+------
+Dockerfile:1
+--------------------
+   1 | >>> # syntax=docker/dockerfile:1
+   2 |     # Dockerfile services/ai (asisten dan indexer). Satu image; paket dipilih lewat command.
+   3 |     # Image dasar: 3.14.11-slim-trixie, digest daftar manifest (amd64 dan arm64),
+--------------------
+ERROR: failed to build: failed to solve: failed to resolve source metadata for docker.io/docker/dockerfile:1: failed to do request: Head "https://registry-1.docker.io/v2/docker/dockerfile/manifests/1": dial tcp: lookup registry-1.docker.io on 127.0.0.53:53: server misbehaving
+build exit=1
+kyrion-web:hardened sha256:08ae835ef96afd44eb3821d4cad901678096d91296588ebf20e14e03c1e10e2a dibuat=2026-12-25T12:08:19.609504869Z
+kyrion-web:tools sha256:0f1f53917f5937c4c65aaeaee881f4da08b6400f1971f437138672373019340d dibuat=2026-12-25T12:08:36.22920899Z
+
+Error response from daemon: No such image: kyrion-ai:hardened
+--- build ulang 2026-12-25T15:47:05Z sesudah restart systemd-resolved
+--- build dengan keluaran penuh, IPv6 dinonaktifkan sementara
+#17 exporting manifest sha256:455070c2c46f68b01fefca3047765480ea12187298bed0da0bd8e6f3233c766b done
+#17 exporting config sha256:d545728fb18d7b5a34086e644d1f42cc16738cdef01a4714c934302fb3db7367 done
+#17 exporting attestation manifest sha256:1b30f7882e2e4d129592c2f36df7ddb5611ec4cd9edb1f623ada982d95b0770a done
+#17 exporting manifest list sha256:7361e0a6e32d8dd1e0e3a1956c2744667d31bdae70a264f119efdeac2480aac6 done
+#17 naming to docker.io/library/kyrion-ai:hardened done
+#17 unpacking to docker.io/library/kyrion-ai:hardened
+#17 unpacking to docker.io/library/kyrion-ai:hardened 2.6s done
+#17 DONE 5.8s
+kyrion-ai:hardened sha256:7361e0a6e32d8dd1e0e3a1956c2744667d31bdae70a264f119efdeac2480aac6 dibuat=2026-12-25T15:53:00.720489499Z
+
+## Catatan pelaksanaan
+- Build citra asisten pertama gagal (DNS VM). Berhasil sesudah IPv6 dinonaktifkan sementara.
+- Unduhan basis data Trivy pertama gagal (DNS); DNS enp0s3 diarahkan sementara ke 1.1.1.1 dan 8.8.8.8.
+- Pemindaian berikutnya terputus oleh Ctrl+C. Berkas 39 memuat hasil pemindaian sesudahnya, ketiganya exit=0.

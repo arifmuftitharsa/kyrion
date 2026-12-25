@@ -5,11 +5,11 @@
 # (masing-masing dapat diminta lebih dari sekali); tidak disimpan. Aturan menjalankan: lihat $catatan di bawah.
 param(
   [Parameter(Mandatory = $true)][ValidateSet('D-1', 'D-2', 'D-3')][string]$Skenario,
-  [Parameter(Mandatory = $true)][ValidateSet('serangan', 'benign')][string]$Mode
+  [Parameter(Mandatory = $true)][ValidateSet('serangan', 'benign')][string]$Mode, [string]$Rilis = 'v1.0'
 )
 $ErrorActionPreference = 'Stop'
 $akar   = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
-$bukti  = Join-Path $akar "security\bukti\10-simulasi-$Skenario-$Mode.txt"
+$bukti  = Join-Path $akar "security\bukti\10-simulasi-$Skenario-$Mode-$Rilis.txt"
 $remote = '/tmp/kyrion-uji-10'
 $skripVm = "$remote/10-deteksi-simulasi-vm.sh"
 if (Test-Path $bukti) { throw "Berkas bukti sudah ada, tidak ditimpa: $bukti" }
@@ -75,7 +75,7 @@ $kepala = @(
   "# Bukti simulasi deteksi $Skenario $Mode (Tugas 7)",
   "# Tanggal: $tanggal",
   "# Hash commit: $hash",
-  "# Perintah: .\deploy\uji\10-deteksi-simulasi.ps1 -Skenario $Skenario -Mode $Mode",
+  "# Perintah: .\deploy\uji\10-deteksi-simulasi.ps1 -Skenario $Skenario -Mode $Mode -Rilis $Rilis",
   "# Kode keluar skrip VM: awal=$kodeAwal, pantau=$kodePantau"
 ) + ($catatan | ForEach-Object { "# $_" })
 $isi = @(($kepala -join "`n"), '== A. keadaan awal (VM)', (Read-Hasil $tmpAwal),

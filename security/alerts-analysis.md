@@ -76,3 +76,45 @@ Tidak ada penyetelan lain sesudah simulasi yang tercatat di bukti.
 - D-2 ikut menghitung 404 untuk data yang memang tidak ada. Status 403 dan 404 tidak diuji pada simulasi.
 - Hasil render annotation `{{ .Labels.ip }}` dan `{{ .Labels.src }}` belum diverifikasi.
 - Tidak ada kanal notifikasi eksternal (keputusan Arif). Bukti alert adalah status Firing.
+
+## Pembaruan v1.0: uji ulang di staging (25 Desember 2026)
+
+Rule tidak diubah. Perintah: `deploy/uji/10-deteksi-simulasi.ps1 -Skenario D-n -Mode serangan -Rilis v1.0`.
+
+| Rule | Lalu lintas mulai | Firing teramati | Selang | Lalu lintas | Bukti |
+|---|---|---|---|---|---|
+| D-1 | 14:50:22Z | 14:51:33Z | 71 detik | 30 POST: 400=3, 429=27 | `bukti/10-simulasi-D-1-serangan-v1.0.txt` |
+| D-2 | 14:53:20Z | 14:54:42Z | 82 detik | 15 POST: 401=15 | `bukti/10-simulasi-D-2-serangan-v1.0.txt` |
+| D-3 | 14:55:44Z | 14:57:44Z | 120 detik | 30 port, semua filtered | `bukti/10-simulasi-D-3-serangan-v1.0.txt` |
+
+Ketiganya true positive (simulasi yang dibangkitkan Arif). Jarak antar skenario hanya sekitar 3 menit, bukan 6 menit seperti catatan skrip, sehingga D-1 masih Firing saat D-2 dimulai dan D-2 masih Firing saat D-3 dimulai. Rule sasaran tiap run berstatus `inactive` sebelum lalu lintasnya dikirim, jadi hasilnya tetap dapat dibaca. Run benign tidak diulang pada v1.0.
+
+**Sumber `34.120.177.193` pada run D-3 benign (26 November).** Sebelumnya tertulis belum diselidiki. Dugaannya paket balasan dari grafana.com yang datang terlambat, jadi kemungkinan false positive:
+
+- Sebuah [utas di forum komunitas Grafana](https://community.grafana.com/t/understanding-grafana-outgoing-connection-firewall-configuration/101332) menyebut alamat itu milik grafana.com.
+- `monitoring/compose.monitoring.yaml` mematikan laporan statistik dan pemeriksaan versi Grafana, tetapi tidak pemeriksaan versi plugin, yang juga menghubungi grafana.com.
+
+Ini tetap dugaan. Log aslinya sudah melewati masa simpan 30 hari, jadi tidak bisa dipastikan lagi.
+
+### Penanganan menurut PB-01 (25 Desember 2026)
+
+D-1 dipicu sekali lagi, lalu ditangani menurut `playbooks/PB-01-tebakan-otp-dan-rute-sensitif.md`. Arif memegang semua peran. Lalu lintasnya uji sendiri. Bukti: `bukti/10-simulasi-D-1-serangan-v1.0-pb01.txt`, `bukti/v1.0/43-pb01-penanganan.txt`, `bukti/v1.0/43-pb01-blokir-laptop.txt`. Hash `34637e1` di kepala berkas pertama adalah commit repositori di laptop saat skrip dijalankan; yang diuji adalah kandidat rilis `45eec74`.
+
+| Waktu (UTC) | Kejadian |
+|---|---|
+| 17:21:26 | Lalu lintas mulai: 30 POST sign-in OTP (400=3, 429=27), selesai 17:21:27 |
+| 17:21:33 | D-1 `pending` teramati |
+| 17:22:33 | D-1 `firing` teramati (selang 67 detik dari awal lalu lintas) |
+| 17:23:01 | Triase: log akses Nginx, tabel `sessions` dan `audit_logs` |
+| 17:24:33 | Keputusan dicatat. DP-1: true positive, uji sendiri. DP-2: negatif. DP-3: penahanan tidak wajib; P-2 dijalankan sebagai latihan. Severity S3 |
+| 17:24:50 | Laptop teramati terblokir di port 443 |
+| 17:26:34 | Laptop teramati pulih |
+| 17:27:17 | Penutupan: sisa aturan blok 0, D-1 sampai D-3 `inactive`, tidak ada permintaan sign-in OTP sesudah serangan, tiga container jalan |
+
+Pelajaran dan celah:
+
+- Berjalan: rule menyala, kueri triase menjawab DP-2, dan P-2 memblokir lalu hilang sendiri.
+- Firing diketahui karena skrip uji memantau Grafana. Tanpa notifikasi ke luar, operator tidak akan tahu pada kejadian nyata (kebijakan, tindakan nomor 5).
+- Triase memakai log akses Nginx di VM, bukan tampilan Grafana seperti PB-01 fase 2 langkah 1.
+- Satu sesi Admin yang sah dibuat tiga menit sebelum serangan. DP-2 tetap bergantung pada operator mengenali loginnya sendiri.
+- Tidak dilatih: P-3, P-4, pemberantasan, dan pemulihan. Apakah SSH tetap bisa dipakai selama P-2 juga tidak diperiksa.

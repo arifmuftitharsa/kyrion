@@ -1,0 +1,73 @@
+# Bukti simulasi deteksi D-2 serangan (Tugas 7)
+# Tanggal: 2026-12-25 14:54:53 UTC
+# Hash commit: 909fbfc
+# Perintah: .\deploy\uji\10-deteksi-simulasi.ps1 -Skenario D-2 -Mode serangan -Rilis v1.0
+# Kode keluar skrip VM: awal=0, pantau=0
+# Catatan menjalankan:
+# - Jalankan satu skenario per waktu; jarak antar run minimal 6 menit.
+# - D-3 juga butuh bucket log UFW penuh: jeda minimal 4 menit sejak lalu lintas UFW terakhir.
+# - Lalu lintas D-1 membuat IP laptop terkena pembatas nginx pada endpoint OTP sekitar satu menit.
+== A. keadaan awal (VM)
+[2026-12-25T14:53:20Z] Keadaan awal
+  rule D-1 Tebakan kode OTP pada sign-in | state=firing health=ok | lastEvaluation=2026-12-25T14:52:30Z
+  instance D-1 Tebakan kode OTP pada sign-in {alertname=D-1 Tebakan kode OTP pada sign-in,grafana_folder=Kyrion Deteksi,ip=192.168.56.1,risk=R-14,rule=D-1,severity=high} | state=Alerting | activeAt=2026-12-25T14:51:30Z value=1e+00
+  rule D-2 Penolakan berulang pada rute admin dan API | state=inactive health=ok | lastEvaluation=2026-12-25T14:52:30Z
+  instance D-2 Penolakan berulang pada rute admin dan API {alertname=D-2 Penolakan berulang pada rute admin dan API,grafana_folder=Kyrion Deteksi,ip=172.19.0.1,risk=R-03,R-15,rule=D-2,severity=medium} | state=Normal (NoData) | activeAt=2026-12-25T13:14:30Z BELUM TERBUKTI: nilai tidak ada di API
+  rule D-3 Pemindaian port yang diblokir UFW | state=inactive health=ok | lastEvaluation=2026-12-25T14:52:30Z
+  instance D-3 Pemindaian port yang diblokir UFW {alertname=D-3 Pemindaian port yang diblokir UFW,grafana_folder=Kyrion Deteksi,risk=R-09,R-15,rule=D-3,severity=medium,src=192.168.56.1} | state=Normal (NoData) | activeAt=2026-12-25T14:41:30Z BELUM TERBUKTI: nilai tidak ada di API
+jumlah rule: 3; jumlah alert instance: 3
+PERINGATAN: ada rule bukan inactive (jendela 5 menit belum bersih):
+  rule D-1 Tebakan kode OTP pada sign-in | state=firing health=ok
+
+== jejak rahasia
+kata sandi tidak ditemukan di keluaran
+
+== B. lalu lintas dari laptop
+2026-12-25T14:53:20Z awal lalu lintas: D-2 serangan ke kyrion.test (192.168.56.101)
+2026-12-25T14:53:20Z [1/15] POST /api/v1/regulations/uji/versions/uji/approval -> HTTP 401
+2026-12-25T14:53:20Z [2/15] POST /api/v1/regulations/uji/versions/uji/approval -> HTTP 401
+2026-12-25T14:53:20Z [3/15] POST /api/v1/regulations/uji/versions/uji/approval -> HTTP 401
+2026-12-25T14:53:20Z [4/15] POST /api/v1/regulations/uji/versions/uji/approval -> HTTP 401
+2026-12-25T14:53:20Z [5/15] POST /api/v1/regulations/uji/versions/uji/approval -> HTTP 401
+2026-12-25T14:53:20Z [6/15] POST /api/v1/regulations/uji/versions/uji/approval -> HTTP 401
+2026-12-25T14:53:20Z [7/15] POST /api/v1/regulations/uji/versions/uji/approval -> HTTP 401
+2026-12-25T14:53:21Z [8/15] POST /api/v1/regulations/uji/versions/uji/approval -> HTTP 401
+2026-12-25T14:53:21Z [9/15] POST /api/v1/regulations/uji/versions/uji/approval -> HTTP 401
+2026-12-25T14:53:21Z [10/15] POST /api/v1/regulations/uji/versions/uji/approval -> HTTP 401
+2026-12-25T14:53:21Z [11/15] POST /api/v1/regulations/uji/versions/uji/approval -> HTTP 401
+2026-12-25T14:53:21Z [12/15] POST /api/v1/regulations/uji/versions/uji/approval -> HTTP 401
+2026-12-25T14:53:21Z [13/15] POST /api/v1/regulations/uji/versions/uji/approval -> HTTP 401
+2026-12-25T14:53:21Z [14/15] POST /api/v1/regulations/uji/versions/uji/approval -> HTTP 401
+2026-12-25T14:53:21Z [15/15] POST /api/v1/regulations/uji/versions/uji/approval -> HTTP 401
+hitungan: 15 request; per status: 401=15
+2026-12-25T14:53:21Z akhir lalu lintas: D-2 serangan
+
+== C. pantauan (VM)
+[2026-12-25T14:53:27Z] Pantau D-2 serangan: tiap 15 detik, detak tiap 60 detik, batas 480 detik
+2026-12-25T14:53:27Z keadaan dasar pantauan:
+  rule D-1 Tebakan kode OTP pada sign-in | state=firing health=ok | lastEvaluation=2026-12-25T14:52:30Z
+  instance D-1 Tebakan kode OTP pada sign-in {alertname=D-1 Tebakan kode OTP pada sign-in,grafana_folder=Kyrion Deteksi,ip=192.168.56.1,risk=R-14,rule=D-1,severity=high} | state=Alerting | activeAt=2026-12-25T14:51:30Z value=1e+00
+  rule D-2 Penolakan berulang pada rute admin dan API | state=inactive health=ok | lastEvaluation=2026-12-25T14:52:30Z
+  instance D-2 Penolakan berulang pada rute admin dan API {alertname=D-2 Penolakan berulang pada rute admin dan API,grafana_folder=Kyrion Deteksi,ip=172.19.0.1,risk=R-03,R-15,rule=D-2,severity=medium} | state=Normal (NoData) | activeAt=2026-12-25T13:14:30Z BELUM TERBUKTI: nilai tidak ada di API
+  rule D-3 Pemindaian port yang diblokir UFW | state=inactive health=ok | lastEvaluation=2026-12-25T14:52:30Z
+  instance D-3 Pemindaian port yang diblokir UFW {alertname=D-3 Pemindaian port yang diblokir UFW,grafana_folder=Kyrion Deteksi,risk=R-09,R-15,rule=D-3,severity=medium,src=192.168.56.1} | state=Normal (NoData) | activeAt=2026-12-25T14:41:30Z BELUM TERBUKTI: nilai tidak ada di API
+2026-12-25T14:53:42Z BERUBAH rule D-2 Penolakan berulang pada rute admin dan API | state=inactive health=ok -> state=pending health=ok | lastEvaluation=2026-12-25T14:53:30Z
+2026-12-25T14:53:42Z BERUBAH instance D-2 Penolakan berulang pada rute admin dan API {alertname=D-2 Penolakan berulang pada rute admin dan API,grafana_folder=Kyrion Deteksi,ip=192.168.56.1,risk=R-03,R-15,rule=D-2,severity=medium} | (belum ada) -> state=Pending | activeAt=2026-12-25T14:53:30Z value=1e+00
+2026-12-25T14:54:27Z detak: polling berhasil 5, gagal 0
+  rule D-1 Tebakan kode OTP pada sign-in | state=firing health=ok | lastEvaluation=2026-12-25T14:53:30Z
+  instance D-1 Tebakan kode OTP pada sign-in {alertname=D-1 Tebakan kode OTP pada sign-in,grafana_folder=Kyrion Deteksi,ip=192.168.56.1,risk=R-14,rule=D-1,severity=high} | state=Alerting | activeAt=2026-12-25T14:51:30Z value=1e+00
+  rule D-2 Penolakan berulang pada rute admin dan API | state=pending health=ok | lastEvaluation=2026-12-25T14:53:30Z
+  instance D-2 Penolakan berulang pada rute admin dan API {alertname=D-2 Penolakan berulang pada rute admin dan API,grafana_folder=Kyrion Deteksi,ip=172.19.0.1,risk=R-03,R-15,rule=D-2,severity=medium} | state=Normal (NoData) | activeAt=2026-12-25T13:14:30Z BELUM TERBUKTI: nilai tidak ada di API
+  instance D-2 Penolakan berulang pada rute admin dan API {alertname=D-2 Penolakan berulang pada rute admin dan API,grafana_folder=Kyrion Deteksi,ip=192.168.56.1,risk=R-03,R-15,rule=D-2,severity=medium} | state=Pending | activeAt=2026-12-25T14:53:30Z value=1e+00
+  rule D-3 Pemindaian port yang diblokir UFW | state=inactive health=ok | lastEvaluation=2026-12-25T14:53:30Z
+  instance D-3 Pemindaian port yang diblokir UFW {alertname=D-3 Pemindaian port yang diblokir UFW,grafana_folder=Kyrion Deteksi,risk=R-09,R-15,rule=D-3,severity=medium,src=192.168.56.1} | state=Normal (NoData) | activeAt=2026-12-25T14:41:30Z BELUM TERBUKTI: nilai tidak ada di API
+2026-12-25T14:54:42Z BERUBAH rule D-2 Penolakan berulang pada rute admin dan API | state=pending health=ok -> state=firing health=ok | lastEvaluation=2026-12-25T14:54:30Z
+2026-12-25T14:54:42Z BERUBAH instance D-2 Penolakan berulang pada rute admin dan API {alertname=D-2 Penolakan berulang pada rute admin dan API,grafana_folder=Kyrion Deteksi,ip=192.168.56.1,risk=R-03,R-15,rule=D-2,severity=medium} | state=Pending -> state=Alerting | activeAt=2026-12-25T14:54:30Z value=1e+00
+2026-12-25T14:54:42Z BERUBAH instance D-2 Penolakan berulang pada rute admin dan API {alertname=D-2 Penolakan berulang pada rute admin dan API,grafana_folder=Kyrion Deteksi,ip=172.19.0.1,risk=R-03,R-15,rule=D-2,severity=medium} | state=Normal (NoData) -> (hilang)
+[2026-12-25T14:54:42Z] pantauan berhenti sesudah 75 detik
+polling berhasil: 6; gagal: 0; transisi sesudah keadaan dasar: 4
+D-2 pertama teramati pending: 2026-12-25T14:53:42Z
+D-2 pertama teramati firing: 2026-12-25T14:54:42Z
+
+== jejak rahasia
+kata sandi tidak ditemukan di keluaran

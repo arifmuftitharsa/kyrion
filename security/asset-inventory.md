@@ -59,3 +59,26 @@ Baris A-01 sampai A-16 di atas tidak diubah. Kondisi per 21 Nov 2026 (rilis v0.3
 | A-22 | Layanan email Mailtrap Email Sandbox (pengirim OTP) | Layanan luar | Penyedia eksternal (API Mailtrap); token di /srv/kyrion/env/kyrion.env | Penyedia layanan email (tanggung jawab integrasi: Arif) | Sedang | Sedang | Tinggi | Berjalan | Tidak | OTP dan alamat sivitas lewat pihak ketiga. Sandbox menangkap semua surat sehingga kepemilikan alamat tidak terbukti (PRD bagian 14, T-14). Ketersediaan Tinggi karena login semua pengguna bergantung pada pengiriman OTP dan kuota paket gratis kecil (T-13). |
 | A-23 | Sertifikat TLS server, kunci privat server, dan CA lokal kyrion.test | Kredensial / Rahasia | Rencana: kunci privat server di VM di luar repositori dan image; CA lokal di laptop | Arif | Tinggi | Tinggi | Sedang | Rancangan | Ya (TLS 1.2 dan 1.3) | Kunci privat server yang bocor memungkinkan penyamaran server dan penyadapan (T-15), dan sertifikat yang dipalsukan merusak kepercayaan klien. Ketersediaan Sedang karena sertifikat dapat diterbitkan ulang. |
 | A-24 | Stack log terpusat (Grafana Alloy, Loki, Grafana) beserta kredensial dan data log tersimpan | Infrastruktur / Data | Rencana: container di VM kyrion-staging dengan volume untuk data Loki | Arif | Sedang | Tinggi | Sedang | Rancangan | Tidak | Menyimpan salinan log sehingga ikut memuat IP dan jalur. Integritas Tinggi karena menjadi dasar peringatan. Loki tidak memakai autentikasi secara bawaan dan Alloy butuh akses ke log container (T-25). |
+
+## Pembaruan v1.0
+
+Baris sebelumnya tidak diubah. Kondisi 25 Desember 2026, rilis v1.0 (`45eec74`).
+
+### Perubahan pada aset lama
+
+- A-10 (kunci rahasia lingkungan dan API key AI): kunci Gemini kini dipakai di produksi. Bertambah token layanan asisten dan URL peran basis data `kyrion_agent` dan `kyrion_indexer`. Semuanya berkas secret di luar repository dan image. Kunci Gemini tidak ada di staging.
+- A-11 (layanan AI eksternal): berjalan di produksi, yaitu Google Gemini API. Data yang dikirim ada di `dfd.md`, DF-38.
+- A-16 (kunci induk HMAC): di produksi dibaca dua proses, yaitu aplikasi web dan pengindeks yang berjalan terus. Kunci privat tanda tangan (A-17) tetap hanya di aplikasi web; pengindeks hanya menerima `keyring.json`.
+- A-19 (log operasional): di produksi paling banyak 100 MB per container untuk Nginx dan aplikasi, lalu yang terlama terhapus (`../compose.prod.yaml`). Tidak ada log terpusat di produksi.
+- A-20 (cadangan): dijadwalkan harian di staging dan produksi, terenkripsi `age`.
+- A-22 (Mailtrap): di produksi mengirim email sungguhan. Sandbox hanya di staging.
+- A-23 (TLS): di produksi memakai sertifikat Let's Encrypt. CA lokal hanya untuk `kyrion.test`.
+
+### Aset baru
+
+| ID | Aset | Jenis | Lokasi | Pemilik | C | I | A | Status | Kripto | Alasan C/I/A |
+|----|------|-------|--------|---------|---|---|---|--------|--------|--------------|
+| A-25 | Layanan asisten dan pengindeks (image kyrion-ai:hardened) | Software | Server produksi; di staging image-nya hanya dibangun dan dipindai | Arif | Rendah | Tinggi | Sedang | Berjalan (produksi) | Ya (verifikasi HMAC dan Ed25519 sebelum mengindeks) | Kodenya publik. Layanan yang dikuasai penyerang dapat menyesatkan pengguna, dan pengindeks membaca A-16. Inti aplikasi tetap jalan bila layanan ini mati. Rahasianya dicatat di A-10 dan A-16. |
+| A-26 | Percakapan asisten (tabel conversations dan messages) | Data | PostgreSQL produksi | Arif | Tinggi | Sedang | Rendah | Berjalan (produksi); kosong di staging | Tidak (terlindung hak peran basis data dan enkripsi disk) | Teks bebas pengguna dapat memuat data pribadi; hanya pemilik dan Admin dengan alasan yang diaudit yang membacanya lewat aplikasi. |
+| A-27 | Server produksi kyrion.app (VM di Oracle Cloud, menjalankan Docker) | Infrastruktur | Oracle Cloud; alamat IP dan nama host sengaja tidak ditulis | Arif | Tinggi | Tinggi | Tinggi | Berjalan | Ya (TLS Let's Encrypt; disk dienkripsi penyedia) | Satu-satunya tempat akun, percakapan, dan kunci produksi yang hidup. Penyedia boleh menarik server gratis yang dianggap menganggur (`../docs/keamanan.md` bagian 6 nomor 15). |
+| A-28 | Dokumen kampus asli (tujuh PDF) | Data | Penyimpanan PDF server produksi dan cadangannya; tidak ada di repository | Universitas Pertamina; dipakai dengan izin (`../ATTRIBUTION.md`) | Sedang | Tinggi | Sedang | Berjalan (produksi) | Ya (SHA-256, HMAC, dan Ed25519) | PDF hanya boleh dibuka Admin dan tidak disertakan di repository; dokumen yang diubah diam-diam menyesatkan pembacanya. |
