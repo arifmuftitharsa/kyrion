@@ -2,7 +2,7 @@
 
 Dokumen ini menjelaskan **alasan** di balik desain API Kyrion. Bentuk persisnya (path, parameter, skema, contoh) ada di [`openapi.yaml`](./openapi.yaml); dokumen ini tidak mengulanginya.
 
-Status: mencakup semua endpoint di `openapi.yaml`: tiga endpoint baca regulasi, pengesahan versi (POST), dua endpoint sesi milik sendiri (GET, DELETE), dan enam operasi kategori (GET dan POST `/categories`; GET, PATCH, dan DELETE `/categories/{id}`; GET `/categories/{id}/regulations`), ditambah route catch-all untuk jalur `/api` yang tidak dikenal. Autentikasi memakai cookie sesi (bagian 12).
+Status: mencakup semua endpoint di `openapi.yaml`: tiga endpoint baca regulasi, pengesahan versi (POST), dua endpoint sesi milik sendiri (GET, DELETE), enam operasi kategori (GET dan POST `/categories`; GET, PATCH, dan DELETE `/categories/{id}`; GET `/categories/{id}/regulations`), dan dua endpoint pemantauan (POST `/vitals` dan GET `/health`), ditambah route catch-all untuk jalur `/api` yang tidak dikenal. Autentikasi memakai cookie sesi, kecuali kedua endpoint pemantauan (bagian 12).
 
 ## 1. Dari kebutuhan ke resource
 
@@ -15,6 +15,8 @@ API diturunkan dari kebutuhan produk, bukan dari tabel basis data.
 | F-03 | Versi mana yang berlaku pada tanggal tertentu? | `GET /api/v1/regulations/{slug}/current-version` |
 | F-01 | Regulasi apa saja yang ada pada satu kategori? | `GET /api/v1/categories/{id}/regulations` |
 | F-10 | Bagaimana Admin mengelola kategori? | `GET`, `POST /api/v1/categories`; `GET`, `PATCH`, `DELETE /api/v1/categories/{id}` |
+| P-01 | Seberapa cepat halaman tampil di perangkat pengguna? | `POST /api/v1/vitals` |
+| N-13 | Apakah aplikasi dan basis datanya hidup? | `GET /api/health` |
 
 Resource utama untuk pembacaan **regulasi**; **kategori** adalah resource kedua, terutama untuk pengelolaan. Versi tidak dijadikan resource tingkat atas karena versi tidak bermakna tanpa regulasinya, sehingga ia muncul sebagai bagian dari regulasi.
 
@@ -25,7 +27,7 @@ Resource utama untuk pembacaan **regulasi**; **kategori** adalah resource kedua,
 - Path memakai kata benda jamak berbahasa Inggris (`regulations`), sedangkan rute halaman memakai bahasa Indonesia (`/regulasi`). Keduanya sengaja dibedakan: halaman untuk manusia, API untuk program.
 - Regulasi dikenali lewat `slug`, bukan ID basis data. Slug stabil, terbaca, dan sama dengan yang tampil di alamat halaman.
 - Kategori, berbeda dari regulasi, dikenali lewat `id` (UUID). Slug kategori dibentuk ulang setiap nama diganti, sehingga tidak stabil sebagai pengenal.
-- Awalan `/api/v1` memberi ruang untuk perubahan yang tidak kompatibel di kemudian hari tanpa mematahkan klien lama.
+- Awalan `/api/v1` memberi ruang untuk perubahan yang tidak kompatibel di kemudian hari tanpa mematahkan klien lama. `/api/health` ada di luar awalan itu karena dipakai pemeriksa server, bukan klien API.
 
 ## 3. Metode dan kode status
 
@@ -43,7 +45,7 @@ Tiga endpoint regulasi hanya membaca, jadi semuanya `GET`: aman dan idempoten. P
 | 409 | Versi tidak dapat disahkan (bukan Draf atau sudah berubah, belum punya berkas PDF lengkap, atau tanggal berlaku sudah dipakai versi sah lain); nama kategori serupa sudah ada; atau kategori yang akan dihapus masih dipakai regulasi | Permintaan sah, tetapi keadaan data tidak mengizinkan |
 | 422 | Body berupa JSON sah tetapi tidak lolos validasi: field tak dikenal, nama tidak sah, atau (pada `PATCH`) tidak ada field yang diubah | Bentuk permintaan terbaca, tetapi isinya ditolak |
 | 500 | Galat tak terduga di server | Rincian disimpan di log server, tidak dikirim |
-| 503 | Penandatangan belum siap saat pengesahan | Masalah konfigurasi sisi operator, bukan kesalahan permintaan |
+| 503 | Penandatangan belum siap saat pengesahan, atau basis data mati saat `/health` dipanggil | Masalah di sisi operator, bukan kesalahan permintaan |
 
 Tiga keputusan yang perlu dijelaskan:
 
@@ -65,9 +67,9 @@ Semua galat memakai Problem Details (RFC 9457) dengan `Content-Type: application
 
 - Parameter path, parameter query yang dipakai, dan body divalidasi di server dengan Zod sebelum dipakai.
 - **Skema bersifat ketat**: parameter query dan field body yang tidak dikenal ditolak, tidak diabaikan. Salah ketik nama langsung ketahuan, dan perilaku API tidak bergantung pada masukan yang tidak terdokumentasi.
-- **Pengecualian (keterbatasan N-04 yang belum tertutup):** `GET /categories/{id}`, `POST /categories`, `PATCH` dan `DELETE /categories/{id}`, pengesahan versi, `GET /sessions`, dan `DELETE /sessions/{id}` tidak memeriksa query; parameternya diabaikan.
+- **Pengecualian (keterbatasan N-04 yang belum tertutup):** `GET /categories/{id}`, `POST /categories`, `PATCH` dan `DELETE /categories/{id}`, pengesahan versi, `GET /sessions`, `DELETE /sessions/{id}`, `POST /vitals`, dan `GET /health` tidak memeriksa query; parameternya diabaikan.
 - **Body** dibaca lewat `bacaJson` (`lib/api/validasi.ts`): body yang bukan JSON dijawab 400 dengan `errors` pada field `body`. JSON yang ditolak skema dijawab 422 lewat `galatValidasi`, yang memakai pemetaan galat yang sama dengan validasi query (`susunGalatField`) dengan nama bawaan `body`. Untuk field tak dikenal, pesannya masih "Parameter tidak dikenal".
-- **Ukuran body dan `Content-Type` tidak diperiksa** oleh `bacaJson`.
+- **Ukuran body dan `Content-Type` tidak diperiksa** oleh `bacaJson`. `POST /vitals` membaca body-nya sendiri dan menolak yang lebih dari 2048 karakter, karena pengirimnya anonim.
 - Nama kategori yang tidak menghasilkan slug (tanpa huruf atau angka) lolos skema, lalu dijawab 422 oleh Route Handler.
 - **Parameter yang diulang ditolak.** Tanpa aturan ini, `?date=A&date=B` bisa ditafsirkan berbeda oleh lapisan yang berbeda.
 - **Kunci `__proto__` diperlakukan sebagai parameter biasa** dan ikut ditolak. Objek query disusun dengan `Object.fromEntries`, yang selalu membuat properti biasa.
@@ -76,7 +78,7 @@ Semua galat memakai Problem Details (RFC 9457) dengan `Content-Type: application
 
 ## 6. Bentuk respons sukses
 
-- **Pembungkus `{ "data": ... }`** dipakai di semua respons sukses. Ini memberi tempat untuk metadata (misalnya paginasi) tanpa mengubah bentuk yang sudah dipakai klien.
+- **Pembungkus `{ "data": ... }`** dipakai di semua respons sukses. Ini memberi tempat untuk metadata (misalnya paginasi) tanpa mengubah bentuk yang sudah dipakai klien. Pengecualiannya `/health`, yang hanya berisi `status`.
 - **Daftar tidak memuat seluruh versi**, hanya versi yang berlaku. Riwayat lengkap tersedia di endpoint detail. Ini menjaga respons daftar tetap kecil.
 - **`date` dikembalikan di respons versi berlaku**, yaitu tanggal acuan yang benar-benar dipakai. Bila klien tidak mengirim `date`, ia tetap tahu tanggal mana yang digunakan server.
 - Nilai yang bisa tidak ada ditulis `null` secara eksplisit, bukan dihilangkan, supaya bentuk respons tetap.
@@ -105,7 +107,7 @@ Semua respons memakai `Cache-Control: no-store`. Isi regulasi bisa berubah saat 
 
 - Endpoint di `openapi.yaml` punya uji Vitest pada handler-nya. Uji handler mencakup jalur berhasil dan jalur gagal sesuai endpoint: `GET` dan `POST /categories` (`app/api/v1/categories/route.test.ts`), `GET`, `PATCH`, `DELETE /categories/{id}`, dan `GET /categories/{id}/regulations`.
 - `skemaKategoriBaru` (body `POST /categories`) tidak punya uji sendiri, tetapi dijalankan lewat uji handler `POST` (nama kosong, terlalu pendek, bukan string, tanpa huruf atau angka, dan field asing). `cakupan-guard.test.ts` memeriksa bahwa route-nya terdaftar dan memanggil `jagaRoute(`.
-- Sejak v1.0 keduabelas operasinya juga dijalankan di CI terhadap build produksi dan PostgreSQL sungguhan, sebagai anonim, dua Sivitas, dan Admin (`e2e/matriks-akses.spec.ts`).
+- Sejak v1.0 semua operasinya juga dijalankan di CI terhadap build produksi dan PostgreSQL sungguhan, sebagai anonim, dua Sivitas, dan Admin (`e2e/matriks-akses.spec.ts`).
 - Lapisan data ditiru di uji handler, sehingga uji tidak membutuhkan basis data dan memeriksa handler saja. Yang **tidak** dibuktikan uji ini adalah kueri ke basis data sungguhan. Untuk endpoint selain kategori, itu diperiksa dengan permintaan nyata ke server pengembangan. Endpoint kategori diperiksa dengan cara itu **hanya sebagian** (tabel di bawah).
 - Cakupan uji manual kategori dengan `curl.exe` pada 27 November 2026 ([modul-08-uji-manual.md](../praktikum/bukti/modul-08-uji-manual.md); angka dalam kurung adalah nomor kasus). Hasilnya tabel yang dilaporkan penguji, tanpa keluaran mentah. Yang tidak tercantum di kolom kedua **belum** dibuktikan dengan permintaan nyata:
 
@@ -119,7 +121,7 @@ Semua respons memakai `Cache-Control: no-store`. Isi regulasi bisa berubah saat 
   | `GET /categories/{id}/regulations` | Sivitas 200 (15), 400 (16) | 401, 404, 500, akses Admin |
 - Aturan versi berlaku diuji terpisah sebagai fungsi murni.
 - Daftar operasi di `openapi.yaml` dibandingkan dengan handler di kode (`lib/api/openapi.test.ts`), jadi operasi yang ditambah atau dihapus di satu sisi saja menggagalkan CI. Isi respons dan kode statusnya tidak ikut dibandingkan.
-- Spesifikasi diperiksa dengan `npx @redocly/cli lint docs/api/openapi.yaml`. Hasil untuk v1.0 ada di [bukti-lint-redocly-v1.0.txt](bukti-lint-redocly-v1.0.txt): sah, dengan satu peringatan karena alamat pengembangan lokal ikut tercantum. Hasil untuk v0.3 ada di [bukti-lint-redocly.txt](bukti-lint-redocly.txt).
+- Spesifikasi diperiksa dengan `npx @redocly/cli lint docs/api/openapi.yaml`. Hasil untuk v1.0 ada di [bukti-lint-redocly-v1.0.txt](bukti-lint-redocly-v1.0.txt): sah, dengan dua peringatan: alamat pengembangan lokal ikut tercantum, dan `/health` tidak punya jawaban 4xx. Hasil untuk v0.3 ada di [bukti-lint-redocly.txt](bukti-lint-redocly.txt).
 
 Cara menjalankan uji: `npm test` di `apps/web`.
 
@@ -139,6 +141,7 @@ Autentikasi memakai cookie sesi (skema `cookieSesi` di `openapi.yaml`), bukan to
 - **Peran tidak cukup: 403.** Peran ADMIN selalu diizinkan, SIVITAS hanya untuk syarat "masuk", dan peran lain, termasuk yang tidak dikenal, ditolak (deny by default). Jawabannya `/problems/forbidden` dengan `detail` "Tidak diizinkan.".
 - **Pengesahan khusus Admin.** Handler `POST` di `app/api/v1/regulations/[slug]/versions/[versionId]/approval/route.ts` memanggil `jagaRoute("admin", ...)`, sehingga peran selain ADMIN dijawab 403.
 - **Akses kategori.** Lima operasi pengelolaan (`GET` dan `POST /categories`; `GET`, `PATCH`, dan `DELETE /categories/{id}`) memanggil `jagaRoute("admin", ...)`, sehingga khusus Admin. `GET /categories/{id}/regulations` memakai `jagaRoute("masuk", ...)`, jadi terbuka untuk Admin dan Sivitas yang sudah masuk. Bedanya disengaja: operasi itu membaca daftar regulasi (F-01), bukan mengelola kategori. Karena daftar kategori khusus Admin dan `GET /regulations` tidak memuat `id` kategori, Sivitas tidak memperoleh `id` itu dari kedua endpoint tersebut; mereka tetap bisa menyaring dengan `GET /regulations?category={slug}`.
+- **Endpoint tanpa sesi.** `POST /vitals` dan `GET /health` tidak memanggil `jagaRoute`, karena harus bisa dipanggil sebelum login. Keduanya terdaftar sebagai pengecualian beserta alasannya di `lib/akses/cakupan-guard.test.ts`.
 - **Origin.** `periksaOrigin` (`lib/api/origin.ts`) dipakai rute berbasis cookie (`POST`, `PATCH`, `DELETE`), karena Next.js hanya memeriksa Origin untuk Server Action. Origin yang diizinkan adalah origin `BETTER_AUTH_URL`; permintaan tanpa header `Origin` ditolak (tanpa fallback `Referer`) dengan 403 dan `detail` "Origin tidak diizinkan.". Pada endpoint pengesahan, pemeriksaan ini dipanggil sebelum `jagaRoute`, sehingga permintaan anonim dengan Origin salah dijawab 403, bukan 401.
 
 ## 13. Penandatangan belum siap (503)

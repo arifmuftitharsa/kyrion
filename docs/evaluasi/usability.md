@@ -1,6 +1,6 @@
-# Rencana Uji Usability Kyrion
+# Evaluasi Usability Kyrion
 
-Status: rencana, disusun 23 Desember 2026 dan disesuaikan 24 Desember 2026 dengan tampilan v1.0 (syarat selesai T1 dan T5, perangkat, dan yang dicatat). Di-commit sebelum responden pertama. Hasilnya ditambahkan di bagian 6.
+Status: **uji dengan responden dan kuesioner SUS tidak dijalankan**, atas keputusan Arif pada 25 Desember 2026. Jadi tidak ada skor SUS. Yang dilaporkan di bagian 6 adalah telaah tampilan dan satu percobaan bebas. Bagian 1 sampai 5 adalah rencana uji yang disusun 23 dan 24 Desember 2026, disimpan supaya bisa dijalankan kelak.
 Sumber: Panduan Final Project bagian G dan slide PAW pekan 15.
 
 ## 1. Tujuan dan responden
@@ -45,4 +45,25 @@ Dilaporkan n, skor tiap responden, rerata, dan rentang, dengan sejawat terpisah.
 
 ## 6. Hasil
 
-[diisi sesudah pengujian: commit yang diuji, tanggal, profil responden, tabel skor, tabel tugas, temuan]
+### Telaah tampilan (24 Desember 2026)
+
+- **Metode:** 36 tangkapan layar dan 204 pengukuran pada 34 keadaan halaman di 6 lebar layar, ditambah keluhan Arif sebagai pemakai. Dikerjakan pada tampilan lama, sebelum dirombak.
+- **Hasil:** 10 temuan, semuanya sudah diperbaiki. Daftarnya di [daftar-perbaikan.md](daftar-perbaikan.md) bagian C.
+
+| Yang diukur | Tampilan lama | Tampilan v1.0 |
+|---|---|---|
+| Isi yang keluar layar di HP | sampai 439 piksel | 0 |
+| Sasaran klik di bawah 24 piksel di HP | 293 | 0, paling kecil 44 piksel |
+| Tinggi bilah atas di HP | 217 piksel | 56 piksel |
+
+Dua angka pertama tampilan v1.0 diperiksa uji otomatis pada semua halaman, di delapan lebar layar dan tiga mesin peramban (`apps/web/e2e/tampilan.spec.ts`).
+
+### Percobaan bebas (23 Desember 2026)
+
+Satu mahasiswa memakai Kyrion di produksi tanpa tugas, tanpa kuesioner, dan tanpa pencatatan waktu. Pertanyaannya ditolak dua kali, dan ia tidak tahu harus menulis apa. Sesudah itu pesan penolakan memuat contoh pertanyaan (A-5 di daftar perbaikan).
+
+### Keterbatasan
+
+- Tanpa responden dan SUS, kemudahan pakai menurut pengguna tidak terukur.
+- Telaah tampilan hanya menemukan masalah yang bisa diukur atau dilihat pengembang, bukan kebingungan pengguna baru. Satu orang pada percobaan bebas tidak mewakili sivitas.
+- Nama menu berbahasa Inggris dan arti status versi belum pernah diujikan ke pengguna.

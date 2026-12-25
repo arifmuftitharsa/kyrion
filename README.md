@@ -21,6 +21,7 @@ Kyrion, dari kata Yunani *kyrion* yang berarti "yang sah, yang berlaku", adalah 
 - [Asisten Tanya-Jawab (v1.0)](#asisten-tanya-jawab-v10)
 - [Dokumen v1.0](#dokumen-v10)
 - [Teknologi](#teknologi)
+- [Arsitektur](#arsitektur)
 - [Struktur Aplikasi](#struktur-aplikasi)
 - [Cara Menjalankan](#cara-menjalankan)
 - [Tugas 2 (v0.2): PostgreSQL, Prisma, dan CRUD Admin](#tugas-2-v02-postgresql-prisma-dan-crud-admin)
@@ -43,7 +44,7 @@ Regulasi kampus dirilis sebagai berkas PDF terpisah yang direvisi setiap tahun a
 | Sivitas (mahasiswa, dosen, dan staf yang sudah masuk) | Melihat daftar regulasi, versi yang berlaku, dan riwayat versi, serta bertanya ke asisten. |
 | Admin Akademik | Mengelola regulasi dan versi, mengunduh berkas PDF versi, dan membandingkan versi. |
 
-Catatan: sejak v0.3 aplikasi hanya untuk akun yang sudah masuk. Tamu yang membuka halaman diarahkan ke `/masuk`, dan API v1 menjawab 401. Masuk memakai kode OTP yang dikirim ke email kampus (`universitaspertamina.ac.id` atau `student.universitaspertamina.ac.id`), tanpa kata sandi. Email kampus yang sah yang meminta kode untuk pertama kali otomatis menjadi akun berperan Sivitas; peran Admin diberikan lewat seed. Peran dan status aktif akun dibaca ulang dari tabel `users` pada setiap permintaan, sehingga akun nonaktif langsung kehilangan akses.
+Catatan: sejak v0.3 aplikasi hanya untuk akun yang sudah masuk. Tamu yang membuka halaman diarahkan ke `/masuk`, dan API v1 menjawab 401, kecuali pencatat performa `POST /api/v1/vitals`. Masuk memakai kode OTP yang dikirim ke email kampus (`universitaspertamina.ac.id` atau `student.universitaspertamina.ac.id`), tanpa kata sandi. Email kampus yang sah yang meminta kode untuk pertama kali otomatis menjadi akun berperan Sivitas; peran Admin diberikan lewat seed. Peran dan status aktif akun dibaca ulang dari tabel `users` pada setiap permintaan, sehingga akun nonaktif langsung kehilangan akses.
 
 ## Fitur
 
@@ -138,6 +139,12 @@ Versi terpasang, sesuai `apps/web/package-lock.json` dan `services/ai/requiremen
 | tsx | 4.23.15 | Menjalankan seed |
 | ESLint (`eslint-config-next`) | 9.39.5 (16.4.2) | Lint |
 
+## Arsitektur
+
+Kyrion terdiri atas aplikasi web (Next.js), layanan asisten dan indexer (Python), dan PostgreSQL dengan pgvector. Di produksi semuanya berjalan di satu server, dan hanya Nginx yang terbuka ke internet. Keaslian dokumen dijaga `apps/web/lib/crypto` (Kriptografi), dan kontrol keamanan servernya ada di `deploy/` dan `security/` (KKS).
+
+Gambar komponen, kontrak antarkomponen, dan akibatnya bila salah satu gagal ada di [docs/arsitektur.md](docs/arsitektur.md).
+
 ## Struktur Aplikasi
 
 ```
@@ -167,6 +174,9 @@ kyrion/
     │   │   ├── auth/[...all]/      # Better Auth; hanya endpoint pada allowlist yang dilayani
     │   │   ├── v1/regulations/     # Tiga endpoint baca (daftar, detail, versi berlaku) dan pengesahan versi (POST .../approval, Admin); wajib sesi
     │   │   ├── v1/sessions/        # Daftar sesi aktif dan pencabutan sesi, hanya milik sendiri; wajib sesi
+    │   │   ├── v1/categories/      # Kelola kategori (Admin), dan daftar regulasi per kategori; wajib sesi
+    │   │   ├── v1/vitals/          # Mencatat metrik performa dari browser ke log; tanpa sesi
+    │   │   ├── health/             # Pemeriksaan kesehatan aplikasi dan basis data; tanpa sesi
     │   │   └── [[...jalur]]/       # Jalur /api yang tidak dikenal dijawab 404 problem+json
     │   └── admin/
     │       ├── percakapan/         # Percakapan pengguna (alasan wajib, tercatat di audit)
@@ -266,7 +276,13 @@ Prasyarat: Node.js 24, npm, dan Docker Desktop (untuk PostgreSQL).
 
 Aplikasi membaca data dari PostgreSQL, sehingga basis data dan berkas environment harus disiapkan lebih dulu. Langkah lengkap (Docker Compose, `.env`, migrasi, seed, `npm run dev`) ada di [Tugas 2, bagian 2](#2-menjalankan-secara-lokal).
 
-Untuk build produksi, jalankan dari `apps/web`:
+### Konfigurasi
+
+Semua konfigurasi dibaca dari variabel lingkungan. Contoh tanpa rahasia ada di [.env.example](.env.example) (PostgreSQL lokal) dan [apps/web/.env.example](apps/web/.env.example) (aplikasi). Fungsi tiap variabel dijelaskan di [docs/keamanan.md](docs/keamanan.md) bagian 5, dan variabel layanan asisten di [services/ai/README.md](services/ai/README.md).
+
+### Build produksi
+
+Jalankan dari `apps/web`:
 
 ```bash
 npm run build
@@ -277,7 +293,9 @@ Build tidak membutuhkan basis data; `npm start` membutuhkannya saat halaman dimi
 
 Tanpa layanan AI, halaman lain tetap berjalan dan `/tanya` menampilkan pesan tidak tersedia. Untuk memakainya, isi `KYRION_AI_URL` dan `KYRION_AI_TOKEN` di `apps/web/.env.local`, lalu jalankan `services/ai` dengan token yang sama.
 
-Untuk cek tipe, lint, dan uji otomatis:
+### Pengujian
+
+Cek tipe, lint, dan uji otomatis dari `apps/web`:
 
 ```bash
 npx tsc --noEmit

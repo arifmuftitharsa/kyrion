@@ -10,7 +10,7 @@ info:
     mengelola kategori (Admin), dan mengelola sesi milik sendiri.
 
     **Autentikasi** memakai cookie sesi (lihat skema `cookieSesi`), bukan token
-    bearer. Tanpa sesi, endpoint menjawab 401.
+    bearer. Tanpa sesi, endpoint menjawab 401, kecuali kedua endpoint Pemantauan.
 
     **Pemeriksaan Origin.** Permintaan `POST`, `PATCH`, dan `DELETE` wajib membawa header
     `Origin` yang sama persis dengan origin aplikasi; tanpa header itu, atau bila
@@ -22,7 +22,7 @@ info:
 
     Semua respons memakai `Cache-Control: no-store`. Respons sukses berupa
     `application/json` dengan pembungkus `{ "data": ... }`; respons galat berupa
-    `application/problem+json` (RFC 9457).
+    `application/problem+json` (RFC 9457). Pengecualiannya `/health`.
 
     **Versi yang berlaku** pada suatu tanggal acuan dipilih dari versi berstatus
     `SAH` atau `DIGANTIKAN` yang `effectiveDate`-nya sama dengan atau sebelum tanggal
@@ -51,7 +51,7 @@ tags:
   - name: Kategori
     description: Kategori regulasi. Khusus Admin, kecuali daftar regulasi per kategori.
   - name: Pemantauan
-    description: Pelaporan performa dari browser.
+    description: Pemeriksaan kesehatan, dan pelaporan performa dari browser. Keduanya tanpa sesi.
 paths:
   /regulations:
     get:
@@ -361,8 +361,8 @@ paths:
       summary: Mencatat satu metrik Web Vitals ke log server
       description: |
         Publik tanpa sesi. `Origin` wajib sama dengan origin aplikasi. Body dikirim browser
-        lewat `navigator.sendBeacon` sebagai teks berisi JSON, paling besar 2048 karakter.
-        Kolom di luar skema diabaikan dan tidak dicatat.
+        lewat `navigator.sendBeacon` sebagai teks berisi JSON. Body yang bukan JSON atau
+        lebih dari 2048 karakter dijawab 400, dan metrik yang tidak sesuai skema dijawab 422.
       security: []
       requestBody:
         required: true
@@ -374,11 +374,30 @@ paths:
         "204":
           description: Tercatat.
         "400":
-          $ref: "#/components/responses/Galat400"
+          $ref: "#/components/responses/Galat400Body"
         "403":
           $ref: "#/components/responses/Galat403"
+        "422":
+          $ref: "#/components/responses/Galat422"
         "500":
           $ref: "#/components/responses/Galat500"
+  /health:
+    servers:
+      - url: https://kyrion.app/api
+        description: Produksi, tanpa awalan `/v1`
+    get:
+      tags: [Pemantauan]
+      operationId: periksaKesehatan
+      summary: Memeriksa apakah aplikasi dan basis datanya hidup
+      description: |
+        Publik tanpa sesi. Hanya menyebut sehat atau tidak, tanpa rincian galat dan tanpa
+        pembungkus `data`.
+      security: []
+      responses:
+        "200":
+          $ref: "#/components/responses/Kesehatan200"
+        "503":
+          $ref: "#/components/responses/Kesehatan503"
 
 components:
   securitySchemes:
@@ -463,8 +482,16 @@ components:
         type: string
         const: no-store
   schemas:
+    Kesehatan:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [ok, unavailable]
     WebVital:
       type: object
+      additionalProperties: false
       required: [name, value, rating, id, halaman]
       properties:
         name:
@@ -820,6 +847,26 @@ components:
                 status: 409
                 detail: Kategori ini dipakai 2 regulasi dan tidak dapat dihapus. Hanya kategori tanpa regulasi yang dapat dihapus.
                 instance: /api/v1/categories/00000000-0000-7000-8000-0000000000c1
+    Kesehatan200:
+      description: Aplikasi dan basis data hidup.
+      headers:
+        Cache-Control:
+          $ref: "#/components/headers/CacheControl"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Kesehatan"
+          example: { status: ok }
+    Kesehatan503:
+      description: Aplikasi hidup, tetapi basis datanya tidak menjawab.
+      headers:
+        Cache-Control:
+          $ref: "#/components/headers/CacheControl"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Kesehatan"
+          example: { status: unavailable }
     Galat422:
       description: Badan permintaan berupa JSON sah tetapi tidak lolos validasi.
       headers:

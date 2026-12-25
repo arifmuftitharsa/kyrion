@@ -79,10 +79,10 @@ try {
       writeFileSync(join(folder, `inp-${nama}-${n}.json`), JSON.stringify(lhr));
       nilai.push(Math.round(inp.numericValue)); console.log(`${nama} ${n}/${ULANGAN}: ${nilai.at(-1)} ms`);
     }
-    nilai.sort((a, b) => a - b);
-    baris.push(`| ${jalur} | ${nilai[Math.floor(ULANGAN / 2)]} (${nilai[0]}-${nilai.at(-1)}) |`);
+    const urut = [...nilai].sort((a, b) => a - b);
+    baris.push(`| ${jalur} | ${urut[Math.floor(ULANGAN / 2)]} (${urut[0]}-${urut.at(-1)}) | ${nilai.join(", ")} |`);
   }
   const teks = [`INP, median dari ${ULANGAN} (terendah-tertinggi), CPU diperlambat 4 kali. ${ASAL}`, `Selesai ${new Date().toISOString()}; ${await peramban.version()}; Lighthouse 13.9.1`,
-    "", "| Halaman | INP (ms) |", "|---|---|", ...baris, ""].join("\n");
+    "", "| Halaman | INP (ms) | Setiap pengukuran |", "|---|---|---|", ...baris, ""].join("\n");
   writeFileSync(join(folder, "ringkasan-inp.md"), teks); console.log("\n" + teks);
 } finally { await peramban.close(); }

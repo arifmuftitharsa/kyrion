@@ -5,7 +5,7 @@ Satu produk dirilis untuk tiga mata kuliah. Tag PAW memakai `v0.x`, Kriptografi 
 ## [Belum dirilis] v1.0
 
 ### Ditambahkan
-- Endpoint `/api/health` untuk memeriksa aplikasi dan basis data (Praktikum Modul 13).
+- Endpoint `/api/health` untuk memeriksa aplikasi dan basis data (Praktikum Modul 13), juga di spesifikasi API.
 - Image web memakai keluaran standalone Next.js, dengan `compose.modul13.yaml` untuk mengujinya di laptop (Praktikum Modul 13).
 - Asisten tanya-jawab yang menjawab dari versi regulasi yang berlaku, dengan sitasi dokumen, versi, dan bagiannya (F-40, F-41, #38).
 - Penolakan bila tidak ada dasar di dokumen, dan tanya balik untuk pertanyaan ambigu (F-42, F-46).
@@ -23,7 +23,7 @@ Satu produk dirilis untuk tiga mata kuliah. Tag PAW memakai `v0.x`, Kriptografi 
 - Panduan penggunaan bergambar dan berkas pencatatan ciptaan.
 - Pencarian regulasi menurut nama, dan gambar letak hari ini di antara masa berlaku versi-versinya.
 - Riwayat percakapan di bilah sisi semua halaman, dikelompokkan menurut waktu.
-- Pencatatan Web Vitals pengunjung ke log server lewat `POST /api/v1/vitals` (Praktikum Modul 14).
+- Pencatatan Web Vitals pengunjung ke log server lewat `POST /api/v1/vitals` (Praktikum Modul 14). Metrik yang tidak sah dijawab 422, seperti rute lain.
 
 ### Diubah
 - Halaman audit dikirim bertahap (streaming) dan mendapat indeks urutan waktu, serta dialog hapus percakapan dimuat saat dibuka (Praktikum Modul 14).
@@ -54,6 +54,7 @@ Satu produk dirilis untuk tiga mata kuliah. Tag PAW memakai `v0.x`, Kriptografi 
 - Akses keluar container dibatasi, termasuk ke metadata cloud (#50, #53).
 - Keluaran model asisten dibatasi per panggilan (F-45), dan HSTS dinaikkan menjadi satu tahun.
 - Risiko dinilai ulang sesudah web, kriptografi, asisten, dan server digabung. Red team asisten dan audit paket Python diulang pada rilis.
+- Log aplikasi dan Nginx di produksi dibatasi 100 MB per container, dan kedua alamat tanpa login ikut matriks akses serta uji di produksi.
 - Pembaruan dependensi: cross-spawn (#35), vite (#37), dan mysql2 (#47).
 
 ## v0.3, krip-0.3, sec-0.3 (26 November 2026)

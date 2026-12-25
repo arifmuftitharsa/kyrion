@@ -1,5 +1,11 @@
 # Produksi https://kyrion.app
 
+| | |
+| --- | --- |
+| Platform | VM ARM Oracle Cloud Always Free (2 OCPU, 12 GB RAM), Docker Compose, dan PostgreSQL di server yang sama |
+| Konfigurasi | `/srv/kyrion/env/kyrion.env` dan berkas rahasia di `/srv/kyrion/secrets`; variabelnya di [docs/keamanan.md](../docs/keamanan.md) bagian 5 |
+| Bukti CI | [Riwayat CI di `main`](https://github.com/arifmuftitharsa/kyrion/actions/workflows/ci.yml?query=branch%3Amain) |
+
 Nginx produksi memakai `compose.vm.yaml` ditambah override `compose.prod.yaml` (konfigurasi `deploy/nginx/kyrion.app.conf`). Sertifikat Let's Encrypt diterbitkan certbot di host dengan metode webroot.
 
 Semua perintah dijalankan di server, dari root repository.
@@ -84,6 +90,12 @@ bash deploy/pasang.sh v1.0
 Sampai langkah 4, layanan yang berjalan tidak disentuh. Migrasi tidak ikut mundur bersama image, jadi migrasi harus tetap cocok dengan versi sebelumnya: kolom baru ditambah dulu, kolom lama dihapus di rilis berikutnya.
 
 `indexer` memeriksa antrean setiap 10 detik, jadi versi yang baru disahkan terindeks tanpa perintah. Hasilnya terlihat di daftar versi dan di `kc logs indexer`.
+
+Skrip ini hanya memulai ulang Nginx. Kalau susunan `nginx` di berkas compose berubah, buat ulang containernya sekali sesudah pemasangan:
+
+```bash
+sudo docker compose --env-file /srv/kyrion/env/kyrion.env -f compose.vm.yaml -f compose.prod.yaml up -d nginx
+```
 
 Kembali ke versi sebelumnya memakai perintah yang sama dengan tag lamanya. Alurnya diuji di CI dengan tiruan: `deploy/uji/11-pasang-tiruan.sh`.
 
