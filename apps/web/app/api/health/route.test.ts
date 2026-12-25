@@ -27,7 +27,7 @@ describe("GET /api/health", () => {
 
     const jawaban = await GET();
 
-    expect(jawaban.status).toBe(200); // sengaja merah: bukti CI Modul 13
+    expect(jawaban.status).toBe(503);
     expect(await jawaban.text()).toBe('{"status":"unavailable"}');
   });
 });
