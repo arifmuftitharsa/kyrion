@@ -52,6 +52,7 @@ const AKSI_TERBUKA = { berkas: "masuk/actions.ts", fungsi: ["keluar"] };
 const RUTE_TANPA_JAGA_ROUTE: Record<string, string> = {
   "api/auth/[...all]": "pintu Better Auth; dijaga allowlist lib/auth/izin.ts di hooks.before",
   "api/[[...jalur]]": "penangkap jalur /api tak dikenal; selalu 404 tanpa data",
+  "api/health": "pemeriksaan kesehatan publik; hanya status ok atau unavailable, tanpa data dan tanpa rincian galat",
 };
 
 /** Inventaris tertulis semua route.ts. Rute baru wajib ditambahkan di sini secara sadar. */
@@ -59,6 +60,7 @@ const INVENTARIS_RUTE = [
   "admin/regulasi/[slug]/versi/[versionId]/berkas/route.ts",
   "api/[[...jalur]]/route.ts",
   "api/auth/[...all]/route.ts",
+  "api/health/route.ts",
   "api/v1/categories/[id]/regulations/route.ts",
   "api/v1/categories/[id]/route.ts",
   "api/v1/categories/route.ts",

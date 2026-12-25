@@ -21,12 +21,6 @@ RUN DATABASE_URL=postgresql://build:build@localhost:5432/build npx prisma genera
     npm run build \
  && rm -rf .next/cache
 
-# Tahap proddeps: hanya dependensi produksi, tanpa skrip instalasi.
-FROM ${NODE_IMAGE} AS proddeps
-WORKDIR /app
-COPY package.json package-lock.json ./
-RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
-
 # Tahap tools: migrate dan seed sekali jalan (bukan layanan). Berjalan sebagai non-root.
 FROM ${NODE_IMAGE} AS tools
 RUN addgroup -g 10001 -S kyrion && adduser -S -u 10001 -G kyrion -H -s /sbin/nologin kyrion
@@ -42,7 +36,7 @@ CMD ["node_modules/.bin/prisma", "migrate", "deploy"]
 
 # Tahap runtime: image akhir. Tanpa npm, tanpa dependensi dev, berjalan sebagai UID 10001.
 FROM ${NODE_IMAGE} AS runtime
-ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1
+ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=3000
 WORKDIR /app
 RUN addgroup -g 10001 -S kyrion \
  && adduser -S -u 10001 -G kyrion -H -s /sbin/nologin kyrion \
@@ -50,12 +44,11 @@ RUN addgroup -g 10001 -S kyrion \
            /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
  && mkdir -p /app/storage /app/.next/cache \
  && chown 10001:10001 /app/storage /app/.next/cache
-COPY --from=proddeps /app/node_modules ./node_modules
-COPY --from=build /app/.next ./.next
-COPY --from=build /app/generated ./generated
-COPY package.json next.config.ts tsconfig.json ./
+# Keluaran standalone sudah memuat server.js dan hanya dependensi yang benar-benar dipakai.
+COPY --from=build /app/.next/standalone ./
+COPY --from=build /app/.next/static ./.next/static
 COPY --chmod=0555 docker-entrypoint.sh /usr/local/bin/kyrion-entrypoint.sh
 USER 10001:10001
 EXPOSE 3000
 ENTRYPOINT ["/usr/local/bin/kyrion-entrypoint.sh"]
-CMD ["node", "node_modules/next/dist/bin/next", "start", "-H", "0.0.0.0", "-p", "3000"]
+CMD ["node", "server.js"]
