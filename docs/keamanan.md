@@ -103,7 +103,7 @@ Rancangannya di [arsitektur.md](arsitektur.md).
 - Menghapus percakapan hanya menyembunyikannya dari pemiliknya, dan Hide from Admins hanya dari Admin. Datanya tetap ada di basis data, dan halaman New chat menyebutkannya.
 - Judul percakapan tampil di User chats tanpa alasan dan tanpa audit. Isinya tidak.
 - Alasan di log audit permanen. Formulirnya mengingatkan untuk tidak menulis data pribadi.
-- Salinan otomatis dari gambar di PDF bisa salah. Validator hanya membuktikan kutipan sama dengan potongannya, jadi salinannya dicocokkan manusia sebelum versinya dipakai (`services/ai/README.md`).
+- Salinan otomatis dari gambar di PDF bisa salah. Validator hanya membuktikan kutipan sama dengan potongannya, jadi salinannya perlu dicocokkan manusia begitu versinya selesai diindeks (`services/ai/README.md`).
 
 ## 4b. Server produksi
 

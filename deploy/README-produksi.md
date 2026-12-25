@@ -78,10 +78,12 @@ bash deploy/pasang.sh v1.0
 | 2. Cadangan | Menjalankan [cadangan](#cadangan) terenkripsi | Berhenti |
 | 3. Image | Membangun `kyrion-web`, `kyrion-web:tools`, dan `kyrion-ai` dari commit itu | Berhenti |
 | 4. Migrasi | `prisma migrate deploy` lewat service `tools` | Berhenti |
-| 5. Layanan | Mengganti `app` dan `ai`, lalu memulai ulang Nginx | Image sebelumnya dipasang lagi |
-| 6. Uji asap | Kedua layanan sehat, `/masuk` 200, `/` 307, dan API tanpa login 401 | Image sebelumnya dipasang lagi |
+| 5. Layanan | Mengganti `app`, `ai`, dan `indexer`, lalu memulai ulang Nginx | Image sebelumnya dipasang lagi |
+| 6. Uji asap | `app` dan `ai` sehat, `indexer` berjalan tanpa pernah mati, `/masuk` 200, `/` 307, dan API tanpa login 401 | Image sebelumnya dipasang lagi |
 
 Sampai langkah 4, layanan yang berjalan tidak disentuh. Migrasi tidak ikut mundur bersama image, jadi migrasi harus tetap cocok dengan versi sebelumnya: kolom baru ditambah dulu, kolom lama dihapus di rilis berikutnya.
+
+`indexer` memeriksa antrean setiap 10 detik, jadi versi yang baru disahkan terindeks tanpa perintah. Hasilnya terlihat di daftar versi dan di `kc logs indexer`.
 
 Kembali ke versi sebelumnya memakai perintah yang sama dengan tag lamanya. Alurnya diuji di CI dengan tiruan: `deploy/uji/11-pasang-tiruan.sh`.
 

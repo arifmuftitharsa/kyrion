@@ -177,8 +177,8 @@ UPDATE index_jobs
  WHERE version_id = '<id versi>' AND status = 'SELESAI';
 ```
 
-Lalu jalankan `python -m kyrion_indexer sekali` (produksi: `docker compose ... --profile indexer run --rm indexer`, setelah
-image dibangun ulang). Potongan lama diganti dalam satu transaksi.
+Lalu jalankan `python -m kyrion_indexer sekali`. Di produksi indexer berjalan terus (`compose.prod.yaml`) dan mengambilnya
+sendiri. Potongan lama diganti dalam satu transaksi.
 
 ## Perilaku yang diketahui
 
@@ -206,4 +206,5 @@ image dibangun ulang). Potongan lama diganti dalam satu transaksi.
   pada baris seperti itu, jadi tahunnya perlu dicocokkan dengan PDF.
 - **Batas laju embedding free tier belum diverifikasi** [CEK]; nilai bawaan `KYRION_EMBED_RPM` dan `KYRION_EMBED_BATCH`
   hanya tebakan konservatif.
-- **Uji ujung ke ujung dengan Gemini nyata dan korpus kampus** dijalankan Arif sendiri; belum ada hasilnya di repository [CEK].
+- **Uji ujung ke ujung dengan Gemini nyata dan korpus kampus** dijalankan Arif di produksi: 60 soal, dua putaran
+  (`docs/evaluasi/asisten.md`).

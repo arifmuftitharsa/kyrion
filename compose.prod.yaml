@@ -1,4 +1,4 @@
-# Override produksi (https://kyrion.app), hanya untuk layanan nginx. Selalu dipakai bersama compose.vm.yaml:
+# Override produksi (https://kyrion.app) untuk nginx dan indexer. Selalu dipakai bersama compose.vm.yaml:
 # sudo docker compose --env-file /srv/kyrion/env/kyrion.env -f compose.vm.yaml -f compose.prod.yaml up -d
 services:
   nginx:
@@ -6,3 +6,11 @@ services:
       # Target sama dengan mount staging, jadi menggantikannya. Mount TLS dan port diwarisi.
       - ./deploy/nginx/kyrion.app.conf:/etc/nginx/conf.d/default.conf:ro
       - /srv/kyrion/acme:/srv/kyrion/acme:ro
+
+  indexer:
+    # Berjalan terus, jadi versi yang baru disahkan terindeks tanpa perintah manual (F-44). Di staging tetap manual.
+    profiles: !reset []
+    command: ["kyrion_indexer", "polling"]
+    restart: unless-stopped
+    # Python sebagai PID 1 mengabaikan SIGTERM. Dengan SIGINT ia berhenti rapi dan menutup koneksinya.
+    stop_signal: SIGINT

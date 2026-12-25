@@ -20,9 +20,9 @@ print(*(f"{job}: {h}" for job, h in wajib.items()), sep=", ")
 sys.exit(set(wajib.values()) != {"success"})'
 }
 
-pakai() { # image bertag $1 menjadi image yang dijalankan compose
+pakai() { # image bertag $1 menjadi image yang dijalankan compose; selalu dibuat ulang agar hitungan mulainya dari nol
   sudo docker tag "kyrion-web:$1" kyrion-web:hardened && sudo docker tag "kyrion-ai:$1" kyrion-ai:hardened &&
-    kc up -d app ai && kc restart nginx
+    kc up -d --force-recreate app ai indexer && kc restart nginx
 }
 
 cek() { # cek <jalur> <kode HTTP yang benar>, lewat Nginx di server ini
@@ -32,7 +32,14 @@ cek() { # cek <jalur> <kode HTTP yang benar>, lewat Nginx di server ini
   [ "$hasil" = "$2" ]
 }
 
-uji_asap() { # menunggu paling lama tiga menit sampai app dan ai sehat, lalu memeriksa tiga alamat
+cek_indexer() { # tanpa pemeriksaan kesehatan, jadi yang dilihat: masih berjalan dan belum pernah mati
+  local keadaan
+  keadaan=$(sudo docker inspect -f '{{.State.Status}} {{.RestartCount}}' "$(kc ps -q indexer)") || true
+  echo "indexer $keadaan, seharusnya running 0"
+  [ "$keadaan" = 'running 0' ]
+}
+
+uji_asap() { # menunggu paling lama tiga menit sampai app dan ai sehat, lalu memeriksa indexer dan tiga alamat
   local id sehat
   for _ in $(seq 36); do
     sehat=0
@@ -43,7 +50,7 @@ uji_asap() { # menunggu paling lama tiga menit sampai app dan ai sehat, lalu mem
     sleep 5
   done
   echo "$sehat dari 2 layanan sehat"
-  [ "$sehat" -eq 2 ] && cek /masuk 200 && cek / 307 && cek /api/v1/regulations 401
+  [ "$sehat" -eq 2 ] && cek_indexer && cek /masuk 200 && cek / 307 && cek /api/v1/regulations 401
 }
 
 utama() {

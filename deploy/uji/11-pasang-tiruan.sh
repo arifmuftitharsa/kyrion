@@ -18,7 +18,9 @@ case "$nama $*" in
   "systemctl start"*) ! gagal cadangan ;;
   *"docker build"*) ! gagal image ;;
   *"compose"*"run --rm -T tools"*) ! gagal migrasi ;;
+  *"compose"*"ps -q indexer") echo indexer ;;
   *"compose"*"ps -q"*) printf 'app\nai\n' ;;
+  "docker inspect"*" indexer") if gagal indexer; then echo 'restarting 3'; else echo 'running 0'; fi ;;
   "docker inspect"*" ai") if gagal sehat; then echo starting; else echo healthy; fi ;;
   "docker inspect"*) echo healthy ;;
   "curl"*check-runs*) ai='"success"'
@@ -54,7 +56,7 @@ urut() { # setiap pola harus muncul sesudah pola sebelumnya
   done
   lulus=$((lulus + 1))
 }
-LAYANAN='compose .*up -d'
+LAYANAN='compose .*up -d --force-recreate app ai indexer'
 
 jalankan '' 0
 urut 'check-runs' 'systemctl start kyrion-backup' 'git checkout' 'docker tag kyrion-web:hardened kyrion-web:sebelumnya' \
@@ -71,6 +73,8 @@ tidak "run --rm|$LAYANAN" 'tetap jalan padahal image gagal dibangun'
 jalankan migrasi 1
 tidak "$LAYANAN" 'layanan diganti padahal migrasi gagal'
 jalankan sehat 1
+urut "$LAYANAN" 'docker tag kyrion-ai:sebelumnya kyrion-ai:hardened' "$LAYANAN"
+jalankan indexer 1
 urut "$LAYANAN" 'docker tag kyrion-ai:sebelumnya kyrion-ai:hardened' "$LAYANAN"
 jalankan asap 1
 urut 'docker tag kyrion-web:baru kyrion-web:hardened' "$LAYANAN" 'docker tag kyrion-web:sebelumnya kyrion-web:hardened' \

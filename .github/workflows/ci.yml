@@ -57,6 +57,7 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: bash ../../deploy/uji/11-pasang-tiruan.sh
+      - run: bash ../../deploy/uji/12-compose-produksi.sh
 
   # Uji yang butuh PostgreSQL sungguhan dan peramban. Tidak digabung ke job web agar
   # kegagalan lint atau tipe tetap terlihat cepat.
