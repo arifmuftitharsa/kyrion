@@ -1,0 +1,20 @@
+# sebelum
+{
+  ulangan: 5,
+  lighthouse: '13.9.1',
+  url: 'http://localhost:3000/',
+  skor: 100,
+  lcp_ms: 644,
+  tbt_ms: 48,
+  cls: 0
+}
+# prod-sebelum
+{
+  ulangan: 5,
+  lighthouse: '13.9.1',
+  url: 'https://kyrion.app/',
+  skor: 100,
+  lcp_ms: 878,
+  tbt_ms: 28,
+  cls: 0
+}

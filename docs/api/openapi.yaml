@@ -50,6 +50,8 @@ tags:
     description: Sesi aktif milik pengguna yang sedang masuk.
   - name: Kategori
     description: Kategori regulasi. Khusus Admin, kecuali daftar regulasi per kategori.
+  - name: Pemantauan
+    description: Pelaporan performa dari browser.
 paths:
   /regulations:
     get:
@@ -352,6 +354,32 @@ paths:
           $ref: "#/components/responses/Galat404"
         "500":
           $ref: "#/components/responses/Galat500"
+  /vitals:
+    post:
+      tags: [Pemantauan]
+      operationId: catatWebVital
+      summary: Mencatat satu metrik Web Vitals ke log server
+      description: |
+        Publik tanpa sesi. `Origin` wajib sama dengan origin aplikasi. Body dikirim browser
+        lewat `navigator.sendBeacon` sebagai teks berisi JSON, paling besar 2048 karakter.
+        Kolom di luar skema diabaikan dan tidak dicatat.
+      security: []
+      requestBody:
+        required: true
+        content:
+          text/plain:
+            schema:
+              $ref: "#/components/schemas/WebVital"
+      responses:
+        "204":
+          description: Tercatat.
+        "400":
+          $ref: "#/components/responses/Galat400"
+        "403":
+          $ref: "#/components/responses/Galat403"
+        "500":
+          $ref: "#/components/responses/Galat500"
+
 components:
   securitySchemes:
     cookieSesi:
@@ -435,6 +463,28 @@ components:
         type: string
         const: no-store
   schemas:
+    WebVital:
+      type: object
+      required: [name, value, rating, id, halaman]
+      properties:
+        name:
+          type: string
+          enum: [TTFB, FCP, LCP, CLS, INP]
+        value:
+          type: number
+          minimum: 0
+        rating:
+          type: string
+          enum: [good, needs-improvement, poor]
+        id:
+          type: string
+          maxLength: 100
+        halaman:
+          type: string
+          pattern: "^/"
+          maxLength: 200
+      examples:
+        - { name: LCP, value: 644.2, rating: good, id: v5-1700000000000-1234567890123, halaman: / }
     Slug:
       type: string
       pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$"

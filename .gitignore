@@ -37,3 +37,6 @@ desktop.ini
 
 # Pengaturan lokal Claude Code (tidak masuk repo)
 .claude/
+
+# Modul 14: JSON mentah Lighthouse tidak di-commit; yang masuk ringkasan median dan satu HTML per kondisi.
+docs/praktikum/perf/*.report.json

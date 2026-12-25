@@ -1,4 +1,4 @@
-import { renderToStaticMarkup } from "react-dom/server";
+import { prerender } from "react-dom/static";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { findActiveUserById } from "@/lib/data/users";
 import HalamanAudit from "./page";
@@ -36,7 +36,11 @@ let tabel: ReturnType<typeof entri>[];
 
 const sebagai = (role: "ADMIN" | "SIVITAS") =>
   vi.mocked(findActiveUserById).mockResolvedValue({ id: "u1", email: "a@contoh.invalid", role });
-const render = async () => renderToStaticMarkup(await HalamanAudit());
+// prerender menunggu isi di balik Suspense; React menyisipkan komentar di antara potongan teks.
+const render = async () => {
+  const { prelude } = await prerender(await HalamanAudit());
+  return (await new Response(prelude).text()).replaceAll("<!-- -->", "");
+};
 
 beforeEach(() => {
   vi.clearAllMocks();

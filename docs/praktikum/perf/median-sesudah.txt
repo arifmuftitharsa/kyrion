@@ -1,0 +1,10 @@
+# sesudah
+{
+  ulangan: 5,
+  lighthouse: '13.9.1',
+  url: 'http://localhost:3000/',
+  skor: 100,
+  lcp_ms: 774,
+  tbt_ms: 22,
+  cls: 0
+}

@@ -50,7 +50,8 @@ test("isian salah: pesannya di bawah isian, fokus ke sana, dan PDF yang dipilih 
 test("PDF terlalu besar ditolak sebelum dikirim, sampai diganti", async ({ page }) => {
   let terkirim = 0;
   page.on("request", (permintaan) => {
-    if (permintaan.method() === "POST") terkirim += 1;
+    // Laporan Web Vitals juga POST, tetapi bukan kiriman formulir.
+    if (permintaan.method() === "POST" && !permintaan.url().endsWith("/api/v1/vitals")) terkirim += 1;
   });
   const pesan = page.getByText("Ukuran berkas maksimal 10 MB.");
 
