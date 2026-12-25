@@ -32,22 +32,18 @@ describe("POST /api/v1/vitals", () => {
     expect(baris).toEqual({ jenis: "web-vital", waktu: expect.any(String), ...sah });
   });
 
-  it("kolom tambahan tidak ikut tercatat", async () => {
-    await kirim(JSON.stringify({ ...sah, email: "orang@contoh.test" }));
-    expect(catat.mock.calls[0][0]).not.toContain("orang@contoh.test");
-  });
-
   it.each([
-    ["bukan JSON", "bukan-json"],
-    ["nama tidak dikenal", JSON.stringify({ ...sah, name: "FID" })],
-    ["nilai negatif", JSON.stringify({ ...sah, value: -1 })],
-    ["rating tidak dikenal", JSON.stringify({ ...sah, rating: "bagus" })],
-    ["id terlalu panjang", JSON.stringify({ ...sah, id: "a".repeat(101) })],
-    ["halaman tanpa garis miring", JSON.stringify({ ...sah, halaman: "masuk" })],
-    ["body terlalu besar", JSON.stringify({ ...sah, isi: "a".repeat(3000) })],
-  ])("400 dan tanpa log: %s", async (_nama, body) => {
+    [400, "bukan JSON", "bukan-json"],
+    [400, "body terlalu besar", JSON.stringify({ ...sah, isi: "a".repeat(3000) })],
+    [422, "kolom yang tidak dikenal", JSON.stringify({ ...sah, email: "orang@contoh.test" })],
+    [422, "nama tidak dikenal", JSON.stringify({ ...sah, name: "FID" })],
+    [422, "nilai negatif", JSON.stringify({ ...sah, value: -1 })],
+    [422, "rating tidak dikenal", JSON.stringify({ ...sah, rating: "bagus" })],
+    [422, "id terlalu panjang", JSON.stringify({ ...sah, id: "a".repeat(101) })],
+    [422, "halaman tanpa garis miring", JSON.stringify({ ...sah, halaman: "masuk" })],
+  ])("%i dan tanpa log: %s", async (status, _nama, body) => {
     const res = await kirim(body);
-    expect(res.status).toBe(400);
+    expect(res.status).toBe(status);
     expect(res.headers.get("content-type")).toBe("application/problem+json");
     expect(catat).not.toHaveBeenCalled();
   });

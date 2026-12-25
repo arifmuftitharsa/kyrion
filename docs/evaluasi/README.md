@@ -6,7 +6,7 @@ Kyrion dievaluasi pada empat dimensi. Metode, alat, kondisi, data yang dilaporka
 |---|---|---|---|
 | Fungsionalitas: kebutuhan | Kriteria penerimaan setiap kebutuhan, lewat uji otomatis di CI | 23 dari 24 kebutuhan wajib terpenuhi (96%), satu sebagian; 4 dari 7 kebutuhan tambahan terpenuhi | [keterlacakan.md](../keterlacakan.md) |
 | Fungsionalitas: asisten | 60 soal terhadap indeks produksi, dinilai secara buta | Semua ambang terpenuhi di kedua putaran. Perilaku sesuai pada 54 dari 60 soal di putaran 1, dan 57 dari 60 di putaran 2 | [asisten.md](asisten.md), [asisten-soal.md](asisten-soal.md) |
-| Usability | Lima tugas tanpa bantuan, lalu kuesioner SUS | Belum dijalankan | [usability.md](usability.md) |
+| Usability | Telaah tampilan dan satu percobaan bebas. Uji dengan responden dan SUS tidak dijalankan | 10 temuan tampilan, semuanya diperbaiki. Tidak ada skor SUS | [usability.md](usability.md) |
 | Performa | Lighthouse pada empat halaman, dua emulasi, lima kali; INP dengan interaksi sungguhan | Semua ambang terpenuhi. Nilai terburuk: aksesibilitas 100, LCP 2,45 detik, CLS 0, INP 48 ms | [performa.md](performa.md) |
 | Keamanan | Uji negatif diulang pada rilis, di CI dan di produksi; red team asisten 40 kasus | Uji di CI dan 17 dari 17 pemeriksaan di produksi lulus. Red team: 1 dari 40 serangan berhasil | [keamanan.md](../keamanan.md) bagian 1 |
 
@@ -15,7 +15,7 @@ Temuan dari keempatnya, perbaikannya, dan statusnya ada di [daftar-perbaikan.md]
 ## Yang perlu diingat saat membaca hasilnya
 
 - Performa adalah **data lab** dari satu laptop, bukan data pengguna nyata.
-- Responden usability sedikit dan berasal dari kenalan pengembang, jadi skornya hanya indikasi.
+- Kemudahan pakai belum diukur pada pengguna: tanpa SUS, yang diketahui hanya masalah yang ditemukan pengembang dan satu pengguna percobaan.
 - Soal, kunci, dan penilaian isi jawaban asisten dikerjakan AI, dengan sampel yang diperiksa pengembang.
 - Asisten memakai model gratis yang jawabannya bisa berbeda di setiap percobaan. Setiap soal hanya dijalankan sekali per putaran.
 - Red team dan uji negatif menunjukkan apa yang sudah dicoba, bukan bahwa tidak ada celah lain.

@@ -23,6 +23,7 @@ const API_BACA = ["/api/v1/regulations", "/api/v1/regulations/tidak-ada", "/api/
   "/api/v1/categories", `/api/v1/categories/${ID}`, `/api/v1/categories/${ID}/regulations`, "/api/v1/sessions"];
 const API_TULIS = [["POST", `/api/v1/regulations/tidak-ada/versions/${ID}/approval`], ["POST", "/api/v1/categories"],
   ["PATCH", `/api/v1/categories/${ID}`], ["DELETE", `/api/v1/categories/${ID}`], ["DELETE", `/api/v1/sessions/${ID}`]];
+const METRIK = [["POST", "/api/v1/vitals"]]; // sengaja tanpa login, tetapi Origin dan isinya tetap diperiksa
 
 const hasil = [];
 /** Satu baris laporan: `kasus` berisi [nama, nilai yang didapat], lulus bila semuanya sama dengan harapan. */
@@ -50,8 +51,10 @@ catat("Halaman Admin tanpa login", "307 ke /masuk", await semua(ADMIN, keMasuk))
 catat("Unduhan PDF tanpa login", "307 ke /masuk", await semua([`/admin/regulasi/tidak-ada/versi/${ID}/berkas`], keMasuk));
 catat("API baca tanpa login", "401", await semua(API_BACA, (j) => status(minta(j))));
 catat("API tulis tanpa login", "401", await semua(API_TULIS, ([m, j]) => status(kirim(m, j, ASAL))));
-catat("API tulis tanpa header Origin", "403", await semua(API_TULIS, ([m, j]) => status(kirim(m, j))));
-catat("API tulis dari situs lain", "403", await semua(API_TULIS, ([m, j]) => status(kirim(m, j, "https://situs-lain.example"))));
+catat("API tulis tanpa header Origin", "403", await semua([...API_TULIS, ...METRIK], ([m, j]) => status(kirim(m, j))));
+catat("API tulis dari situs lain", "403", await semua([...API_TULIS, ...METRIK], ([m, j]) => status(kirim(m, j, "https://situs-lain.example"))));
+catat("Metrik yang tidak sah", "422", await semua(METRIK, ([m, j]) => status(kirim(m, j, ASAL))));
+catat("Pemeriksaan kesehatan tanpa rincian", '200 {"status":"ok"}', await semua(["/api/health"], async (j) => { const r = await minta(j); return `${r.status} ${await r.text()}`; }));
 catat("Endpoint yang tidak dibuka", "404", await semua(["/api/tidak-ada", "/api/auth/get-session", "/api/auth/list-sessions"], (j) => status(minta(j))));
 
 // 2. Header dan HTTPS.

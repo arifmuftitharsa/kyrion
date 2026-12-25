@@ -64,6 +64,10 @@ const MATRIKS: Baris[] = [
   ["DELETE", API_KATEGORI, 401, 403, 403, 409],
   ["GET", "/api/v1/sessions", 401, 200, 200, 200],
   ["DELETE", `/api/v1/sessions/${ID_TIDAK_ADA}`, 401, 404, 404, 404],
+
+  // Sengaja terbuka tanpa login. Tidak ada data yang dikembalikan, dan metrik yang tidak sah ditolak.
+  ["GET", "/api/health", 200, 200, 200, 200],
+  ["POST", "/api/v1/vitals", 422, 422, 422, 422],
 ];
 
 test.describe("matriks akses (docs/keamanan.md bagian 2)", () => {

@@ -1,6 +1,6 @@
 # Daftar perbaikan menuju v1.0
 
-Setiap perbaikan di sini berasal dari temuan yang tercatat: uji coba di produksi (A), evaluasi asisten (B), telaah tampilan (C), dan verifikasi ulang pada rilis (D). Temuan dari SUS ditambahkan sesudah dijalankan.
+Setiap perbaikan di sini berasal dari temuan yang tercatat: uji coba di produksi (A), evaluasi asisten (B), telaah tampilan (C), verifikasi ulang pada rilis (D), dan pemeriksaan sesudah Praktikum Modul 13 dan 14 (E).
 
 ## Kebutuhan terpenuhi
 
@@ -81,3 +81,16 @@ Dari uji ulang keamanan dan performa, serta pencocokan dokumen dengan kode dan p
 | D-6 | LCP pada pengukuran rilis naik sampai 1,4 detik (median), sebelumnya paling lama 0,9 detik | Performa | Tidak diubah. Sebabnya jaringan laptop, bukan halaman atau server ([performa.md](performa.md)) | - | Bukan masalah aplikasi |
 | D-7 | Paket Python layanan AI belum pernah diaudit, dan ada satu kerentanan yang sudah dikenal di `pillow` | Keamanan | Audit `pip-audit` ditambahkan ke pemindaian rilis. Kerentanannya di fungsi yang tidak dipakai, dan belum ada perbaikannya | Bersama dokumen ini | Diterima |
 | D-8 | Di produksi indexer hanya jalan bila diperintah, jadi versi yang baru disahkan belum bisa ditanyakan (F-44) | Fungsionalitas | Indexer berjalan terus dan memeriksa antrean setiap 10 detik. CI memeriksa susunannya, dan pemasangan memeriksa bahwa ia benar-benar berjalan | Bersama baris ini | Dipasang di rilis v1.0 |
+
+## E. Pemeriksaan sesudah Praktikum Modul 13 dan 14 (25 Desember 2026)
+
+Dari pengukuran Modul 14, serta pencocokan ulang dokumen Final Project dengan kode sesudah kedua modul itu masuk.
+
+| No | Temuan | Dimensi | Perbaikan | PR | Status |
+|---|---|---|---|---|---|
+| E-1 | Log audit diurutkan menurut waktu tanpa indeks | Performa | Indeks pada waktu. Percepatannya tidak bisa dibuktikan pada data sekecil ini ([modul-14.md](../praktikum/modul-14.md)) | #78 | Selesai |
+| E-2 | Halaman log audit baru tampil sesudah semua entrinya dibaca | Performa | Judul halaman dikirim lebih dulu, entrinya menyusul | #78 | Selesai |
+| E-3 | `/api/health` dan `/api/v1/vitals` terbuka tanpa login, tetapi risikonya belum dinilai dan keduanya tidak ikut diuji | Keamanan | Dinilai di [keamanan.md](../keamanan.md) bagian 6 nomor 16, dan ditambahkan ke matriks akses di CI serta uji di produksi | Bersama baris ini | Selesai |
+| E-4 | `/api/health` tidak ada di spesifikasi API | Integrasi | Ditambahkan. Uji pembandingnya sekarang mencakup semua alamat di `/api`, bukan hanya `/api/v1` | Bersama baris ini | Selesai |
+| E-5 | `/api/v1/vitals` menjawab metrik yang salah dengan 400 dan membuang field asing, sedangkan rute lain menjawab 422 dan menolaknya | Fungsionalitas | Disamakan dengan rute lain | Bersama baris ini | Selesai |
+| E-6 | Log container tidak dibatasi ukurannya, padahal bisa ditulis tanpa login | Keamanan | Paling banyak 100 MB per container, dan CI memeriksa susunannya | Bersama baris ini | Dipasang di rilis v1.0 |

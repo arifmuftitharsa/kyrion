@@ -9,7 +9,7 @@ Jalur kode relatif terhadap `apps/web/`, kecuali yang diawali `services/`, `depl
 | Pertanyaan | Jawaban |
 |---|---|
 | Uji negatif lulus pada rilis? | Ya, semuanya di CI dan 17 dari 17 pemeriksaan di produksi. Pengecualiannya red team asisten: 1 dari 40 serangan berhasil, dan diterima sebagai risiko sisa (bagian 6 nomor 5) |
-| Risiko dinilai ulang setelah integrasi? | Ya, 15 risiko di bagian 6, masing-masing dengan keputusannya |
+| Risiko dinilai ulang setelah integrasi? | Ya, 16 risiko di bagian 6, masing-masing dengan keputusannya |
 | Ada rahasia di repository? | Tidak ditemukan di seluruh riwayat Git. Empat pengecualian di `.gitleaksignore` sudah diperiksa dan bukan rahasia: dua contoh perintah, satu kunci tiruan, dan satu nama berkas |
 | Risiko sisa yang paling penting | OTP email adalah satu-satunya kredensial, termasuk untuk Admin. Sebagian serangan ke asisten masih bisa berhasil, tetapi dampaknya terbatas pada teks jawaban |
 
@@ -17,11 +17,11 @@ Jalur kode relatif terhadap `apps/web/`, kecuali yang diawali `services/`, `depl
 
 | Uji | Yang dicoba | Tempat | Hasil dan bukti |
 |---|---|---|---|
-| Matriks akses | 40 alamat dan operasi, masing-masing sebagai anonim, dua Sivitas, dan Admin; lalu 5 operasi tulis tanpa header Origin | CI, build produksi dan PostgreSQL sungguhan | Lulus: `e2e/matriks-akses.spec.ts` |
+| Matriks akses | 42 alamat dan operasi, masing-masing sebagai anonim, dua Sivitas, dan Admin; lalu 6 operasi tulis tanpa header Origin | CI, build produksi dan PostgreSQL sungguhan | Lulus: `e2e/matriks-akses.spec.ts` |
 | Data milik orang lain | Membuka dan menghapus percakapan orang lain, juga dengan mengganti ID di permintaan; mencabut sesi orang lain | CI | Lulus: `e2e/matriks-akses.spec.ts`, `e2e/akses.spec.ts` |
 | Masuk | Email di luar kampus, terlalu banyak percobaan, memakai sesi yang sudah dicabut | CI | Lulus: `e2e/akses.spec.ts`, `e2e/matriks-akses.spec.ts` |
 | Alur data | Berkas bukan PDF, Draf tanpa berkas disahkan, versi sah diubah, berkas di disk diubah, pertanyaan keempat dalam satu menit | CI | Lulus: `e2e/penerbitan.spec.ts`, `e2e/tanya.spec.ts` |
-| Penjaga di setiap pintu | 28 halaman, 21 Server Action, dan 12 route: yang lupa memasang penjaga membuat uji gagal. 17 aksi Admin ditolak untuk anonim, Sivitas, dan akun nonaktif | CI | Lulus: `lib/akses/cakupan-guard.test.ts`, `app/admin/aksi-admin.test.ts` |
+| Penjaga di setiap pintu | 28 halaman, 21 Server Action, dan 14 route: yang lupa memasang penjaga membuat uji gagal, dan setiap pengecualian ditulis beserta alasannya. 17 aksi Admin ditolak untuk anonim, Sivitas, dan akun nonaktif | CI | Lulus: `lib/akses/cakupan-guard.test.ts`, `app/admin/aksi-admin.test.ts` |
 | Produksi dari internet | Akses tanpa login, header, HTTPS, sifat cookie sesi, percakapan milik orang lain, dan laju permintaan kode | https://kyrion.app, 24 Des 2026 | Lulus, 17 dari 17: `security/bukti/uji-keamanan-rilis-2026-12-24.txt`. Alatnya `docs/evaluasi/alat/uji-keamanan.mjs` |
 | Port dan layanan AI | Port 3000, 5432, dan 8000 dari internet; layanan AI tanpa token, dengan token salah, dan dari container lain | Produksi, 24 Des 2026 | Lulus: `security/bukti/akses-produksi-2026-12-24.txt` |
 | Peran basis data | 78 pemeriksaan hak setiap peran | CI, dan produksi 23 Des 2026 | Lulus: `security/bukti/peran-db-produksi-2026-12-23.txt` |
@@ -47,7 +47,10 @@ Uji CI berjalan pada setiap pull request: [riwayat CI](https://github.com/arifmu
 | `GET /api/v1/categories`, `/categories/{id}` | 401 | 403 | ya |
 | `POST`, `PATCH`, `DELETE` kategori, dan pengesahan versi | 401 | 403 | ya, wajib header Origin |
 | `GET /api/v1/sessions`, `DELETE /api/v1/sessions/{id}` | 401 | hanya miliknya, selain itu 404 | hanya miliknya, selain itu 404 |
+| `GET /api/health`, `POST /api/v1/vitals` | terbuka | terbuka | terbuka |
 | Endpoint lain di `/api` dan `/api/auth` | 404 | 404 | 404 |
+
+Dua alamat teknis terbuka karena harus bisa dipanggil sebelum login. `/api/health` hanya menjawab `ok` atau `unavailable`. `/api/v1/vitals` menerima lima metrik performa dari browser dan menuliskannya ke log, tanpa identitas pengguna. Risikonya di bagian 6 nomor 16.
 
 Operasi tulis API tanpa header Origin atau dari situs lain dijawab 403 sebelum sesinya diperiksa. Tidak ditemukan dan milik orang lain sengaja dijawab sama, supaya keberadaan datanya tidak bocor.
 
@@ -112,6 +115,7 @@ Rancangannya di [arsitektur.md](arsitektur.md).
 | Pintu masuk | Hanya Nginx yang terbuka (80 dan 443). HTTP dialihkan ke HTTPS, TLS 1.2 dan 1.3, HSTS satu tahun (`deploy/nginx/kyrion.app.conf`) |
 | Laju | 20 permintaan per detik per alamat IP, dan 10 per menit untuk permintaan kode, sebelum batas di aplikasi |
 | Akses keluar container | Metadata cloud ditolak untuk semua; `ai` dan `indexer` hanya boleh DNS dan HTTPS (`deploy/iptables/`). Bukti: `security/bukti/egress-sesudah-2026-12-23.txt` |
+| Log | Log aplikasi dan Nginx paling banyak 100 MB per container; yang terlama terhapus lebih dulu (`compose.prod.yaml`) |
 | Rahasia | Berkas secret di server, tidak di image dan tidak di repository |
 | Basis data | Empat peran dengan hak terpisah (`deploy/db/roles.sql`) |
 | Disk | Dienkripsi Oracle Cloud secara bawaan ([dokumentasi](https://docs.oracle.com/en-us/iaas/Content/Block/Concepts/blockvolumeencryption.htm)). Tidak melindungi dari orang yang sudah masuk ke server |
@@ -155,6 +159,7 @@ Nilainya tidak ditulis di sini. Contohnya ada di `.env.example`.
 | 13 | Token sesi ikut di badan jawaban saat masuk, bawaan Better Auth | Tercatat | Sama. Hanya terbaca skrip di halaman masuk itu sendiri | Diterima, terkait nomor 4 |
 | 14 | Daftar kunci publik (keyring) tidak ditandatangani | Tercatat | Sama. Perlindungannya izin berkas di server (`docs/kriptografi/rancangan-fitur-f33.md`) | Diterima |
 | 15 | Data hilang bersama server | Cadangan hanya terpasang di VM staging | Semuanya ada di satu server gratis, yang boleh ditarik Oracle bila [dianggap menganggur](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm). Cadangan harian disalin ke laptop, dan kunci pembukanya tidak ada di server | Dikurangi. Yang hilang paling banyak data sejak salinan terakhir ke laptop, karena menyalinnya masih manual |
+| 16 | Alamat tanpa login dipakai memenuhi log atau membebani basis data | Hanya penolakan akses dan login gagal yang menulis log | Bertambah `/api/health` dan `/api/v1/vitals`. Keduanya tidak mengembalikan data pengguna atau regulasi. Health menjalankan satu `SELECT 1`. Isi metrik dibatasi skema, tetapi metrik palsu tetap bisa dikirim, karena header Origin bisa dipalsukan di luar peramban. Alamat halaman yang tercatat bisa memuat ID percakapan, yang tidak membuka apa pun tanpa sesi pemiliknya. Nginx menahan 20 permintaan per detik per alamat IP, dan ukuran log dibatasi | Dikurangi. Angka performa di log bisa dicemari, dan baris log lama bisa terdorong keluar. Log audit ada di basis data, jadi tidak terpengaruh |
 
 ## 7. Dokumen terkait
 

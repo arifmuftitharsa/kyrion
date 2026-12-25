@@ -27,7 +27,7 @@ Web, Kriptografi, dan KKS bertemu di kontrak berikut.
 
 | Dari, ke | Isi kontrak | Bila gagal | Rincian dan uji |
 |---|---|---|---|
-| Peramban, web | Halaman, Server Action, dan 12 operasi REST `/api/v1` | Galat API berformat RFC 9457: 400, 401, 403, 404, 409, 422, 500, atau 503 | [openapi.yaml](api/openapi.yaml), `e2e/matriks-akses.spec.ts` |
+| Peramban, web | Halaman, Server Action, 13 operasi REST `/api/v1`, dan `/api/health` | Galat API berformat RFC 9457: 400, 401, 403, 404, 409, 422, 500, atau 503 | [openapi.yaml](api/openapi.yaml), `e2e/matriks-akses.spec.ts` |
 | Nginx (KKS), web | TLS, batas laju, dan header `X-Forwarded-For` yang selalu ditimpa dengan alamat sebenarnya | 429 sebelum sampai ke web | `deploy/nginx/kyrion.app.conf` |
 | Web, kriptografi: berkas | Masuk: isi PDF dan tujuh field versi. Keluar: sidik SHA-256 (64 hex) dan tag HMAC `v1$` ditambah 64 hex | Unduhan dijawab 500, berkasnya tidak dikirim | [integritas-versi.md](kriptografi/integritas-versi.md), `lib/crypto/verifikasi.test.ts` |
 | Web, kriptografi: pengesahan | Masuk: tujuh field yang sama, status, pengesah, waktu, dan ID kunci, diawali `kyrion/pengesahan-versi/v1`. Keluar: tanda tangan Ed25519 64 byte | Kunci belum siap: 503, dan versinya tetap Draf | [alur-tanda-tangan.md](kriptografi/alur-tanda-tangan.md), `lib/crypto/tanda-tangan.test.ts` |
@@ -36,6 +36,7 @@ Web, Kriptografi, dan KKS bertemu di kontrak berikut.
 | Semua layanan, basis data (KKS) | Empat peran dengan hak sekecil mungkin | Query ditolak PostgreSQL | `deploy/db/roles.sql`, 78 pemeriksaan di `deploy/db/uji-negatif-peran.sh` |
 | Web, log audit | Satu baris per aksi penting, di transaksi yang sama dengan perubahannya | Perubahannya ikut dibatalkan | `lib/data/audit.ts`, `lib/data/audit.test.ts` |
 | Web, log keamanan (KKS) | Satu baris JSON per kejadian: `waktu`, `jenis`, dan hanya field yang diizinkan untuk jenis itu. Email disamarkan | Field lain dibuang sebelum ditulis | `lib/log/keamanan.ts`, `lib/log/keamanan.test.ts` |
+| Peramban, log aplikasi | Satu baris JSON per metrik performa (`jenis` berisi `web-vital`): nama, nilai, penilaian, ID metrik, dan alamat halaman | 400, 403, atau 422, dan tidak ada yang tercatat | `app/api/v1/vitals/route.ts`, `app/api/v1/vitals/route.test.ts` |
 
 Kunci HMAC dan kunci publik Ed25519 dibaca web dan indexer. Kunci privat Ed25519 hanya dibaca web ([peran-kunci.md](kriptografi/peran-kunci.md)).
 

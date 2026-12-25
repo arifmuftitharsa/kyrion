@@ -61,5 +61,7 @@ const ringkas = HALAMAN.flatMap(([nama]) => ["mobile", "desktop"].map((emulasi) 
   return `| ${nama} | ${emulasi} | ${KOLOM.map((k) => { const x = b.map((h) => h[k]); return `${median(x)} (${Math.min(...x)}-${Math.max(...x)})`; }).join(" | ")} |`;
 }));
 const teks = [`Median dari ${ULANGAN} pengukuran (terendah-tertinggi). ${ASAL}`, `Mulai ${hasil[0].waktu}, selesai ${hasil.at(-1).waktu}`,
-  `Lighthouse ${hasil[0].lighthouse}; ${hasil[0].peramban}`, "", `| Halaman | Emulasi | ${KOLOM.join(" | ")} |`, "|---|---|---|---|---|---|---|", ...ringkas, ""].join("\n");
+  `Lighthouse ${hasil[0].lighthouse}; ${hasil[0].peramban}`, "", `| Halaman | Emulasi | ${KOLOM.join(" | ")} |`, "|---|---|---|---|---|---|---|", ...ringkas,
+  "", "Setiap pengukuran:", "", `| Halaman | Emulasi | Ke | ${KOLOM.join(" | ")} | Waktu (UTC) |`, "|---|---|---|---|---|---|---|---|---|",
+  ...hasil.map((h) => `| ${[h.halaman, h.emulasi, h.n, ...KOLOM.map((k) => h[k]), h.waktu].join(" | ")} |`), ""].join("\n");
 writeFileSync(join(folder, "ringkasan.md"), teks); console.log("\n" + teks);
