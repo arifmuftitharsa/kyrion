@@ -1,0 +1,50 @@
+# Penanganan alert D-1 menurut PB-01 (R-14), kandidat rilis v1.0 (45eec74)
+# Latihan: lalu lintas dibangkitkan Arif dari laptop sendiri ke VM sendiri. Semua waktu UTC.
+
+== 1. Triase dimulai 2026-12-25T17:23:01Z, sumber 192.168.56.1
+-- jumlah permintaan per jalur dan status, 15 menit terakhir
+      2 200 POST /api/auth/email-otp/send-verification-otp
+      1 200 POST /api/auth/sign-in/email-otp
+     34 204 POST /api/v1/vitals
+      3 400 POST /api/auth/sign-in/email-otp
+      4 429 POST /api/auth/email-otp/send-verification-otp
+     27 429 POST /api/auth/sign-in/email-otp
+-- sign-in OTP: permintaan pertama dan terakhir
+25/Dec/2026:17:18:17 200
+25/Dec/2026:17:21:26 429
+-- sign-in OTP yang dijawab 2xx
+25/Dec/2026:17:18:17 200
+-- alamat lain yang memanggil sign-in OTP
+-- sesi yang dibuat 1 jam terakhir
+         created_at         |  ip_address  | role  
+----------------------------+--------------+-------
+ 2026-12-25 17:18:17.071+00 | 192.168.56.1 | ADMIN
+(1 row)
+
+-- log audit 1 jam terakhir
+ created_at | action | object_type 
+------------+--------+-------------
+(0 rows)
+
+
+== 2. Keputusan (Incident Commander: Arif), 2026-12-25T17:24:33Z
+DP-1: true positive untuk rule; sumbernya uji yang disengaja dari laptop Arif.
+DP-2: negatif. 30 percobaan dijawab 400 atau 429; satu-satunya 200 (17:18:17Z) terjadi sebelum lalu lintas serangan dan merupakan login Arif. Tidak ada baris audit baru.
+DP-3: penahanan tidak diwajibkan karena lalu lintas sudah berhenti; P-2 dijalankan sebagai latihan.
+Severity: S3 (../ir-plan.md bagian 3). Tanpa pemberitahuan ke luar.
+
+== 3. Penahanan P-2, dimulai 2026-12-25T17:24:33Z
+Running timer as unit: run-r20206c5323a24d5dab536749d0f14ac3.timer
+Will run service as unit: run-r20206c5323a24d5dab536749d0f14ac3.service
+-A DOCKER-USER -s 192.168.56.1/32 -i enp0s8 -p tcp -m conntrack --ctorigdstport 443 -j DROP
+
+== 4. Penutupan, 2026-12-25T17:27:17Z
+sisa aturan blok sementara: 0
+  rule D-1 Tebakan kode OTP pada sign-in | state=inactive health=ok | lastEvaluation=2026-12-25T17:26:30Z
+  rule D-2 Penolakan berulang pada rute admin dan API | state=inactive health=ok | lastEvaluation=2026-12-25T17:26:30Z
+  rule D-3 Pemindaian port yang diblokir UFW | state=inactive health=ok | lastEvaluation=2026-12-25T17:26:30Z
+semua rule yang terbaca berstate inactive
+sign-in OTP sesudah serangan (17:21:27Z), per status:
+kyrion-vm-app-1  Up 12 minutes (healthy)
+kyrion-vm-nginx-1  Up 11 minutes
+kyrion-vm-db-1  Up 36 minutes (healthy)
