@@ -76,3 +76,15 @@ Tidak ada penyetelan lain sesudah simulasi yang tercatat di bukti.
 - D-2 ikut menghitung 404 untuk data yang memang tidak ada. Status 403 dan 404 tidak diuji pada simulasi.
 - Hasil render annotation `{{ .Labels.ip }}` dan `{{ .Labels.src }}` belum diverifikasi.
 - Tidak ada kanal notifikasi eksternal (keputusan Arif). Bukti alert adalah status Firing.
+
+## Pembaruan v1.0: uji ulang di staging (25 Desember 2026)
+
+Rule tidak diubah. Perintah: `deploy/uji/10-deteksi-simulasi.ps1 -Skenario D-n -Mode serangan -Rilis v1.0`.
+
+| Rule | Lalu lintas mulai | Firing teramati | Selang | Lalu lintas | Bukti |
+|---|---|---|---|---|---|
+| D-1 | 14:50:22Z | 14:51:33Z | 71 detik | 30 POST: 400=3, 429=27 | `bukti/10-simulasi-D-1-serangan-v1.0.txt` |
+| D-2 | 14:53:20Z | 14:54:42Z | 82 detik | 15 POST: 401=15 | `bukti/10-simulasi-D-2-serangan-v1.0.txt` |
+| D-3 | 14:55:44Z | 14:57:44Z | 120 detik | 30 port, semua filtered | `bukti/10-simulasi-D-3-serangan-v1.0.txt` |
+
+Ketiganya true positive (simulasi yang dibangkitkan Arif). Jarak antar skenario hanya sekitar 3 menit, bukan 6 menit seperti catatan skrip, sehingga D-1 masih Firing saat D-2 dimulai dan D-2 masih Firing saat D-3 dimulai. Rule sasaran tiap run berstatus `inactive` sebelum lalu lintasnya dikirim, jadi hasilnya tetap dapat dibaca. Run benign tidak diulang pada v1.0.

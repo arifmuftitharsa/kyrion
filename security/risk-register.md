@@ -114,3 +114,38 @@ Skor di bagian sebelumnya tidak diubah; teks hanya diubah pada R-09 (butir 1).
 2. **R-12 / T-20:** servis cadangan gagal dua kali sesudah 22 Nov (23 dan 25 Nov); cadangan terbaru 2026-11-22T10:07:58Z, sehingga RPO 24 jam tidak terpenuhi (security/bukti/11-timer-backup-gagal.txt, security/tabletop-report.md bagian 3). Pembaruan 2026-11-25: penyebab (database belum siap saat boot) diperbaiki di backup.sh dan teruji (security/bukti/13-timer-backup-diperbaiki.txt); cadangan dari jadwal 02:00 UTC sungguhan dan pemantauan kegagalan unit belum ada, jadi skor tidak diubah.
 3. **R-14:** D-1 tidak mencakup endpoint kirim OTP (security/detection/D-1-tebak-otp.yml, security/alerts-analysis.md).
 4. **R-15:** deteksi tanpa notifikasi eksternal, dan ambang D-1 dan D-2 tanpa baseline (security/alerts-analysis.md; notifikasi: security/detection/README.md).
+
+## Pembaruan v1.0
+
+Bagian sebelumnya tidak diubah. Ditambahkan 25 Desember 2026 sesudah asesmen (`asesmen-v1.0.md`). Skor sisa dinilai dari bukti v1.0 di staging (usulan yang berlaku begitu di-commit Arif); baris yang tidak disebut tetap pada skor sebelumnya.
+
+### Ancaman dan risiko baru
+
+| ID Threat | L | Alasan L | I | Alasan I | Skor | Level |
+|-----------|---|----------|---|----------|------|-------|
+| T-28 | 2 | Butuh eksekusi di dalam container lebih dulu; container berjalan non-root tanpa kapabilitas. | 3 | Dampak meluas di dalam container, tetapi rootfs hanya-baca dan jaringan dibatasi. | 6 | Moderate |
+
+| ID Risiko | Threat | Kontrol | Turunkan L/I | Tugas | MK terkait | Alasan |
+|-----------|--------|---------|--------------|-------|------------|--------|
+| R-17 | T-28 | Image multi-stage dengan digest dipatok, non-root, `read_only`, `cap_drop: ALL`, `no-new-privileges`; pindai Trivy sebelum rilis; pembaruan digest base image | L 2 ke 1 (target, sesudah F-01 diperbaiki) | v1.0 (ditambahkan v1.0) | KKS, PAW | Temuan F-01 dan F-04. |
+
+Nomor R-16 tidak dipakai di register ini karena sudah diusulkan di `monitoring/README.md` untuk akses log oleh Alloy.
+
+### Matriks risiko, kontrol, bukti, dan sisa risiko pada v1.0
+
+Bukti relatif terhadap `security/bukti/`.
+
+| Risiko | Kontrol | Bukti v1.0 | Kekuatan | Skor sisa | Sisa risiko |
+|---|---|---|---|---|---|
+| R-01 | Batas 11 MB di Nginx, 10 MB di aplikasi | `v1.0/34-a4-unggahan.txt`, `35`-`37` | uji negatif | 2x4=8 | Laju umum dan banjir permintaan tidak diuji |
+| R-03 | Otorisasi di server; D-2 | `v1.0/31-a3-hak-akses-admin/`, `10-simulasi-D-2-serangan-v1.0.txt` | uji negatif | 2x4=8 | Kepemilikan percakapan hanya diuji di CI |
+| R-05 | Tag HMAC dan tanda tangan Ed25519 | `v1.0/28-pemulihan-v1.0.txt` (data utuh); uji CI | uji otomatis | 1x5=5 | Unduhan tidak memeriksa tanda tangan |
+| R-08 | Pindai image dan SBOM | `v1.0/39-a5-trivy.txt` | pemindaian efektif | 1x4=4 untuk `effect` di runtime | Image tools masih memuatnya (F-02) |
+| R-09 | UFW, DOCKER-USER, D-3 | `v1.0/21-firewall-v1.0.txt`, `22-nmap-v1.0.txt`, `10-simulasi-D-3-serangan-v1.0.txt` | uji negatif | 2x4=8 | IPv6 belum diuji |
+| R-10 | TLS 1.2/1.3, HSTS, cookie Secure | `v1.0/23-tls-v1.0.txt`, `29-a1-jaringan-tls.txt` | uji negatif | 1x4=4 | CA lokal di staging |
+| R-11 | Rahasia lewat berkas; gitleaks | `v1.0/19-rotasi-rahasia.txt`, `24-rahasia-v1.0.txt`, `25-gitleaks-v1.0.txt` | uji negatif | T-17 2x4=8; T-27 1x5=5 | Token Mailtrap dan kunci age belum dirotasi |
+| R-12 | Backup terenkripsi, salinan luar VM, uji pulih | `v1.0/18-rotasi-cadangan.txt`, `26`-`28` | bukti operasional | T-20 2x4=8; T-26 2x4=8 | Salinan dan kunci age di laptop yang sama; 2 detik bukan RTO |
+| R-13 | Peran DB terpisah | `v1.0/20-peran-db-v1.0.txt` | uji negatif | 1x4=4 | Peran superuser `kyrion` tetap ada untuk administrasi |
+| R-14 | Batas percobaan, XFF ditimpa, D-1 | `v1.0/30-a2-batas-laju.txt`, `10-simulasi-D-1-serangan-v1.0.txt` | uji negatif | T-11 2x4=8; T-12 1x3=3; T-13 2x3=6 | Penyerang dengan banyak IP; batas di memori proses |
+| R-15 | Alloy, Loki, Grafana, D-1 sampai D-3 | `10-simulasi-D-{1,2,3}-serangan-v1.0.txt` | bukti operasional (simulasi) | T-21 3x3=9 | Tanpa notifikasi; produksi tanpa log terpusat |
+| R-17 | Container diperkeras, pindai image | `v1.0/38-a5-citra.txt`, `39-a5-trivy.txt` | konfigurasi dan pemindaian | 2x3=6 | F-01 diterima untuk v1.0; perbaikan paling lambat 24 Jan 2027 |

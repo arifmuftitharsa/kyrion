@@ -125,3 +125,7 @@ Aturan: aset yang memuat data pribadi umum (email kampus, IP, user agent) berkel
 | A-13, A-11 | Internal | Internal (tidak berubah) | Bukan data pribadi menurut Arif (A-11 belum berjalan). Catatan: A-13 menjadi host A-08, tetapi kelas A-13 mengikuti keputusan Arif. |
 
 Selisih dengan asset-inventory.md (tidak diubah di sini): rating C untuk A-05, A-08, A-18, A-19, dan A-24 di inventaris masih Sedang, sedangkan kelas di berkas ini Rahasia. Perlu diselaraskan di tugas lain bila Arif setuju.
+
+## Pembaruan v1.0
+
+Bagian sebelumnya tidak diubah. Aset baru: A-25 (layanan asisten beserta token, URL peran basis data, dan kunci Gemini) dan A-26 (percakapan asisten) masuk kelas **Rahasia**. Data yang dikirim ke Gemini hanya pertanyaan, riwayat singkat, dan potongan dokumen, tanpa identitas pengguna (`../docs/keamanan.md` bagian 4a).

@@ -5,7 +5,7 @@
 | Tanggal (UTC) | 2026-11-22 |
 | Hash commit | f079344 (`git rev-parse --short HEAD`); bukti diambil di commit 8460d22 |
 | Perintah | `.\deploy\uji\03-backup.ps1` (ssh -t kyrion-staging sudo bash 03-backup-vm.sh pasang \| restore; deploy\backup\offsite.ps1); `git rev-parse --short HEAD` |
-| Berkas bukti ditemukan | [security/bukti/03-backup.txt](security/bukti/03-backup.txt) (pasang=0, offsite=0, restore=0) dan [security/bukti/03-backup-percobaan-1.txt](security/bukti/03-backup-percobaan-1.txt) (offsite gagal karena bug pengecekan jalur di offsite.ps1, sudah diperbaiki). Tidak ada berkas dengan "restore" di nama; log uji pemulihan ada di bagian "FASE RESTORE" pada 03-backup.txt. |
+| Berkas bukti ditemukan | [security/bukti/03-backup.txt](bukti/03-backup.txt) (pasang=0, offsite=0, restore=0) dan [security/bukti/03-backup-percobaan-1.txt](bukti/03-backup-percobaan-1.txt) (offsite gagal karena bug pengecekan jalur di offsite.ps1, sudah diperbaiki). Tidak ada berkas dengan "restore" di nama; log uji pemulihan ada di bagian "FASE RESTORE" pada 03-backup.txt. |
 | Sumber | deploy/backup/backup.sh, restore-test.sh, kyrion-backup.service, kyrion-backup.timer, offsite.ps1, deploy/uji/03-backup.ps1, security/data-classification.md, security/risk-register.md |
 
 Keterangan bertanda **(keterangan Arif)** berasal dari laporan Arif, bukan dari berkas bukti. Skala bukti: konfigurasi < konfigurasi efektif < uji negatif < bukti operasional. Tidak ada angka RTO yang ditulis di sini (bagian 7).
@@ -22,7 +22,7 @@ Konsekuensi: satu kejadian pada laptop (hilang, rusak, atau terkena ransomware) 
 
 ## 2. Cakupan data
 
-Menurut [deploy/backup/backup.sh](deploy/backup/backup.sh), satu arsip (kyrion-backup-<UTC>.tar.age) berisi:
+Menurut [deploy/backup/backup.sh](../deploy/backup/backup.sh), satu arsip (kyrion-backup-<UTC>.tar.age) berisi:
 
 | Komponen | Sumber |
 |----------|--------|
@@ -141,3 +141,14 @@ Durasi 2 detik berasal dari data uji kecil (61 KB) dan **bukan RTO**.
 > **Catatan 2026-11-25** atas baris "Cadangan dibuat oleh timer": dua percobaan sesudah 22 Nov gagal (`bukti/11-timer-backup-gagal.txt`).
 
 > **Catatan 2026-11-25 (sesudah perbaikan)** atas baris itu: timer memicu dan cadangan berhasil pada uji boot (`bukti/13-timer-backup-diperbaiki.txt`). RPO 24 jam belum terbukti secara operasional: belum ada rangkaian cadangan harian dari jadwal 02:00 UTC sungguhan. Pemantauan kegagalan unit juga belum ada (`tabletop-report.md` bagian 5 butir 1).
+
+## Pembaruan v1.0 (25 Desember 2026)
+
+| Uji | Hasil | Bukti (`bukti/v1.0/`) |
+|---|---|---|
+| Rotasi 14 hari oleh timer saat boot | Terbukti: cadangan lama dihapus otomatis (sebelumnya belum teruji) | `18-rotasi-cadangan.txt` |
+| Cadangan lewat unit systemd | Berhasil, 92.376 byte, kepala berkas `age` | `26-cadangan-v1.0.txt` |
+| Salinan luar VM | SHA-256 VM dan laptop sama | `27-offsite-v1.0.txt` |
+| Uji pemulihan ke container sementara | Semua butir lulus, 2 PDF dan hitungan baris semua tabel sama, 2 detik | `28-pemulihan-v1.0.txt` |
+
+Angka 2 detik berlaku untuk data sintetis kecil di container sementara, bukan RTO. Salinan dan kunci `age` masih berada di laptop yang sama.

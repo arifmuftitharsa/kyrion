@@ -40,7 +40,7 @@ flowchart LR
 ```
 
 - compose.vm.yaml mendaftarkan empat secret untuk service `app` dan **tidak lagi** mengisi DATABASE_URL, BETTER_AUTH_SECRET, dan MAILTRAP_API_TOKEN lewat `environment`.
-- [apps/web/docker-entrypoint.sh](apps/web/docker-entrypoint.sh) memuat tiga nilai (`muat`) dari /run/secrets lalu `exec "$@"`. Gagal tertutup: bila berkas tidak terbaca atau kosong, skrip mencetak `FATAL: rahasia <nama> tidak terbaca|kosong` ke stderr dan keluar dengan kode 1 sebelum aplikasi jalan. Nilai tidak pernah dicetak.
+- [apps/web/docker-entrypoint.sh](../apps/web/docker-entrypoint.sh) memuat tiga nilai (`muat`) dari /run/secrets lalu `exec "$@"`. Gagal tertutup: bila berkas tidak terbaca atau kosong, skrip mencetak `FATAL: rahasia <nama> tidak terbaca|kosong` ke stderr dan keluar dengan kode 1 sebelum aplikasi jalan. Nilai tidak pernah dicetak.
 - Kunci induk HMAC tidak diekspor oleh entrypoint; aplikasi membaca berkasnya sendiri lewat KYRION_MASTER_KEY_FILE.
 - Yang diuji: hanya cabang "berkas tidak terbaca" untuk kyrion_database_url (secrets-efektif.txt: `FATAL: rahasia kyrion_database_url tidak terbaca`, `exit=1`). Cabang "kosong" dan dua rahasia lain **belum diuji**.
 
@@ -63,7 +63,7 @@ Rotasi di atas adalah rencana, **belum diuji**.
 ## 4. Hasil gitleaks dan tiga fingerprint
 
 - gitleaks 8.30.1, `gitleaks git`, riwayat penuh 190 commit (HEAD 44c994d), 2026-11-22 sekitar 07:52 UTC, dengan `--redact`.
-- Sebelum .gitleaksignore: 3 temuan. Sesudah: 0 temuan; [security/gitleaks.json](security/gitleaks.json) berisi `[]`.
+- Sebelum .gitleaksignore: 3 temuan. Sesudah: 0 temuan; [security/gitleaks.json](gitleaks.json) berisi `[]`.
 - Pemeriksaan isi dilakukan Arif secara manual (bukan oleh Claude); ketiganya dinilai false positive:
 
 | # | Aturan | Lokasi | Alasan (dari gitleaks-catatan.txt) |
@@ -102,3 +102,15 @@ Batas: bersih hanya terhadap aturan bawaan 8.30.1; fingerprint berbasis commit s
 | App berfungsi dengan rahasia dari /run/secrets (login berhasil) | keterangan Arif; tidak ada berkas bukti | Belum terbukti oleh berkas |
 | App memakai peran kyrion_app | keterangan Arif | **Belum terbukti langsung** |
 | Rotasi dan penghapusan .bak | - | **Belum terbukti** |
+
+## 7. Pembaruan v1.0 (25 Desember 2026)
+
+| Butir | Keadaan | Bukti (`bukti/v1.0/`) |
+|---|---|---|
+| Rotasi sebelum v1.0 | `kyrion_better_auth_secret`, kata sandi peran app dan DDL diganti; URL database cocok dengan kata sandi baru | `19-rotasi-rahasia.txt` |
+| Berkas `.bak-superuser` | Tercatat masih ada pada 12:24 UTC, tidak ada lagi di daftar berkas pukul 14:39 UTC | `19-rotasi-rahasia.txt`, `24-rahasia-v1.0.txt` |
+| `docker inspect` | Sepuluh nilai rahasia tidak terlihat | `24-rahasia-v1.0.txt` |
+| Gagal tertutup | Entrypoint berhenti bila URL database tidak terbaca | `24-rahasia-v1.0.txt` |
+| Riwayat Git | gitleaks 8.30.1, 396 commit, tanpa temuan | `25-gitleaks-v1.0.txt` |
+| Token Mailtrap | **Belum dirotasi**, menyimpang dari keputusan 22 November. Token sandbox staging, tidak ada tanda bocor. Tenggat: 2 Januari 2027 | - |
+| Kunci `age` | **Belum dirotasi**, menyimpang dari keputusan yang sama. Tidak ada tanda bocor, dan cadangan lama hanya terbuka dengan kunci lama. Ditunda bersama pemindahan kunci ke media terpisah (31 Januari 2027) | - |

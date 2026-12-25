@@ -264,3 +264,54 @@ flowchart LR
   D07 -.->|"DF-34 kunci"| D09
   D09 -.->|"DF-35 salinan terenkripsi"| E06
 ```
+
+## Pembaruan v1.0
+
+Bagian sebelumnya tidak diubah. Rilis v1.0 menambahkan asisten tanya-jawab. Ia berjalan di produksi; di VM staging image-nya hanya dibangun dan dipindai.
+
+| ID | Nama | Tipe |
+|----|------|------|
+| P-10 | Layanan asisten dan pengindeks (services/ai) | Proses |
+| D-10 | Potongan dokumen dan antrean indeks (document_chunks, index_jobs) | Data Store |
+| E-07 | Google Gemini API | Entitas Eksternal |
+
+TB-09: server Kyrion vs Gemini API. Teks pertanyaan dan potongan dokumen keluar ke pihak ketiga.
+
+| ID | Dari | Ke | Data | Menyeberang TB |
+|----|------|----|------|----------------|
+| DF-36 | P-06 | P-10 | Pertanyaan dan riwayat singkat, dengan token internal | - |
+| DF-37 | P-10 | D-10 | Baca potongan (peran kyrion_agent); tulis potongan (peran kyrion_indexer) | TB-05 |
+| DF-38 | P-10 | E-07 | Pertanyaan, riwayat, potongan dokumen, halaman PDF untuk disalin | TB-09 |
+
+```mermaid
+flowchart LR
+  subgraph LUAR["Luar (TB-04)"]
+    E01["E-01 Sivitas"]
+    E02["E-02 Admin"]
+  end
+  subgraph SRV["Server Kyrion"]
+    P07("P-07 Nginx TLS")
+    subgraph DK["Docker (TB-05)"]
+      P06("P-06 Aplikasi web")
+      P10("P-10 Asisten dan pengindeks")
+      DB[("D-03, D-04, D-05, D-10 PostgreSQL")]
+      V1[("D-02 Berkas PDF")]
+    end
+    D07[("D-07 Kunci")]
+  end
+  subgraph EXT["Layanan luar"]
+    E05["E-05 Email (TB-07)"]
+    E07["E-07 Gemini API (TB-09)"]
+  end
+  E01 -->|HTTPS| P07
+  E02 -->|HTTPS| P07
+  P07 --> P06
+  P06 --> DB
+  P06 --> V1
+  D07 --> P06
+  P06 -->|OTP| E05
+  P06 -->|DF-36| P10
+  P10 -->|DF-37| DB
+  V1 -->|baca saja| P10
+  P10 -->|DF-38| E07
+```

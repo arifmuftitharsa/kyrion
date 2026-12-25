@@ -87,3 +87,18 @@ Port terbuka bertambah dari 22 menjadi 22, 80, 443 karena layanan kini sengaja d
 ## 4. Kesimpulan
 
 Menurut bukti, yang paling jelas membaik adalah pembatasan jaringan dan TLS, penutupan bypass pembatas laju lewat XFF palsu, hak peran DB aplikasi, cadangan terenkripsi yang dapat dipulihkan ke container sementara, dan tiga simulasi serangan yang mencapai Firing. Dengan usulan ini, skor turun pada T-12, T-15, T-17, T-21, T-23, T-25, dan T-27, tetapi hanya T-12, T-25, dan T-27 yang turun sampai level di bawah High. Yang belum selesai mencakup R-01 (skor tertinggi, hanya konfigurasi), superuser pada `tools`, cadangan dan kuncinya yang bergantung pada satu laptop, RTO yang belum terbukti (pemulihan produksi sudah teruji satu kali, `bukti/15-rto-latihan-pulih.txt`), temuan HIGH yang tersisa, serta deteksi tanpa baseline dan notifikasi.
+
+## 5. Pembaruan v1.0 (25 Desember 2026)
+
+Bagian sebelumnya tidak diubah. Skor sisa per risiko ada di `risk-register.md`, bagian "Pembaruan v1.0".
+
+| Aspek | sec-0.3 | v1.0 | Bukti (`bukti/`) |
+|---|---|---|---|
+| `effect` High di image runtime | 1 (perbaikan belum dipindai) | Tidak ada temuan paket Node | `v1.0/39-a5-trivy.txt` |
+| Paket OS image runtime | 0 High/Critical (21 Nov) | 13 High (5 CVE unik), 17 Medium; CVE baru sejak itu | `v1.0/39-a5-trivy.txt` |
+| Rotasi cadangan 14 hari | Belum teruji | Terbukti | `v1.0/18-rotasi-cadangan.txt` |
+| Rotasi rahasia | Belum diuji | Tiga nilai diganti | `v1.0/19-rotasi-rahasia.txt` |
+| Peran DB | 17 uji lulus | Uji negatif diulang pada skema v1.0 | `v1.0/20-peran-db-v1.0.txt` |
+| Selang deteksi (lalu lintas ke Firing) | 93 sampai 108 detik | 71, 82, 120 detik | `10-simulasi-*-serangan-v1.0.txt` |
+
+Perbandingan image tidak setara: basis data kerentanan Trivy berubah di antara kedua tanggal.

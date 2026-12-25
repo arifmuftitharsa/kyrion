@@ -54,3 +54,14 @@ Teks T-01 sampai T-10 tidak diubah. Catatan berikut menjelaskan perubahan kondis
 - T-08: tidak berlaku sejak v0.3: tidak ada hash kata sandi dan kolom users.password_hash sudah dihapus.
 - T-10: alur ekstraksi ke layanan AI belum ada (asisten dijadwalkan v1.0) dan unggah hanya untuk Admin; tetap asumsi.
 - T-03, T-05, T-07, dan T-09 tidak ditinjau ulang pada tahap ini.
+
+## Pembaruan v1.0
+
+Bagian sebelumnya tidak diubah. Kondisi 25 Desember 2026, rilis v1.0 (`45eec74`).
+
+| ID | Elemen DFD | STRIDE | Aset | Threat statement |
+|----|------------|--------|------|------------------|
+| T-28 | P-06 dan P-10 | Elevation of Privilege (E) | A-15, A-25 | Penyerang yang sudah mendapat eksekusi di dalam container dapat menaikkan hak atau mengganggu layanan melalui paket sistem operasi rentan di image runtime dan image asisten (ditemukan Trivy 25 Desember 2026), sehingga dampak kompromi awal meluas. Ditambahkan v1.0. |
+| T-29 | P-03 dan P-10 | Denial of Service (D) | A-25 | Pengguna kampus yang sah dapat menghabiskan kuota asisten bersama terhadap P-10 melalui pertanyaan berulang dari beberapa akun, sehingga pengguna lain tidak dapat bertanya. Kontrol: batas per menit, per akun, dan harian bersama (`../docs/keamanan.md` bagian 4a). Ditambahkan v1.0. |
+
+Perubahan kondisi: T-10 tidak lagi asumsi, karena asisten masuk di v1.0 (`attack-scenarios.md` S2). T-11: kode OTP kini 8 digit, peluang sekitar 0,0043 persen per hari per alamat (dihitung, tidak dicoba). T-13 dan T-14: produksi mengirim email sungguhan; sandbox hanya di staging.

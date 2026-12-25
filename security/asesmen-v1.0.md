@@ -59,4 +59,48 @@ Pada 25 Desember 2026, sebelum dokumen ini di-commit, sudah dijalankan uji ulang
 
 ## 7. Temuan
 
-Belum ada pengujian asesmen yang dijalankan saat dokumen ini di-commit.
+Saat dokumen ini pertama di-commit (`cdd917d`), belum ada pengujian asesmen yang dijalankan. Bagian ini ditambahkan sesudah A-1 sampai A-5 selesai pada 25 Desember 2026. Berkas bukti relatif terhadap `security/bukti/v1.0/`.
+
+### 7.1 Hasil per uji
+
+| Uji | Hasil | Bukti |
+|---|---|---|
+| A-1 Jaringan dan TLS | Dari 65.535 port TCP hanya 22, 80, 443 terbuka; TLS 1.2 dan 1.3 diterima, 1.0 dan 1.1 ditolak; tiga cipher ECDHE-ECDSA bernilai A; HTTP dialihkan 301; HSTS `max-age=300`. Satu pengamatan: CSP memakai `'unsafe-inline'` (F-06) | `29-a1-jaringan-tls.txt` |
+| A-2 Masuk dan sesi | Sepuluh `X-Forwarded-For` palsu tidak membuka batas laju (3x 400, lalu 429). Permintaan kode ke-4 ditahan. Tidak ada temuan | `30-a2-batas-laju.txt`, `33-a3-batas-kirim-kode-ulang.txt` |
+| A-3 Hak akses | Anonim dialihkan atau ditolak, tulis lintas situs 403, Sivitas dijawab 404 pada halaman Admin, cookie `HttpOnly`, `Lax`, `Secure`. 16 dari 18 pemeriksaan; dua sisanya bukan temuan (7.3) | `31-a3-hak-akses*/`, `32-peran-akun.txt` |
+| A-4 Unggahan | Berkas bukan PDF dan berkas 12 MB ditolak, jumlah versi tidak bertambah, Nginx menjawab 413, uji unit 18 dari 18. Tidak ada temuan | `34-a4-unggahan.txt`, `35` sampai `37` |
+| A-5 Image dan paket | Kerentanan diketahui pada image dan paket (F-01 sampai F-05) | `38-a5-citra.txt`, `39-a5-trivy.txt`, `40-a5-paket.txt` |
+
+### 7.2 Temuan
+
+Keparahan komponen menurut vendor (Trivy) ditulis terpisah dari nilai CVSS v4.0. Nilai CVSS di bawah adalah penilaian dasar (CVSS-B) untuk **kondisi pemakaian di Kyrion**, bukan nilai resmi CVE, dihitung dengan pustaka `cvss` (Python). Alasan tiap vektor ada di kolom konteks; bagian yang belum diperiksa ditandai.
+
+| ID | Temuan | Vendor | CVSS v4.0 di Kyrion | Konteks | Status |
+|---|---|---|---|---|---|
+| F-01 | `kyrion-web:hardened`: 13 CVE unik pada paket Alpine (5 High: `busybox` CVE-2026-124747, CVE-2026-140044, CVE-2026-38754; OpenSSL CVE-2026-107494, CVE-2026-124709). Versi perbaikan tersedia | 5 High | 6.3 Medium `AV:N/AC:H/AT:P/PR:N/UI:N/VC:N/VI:N/VA:L/SC:N/SI:N/SA:N` | Menurut judul Trivy: cacat `wget` ada pada FTP resume (healthcheck hanya HTTP ke `127.0.0.1`), cacat HTTP daemon pada `httpd` yang tidak dijalankan, cacat `ash` pada shell yang di container ini hanya menjalankan entrypoint tetap, dan cacat OpenSSL pada QUIC yang tidak dipakai (TLS diakhiri di Nginx). Keterjangkauannya tidak diuji | **Diterima** untuk v1.0, lihat 7.4 |
+| F-02 | `effect` 3.20.0, CVE-2026-121707 (ReDoS), di `kyrion-web:tools` dan rantai `prisma` | High | 1.8 Low `AV:L/AC:L/AT:P/PR:H/UI:N/VC:N/VI:N/VA:L/SC:N/SI:N/SA:N` | Image runtime sudah tidak memuatnya (Trivy: tanpa temuan paket Node, dibandingkan dengan `../image-scan-v0.3-before.txt`). Sisanya di alat migrasi sekali jalan, tanpa port | **Diperbaiki** di image runtime; **Diterima** di image tools |
+| F-03 | Paket Node lain di `kyrion-web:tools` (`npm` bawaan image: `tar`, `undici`, `brace-expansion`, `http-cache-semantics`, `promzard`, dan lainnya) | High dan Medium | 1.8 Low `AV:L/AC:H/AT:P/PR:H/UI:N/VC:L/VI:L/VA:L/SC:N/SI:N/SA:N` | Container `tools` hanya dijalankan operator untuk migrasi dan seed, tidak menerima lalu lintas. Masukannya dari repository. `npm` sudah dihapus dari image runtime | **Diterima** |
+| F-04 | `kyrion-ai:hardened`: paket Debian dengan 17 CVE High unik; sebagian besar belum punya versi perbaikan (`shadow-utils` CVE-2026-150246 sudah) | High dan Medium | 2.0 Low `AV:L/AC:H/AT:P/PR:L/UI:N/VC:L/VI:L/VA:L/SC:N/SI:N/SA:N` | Eksploitasi butuh eksekusi di dalam container lebih dulu. Konfigurasi: non-root, `read_only`, `cap_drop: ALL`, `no-new-privileges`, tanpa port (`compose.vm.yaml`, konfigurasi). Tidak dijalankan di staging | **Diterima** untuk v1.0; base image diperbarui sesudah rilis |
+| F-05 | `pillow` 13.0.0, CVE-2026-137940, di image asisten | Medium | 2.1 Low `AV:N/AC:L/AT:P/PR:H/UI:N/VC:N/VI:N/VA:L/SC:N/SI:N/SA:N` | Fungsi bermasalah (ImageMath) tidak dipakai; PDF hanya diunggah Admin; belum ada perbaikan (`../docs/keamanan.md` bagian 6 nomor 6) | **Diterima** |
+| F-06 | CSP `script-src` memuat `'unsafe-inline'` | - | 2.3 Low `AV:N/AC:H/AT:P/PR:N/UI:P/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N` | Baru berdampak bila ada celah penyisipan skrip; tidak ditemukan pada uji ini, dan semua teks dirender sebagai teks biasa | **Diterima**; CSP nonce ditunda (butuh perubahan kode) |
+
+Dependensi pengembangan: `npm audit` penuh menambah temuan moderate (`minimatch` pada rantai `typescript-eslint`). Paket itu tidak masuk image runtime; diterima.
+
+### 7.3 Bukan temuan dan keterbatasan uji
+
+- HSTS `max-age=300` ditandai "GAGAL" oleh alat uji karena mengharapkan nilai produksi. Di staging nilainya sengaja pendek; produksi memakai satu tahun (`../deploy/nginx/kyrion.app.conf`).
+- "Email di luar kampus ditolak" terbaca 429 karena batas laju masih aktif dari uji sebelumnya. Diulang sesudah jeda: tiga kali 400, lalu 429.
+- **Kelemahan alat uji:** tanpa sesi yang sah, pemeriksaan "Halaman Admin sebagai Admin" tetap "Lulus" karena skrip mengikuti pengalihan ke `/masuk` yang menjawab 200 (`31-a3-hak-akses/`). Hasil yang dipakai adalah run sesudah login.
+- Kepemilikan percakapan milik pengguna lain tidak dapat diuji di staging karena asisten tidak dipasang. Buktinya hanya uji CI (`apps/web/e2e/matriks-akses.spec.ts`).
+- Nama berkas berisi jalur hanya diuji lewat uji unit.
+- `pip-audit` tidak dapat dijalankan pada sesi ini (perintah tidak ditemukan, `40-a5-paket.txt`). Paket Python diperiksa oleh Trivy pada image asisten.
+- Tidak diuji: IPv6, UDP, DoS, image `nginx`, `postgres`, dan pemantauan (tidak dipindai ulang pada v1.0).
+
+### 7.4 Keputusan atas High dan Critical
+
+Tidak ada temuan Critical. Semua temuan High vendor ada di F-01 sampai F-04.
+
+- F-02 ditutup di image yang melayani pengguna; F-02 (tools), F-03, F-04 diterima dengan alasan pada tabel.
+- F-01 punya perbaikan (memperbarui digest base image `node:24-alpine` di `apps/web/Dockerfile`), tetapi **diterima untuk v1.0**. Alasan: fungsi yang cacat tidak dipakai menurut konteks pada tabel, nilai di Kyrion Medium, dan mengganti base image sesudah kode dibekukan berarti membangun, memasang, dan menguji ulang seluruh rilis. Batas: digest diperbarui dan image dipindai ulang paling lambat 24 Januari 2027 (30 hari, sesuai P-K7).
+
+Pemilik seluruh tindakan: Arif Mufti Tharsa.
