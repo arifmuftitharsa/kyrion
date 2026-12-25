@@ -1,5 +1,94 @@
-﻿2026-12-25T15:04:16Z
+﻿2026-12-25T15:22:02Z
 commit izin: cdd917d 2026-12-25T21:59:45+07:00
 
 ## Port
-Starting Nmap 7.80 ( https://nmap.org ) at 2026-12-25 22:04 SE Asia Standard Time
+Starting Nmap 7.80 ( https://nmap.org ) at 2026-12-25 22:22 SE Asia Standard Time
+Nmap scan report for kyrion.test (192.168.56.101)
+Host is up (0.00s latency).
+Not shown: 65532 filtered ports
+PORT    STATE SERVICE
+22/tcp  open  ssh
+80/tcp  open  http
+443/tcp open  https
+MAC Address: 08:00:27:78:5C:0B (Oracle VirtualBox virtual NIC)
+
+Nmap done: 1 IP address (1 host up) scanned in 85.95 seconds
+
+## openssl s_client -tls1_3
+CONNECTION ESTABLISHED
+Protocol version: TLSv1.3
+Ciphersuite: TLS_AES_256_GCM_SHA384
+Peer certificate: CN=kyrion.test, O=Kyrion (data sintetis)
+Hash used: SHA256
+Signature type: ecdsa_secp256r1_sha256
+Verification: OK
+Verified peername: kyrion.test
+Negotiated TLS1.3 group: X25519MLKEM768
+DONE
+
+## openssl s_client -tls1_2
+CONNECTION ESTABLISHED
+Protocol version: TLSv1.2
+Ciphersuite: ECDHE-ECDSA-AES256-GCM-SHA384
+Peer certificate: CN=kyrion.test, O=Kyrion (data sintetis)
+Hash used: SHA256
+Signature type: ecdsa_secp256r1_sha256
+Verification: OK
+Verified peername: kyrion.test
+Supported Elliptic Curve Point Formats: uncompressed:ansiX962_compressed_prime:ansiX962_compressed_char2
+Peer Temp Key: X25519, 253 bits
+DONE
+
+## openssl s_client -tls1_1 -cipher DEFAULT:@SECLEVEL=0
+100000000A000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer_s3.c:910:SSL alert number 70
+
+## openssl s_client -tls1 -cipher DEFAULT:@SECLEVEL=0
+100000000A000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer_s3.c:910:SSL alert number 70
+
+## HSTS
+HTTP/1.1 200 OK
+Server: nginx
+Date: Fri, 25 Dec 2026 15:23:27 GMT
+Content-Type: text/html; charset=utf-8
+Connection: keep-alive
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=()
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+Link: </_next/static/media/07a39a8a4660cc7c-s.p.0r6juujl39pe6.woff2>; rel=preload; as="font"; crossorigin=""; type="font/woff2", </_next/static/media/605ce01b664af129-s.p.0wgildi0cnwt9.woff2>; rel=preload; as="font"; crossorigin=""; type="font/woff2"
+Cache-Control: private, no-cache, no-store, max-age=0, must-revalidate
+Strict-Transport-Security: max-age=300
+
+
+## Pengalihan HTTP
+HTTP/1.1 301 Moved Permanently
+Server: nginx
+Date: Fri, 25 Dec 2026 15:23:27 GMT
+Content-Type: text/html
+Content-Length: 162
+Connection: keep-alive
+Location: https://kyrion.test/masuk
+
+
+## Cipher
+Starting Nmap 7.80 ( https://nmap.org ) at 2026-12-25 22:23 SE Asia Standard Time
+Nmap scan report for kyrion.test (192.168.56.101)
+Host is up (0.00013s latency).
+
+PORT    STATE SERVICE
+443/tcp open  https
+| ssl-enum-ciphers: 
+|   TLSv1.2: 
+|     ciphers: 
+|       TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256 (secp256r1) - A
+|       TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384 (secp256r1) - A
+|       TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256 (secp256r1) - A
+|     compressors: 
+|       NULL
+|     cipher preference: client
+|_  least strength: A
+MAC Address: 08:00:27:78:5C:0B (Oracle VirtualBox virtual NIC)
+
+Nmap done: 1 IP address (1 host up) scanned in 1.01 seconds
