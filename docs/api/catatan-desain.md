@@ -118,6 +118,7 @@ Semua respons memakai `Cache-Control: no-store`. Isi regulasi bisa berubah saat 
   | `DELETE /categories/{id}` | Admin 409 (17), 204 (18) | 401, 403 (peran maupun tanpa Origin), 404, 500 |
   | `GET /categories/{id}/regulations` | Sivitas 200 (15), 400 (16) | 401, 404, 500, akses Admin |
 - Aturan versi berlaku diuji terpisah sebagai fungsi murni.
+- Daftar operasi di `openapi.yaml` dibandingkan dengan handler di kode (`lib/api/openapi.test.ts`), jadi operasi yang ditambah atau dihapus di satu sisi saja menggagalkan CI. Isi respons dan kode statusnya tidak ikut dibandingkan.
 - Spesifikasi diperiksa dengan `npx @redocly/cli lint docs/api/openapi.yaml`. Hasil untuk v1.0 ada di [bukti-lint-redocly-v1.0.txt](bukti-lint-redocly-v1.0.txt): sah, dengan satu peringatan karena alamat pengembangan lokal ikut tercantum. Hasil untuk v0.3 ada di [bukti-lint-redocly.txt](bukti-lint-redocly.txt).
 
 Cara menjalankan uji: `npm test` di `apps/web`.

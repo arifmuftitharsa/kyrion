@@ -17,6 +17,7 @@ Satu produk dirilis untuk tiga mata kuliah. Tag PAW memakai `v0.x`, Kriptografi 
 - Kebutuhan dan kriteria penerimaan (#29), matriks keterlacakan, protokol evaluasi, dan runner evaluasi (#59, #60).
 - Hasil evaluasi: asisten dengan 60 soal dalam dua putaran, performa, dan uji keamanan pada rilis, serta daftar perbaikannya.
 - Spesifikasi API versi 1.0.0 dengan alamat produksi dan lisensi.
+- Pemasangan rilis di server dengan satu perintah: cadangan, image, migrasi, uji asap, dan kembali ke image sebelumnya bila gagal.
 - Panduan penggunaan bergambar dan berkas pencatatan ciptaan.
 - Pencarian regulasi menurut nama, dan gambar letak hari ini di antara masa berlaku versi-versinya.
 - Riwayat percakapan di bilah sisi semua halaman, dikelompokkan menurut waktu.
@@ -38,6 +39,7 @@ Satu produk dirilis untuk tiga mata kuliah. Tag PAW memakai `v0.x`, Kriptografi 
 - Tabel dan rumus berupa gambar di PDF kini terbaca, begitu juga tabel jadwal kalender (#54, #55).
 - Sapaan dikenali tanpa memanggil model, dan giliran yang ditolak tidak ikut terkirim sebagai riwayat (#57).
 - Kutipan yang hanya berbeda spasi atau pergantian baris tidak lagi ditolak (#58).
+- Versi yang disahkan di produksi langsung diindeks (F-44). Sebelumnya menunggu indexer dijalankan manual.
 - Uji pemulihan cadangan memakai image basis data yang sama dengan server. Sebelumnya uji itu gagal sejak pgvector dipakai.
 - "2 tahun sebelumnya" tidak lagi dibaca asisten sebagai waktu lampau, sedangkan "waktu saya baru masuk" kini ditanya balik tanggalnya.
 

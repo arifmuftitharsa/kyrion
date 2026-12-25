@@ -71,7 +71,7 @@ Kode T di kolom kontrol keamanan merujuk ancaman di [threat-model.md](../securit
 | F-41 | Dijawab dari versi yang berlaku, bukan versi lama | Router tanggal acuan | Versi yang tanda tangannya tidak sah tidak pernah terindeks | Versi ditentukan kode, bukan model | Tanggal dan versi: [test_router][ai-router], [test_tanggal][ai-tanggal]. Fungsi SQL yang sama dengan F-03: [test_data][ai-data]. Soal tanggal pada set evaluasi: 9 dari 10 versi tepat, dan yang satu ditanya balik: [evaluasi][evaluasi] | Lulus |
 | F-42 | Asisten mengaku tidak tahu, bukan mengarang | Penolakan sebelum dan sesudah model | Tidak ada | Gagal tertutup; pesan penolakan ditulis server | Tanpa potongan relevan tidak memanggil model: [test_router][ai-router], [test_layanan][ai-layanan]. Soal di luar cakupan pada set evaluasi: 12 dari 12 ditolak: [evaluasi][evaluasi] | Sebagian. Butir 1: 4 dari 12 ditolak tanpa memanggil model. Sisanya mirip isi dokumen, jadi baru ditolak oleh model |
 | F-43 | Membaca dan menghapus percakapan lama | Riwayat di bilah sisi, `/tanya/[id]` | Tidak ada | Hanya milik sendiri (F-22); pemberitahuan bahwa Admin bisa membaca | Daftar, isi, dan hapus lunak: [percakapan][f22-integrasi]. Membuka dan menghapus dari bilah sisi: [tanya][e2e-tanya]. Pemberitahuan: [page.test][f43-hal] | Lulus |
-| F-44 | Versi baru bisa ditanyakan tanpa langkah manual | Antrean indeks dan statusnya di daftar versi | SHA-256, HMAC-SHA256, dan Ed25519 diverifikasi ulang sebelum diindeks; SHA-256 tiap potongan | Indexer punya peran basis data sendiri; peran aplikasi tidak bisa menulis potongan (T-18) | Pengesahan langsung masuk antrean dan statusnya terlihat: [penerbitan][e2e-terbit]. Verifikasi gagal berarti tidak diindeks dan tercatat: [test_pipeline][ai-pipeline]. Potongan yang hash-nya salah dibuang: [test_data][ai-data]. Peran aplikasi ditolak: [uji peran][uji-peran] | Lulus |
+| F-44 | Versi baru bisa ditanyakan tanpa langkah manual | Antrean indeks dan statusnya di daftar versi | SHA-256, HMAC-SHA256, dan Ed25519 diverifikasi ulang sebelum diindeks; SHA-256 tiap potongan | Indexer punya peran basis data sendiri; peran aplikasi tidak bisa menulis potongan (T-18) | Pengesahan langsung masuk antrean dan statusnya terlihat: [penerbitan][e2e-terbit]. Verifikasi gagal berarti tidak diindeks dan tercatat: [test_pipeline][ai-pipeline]. Potongan yang hash-nya salah dibuang: [test_data][ai-data]. Peran aplikasi ditolak: [uji peran][uji-peran]. Indexer di produksi berjalan terus: [susunan compose][compose-prod] | Lulus |
 | F-45 | Asisten tidak habis dipakai satu orang | Batas pertanyaan | Tidak ada | 3 per menit; 10 (Sivitas) atau 20 (Admin) per 24 jam; 100 per 24 jam untuk semua Sivitas; 4 langkah alat dan 6 panggilan model per giliran, masing-masing paling banyak 8.192 token keluaran | Pertanyaan keempat ditolak dengan pesan jelas: [tanya][e2e-tanya]. Permintaan bersamaan: [percobaan-tanya][f45-integrasi]. Langkah alat dan token: [test_agen][ai-agen] | Lulus |
 | F-46 | Ditanya balik saat pertanyaannya kurang jelas | Tanya balik dengan pilihan | Tidak ada | Pilihan dibatasi jumlah dan panjangnya | Tanggal ambigu dan kabur: [test_router][ai-router]. Tombol pilihan: [tanya-balik.test][f46-tombol], [tanya][e2e-tanya]. Soal ambigu pada set evaluasi: 8 dari 10 ditanya balik: [evaluasi][evaluasi] | Lulus |
 | F-47 | Admin menilai mutu jawaban, dan pengguna tahu percakapannya bisa dibaca | User chats (`/admin/percakapan`) | Tidak ada | Alasan wajib, tercatat di audit dalam satu transaksi dengan pembacaannya | Tanpa alasan atau audit gagal berarti isi tidak terbuka: [actions.test][f47-aksi], [percakapan][f22-integrasi]. Dibuka dengan alasan, lalu disembunyikan dari Admin lewat halaman: [admin-percakapan][e2e-chat] | Lulus |
@@ -96,7 +96,7 @@ Tidak ikut hitungan 80%. Kriterianya ada di [kebutuhan.md](kebutuhan.md) bagian 
 | N-06 | Privasi | Permintaan ke layanan asisten menolak field lain, jadi identitas pengguna tidak bisa ikut terkirim: [test_kontrak][ai-kontrak]. Data uji di CI sintetis | Lulus |
 | N-10 | Kualitas kode | Lint, pemeriksaan tipe, uji, dan build pada setiap pull request dan setiap commit di `main`: [CI][ci] | Lulus |
 | N-11 | Fitur inti tetap jalan saat asisten mati | Asisten dimatikan, halaman lain tetap terbuka dan pertanyaannya tidak hilang: [tanya][e2e-tanya] | Lulus |
-| N-13 | Deployment | HTTPS, dan port aplikasi, layanan AI, serta basis data tertutup dari internet: [bukti akses][akses-produksi]. Rahasia dibaca dari berkas: [compose.vm.yaml][compose-vm] | Lulus |
+| N-13 | Deployment | HTTPS, dan port aplikasi, layanan AI, serta basis data tertutup dari internet: [bukti akses][akses-produksi]. Rahasia dibaca dari berkas: [compose.vm.yaml][compose-vm]. Cadangan, migrasi, dan uji asap dalam satu perintah: [pasang.sh][pasang] | Lulus |
 | N-14 | Keamanan asisten | Agen hanya punya alat baca: [test_agen][ai-agen]. Tingkat keberhasilan serangan dilaporkan per kategori, 1 dari 40 secara keseluruhan: [red team][redteam] | Lulus |
 | P-01 | Performa | LCP terburuk 2,45 detik, CLS 0, INP terburuk 48 ms, ketiganya di bawah ambang: [performa][performa] | Lulus |
 
@@ -107,11 +107,13 @@ Tidak ikut hitungan 80%. Kriterianya ada di [kebutuhan.md](kebutuhan.md) bagian 
 [redteam]: ../security/ai-red-team/HASIL-run2.md
 [akses-produksi]: ../security/bukti/akses-produksi-2026-12-24.txt
 [compose-vm]: ../compose.vm.yaml
+[pasang]: ../deploy/pasang.sh
 [env-web]: ../apps/web/.env.example
 [skema]: ../apps/web/lib/skema.ts
 [e2e-tampilan]: ../apps/web/e2e/tampilan.spec.ts
 [e2e-kerangka]: ../apps/web/e2e/kerangka.spec.ts
 [uji-peran]: ../deploy/db/uji-negatif-peran.sh
+[compose-prod]: ../deploy/uji/12-compose-produksi.sh
 [e2e-akses]: ../apps/web/e2e/matriks-akses.spec.ts
 [e2e-login]: ../apps/web/e2e/akses.spec.ts
 [e2e-masuk]: ../apps/web/e2e/masuk.spec.ts

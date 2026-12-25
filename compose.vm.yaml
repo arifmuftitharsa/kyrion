@@ -118,6 +118,7 @@ services:
 
   indexer:
     # Dijalankan manual: docker compose ... --profile indexer run --rm indexer kyrion_indexer sekali
+    # Di produksi berjalan terus (compose.prod.yaml).
     image: kyrion-ai:hardened
     profiles: ["indexer"]
     restart: "no"

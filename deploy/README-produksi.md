@@ -64,6 +64,31 @@ Semua perintah dijalankan di server, dari root repository.
    curl -skI --resolve lain.test:443:127.0.0.1 https://lain.test/   # gagal di handshake TLS
    ```
 
+## Memasang versi baru
+
+Satu perintah, dari tag atau commit yang CI-nya sudah lulus:
+
+```bash
+bash deploy/pasang.sh v1.0
+```
+
+| Langkah | Yang dilakukan | Bila gagal |
+| --- | --- | --- |
+| 1. CI | Memastikan job `web`, `integrasi`, dan `ai` pada commit itu lulus | Berhenti |
+| 2. Cadangan | Menjalankan [cadangan](#cadangan) terenkripsi | Berhenti |
+| 3. Image | Membangun `kyrion-web`, `kyrion-web:tools`, dan `kyrion-ai` dari commit itu | Berhenti |
+| 4. Migrasi | `prisma migrate deploy` lewat service `tools` | Berhenti |
+| 5. Layanan | Mengganti `app`, `ai`, dan `indexer`, lalu memulai ulang Nginx | Image sebelumnya dipasang lagi |
+| 6. Uji asap | `app` dan `ai` sehat, `indexer` berjalan tanpa pernah mati, `/masuk` 200, `/` 307, dan API tanpa login 401 | Image sebelumnya dipasang lagi |
+
+Sampai langkah 4, layanan yang berjalan tidak disentuh. Migrasi tidak ikut mundur bersama image, jadi migrasi harus tetap cocok dengan versi sebelumnya: kolom baru ditambah dulu, kolom lama dihapus di rilis berikutnya.
+
+`indexer` memeriksa antrean setiap 10 detik, jadi versi yang baru disahkan terindeks tanpa perintah. Hasilnya terlihat di daftar versi dan di `kc logs indexer`.
+
+Kembali ke versi sebelumnya memakai perintah yang sama dengan tag lamanya. Alurnya diuji di CI dengan tiruan: `deploy/uji/11-pasang-tiruan.sh`.
+
+Pemasangan sengaja dimulai dari server, bukan otomatis dari GitHub Actions. Supaya otomatis, GitHub harus memegang akses root ke server yang menyimpan kunci tanda tangan dan isi percakapan.
+
 ## Egress kontainer
 
 `deploy/iptables/kyrion-docker-user.rules` mengisi rantai `DOCKER-USER`, dimuat oleh `deploy/iptables/kyrion-egress.service`:
