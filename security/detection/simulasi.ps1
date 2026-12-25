@@ -66,7 +66,7 @@ function Send-GetBerulang([int]$Jumlah, [string]$Jalur) {
 
 function Send-TebakOtp([int]$Jumlah) {
   Send-PostBerulang -Jumlah $Jumlah -Jalur '/api/auth/sign-in/email-otp' -Badan {
-    '{{"email":"uji@contoh.invalid","otp":"{0:D6}"}}' -f (Get-Random -Minimum 0 -Maximum 1000000)
+    '{{"email":"uji@contoh.invalid","otp":"{0:D8}"}}' -f (Get-Random -Minimum 0 -Maximum 100000000)
   }
 }
 
