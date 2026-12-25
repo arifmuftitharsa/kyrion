@@ -17,6 +17,7 @@ Satu produk dirilis untuk tiga mata kuliah. Tag PAW memakai `v0.x`, Kriptografi 
 - Kebutuhan dan kriteria penerimaan (#29), matriks keterlacakan, protokol evaluasi, dan runner evaluasi (#59, #60).
 - Hasil evaluasi: asisten dengan 60 soal dalam dua putaran, performa, dan uji keamanan pada rilis, serta daftar perbaikannya.
 - Spesifikasi API versi 1.0.0 dengan alamat produksi dan lisensi.
+- Pemasangan rilis di server dengan satu perintah: cadangan, image, migrasi, uji asap, dan kembali ke image sebelumnya bila gagal.
 - Panduan penggunaan bergambar dan berkas pencatatan ciptaan.
 - Pencarian regulasi menurut nama, dan gambar letak hari ini di antara masa berlaku versi-versinya.
 - Riwayat percakapan di bilah sisi semua halaman, dikelompokkan menurut waktu.

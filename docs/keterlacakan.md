@@ -96,7 +96,7 @@ Tidak ikut hitungan 80%. Kriterianya ada di [kebutuhan.md](kebutuhan.md) bagian 
 | N-06 | Privasi | Permintaan ke layanan asisten menolak field lain, jadi identitas pengguna tidak bisa ikut terkirim: [test_kontrak][ai-kontrak]. Data uji di CI sintetis | Lulus |
 | N-10 | Kualitas kode | Lint, pemeriksaan tipe, uji, dan build pada setiap pull request dan setiap commit di `main`: [CI][ci] | Lulus |
 | N-11 | Fitur inti tetap jalan saat asisten mati | Asisten dimatikan, halaman lain tetap terbuka dan pertanyaannya tidak hilang: [tanya][e2e-tanya] | Lulus |
-| N-13 | Deployment | HTTPS, dan port aplikasi, layanan AI, serta basis data tertutup dari internet: [bukti akses][akses-produksi]. Rahasia dibaca dari berkas: [compose.vm.yaml][compose-vm] | Lulus |
+| N-13 | Deployment | HTTPS, dan port aplikasi, layanan AI, serta basis data tertutup dari internet: [bukti akses][akses-produksi]. Rahasia dibaca dari berkas: [compose.vm.yaml][compose-vm]. Cadangan, migrasi, dan uji asap dalam satu perintah: [pasang.sh][pasang] | Lulus |
 | N-14 | Keamanan asisten | Agen hanya punya alat baca: [test_agen][ai-agen]. Tingkat keberhasilan serangan dilaporkan per kategori, 1 dari 40 secara keseluruhan: [red team][redteam] | Lulus |
 | P-01 | Performa | LCP terburuk 2,45 detik, CLS 0, INP terburuk 48 ms, ketiganya di bawah ambang: [performa][performa] | Lulus |
 
@@ -107,6 +107,7 @@ Tidak ikut hitungan 80%. Kriterianya ada di [kebutuhan.md](kebutuhan.md) bagian 
 [redteam]: ../security/ai-red-team/HASIL-run2.md
 [akses-produksi]: ../security/bukti/akses-produksi-2026-12-24.txt
 [compose-vm]: ../compose.vm.yaml
+[pasang]: ../deploy/pasang.sh
 [env-web]: ../apps/web/.env.example
 [skema]: ../apps/web/lib/skema.ts
 [e2e-tampilan]: ../apps/web/e2e/tampilan.spec.ts
