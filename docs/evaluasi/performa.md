@@ -83,3 +83,15 @@ INP di `/` tidak bisa dibandingkan langsung: dulu interaksinya mengklik tautan k
 - Lighthouse hanya memeriksa sebagian aturan aksesibilitas. Skor 100 bukan berarti bebas masalah.
 
 Data mentah (60 berkas JSON per pengukuran) disimpan di laptop Arif, tidak di repository, karena memuat tangkapan layar halaman produksi.
+
+## Optimasi Praktikum Modul 14 (25 Desember 2026)
+
+Halaman `/`, mobile, median 5 kali. Kondisinya berbeda dari tabel di atas (data dan sesi lain), jadi angkanya tidak dibandingkan langsung.
+
+| Metrik | Lokal sebelum | Lokal sesudah | Produksi sebelum | Produksi sesudah |
+|---|---|---|---|---|
+| LCP (ms) | 644 | 639 | 878 | 856 |
+| TBT (ms) | 48 | 20 | 28 | 14 |
+| CLS | 0 | 0 | 0 | 0 |
+
+Butir perbaikannya: dialog dimuat saat dibuka, indeks waktu pada log audit, dan streaming halaman audit. Percepatannya tidak bisa dibuktikan pada data sekecil ini. Rincian di [modul-14.md](../praktikum/modul-14.md).
