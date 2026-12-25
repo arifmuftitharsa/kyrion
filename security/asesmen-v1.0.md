@@ -69,7 +69,7 @@ Saat dokumen ini pertama di-commit (`cdd917d`), belum ada pengujian asesmen yang
 | A-2 Masuk dan sesi | Sepuluh `X-Forwarded-For` palsu tidak membuka batas laju (3x 400, lalu 429). Permintaan kode ke-4 ditahan. Tidak ada temuan | `30-a2-batas-laju.txt`, `33-a3-batas-kirim-kode-ulang.txt` |
 | A-3 Hak akses | Anonim dialihkan atau ditolak, tulis lintas situs 403, Sivitas dijawab 404 pada halaman Admin, cookie `HttpOnly`, `Lax`, `Secure`. 16 dari 18 pemeriksaan; dua sisanya bukan temuan (7.3) | `31-a3-hak-akses*/`, `32-peran-akun.txt` |
 | A-4 Unggahan | Berkas bukan PDF dan berkas 12 MB ditolak, jumlah versi tidak bertambah, Nginx menjawab 413, uji unit 18 dari 18. Tidak ada temuan | `34-a4-unggahan.txt`, `35` sampai `37` |
-| A-5 Image dan paket | Kerentanan diketahui pada image dan paket (F-01 sampai F-05) | `38-a5-citra.txt`, `39-a5-trivy.txt`, `40-a5-paket.txt` |
+| A-5 Image dan paket | Kerentanan diketahui pada image dan paket (F-01 sampai F-05) | `38-a5-citra.txt`, `39-a5-trivy.txt`, `40-a5-paket.txt`, `41-openssl-node.txt`, `44-node-versi.txt` |
 
 ### 7.2 Temuan
 
@@ -82,7 +82,7 @@ F-01, F-03, dan F-04 berisi banyak CVE. Angkanya **penilaian penulis untuk satu 
 
 | ID | Temuan | Vendor | CVSS v4.0 | Konteks | Status |
 |---|---|---|---|---|---|
-| F-01 | `kyrion-web:hardened`: 13 CVE unik pada paket Alpine (5 High: `busybox` CVE-2026-124747, CVE-2026-140044, CVE-2026-38754; OpenSSL CVE-2026-107494, CVE-2026-124709). Versi perbaikan tersedia | 5 High | Penilaian kelompok: 6.3 Medium `AV:N/AC:H/AT:P/PR:N/UI:N/VC:N/VI:N/VA:L/SC:N/SI:N/SA:N` | Menurut judul Trivy: cacat `wget` ada pada FTP resume (healthcheck hanya HTTP ke `127.0.0.1`), cacat HTTP daemon pada `httpd` yang tidak dijalankan, cacat `ash` pada shell yang di container ini hanya menjalankan entrypoint dan healthcheck tetap, dan cacat OpenSSL pada QUIC yang tidak dipakai (TLS diakhiri di Nginx). Keterjangkauannya tidak diuji | **Diterima** untuk v1.0, lihat 7.4 |
+| F-01 | `kyrion-web:hardened`: 13 CVE unik pada paket Alpine (5 High: `busybox` CVE-2026-124747, CVE-2026-140044, CVE-2026-38754; OpenSSL CVE-2026-107494, CVE-2026-124709). Versi perbaikan tersedia. Runtime Node 24.22.2 di image yang sama juga belum ditambal (lihat 7.4; tidak dilaporkan Trivy, tidak ikut dinilai pada kolom CVSS) | 5 High | Penilaian kelompok: 6.3 Medium `AV:N/AC:H/AT:P/PR:N/UI:N/VC:N/VI:N/VA:L/SC:N/SI:N/SA:N` | Menurut judul Trivy: cacat `wget` ada pada FTP resume (healthcheck hanya HTTP ke `127.0.0.1`), cacat HTTP daemon pada `httpd` yang tidak dijalankan, cacat `ash` pada shell yang di container ini hanya menjalankan entrypoint dan healthcheck tetap, dan cacat OpenSSL pada QUIC yang tidak dipakai (TLS diakhiri di Nginx). Keterjangkauannya tidak diuji | **Diterima** untuk v1.0, lihat 7.4 |
 | F-02 | `effect` 3.20.0, CVE-2026-121707 (ReDoS), di `kyrion-web:tools` dan rantai `prisma` | High | Resmi: [8.7 High](https://cve.threatint.com/CVE/CVE-2026-121707) `AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N`. Di Kyrion: 1.8 Low, dengan `MAV:L/MAT:P/MPR:H/MVA:L` | Image runtime sudah tidak memuatnya (Trivy: tanpa temuan paket Node, dibandingkan dengan `../image-scan-v0.3-before.txt`). Sisanya di alat migrasi sekali jalan, tanpa port | **Diperbaiki** di image runtime; **Diterima** di image tools |
 | F-03 | Paket Node lain di `kyrion-web:tools` (`npm` bawaan image: `tar`, `undici`, `brace-expansion`, `http-cache-semantics`, `promzard`, dan lainnya) | High dan Medium | Penilaian kelompok: 1.8 Low `AV:L/AC:H/AT:P/PR:H/UI:N/VC:L/VI:L/VA:L/SC:N/SI:N/SA:N` | Container `tools` hanya dijalankan operator untuk migrasi dan seed, tidak menerima lalu lintas. Masukannya dari repository. `npm` sudah dihapus dari image runtime | **Diterima** |
 | F-04 | `kyrion-ai:hardened`: paket Debian dengan 17 CVE High unik; sebagian besar belum punya versi perbaikan (`shadow-utils` CVE-2026-150246 sudah) | High dan Medium | Penilaian kelompok: 2.0 Low `AV:L/AC:H/AT:P/PR:L/UI:N/VC:L/VI:L/VA:L/SC:N/SI:N/SA:N` | Eksploitasi butuh eksekusi di dalam container lebih dulu. Konfigurasi: non-root, `read_only`, `cap_drop: ALL`, `no-new-privileges`, tanpa port (`compose.vm.yaml`, konfigurasi). Tidak dijalankan di staging | **Diterima** untuk v1.0; base image diperbarui sesudah rilis |
@@ -98,6 +98,7 @@ Dependensi pengembangan: `npm audit` penuh menambah temuan moderate (`minimatch`
 - **Kelemahan alat uji:** tanpa sesi yang sah, pemeriksaan "Halaman Admin sebagai Admin" tetap "Lulus" karena skrip mengikuti pengalihan ke `/masuk` yang menjawab 200 (`31-a3-hak-akses/`). Hasil yang dipakai adalah run sesudah login.
 - Kepemilikan percakapan milik pengguna lain tidak dapat diuji di staging karena asisten tidak dipasang. Buktinya hanya uji CI (`apps/web/e2e/matriks-akses.spec.ts`).
 - Nama berkas berisi jalur hanya diuji lewat uji unit.
+- Trivy tidak melaporkan kerentanan runtime Node maupun pustaka yang dibundelnya (OpenSSL, `llhttp`, `undici`). Keduanya diperiksa terpisah dengan `node -v` dan `process.versions` (`41-openssl-node.txt`, `44-node-versi.txt`).
 - `pip-audit` tidak dapat dijalankan pada sesi ini (perintah tidak ditemukan, `40-a5-paket.txt`). Paket Python diperiksa oleh Trivy pada image asisten.
 - Tidak diuji: IPv6, UDP, DoS, image `nginx`, `postgres`, dan pemantauan (tidak dipindai ulang pada v1.0).
 
@@ -113,5 +114,13 @@ Tidak ada temuan Critical. Semua temuan High vendor ada di F-01 sampai F-04.
   - CVE-2026-38754 butuh masukan yang dirancang penyerang. Entrypoint (`apps/web/docker-entrypoint.sh`) hanya membaca berkas rahasia, healthcheck memakai perintah tetap, dan kode aplikasi tidak menjalankan shell, jadi tidak ada masukan pengguna yang sampai ke sana.
   - Mengganti base image sesudah kode dibekukan berarti membangun, memasang, dan menguji ulang seluruh rilis.
   - Kelemahan alasan ini: keterjangkauan celahnya tidak diuji. Produksi dibangun dari Dockerfile yang sama, jadi kemungkinan besar memuat paket yang sama; image produksi tidak dipindai.
+
+**Tambahan F-01: runtime Node (ditemukan 25 Desember 2026, sesudah keputusan di atas; Arif memutuskan tetap menerima pada hari yang sama).**
+
+- Container app menjalankan Node 24.22.2 dengan OpenSSL bawaan 3.5.9, `llhttp` 9.4.3, dan `undici` 7.30.1 (`41-openssl-node.txt`, `44-node-versi.txt`). Node memakai OpenSSL bawaannya sendiri, bukan paket Alpine.
+- Versi itu ketinggalan dua rilis keamanan: [11 November 2026](https://nodejs.org/en/blog/vulnerability/november-2026-security-releases) (diperbaiki di 24.22.3) dan [9 Desember 2026](https://nodejs.org/en/blog/vulnerability/december-2026-security-releases) (diperbaiki di 24.24.0). Keduanya memuat CVE berlabel High.
+- Syarat yang disebut advisori dicocokkan dengan kode dan compose: tidak ada server HTTP/2 atau TLS di Node (Nginx yang melayaninya), `createPublicKey` hanya membaca DER milik aplikasi (`apps/web/lib/crypto/`), dan tidak ditemukan `https.Agent` khusus, proxy lewat environment, atau `blockList`. Tidak ditemukan syarat yang terpenuhi.
+- **Yang tidak dapat dipastikan:** kedua rilis juga memperbarui `llhttp` (mengurai setiap permintaan HTTP yang diteruskan Nginx) dan `undici` (dipakai `fetch`) tanpa menyebut CVE atau perilaku yang diperbaiki. Pemetaan ini hasil membaca advisori dan kode, **tidak diuji**.
+- Batas yang sama, 24 Januari 2027, dengan syarat tambahan: image baru memuat Node 24.24.0 atau lebih baru dan OpenSSL 3.5.10 atau lebih baru, diperiksa dengan `node -v` dan `node -p process.versions.openssl`. Memperbarui paket Alpine saja tidak cukup.
 
 Pemilik seluruh tindakan: Arif Mufti Tharsa.

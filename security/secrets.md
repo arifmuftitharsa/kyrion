@@ -58,7 +58,7 @@ Keputusan Arif (2026-11-22): rahasia dirotasi segera bila dicurigai bocor dan se
 | Kunci Ed25519 | Tidak dirotasi rutin (Keputusan Arif 2026-11-22); hanya bila perlu | Rotasi lewat prisma/kelola-kunci.ts (service tools), mengikuti prosedur Kriptografi. | Pengesahan baru memakai kunci baru; kunci lama tetap untuk verifikasi. |
 | Kunci age | Segera bila dicurigai bocor; sekali sebelum tag v1.0 (staging, ditinjau lagi di v1.0) (Keputusan Arif 2026-11-22) | Buat pasangan baru, ganti age-recipient.txt, cadangan lama tetap butuh kunci lama. | Lihat backup-restore.md. |
 
-Rotasi di atas adalah rencana, **belum diuji**.
+Rotasi di atas adalah rencana, **belum diuji**, kecuali token Mailtrap yang sudah dijalankan sekali (bagian 7).
 
 ## 4. Hasil gitleaks dan tiga fingerprint
 
@@ -112,7 +112,7 @@ Batas: bersih hanya terhadap aturan bawaan 8.30.1; fingerprint berbasis commit s
 | `docker inspect` | Sepuluh nilai rahasia tidak terlihat | `24-rahasia-v1.0.txt` |
 | Gagal tertutup | Entrypoint berhenti bila URL database tidak terbaca | `24-rahasia-v1.0.txt` |
 | Riwayat Git | gitleaks 8.30.1, 396 commit, tanpa temuan | `25-gitleaks-v1.0.txt` |
-| Token Mailtrap | **Belum dirotasi** saat baris ini ditulis. Token sandbox staging, tidak ada tanda bocor. Dirotasi sebelum pull request Final Project, paling lambat 2 Januari 2027 | - |
+| Token Mailtrap | Dirotasi 25 Desember 2026. Percobaan pertama memakai nilai yang salah salin: container tetap `healthy`, tetapi Mailtrap menjawab 401 dan tidak ada sesi baru. Token diganti lagi, lalu login Admin berhasil pada 17:18:17Z. Token lama dihapus di dasbor Mailtrap (diamati penulis; tidak ada berkas bukti). Pelajaran: rotasi baru sah bila OTP benar-benar terkirim, bukan bila container `healthy` | `42-rotasi-mailtrap.txt` |
 | Kunci `age` | **Belum dirotasi**, menyimpang dari keputusan 22 November. Tidak ada tanda bocor. **Dipakai bersama produksi:** penerimanya sama (`../deploy/backup/age-recipient.txt`), jadi rotasinya mengubah cadangan kyrion.app juga. Dikerjakan untuk keduanya sekaligus sesudah semua penilaian, paling lambat 31 Januari 2027, bersama pemindahan kunci ke media terpisah. Kunci lama disimpan selama masih ada cadangan yang memakainya | - |
 | Kunci induk HMAC | Tidak dirotasi. Di produksi dibaca dua proses, aplikasi web dan pengindeks (`../compose.vm.yaml`, `../compose.prod.yaml`) | - |
 | Perintah rotasi `kyrion_better_auth_secret` | Ditulis di `playbooks/PB-01-tebakan-otp-dan-rute-sensitif.md`, P-3 | - |

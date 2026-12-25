@@ -156,10 +156,10 @@ Bukti relatif terhadap `security/bukti/`.
 | R-08 | Pindai image dan SBOM | `v1.0/39-a5-trivy.txt` | pemindaian efektif | 1x4=4 untuk `effect` di runtime | Image tools masih memuatnya (F-02) |
 | R-09 | UFW, DOCKER-USER, D-3 | `v1.0/21-firewall-v1.0.txt`, `22-nmap-v1.0.txt`, `10-simulasi-D-3-serangan-v1.0.txt` | uji negatif | 2x4=8 | IPv6 belum diuji; aturan masuk SSH di produksi belum tercatat |
 | R-10 | TLS 1.2/1.3, HSTS, cookie Secure | `v1.0/23-tls-v1.0.txt`, `29-a1-jaringan-tls.txt` | uji negatif | 1x4=4 | CA lokal di staging |
-| R-11 | Rahasia lewat berkas; gitleaks | `v1.0/19-rotasi-rahasia.txt`, `24-rahasia-v1.0.txt`, `25-gitleaks-v1.0.txt` | uji negatif | T-17 2x4=8; T-27 1x5=5 | Kunci age belum dirotasi, dan dipakai bersama produksi |
+| R-11 | Rahasia lewat berkas; gitleaks | `v1.0/19-rotasi-rahasia.txt`, `24-rahasia-v1.0.txt`, `25-gitleaks-v1.0.txt`, `42-rotasi-mailtrap.txt` | uji negatif | T-17 2x4=8; T-27 1x5=5 | Kunci age belum dirotasi, dan dipakai bersama produksi |
 | R-12 | Backup terenkripsi, salinan luar VM, uji pulih | `v1.0/18-rotasi-cadangan.txt`, `26`-`28` | bukti operasional | T-20 2x4=8; T-26 2x4=8 | Salinan dan kunci age di laptop yang sama; 2 detik bukan RTO |
 | R-13 | Peran DB terpisah | `v1.0/20-peran-db-v1.0.txt` | uji negatif | 1x4=4 | Peran superuser `kyrion` tetap ada untuk administrasi |
-| R-14 | Batas percobaan, XFF ditimpa, D-1 | `v1.0/30-a2-batas-laju.txt`, `10-simulasi-D-1-serangan-v1.0.txt` | uji negatif | T-11 1x4=4; T-12 1x3=3; T-13 2x3=6 | Penyerang dengan banyak IP; batas di memori proses |
+| R-14 | Batas percobaan, XFF ditimpa, D-1 | `v1.0/30-a2-batas-laju.txt`, `10-simulasi-D-1-serangan-v1.0.txt`, `v1.0/43-pb01-penanganan.txt` | uji negatif | T-11 1x4=4; T-12 1x3=3; T-13 2x3=6 | Penyerang dengan banyak IP; batas di memori proses |
 | R-15 | Alloy, Loki, Grafana, D-1 sampai D-3 | `10-simulasi-D-{1,2,3}-serangan-v1.0.txt` | bukti operasional (simulasi) | T-21 3x3=9 | Tanpa notifikasi; produksi tanpa log terpusat |
 | R-17 | Container diperkeras, pindai image | `v1.0/38-a5-citra.txt`, `39-a5-trivy.txt` | konfigurasi dan pemindaian | 2x3=6 | F-01 diterima untuk v1.0; perbaikan paling lambat 24 Jan 2027 |
 | R-18 | Batas pertanyaan per menit, per akun, dan bersama | Uji CI: `../../apps/web/lib/data/percobaan-tanya.integration.test.ts`, `../../apps/web/e2e/tanya.spec.ts` | uji otomatis | 3x2=6 | Sepuluh akun Sivitas, atau pemakaian ramai yang wajar, menghabiskan jatah 100 |
