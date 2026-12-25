@@ -1,0 +1,24 @@
+Fri Dec 25 02:02:51 PM UTC 2026
+45eec74cad4cd42db2aca2174b8d85cce41b7cb9
+Status: active
+Logging: on (low)
+Default: deny (incoming), allow (outgoing), deny (routed)
+New profiles: skip
+
+To                         Action      From
+--                         ------      ----
+22/tcp on enp0s8           ALLOW IN    192.168.56.1               # SSH-admin-laptop
+
+-N DOCKER-USER
+-A DOCKER-USER -m conntrack --ctstate RELATED,ESTABLISHED -j RETURN
+-A DOCKER-USER -s 192.168.56.0/24 -i enp0s8 -p tcp -m conntrack --ctorigdstport 80 -j RETURN
+-A DOCKER-USER -s 192.168.56.0/24 -i enp0s8 -p tcp -m conntrack --ctorigdstport 443 -j RETURN
+-A DOCKER-USER -i enp0s8 -j DROP
+-A DOCKER-USER -i enp0s3 -j DROP
+-A DOCKER-USER -j RETURN
+kyrion-vm-nginx-1 | 0.0.0.0:80->8080/tcp, [::]:80->8080/tcp, 0.0.0.0:443->8443/tcp, [::]:443->8443/tcp
+kyrion-vm-app-1 | 3000/tcp
+kyrion-vm-db-1 | 5432/tcp
+kyrion-mon-alloy-1 | 
+kyrion-mon-loki-1 | 3100/tcp
+kyrion-mon-grafana-1 | 127.0.0.1:3001->3000/tcp

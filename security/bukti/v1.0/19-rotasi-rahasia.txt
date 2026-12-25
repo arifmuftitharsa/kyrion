@@ -1,0 +1,15 @@
+# Rotasi rahasia staging sebelum v1.0 (R-11), 2026-12-25T12:24:00Z
+kyrion_better_auth_secret: diganti
+kyrion_db_app_password: diganti
+kyrion_db_ddl_password: diganti
+kyrion_database_url: cocok dengan kata sandi baru
+10001:10001 400 65 kyrion_ai_token
+10001:10001 400 64 kyrion_better_auth_secret
+10001:10001 400 87 kyrion_database_url
+0:0 400 83 kyrion_database_url.bak-superuser
+0:0 600 49 kyrion_db_agent_password
+0:0 600 48 kyrion_db_app_password
+0:0 600 48 kyrion_db_ddl_password
+0:0 600 49 kyrion_db_indexer_password
+10001:10001 400 32 kyrion_mailtrap_api_token
+10001:10001 400 65 kyrion_master_key

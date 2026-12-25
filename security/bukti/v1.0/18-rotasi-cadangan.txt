@@ -1,0 +1,27 @@
+# Rotasi cadangan 14 hari oleh timer saat boot (R-12)
+# Direkam (UTC): 2026-12-25T11:55:54Z; rilis di VM: v0.3
+Dec 25 11:47:14 kyrion-staging systemd[1]: Starting kyrion-backup.service - Backup terenkripsi Kyrion (dump db, volume storage, kunci; age)...
+Dec 25 11:47:15 kyrion-staging backup.sh[1924]: [2026-12-25T11:47:15Z] mulai backup ke /srv/kyrion/backup
+Dec 25 11:47:15 kyrion-staging backup.sh[1924]: [2026-12-25T11:47:15Z] menunggu database siap (maksimal 120 detik)
+Dec 25 11:47:19 kyrion-staging backup.sh[1924]: [2026-12-25T11:47:19Z] database siap
+Dec 25 11:47:19 kyrion-staging backup.sh[1924]: [2026-12-25T11:47:19Z] 1/4 dump PostgreSQL
+Dec 25 11:47:20 kyrion-staging backup.sh[1924]: [2026-12-25T11:47:20Z] 2/4 volume kyrion-storage
+Dec 25 11:47:20 kyrion-staging backup.sh[1924]: [2026-12-25T11:47:20Z] 3/4 folder kunci dan kunci induk HMAC
+Dec 25 11:47:20 kyrion-staging backup.sh[1924]: [2026-12-25T11:47:20Z] 4/4 enkripsi age dan checksum
+Dec 25 11:47:20 kyrion-staging backup.sh[1924]: [2026-12-25T11:47:20Z] selesai: kyrion-backup-20261225T114720Z.tar.age (61640 byte)
+Dec 25 11:47:20 kyrion-staging backup.sh[1924]: [2026-12-25T11:47:20Z] dihapus (lebih dari 14 hari): kyrion-backup-20261122T100502Z.tar.age
+Dec 25 11:47:20 kyrion-staging backup.sh[1924]: [2026-12-25T11:47:20Z] dihapus (lebih dari 14 hari): kyrion-backup-20261122T100758Z.tar.age
+Dec 25 11:47:20 kyrion-staging backup.sh[1924]: [2026-12-25T11:47:20Z] dihapus (lebih dari 14 hari): kyrion-backup-20261125T132227Z.tar.age
+Dec 25 11:47:20 kyrion-staging backup.sh[1924]: [2026-12-25T11:47:20Z] dihapus (lebih dari 14 hari): kyrion-backup-20261125T132239Z.tar.age
+Dec 25 11:47:20 kyrion-staging backup.sh[1924]: [2026-12-25T11:47:20Z] dihapus (lebih dari 14 hari): kyrion-backup-20261125T132359Z.tar.age
+Dec 25 11:47:20 kyrion-staging backup.sh[1924]: [2026-12-25T11:47:20Z] dihapus (lebih dari 14 hari): kyrion-backup-20261125T132546Z.tar.age
+Dec 25 11:47:20 kyrion-staging backup.sh[1924]: [2026-12-25T11:47:20Z] dihapus (lebih dari 14 hari): kyrion-backup-20261125T132945Z.tar.age
+Dec 25 11:47:20 kyrion-staging backup.sh[1924]: [2026-12-25T11:47:20Z] dihapus (lebih dari 14 hari): kyrion-backup-20261125T133012Z.tar.age
+Dec 25 11:47:20 kyrion-staging backup.sh[1924]: [2026-12-25T11:47:20Z] dihapus (lebih dari 14 hari): kyrion-backup-20261126T020558Z.tar.age
+Dec 25 11:47:20 kyrion-staging backup.sh[1924]: [2026-12-25T11:47:20Z] jumlah cadangan tersisa: 1
+Dec 25 11:47:20 kyrion-staging systemd[1]: kyrion-backup.service: Deactivated successfully.
+Dec 25 11:47:20 kyrion-staging systemd[1]: Finished kyrion-backup.service - Backup terenkripsi Kyrion (dump db, volume storage, kunci; age).
+total 72
+drwxr-x--- 2 root arif  4096 2026-11-25 13:23:42.459567241 +0000 bin
+-rw-r----- 1 root arif 61640 2026-12-25 11:47:20.558001363 +0000 kyrion-backup-20261225T114720Z.tar.age
+-rw-r----- 1 root arif   105 2026-12-25 11:47:20.571001363 +0000 kyrion-backup-20261225T114720Z.tar.age.sha256
