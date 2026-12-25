@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Halaman from "@/components/Halaman";
 import Ikon from "@/components/Ikon";
@@ -29,7 +30,6 @@ const rincianEntri = ({ actor, action, objectType, objectId, createdAt }: Entri)
 
 export default async function HalamanAudit() {
   await wajibAdmin();
-  const daftar = await daftarAudit(getPrisma());
 
   return (
     <Halaman>
@@ -37,24 +37,40 @@ export default async function HalamanAudit() {
         Paling banyak 200 entri terbaru, hanya untuk dibaca. Waktu dalam WIB.
       </KepalaHalaman>
 
-      {daftar.length === 0 ? (
-        <Kosong ikon="scroll-text" judul="Belum ada entri">
-          Aksi penting Admin akan tercatat di sini.
-        </Kosong>
-      ) : (
-        kelompokHari(daftar, new Date()).map(([hari, isi]) => (
-          <section key={hari}>
-            <h2 className="pb-2.5 text-sm font-semibold">{hari}</h2>
-            <ul className="border-t border-line">
-              {isi.map((entri) => (
-                <BarisAudit key={entri.id} entri={entri} />
-              ))}
-            </ul>
-          </section>
-        ))
-      )}
+      <Suspense
+        fallback={
+          <p role="status" className="text-sm text-ink-2">
+            Memuat entri audit…
+          </p>
+        }
+      >
+        <DaftarAudit />
+      </Suspense>
     </Halaman>
   );
+}
+
+async function DaftarAudit() {
+  const daftar = await daftarAudit(getPrisma());
+
+  if (daftar.length === 0) {
+    return (
+      <Kosong ikon="scroll-text" judul="Belum ada entri">
+        Aksi penting Admin akan tercatat di sini.
+      </Kosong>
+    );
+  }
+
+  return kelompokHari(daftar, new Date()).map(([hari, isi]) => (
+    <section key={hari}>
+      <h2 className="pb-2.5 text-sm font-semibold">{hari}</h2>
+      <ul className="border-t border-line">
+        {isi.map((entri) => (
+          <BarisAudit key={entri.id} entri={entri} />
+        ))}
+      </ul>
+    </section>
+  ));
 }
 
 function BarisAudit({ entri }: { entri: Entri }) {

@@ -26,7 +26,7 @@ Satu produk dirilis untuk tiga mata kuliah. Tag PAW memakai `v0.x`, Kriptografi 
 - Pencatatan Web Vitals pengunjung ke log server lewat `POST /api/v1/vitals` (Praktikum Modul 14).
 
 ### Diubah
-- Daftar regulasi dikirim bertahap (streaming), dialog hapus percakapan dimuat saat dibuka, dan halaman audit mendapat indeks urutan waktu (Praktikum Modul 14).
+- Halaman audit dikirim bertahap (streaming) dan mendapat indeks urutan waktu, serta dialog hapus percakapan dimuat saat dibuka (Praktikum Modul 14).
 - Petunjuk waktu seperti "semester ganjil" dan "2023/2024" dipahami asisten, dan beberapa regulasi sekaligus dibedakan namanya (#58).
 - Kerangka aplikasi baru: bilah sisi di layar lebar, laci di HP, serta satu set warna, ikon, dan ukuran tombol. Nama menu memakai bahasa Inggris.
 - Halaman masuk, daftar regulasi, dan detail regulasi memakai tampilan baru. Daftar berupa satu baris per regulasi, bukan kartu.
