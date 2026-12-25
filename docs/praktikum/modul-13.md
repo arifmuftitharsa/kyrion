@@ -79,19 +79,61 @@ Dependensi lokal, hasil build, berkas `.env`, dan PDF di `storage` tidak ikut ke
 Ukuran image (`docker image ls`):
 
 ```
-[ISI: keluaran docker image ls kyrion-web]
+IMAGE                      ID             DISK USAGE   CONTENT SIZE   EXTRA
+kyrion-web:modul13         ddd0de57e002        316MB         78.2MB   U
+kyrion-web:modul13-tools   0ad60e1cc687       1.51GB          319MB   U
 ```
+
+Image aplikasi (`kyrion-web:modul13`) 316 MB di disk dengan isi 78,2 MB. Image `tools`, yang membawa hasil build lengkap beserta seluruh dependensi, 1,51 GB (isi 319 MB).
 
 Uji di laptop memakai `compose.modul13.yaml` (basis data kosong sekali pakai, tanpa data asli). `docker compose -f compose.modul13.yaml ps -a` dan respons `/api/health` saat basis data hidup:
 
 ```
-[ISI: keluaran ps -a dan curl /api/health saat hidup]
+NAME                       IMAGE                                                                                       COMMAND                  SERVICE   CREATED          STATUS                      PORTS
+kyrion-modul13-db-1        pgvector/pgvector@sha256:ab49524d18df7200b74ac9a475e1db6297fc1eb57da4c214c63d10ecc4b754fa   "docker-entrypoint.s…"   db        33 seconds ago   Up 33 seconds (healthy)     5432/tcp
+kyrion-modul13-migrate-1   kyrion-web:modul13-tools                                                                    "docker-entrypoint.s…"   migrate   33 seconds ago   Exited (0) 26 seconds ago
+kyrion-modul13-web-1       kyrion-web:modul13                                                                          "node server.js"         web       33 seconds ago   Up 25 seconds (healthy)     127.0.0.1:3200->3000/tcp
+
+HTTP/1.1 200 OK
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=()
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+cache-control: no-store
+content-type: application/json
+Date: Fri, 25 Dec 2026 04:38:59 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"status":"ok"}
 ```
 
 Saat layanan `db` dihentikan:
 
 ```
-[ISI: keluaran curl /api/health saat db mati]
+NAME                       IMAGE                                                                                       COMMAND                  SERVICE   CREATED              STATUS                          PORTS
+kyrion-modul13-db-1        pgvector/pgvector@sha256:ab49524d18df7200b74ac9a475e1db6297fc1eb57da4c214c63d10ecc4b754fa   "docker-entrypoint.s…"   db        About a minute ago   Exited (0) 45 seconds ago
+kyrion-modul13-migrate-1   kyrion-web:modul13-tools                                                                    "docker-entrypoint.s…"   migrate   About a minute ago   Exited (0) About a minute ago
+kyrion-modul13-web-1       kyrion-web:modul13                                                                          "node server.js"         web       About a minute ago   Up About a minute (unhealthy)   127.0.0.1:3200->3000/tcp
+
+HTTP/1.1 503 Service Unavailable
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=()
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+cache-control: no-store
+content-type: application/json
+Date: Fri, 25 Dec 2026 04:39:49 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"status":"unavailable"}
 ```
 
 `/api/health` hanya menjalankan `SELECT 1` dan menjawab `ok` (200) atau `unavailable` (503) tanpa rincian galat, karena endpoint ini terbuka tanpa login.
@@ -101,7 +143,76 @@ Saat layanan `db` dihentikan:
 Keluaran `prisma migrate deploy` di Compose (laptop):
 
 ```
-[ISI: keluaran logs migrate]
+migrate-1  | Loaded Prisma config from prisma.config.ts.
+migrate-1  |
+migrate-1  | Prisma schema loaded from prisma/schema.prisma.
+migrate-1  | Datasource "db": PostgreSQL database "kyrion", schema "public" at "db:5432"
+migrate-1  |
+migrate-1  | 19 migrations found in prisma/migrations
+migrate-1  |
+migrate-1  | Applying migration `20261024092703_init`
+migrate-1  | Applying migration `20261025010554_kategori`
+migrate-1  | Applying migration `20261025045220_users`
+migrate-1  | Applying migration `20261025052017_berkas_versi`
+migrate-1  | Applying migration `20261025102950_perubahan_versi`
+migrate-1  | Applying migration `20261101140000_integritas_versi`
+migrate-1  | Applying migration `20261113031249_audit_dan_pengesahan`
+migrate-1  | Applying migration `20261113083954_better_auth_tabel_inti`
+migrate-1  | Applying migration `20261113154720_hapus_password_hash`
+migrate-1  | Applying migration `20261115093400_tanda_tangan_dan_kunci`
+migrate-1  | Applying migration `20261210075818_percakapan`
+migrate-1  | Applying migration `20261210080832_potongan`
+migrate-1  | Applying migration `20261210081155_antrean_indeks`
+migrate-1  | Applying migration `20261210081404_audit_enum`
+migrate-1  | Applying migration `20261210081417_audit_actor_nullable`
+migrate-1  | Applying migration `20261210082102_fungsi_versi_berlaku`
+migrate-1  | Applying migration `20261217175855_percobaan_tanya`
+migrate-1  | Applying migration `20261220000000_percakapan_hapus_admin`
+migrate-1  | Applying migration `20261220000001_audit_buka_percakapan`
+migrate-1  |
+migrate-1  | The following migration(s) have been applied:
+migrate-1  |
+migrate-1  | migrations/
+migrate-1  |   └─ 20261024092703_init/
+migrate-1  |     └─ migration.sql
+migrate-1  |   └─ 20261025010554_kategori/
+migrate-1  |     └─ migration.sql
+migrate-1  |   └─ 20261025045220_users/
+migrate-1  |     └─ migration.sql
+migrate-1  |   └─ 20261025052017_berkas_versi/
+migrate-1  |     └─ migration.sql
+migrate-1  |   └─ 20261025102950_perubahan_versi/
+migrate-1  |     └─ migration.sql
+migrate-1  |   └─ 20261101140000_integritas_versi/
+migrate-1  |     └─ migration.sql
+migrate-1  |   └─ 20261113031249_audit_dan_pengesahan/
+migrate-1  |     └─ migration.sql
+migrate-1  |   └─ 20261113083954_better_auth_tabel_inti/
+migrate-1  |     └─ migration.sql
+migrate-1  |   └─ 20261113154720_hapus_password_hash/
+migrate-1  |     └─ migration.sql
+migrate-1  |   └─ 20261115093400_tanda_tangan_dan_kunci/
+migrate-1  |     └─ migration.sql
+migrate-1  |   └─ 20261210075818_percakapan/
+migrate-1  |     └─ migration.sql
+migrate-1  |   └─ 20261210080832_potongan/
+migrate-1  |     └─ migration.sql
+migrate-1  |   └─ 20261210081155_antrean_indeks/
+migrate-1  |     └─ migration.sql
+migrate-1  |   └─ 20261210081404_audit_enum/
+migrate-1  |     └─ migration.sql
+migrate-1  |   └─ 20261210081417_audit_actor_nullable/
+migrate-1  |     └─ migration.sql
+migrate-1  |   └─ 20261210082102_fungsi_versi_berlaku/
+migrate-1  |     └─ migration.sql
+migrate-1  |   └─ 20261217175855_percobaan_tanya/
+migrate-1  |     └─ migration.sql
+migrate-1  |   └─ 20261220000000_percakapan_hapus_admin/
+migrate-1  |     └─ migration.sql
+migrate-1  |   └─ 20261220000001_audit_buka_percakapan/
+migrate-1  |     └─ migration.sql
+migrate-1  |
+migrate-1  | All migrations have been successfully applied.
 ```
 
 Keluaran di produksi:
@@ -322,4 +433,4 @@ Cookie sesi dengan atribut Secure (nilai cookie disamarkan):
 - **Alat:** Claude.
 - **Perintah utama:** menganalisis kerangka terhadap isi repository, menambahkan yang belum ada, dan menyusun draf dokumen ini beserta dua gambar.
 - **Bagian yang digunakan:** `app/api/health` dan ujinya, `output: "standalone"`, perubahan `Dockerfile`, `compose.modul13.yaml`, dua gambar, dan draf teks.
-- **Cara memverifikasi:** [ISI: perintah yang saya jalankan sendiri dan hasilnya]. Keluaran bukti di dokumen ini berasal dari perintah yang saya jalankan atau dari repository.
+- **Cara memverifikasi:** saya membangun image dengan `docker compose -f compose.modul13.yaml up -d --build`, memeriksa 19 migrasi berhasil diterapkan, lalu memanggil `/api/health` saat basis data hidup (200) dan dihentikan (503). Keluaran bukti di dokumen ini berasal dari perintah yang saya jalankan atau dari repository.
