@@ -199,4 +199,6 @@ Keterbatasannya: kedua penilai adalah Claude, dan salah satunya juga menyusun ku
 
 **24 Desember 2026: putaran 2 dan pengukuran rilis.** Ke-60 soal diulang pada commit `50d98a8`, dengan soal, korpus, model, dan cara menilai yang sama. Kedua penilaian Claude sama pada 30 dari 30 jawaban. Arif memeriksa 6 nilai dan setuju semuanya: satu-satunya jawaban yang dinilai salah, dan lima hasil undian (benih 20261224) dari yang dinilai benar. Keenam kuncinya dicocokkan ulang Claude dengan PDF aslinya, dan semuanya cocok. Performa, uji keamanan di produksi, dan red team diulang pada commit yang sama. Paket Python layanan AI ikut diaudit, yang sebelumnya belum disebut di dokumen ini.
 
+**25 Desember 2026: pengukuran ulang sesudah Praktikum Modul 13 dan 14.** Performa dan uji keamanan di produksi diulang pada commit `6996914`, dengan alat dan cara yang sama. Uji keamanannya bertambah dua pemeriksaan untuk alamat yang terbuka tanpa login. Asisten dan red team tidak diulang, karena kode `services/ai` tidak berubah sejak `50d98a8` selain README-nya.
+
 **25 Desember 2026: SUS tidak dijalankan (bagian 1).** Atas keputusan Arif, kelima tugas dan kuesioner SUS tidak dijalankan. Dimensi usability dilaporkan dari telaah tampilan dan satu percobaan bebas, tanpa skor ([usability.md](usability.md) bagian 6).

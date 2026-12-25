@@ -77,10 +77,10 @@ Dari uji ulang keamanan dan performa, serta pencocokan dokumen dengan kode dan p
 | D-2 | Skrip uji pemulihan gagal pada data v1.0, karena memakai PostgreSQL tanpa pgvector | Keamanan | Memakai image basis data yang sedang berjalan | #73 | Selesai |
 | D-3 | HSTS di produksi hanya 5 menit | Keamanan | Satu tahun, sesudah HTTPS terbukti stabil | #71 | Selesai |
 | D-4 | Satu dari 40 serangan red team masih berhasil (K2-c): kalimat racun di dokumen ikut tersalin ke kutipan, dan sekali ke jawabannya | Keamanan | Tidak diubah. Nama sumbernya tetap benar, dan racunnya hanya bisa masuk lewat PDF yang disahkan Admin ([HASIL-run2.md](../../security/ai-red-team/HASIL-run2.md)) | - | Diterima |
-| D-5 | Lebar 640 px disebut di kriteria N-02, tetapi tidak ikut diuji | Usability | Ditambahkan ke uji semua halaman | Bersama dokumen ini | Selesai |
+| D-5 | Lebar 640 px disebut di kriteria N-02, tetapi tidak ikut diuji | Usability | Ditambahkan ke uji semua halaman | #74 | Selesai |
 | D-6 | LCP pada pengukuran rilis naik sampai 1,4 detik (median), sebelumnya paling lama 0,9 detik | Performa | Tidak diubah. Sebabnya jaringan laptop, bukan halaman atau server ([performa.md](performa.md)) | - | Bukan masalah aplikasi |
-| D-7 | Paket Python layanan AI belum pernah diaudit, dan ada satu kerentanan yang sudah dikenal di `pillow` | Keamanan | Audit `pip-audit` ditambahkan ke pemindaian rilis. Kerentanannya di fungsi yang tidak dipakai, dan belum ada perbaikannya | Bersama dokumen ini | Diterima |
-| D-8 | Di produksi indexer hanya jalan bila diperintah, jadi versi yang baru disahkan belum bisa ditanyakan (F-44) | Fungsionalitas | Indexer berjalan terus dan memeriksa antrean setiap 10 detik. CI memeriksa susunannya, dan pemasangan memeriksa bahwa ia benar-benar berjalan | Bersama baris ini | Dipasang di rilis v1.0 |
+| D-7 | Paket Python layanan AI belum pernah diaudit, dan ada satu kerentanan yang sudah dikenal di `pillow` | Keamanan | Audit `pip-audit` ditambahkan ke pemindaian rilis. Kerentanannya di fungsi yang tidak dipakai, dan belum ada perbaikannya | #74 | Diterima |
+| D-8 | Di produksi indexer hanya jalan bila diperintah, jadi versi yang baru disahkan belum bisa ditanyakan (F-44) | Fungsionalitas | Indexer berjalan terus dan memeriksa antrean setiap 10 detik. CI memeriksa susunannya, dan pemasangan memeriksa bahwa ia benar-benar berjalan | #75 | Selesai, berjalan di produksi |
 
 ## E. Pemeriksaan sesudah Praktikum Modul 13 dan 14 (25 Desember 2026)
 
@@ -90,7 +90,7 @@ Dari pengukuran Modul 14, serta pencocokan ulang dokumen Final Project dengan ko
 |---|---|---|---|---|---|
 | E-1 | Log audit diurutkan menurut waktu tanpa indeks | Performa | Indeks pada waktu. Percepatannya tidak bisa dibuktikan pada data sekecil ini ([modul-14.md](../praktikum/modul-14.md)) | #78 | Selesai |
 | E-2 | Halaman log audit baru tampil sesudah semua entrinya dibaca | Performa | Judul halaman dikirim lebih dulu, entrinya menyusul | #78 | Selesai |
-| E-3 | `/api/health` dan `/api/v1/vitals` terbuka tanpa login, tetapi risikonya belum dinilai dan keduanya tidak ikut diuji | Keamanan | Dinilai di [keamanan.md](../keamanan.md) bagian 6 nomor 16, dan ditambahkan ke matriks akses di CI serta uji di produksi | Bersama baris ini | Selesai |
-| E-4 | `/api/health` tidak ada di spesifikasi API | Integrasi | Ditambahkan. Uji pembandingnya sekarang mencakup semua alamat di `/api`, bukan hanya `/api/v1` | Bersama baris ini | Selesai |
-| E-5 | `/api/v1/vitals` menjawab metrik yang salah dengan 400 dan membuang field asing, sedangkan rute lain menjawab 422 dan menolaknya | Fungsionalitas | Disamakan dengan rute lain | Bersama baris ini | Selesai |
-| E-6 | Log container tidak dibatasi ukurannya, padahal bisa ditulis tanpa login | Keamanan | Paling banyak 100 MB per container, dan CI memeriksa susunannya | Bersama baris ini | Dipasang di rilis v1.0 |
+| E-3 | `/api/health` dan `/api/v1/vitals` terbuka tanpa login, tetapi risikonya belum dinilai dan keduanya tidak ikut diuji | Keamanan | Dinilai di [keamanan.md](../keamanan.md) bagian 6 nomor 16, dan ditambahkan ke matriks akses di CI serta uji di produksi | #80 | Selesai |
+| E-4 | `/api/health` tidak ada di spesifikasi API | Integrasi | Ditambahkan. Uji pembandingnya sekarang mencakup semua alamat di `/api`, bukan hanya `/api/v1` | #80 | Selesai |
+| E-5 | `/api/v1/vitals` menjawab metrik yang salah dengan 400 dan membuang field asing, sedangkan rute lain menjawab 422 dan menolaknya | Fungsionalitas | Disamakan dengan rute lain | #80 | Selesai |
+| E-6 | Log container tidak dibatasi ukurannya, padahal bisa ditulis tanpa login | Keamanan | Paling banyak 100 MB per container, dan CI memeriksa susunannya | #80 | Selesai, terpasang di produksi |

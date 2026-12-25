@@ -58,6 +58,7 @@ Disusun 2026-11-25. Jalur relatif terhadap `security/`. Isi tabel hanya dari ber
 | `akses-produksi-2026-12-24.txt` | 2026-12-24 | commit server cfed2b4; image asisten dari fe9eb25 | `curl.exe` dan `Test-NetConnection` dari laptop tanpa login; `fetch` dari container `app` dan `docker run --network bridge` di server. Dijalankan Arif, disalin dari keluaran terminal |
 | `cadangan-produksi-2026-12-24.txt` | 2026-12-24 | commit server 50d98a8 | `deploy/uji/03-backup-vm.sh pasang` di server (disalin dari keluaran terminal), lalu `deploy/backup/restore-test.sh` lewat ssh dari laptop, direkam dengan `Tee-Object`. Dijalankan Arif; nama host disamarkan |
 | `uji-keamanan-rilis-2026-12-24.txt` | 2026-12-24 | commit server 50d98a8 | `node docs/evaluasi/alat/uji-keamanan.mjs` dari laptop, dijalankan Arif. Salinan utuh ringkasan yang ditulis skripnya |
+| `uji-keamanan-rilis-2026-12-25.txt` | 2026-12-25 | commit server 6996914 | Perintah yang sama, sesudah kedua alamat tanpa login ikut diperiksa. Dijalankan Arif |
 | `pemindaian-rilis-2026-12-24.txt` | 2026-12-24 | main 50d98a8 ditambah commit yang memuat berkas ini | gitleaks, `npm audit`, dan `pip-audit`; perintah lengkapnya tertulis di berkas. Dijalankan Arif di laptop |
 
 ## Berkas lain di `security/`

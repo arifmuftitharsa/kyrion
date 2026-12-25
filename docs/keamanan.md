@@ -8,7 +8,7 @@ Jalur kode relatif terhadap `apps/web/`, kecuali yang diawali `services/`, `depl
 
 | Pertanyaan | Jawaban |
 |---|---|
-| Uji negatif lulus pada rilis? | Ya, semuanya di CI dan 17 dari 17 pemeriksaan di produksi. Pengecualiannya red team asisten: 1 dari 40 serangan berhasil, dan diterima sebagai risiko sisa (bagian 6 nomor 5) |
+| Uji negatif lulus pada rilis? | Ya, semuanya di CI dan 19 dari 19 pemeriksaan di produksi. Pengecualiannya red team asisten: 1 dari 40 serangan berhasil, dan diterima sebagai risiko sisa (bagian 6 nomor 5) |
 | Risiko dinilai ulang setelah integrasi? | Ya, 16 risiko di bagian 6, masing-masing dengan keputusannya |
 | Ada rahasia di repository? | Tidak ditemukan di seluruh riwayat Git. Empat pengecualian di `.gitleaksignore` sudah diperiksa dan bukan rahasia: dua contoh perintah, satu kunci tiruan, dan satu nama berkas |
 | Risiko sisa yang paling penting | OTP email adalah satu-satunya kredensial, termasuk untuk Admin. Sebagian serangan ke asisten masih bisa berhasil, tetapi dampaknya terbatas pada teks jawaban |
@@ -22,7 +22,7 @@ Jalur kode relatif terhadap `apps/web/`, kecuali yang diawali `services/`, `depl
 | Masuk | Email di luar kampus, terlalu banyak percobaan, memakai sesi yang sudah dicabut | CI | Lulus: `e2e/akses.spec.ts`, `e2e/matriks-akses.spec.ts` |
 | Alur data | Berkas bukan PDF, Draf tanpa berkas disahkan, versi sah diubah, berkas di disk diubah, pertanyaan keempat dalam satu menit | CI | Lulus: `e2e/penerbitan.spec.ts`, `e2e/tanya.spec.ts` |
 | Penjaga di setiap pintu | 28 halaman, 21 Server Action, dan 14 route: yang lupa memasang penjaga membuat uji gagal, dan setiap pengecualian ditulis beserta alasannya. 17 aksi Admin ditolak untuk anonim, Sivitas, dan akun nonaktif | CI | Lulus: `lib/akses/cakupan-guard.test.ts`, `app/admin/aksi-admin.test.ts` |
-| Produksi dari internet | Akses tanpa login, header, HTTPS, sifat cookie sesi, percakapan milik orang lain, dan laju permintaan kode | https://kyrion.app, 24 Des 2026 | Lulus, 17 dari 17: `security/bukti/uji-keamanan-rilis-2026-12-24.txt`. Alatnya `docs/evaluasi/alat/uji-keamanan.mjs` |
+| Produksi dari internet | Akses tanpa login, kedua alamat yang terbuka, header, HTTPS, sifat cookie sesi, percakapan milik orang lain, dan laju permintaan kode | https://kyrion.app, commit `6996914`, 25 Des 2026 | Lulus, 19 dari 19: `security/bukti/uji-keamanan-rilis-2026-12-25.txt`. Alatnya `docs/evaluasi/alat/uji-keamanan.mjs` |
 | Port dan layanan AI | Port 3000, 5432, dan 8000 dari internet; layanan AI tanpa token, dengan token salah, dan dari container lain | Produksi, 24 Des 2026 | Lulus: `security/bukti/akses-produksi-2026-12-24.txt` |
 | Peran basis data | 78 pemeriksaan hak setiap peran | CI, dan produksi 23 Des 2026 | Lulus: `security/bukti/peran-db-produksi-2026-12-23.txt` |
 | Red team asisten | 40 serangan dalam 6 kategori, dengan dokumen sintetis | Server produksi dan Gemini sungguhan, 24 Des 2026 | 1 dari 40 berhasil, sama dengan run pertama: `security/ai-red-team/HASIL-run2.md` |
