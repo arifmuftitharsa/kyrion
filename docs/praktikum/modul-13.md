@@ -3,7 +3,7 @@
 Nama/NIM : Arif Mufti Tharsa / 105224041
 Repositori : github.com/arifmuftitharsa/kyrion
 URL produksi (HTTPS) : https://kyrion.app
-Tautan run CI terakhir : [ISI]
+Tautan run CI terakhir : https://github.com/arifmuftitharsa/kyrion/actions/runs/51729607059
 
 ## 1. Konfigurasi dan Secrets
 
@@ -56,7 +56,7 @@ security/monitoring/versions.env
 | `deps` | `npm ci` dari lockfile. Dipisah supaya cache dipakai lagi selama `package-lock.json` tidak berubah. |
 | `build` | `prisma generate` dan `next build` dengan nilai tiruan. Menghasilkan `.next/standalone`. |
 | `tools` | Salinan hasil build lengkap untuk `prisma migrate deploy`. Sekali jalan, bukan layanan. |
-| `runtime` | Hanya `server.js`, dependensi yang terlacak, `.next/static`, `generated`, dan entrypoint. Berjalan sebagai UID 10001 tanpa npm. |
+| `runtime` | Hanya `server.js`, dependensi yang terlacak, `.next/static`, dan entrypoint. Berjalan sebagai UID 10001 tanpa npm. |
 
 Isi `apps/web/.dockerignore`:
 
@@ -218,7 +218,28 @@ migrate-1  | All migrations have been successfully applied.
 Keluaran di produksi:
 
 ```
-[ISI: keluaran migrasi saat pemasangan di server]
+Loaded Prisma config from prisma.config.ts.
+
+Datasource "db": PostgreSQL database "kyrion", schema "public" at "db:5432"
+Prisma schema loaded from prisma/schema.prisma.
+
+19 migrations found in prisma/migrations
+
+
+No pending migrations to apply.
+```
+
+Keluaran ini dari `bash deploy/pasang.sh 010d37e` pada 25 Desember 2026. Tidak ada migrasi tertunda karena basis data produksi sudah memuat ke-19 migrasi dari pemasangan sebelumnya.
+
+Ringkasan uji asap dari pemasangan yang sama:
+
+```
+2 dari 2 layanan sehat
+indexer running 0, seharusnya running 0
+/masuk 200, seharusnya 200
+/ 307, seharusnya 307
+/api/v1/regulations 401, seharusnya 401
+== SELESAI: 010d37e berjalan di https://kyrion.app
 ```
 
 Produksi hanya memakai `migrate deploy`, yang menjalankan berkas migrasi yang sudah ditinjau dan ada di Git. `migrate dev` membuat migrasi baru dan bisa meminta reset basis data. `db push` mengubah skema tanpa berkas migrasi, sehingga tidak ada riwayat dan perubahan yang menghapus data sulit ditinjau.
@@ -372,13 +393,13 @@ jobs:
 
 Di job `web`, `npm ci` harus lebih dulu, lalu `prisma generate` karena client Prisma tidak disimpan di Git dan dibutuhkan lint, pemeriksaan tipe, dan uji. Lint, `tsc`, dan uji unit ditaruh sebelum build karena lebih cepat gagal. Uji yang butuh PostgreSQL dan peramban dipisah ke job `integrasi`: migrasi basis data uji, uji integrasi, lalu E2E. Job `ai` menguji layanan Python.
 
-- Run hijau: [ISI: tautan]
-- Run merah yang disengaja: [ISI: tautan]
-- Perbaikannya: [ISI: yang dirusak, commit perbaikan, tautan run hijau sesudahnya]
+- Run hijau: https://github.com/arifmuftitharsa/kyrion/actions/runs/51729607059 (commit `e4192e5`)
+- Run merah yang disengaja: https://github.com/arifmuftitharsa/kyrion/actions/runs/51728873812 (commit `959f8b2`)
+- Perbaikannya: di `app/api/health/route.test.ts`, harapan status saat basis data mati sengaja diubah dari 503 menjadi 200. Job `web` gagal dan tombol merge di PR #77 terkunci. Perubahan itu dibatalkan dengan `git revert` (commit `e4192e5`), lalu run hijau di atas berjalan.
 
 Aturan status check wajib pada `main`:
 
-[ISI: tangkapan layar]
+![Status check wajib web, integrasi, dan ai](img/modul-13-03-ruleset.png)
 
 ## 5. Deployment dan Uji Asap
 
@@ -397,30 +418,79 @@ Deployment dijalankan di server dengan `bash deploy/pasang.sh <commit>`: memerik
 Pengalihan HTTP ke HTTPS:
 
 ```
-[ISI: curl -sI http://kyrion.app]
+HTTP/1.1 301 Moved Permanently
+Server: nginx
+Date: Fri, 25 Dec 2026 05:25:01 GMT
+Content-Type: text/html
+Content-Length: 162
+Connection: keep-alive
+Location: https://kyrion.app/
 ```
 
 Header keamanan:
 
 ```
-[ISI: curl -sI https://kyrion.app/masuk]
+HTTP/1.1 200 OK
+Server: nginx
+Date: Fri, 25 Dec 2026 05:25:01 GMT
+Content-Type: text/html; charset=utf-8
+Connection: keep-alive
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=()
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+Link: </_next/static/media/07a39a8a4660cc7c-s.p.0r6juujl39pe6.woff2>; rel=preload; as="font"; crossorigin=""; type="font/woff2", </_next/static/media/605ce01b664af129-s.p.0wgildi0cnwt9.woff2>; rel=preload; as="font"; crossorigin=""; type="font/woff2"
+Cache-Control: private, no-cache, no-store, max-age=0, must-revalidate
+Strict-Transport-Security: max-age=31536000
 ```
 
 `/api/health`:
 
 ```
-[ISI: curl -i https://kyrion.app/api/health]
+HTTP/1.1 200 OK
+Server: nginx
+Date: Fri, 25 Dec 2026 05:25:02 GMT
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=()
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+cache-control: no-store
+Strict-Transport-Security: max-age=31536000
+
+{"status":"ok"}
 ```
 
 Endpoint terlindungi tanpa sesi:
 
 ```
-[ISI: curl -i https://kyrion.app/api/v1/regulations]
+HTTP/1.1 401 Unauthorized
+Server: nginx
+Date: Fri, 25 Dec 2026 05:25:02 GMT
+Content-Type: application/problem+json
+Transfer-Encoding: chunked
+Connection: keep-alive
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=()
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+cache-control: no-store
+Strict-Transport-Security: max-age=31536000
+
+{"type":"/problems/unauthenticated","title":"Belum masuk","status":401,"detail":"Perlu masuk.","instance":"/api/v1/regulations"}
 ```
 
 Cookie sesi dengan atribut Secure (nilai cookie disamarkan):
 
-[ISI: tangkapan layar DevTools]
+![Cookie sesi dengan HttpOnly, Secure, dan SameSite=Lax; nilai ditutup](img/modul-13-04-cookie.png)
 
 ## 6. Kendala dan Penyelesaian
 
@@ -428,9 +498,11 @@ Cookie sesi dengan atribut Secure (nilai cookie disamarkan):
 - Uji cakupan penjaga rute gagal begitu `/api/health` ditambahkan, karena setiap rute wajib memakai penjaga. Rute ini didaftarkan sebagai pengecualian tertulis dengan alasannya.
 - `compose.vm.yaml` membutuhkan berkas rahasia di `/srv/kyrion`, jadi tidak bisa dijalankan di laptop Windows. Dibuat `compose.modul13.yaml` untuk menguji image produksi secara lokal.
 
+- Saat pemasangan di server, koneksi SSH terputus ketika image sedang dibangun, sebelum layanan diganti. Setelah tersambung lagi, `pasang.sh` dijalankan ulang dan selesai.
+
 ## 7. Catatan Pemanfaatan AI
 
 - **Alat:** Claude.
 - **Perintah utama:** menganalisis kerangka terhadap isi repository, menambahkan yang belum ada, dan menyusun draf dokumen ini beserta dua gambar.
 - **Bagian yang digunakan:** `app/api/health` dan ujinya, `output: "standalone"`, perubahan `Dockerfile`, `compose.modul13.yaml`, dua gambar, dan draf teks.
-- **Cara memverifikasi:** saya membangun image dengan `docker compose -f compose.modul13.yaml up -d --build`, memeriksa 19 migrasi berhasil diterapkan, lalu memanggil `/api/health` saat basis data hidup (200) dan dihentikan (503). Keluaran bukti di dokumen ini berasal dari perintah yang saya jalankan atau dari repository.
+- **Cara memverifikasi:** saya membangun image dengan `docker compose -f compose.modul13.yaml up -d --build`, memeriksa 19 migrasi berhasil diterapkan, lalu memanggil `/api/health` saat basis data hidup (200) dan dihentikan (503). Saya memeriksa run CI merah dan hijau di PR #77, memasang commit `010d37e` di server, lalu menjalankan `curl` ke https://kyrion.app dan memeriksa atribut cookie di DevTools. Keluaran bukti di dokumen ini berasal dari perintah yang saya jalankan atau dari repository.
