@@ -227,6 +227,7 @@ Log penggunaan AI dalam pengembangan produk Kyrion.
 | 2026-12-25 | Claude | [KKS] Menjalankan asesmen A-1 sampai A-3 pada v1.0 di staging (R-09, R-10, R-14) | "uji jaringan dan TLS, batas laju dengan X-Forwarded-For palsu, lalu hak akses dan cookie sesi" | security/bukti/v1.0/ nomor 29 sampai 33 | Dijalankan Arif sesudah commit izin cdd917d; A-3 diulang karena dua percobaan pertama salah cara uji (akun Sivitas dipakai sebagai Admin, jatah batas laju terpakai); HSTS 300 detik disengaja di staging |
 | 2026-12-25 | Claude | [KKS] Mengulang A-1 karena berkas bukti terpotong | "ulangi uji jaringan dan TLS" | security/bukti/v1.0/29-a1-jaringan-tls.txt | Commit e5c8807 memuat berkas yang hanya 5 baris (tertimpa lalu terhenti); diulang penuh oleh Arif |
 | 2026-12-25 | Claude | [KKS] Asesmen A-4: uji unggahan | "susun langkah uji unggahan bukan PDF, lebih dari 10 MB, dan nama berkas berisi jalur" | security/bukti/v1.0/34 sampai 37 | Arif menjalankan uji unit dan curl, mengunggah lewat browser, dan memeriksa tangkapan layar |
+| 2026-12-25 | Claude | [KKS] Asesmen A-5: pemindaian citra | "susun perintah build citra asisten dan pemindaian Trivy tiga citra" | security/bukti/v1.0/38 dan 39 | Arif menjalankan build dan Trivy 0.69.3 di VM, lalu memeriksa jumlah temuan |
 
 ## Yang saya ubah atau pelajari dari keluaran AI
 
