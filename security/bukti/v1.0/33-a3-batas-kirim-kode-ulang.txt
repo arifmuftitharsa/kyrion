@@ -1,0 +1,6 @@
+﻿2026-12-25T15:19:55Z
+commit izin: cdd917d; POST /api/auth/email-otp/send-verification-otp dengan email di luar kampus, sesudah jeda 120 detik
+permintaan 1: 400
+permintaan 2: 400
+permintaan 3: 400
+permintaan 4: 429

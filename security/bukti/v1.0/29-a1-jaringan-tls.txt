@@ -1,0 +1,5 @@
+﻿2026-12-25T15:04:16Z
+commit izin: cdd917d 2026-12-25T21:59:45+07:00
+
+## Port
+Starting Nmap 7.80 ( https://nmap.org ) at 2026-12-25 22:04 SE Asia Standard Time

@@ -1,0 +1,6 @@
+﻿2026-12-25T15:17:34Z
+commit izin: cdd917d; POST /api/auth/email-otp/send-verification-otp dengan email di luar kampus
+permintaan 1: 429
+permintaan 2: 429
+permintaan 3: 429
+permintaan 4: 429
