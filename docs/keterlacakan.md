@@ -98,7 +98,7 @@ Tidak ikut hitungan 80%. Kriterianya ada di [kebutuhan.md](kebutuhan.md) bagian 
 | N-11 | Fitur inti tetap jalan saat asisten mati | Asisten dimatikan, halaman lain tetap terbuka dan pertanyaannya tidak hilang: [tanya][e2e-tanya] | Lulus |
 | N-13 | Deployment | HTTPS, dan port aplikasi, layanan AI, serta basis data tertutup dari internet: [bukti akses][akses-produksi]. Rahasia dibaca dari berkas: [compose.vm.yaml][compose-vm]. Cadangan, migrasi, dan uji asap dalam satu perintah: [pasang.sh][pasang] | Lulus |
 | N-14 | Keamanan asisten | Agen hanya punya alat baca: [test_agen][ai-agen]. Tingkat keberhasilan serangan dilaporkan per kategori, 1 dari 40 secara keseluruhan: [red team][redteam] | Lulus |
-| P-01 | Performa | LCP terburuk 2,45 detik, CLS 0, INP terburuk 48 ms, ketiganya di bawah ambang: [performa][performa] | Lulus |
+| P-01 | Performa | LCP terburuk 1,53 detik, CLS 0, INP terburuk 53 ms, ketiganya di bawah ambang: [performa][performa] | Lulus |
 
 [ci]: https://github.com/arifmuftitharsa/kyrion/actions/workflows/ci.yml?query=branch%3Amain
 [evaluasi]: evaluasi/asisten.md
