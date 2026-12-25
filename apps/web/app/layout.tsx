@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { unstable_rethrow } from "next/navigation";
+import WebVitals from "@/app/_components/web-vitals";
 import Kerangka from "@/components/Kerangka";
 import { PenyediaPercakapan } from "@/components/PercakapanTampil";
 import { daftarPercakapanMilik } from "@/lib/data/percakapan";
@@ -60,6 +61,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             {children}
           </main>
         </PenyediaPercakapan>
+        <WebVitals />
       </body>
     </html>
   );

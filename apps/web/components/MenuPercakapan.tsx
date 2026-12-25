@@ -1,14 +1,17 @@
 "use client";
 
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import { hapusPercakapanSaya } from "@/app/tanya/actions";
-import DialogKonfirmasi from "@/components/DialogKonfirmasi";
 import Ikon from "@/components/Ikon";
 import MenuOpsi from "@/components/MenuOpsi";
 import { useAlamatTampil } from "@/components/PercakapanTampil";
 import { AKIBAT_HAPUS } from "@/lib/asisten/pemberitahuan";
 import { ALAMAT_TANYA } from "@/lib/menu";
 import type { StatusForm } from "@/lib/status-form";
+
+// Dimuat saat dibuka saja: dialog ini baru dibutuhkan ketika pengguna memilih menghapus.
+const DialogKonfirmasi = dynamic(() => import("@/components/DialogKonfirmasi"));
 
 interface MenuPercakapanProps {
   id: string;

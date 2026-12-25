@@ -9,7 +9,11 @@ const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 function createPrismaClient(): PrismaClient {
   const connectionString = process.env.DATABASE_URL;
   if (!connectionString) throw new Error("DATABASE_URL belum diatur.");
-  return new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
+  return new PrismaClient({
+    adapter: new PrismaPg({ connectionString }),
+    // PRISMA_LOG=query menampilkan setiap SQL; dipakai menghitung query per halaman, bukan untuk produksi.
+    log: process.env.PRISMA_LOG === "query" ? ["query", "warn", "error"] : ["warn", "error"],
+  });
 }
 
 /** Dibuat saat query pertama, bukan saat import, agar build tidak butuh env/DB. */

@@ -193,6 +193,8 @@ model AuditLog {
   actor      User?       @relation(fields: [actorId], references: [id], onDelete: Restrict)
 
   @@index([objectType, objectId])
+  // Halaman audit mengurutkan menurut waktu lalu id (Modul 14).
+  @@index([createdAt, id])
   @@map("audit_logs")
 }
 

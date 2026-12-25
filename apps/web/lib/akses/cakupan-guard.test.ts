@@ -53,6 +53,7 @@ const RUTE_TANPA_JAGA_ROUTE: Record<string, string> = {
   "api/auth/[...all]": "pintu Better Auth; dijaga allowlist lib/auth/izin.ts di hooks.before",
   "api/[[...jalur]]": "penangkap jalur /api tak dikenal; selalu 404 tanpa data",
   "api/health": "pemeriksaan kesehatan publik; hanya status ok atau unavailable, tanpa data dan tanpa rincian galat",
+  "api/v1/vitals": "penerima Web Vitals publik; Origin diperiksa, divalidasi Zod, hanya ditulis ke log",
 };
 
 /** Inventaris tertulis semua route.ts. Rute baru wajib ditambahkan di sini secara sadar. */
@@ -70,6 +71,7 @@ const INVENTARIS_RUTE = [
   "api/v1/regulations/route.ts",
   "api/v1/sessions/[id]/route.ts",
   "api/v1/sessions/route.ts",
+  "api/v1/vitals/route.ts",
 ];
 
 const berkasNama = (nama: string) => semuaBerkas.filter((p) => p === nama || p.endsWith(`/${nama}`));

@@ -1,4 +1,4 @@
-import { renderToStaticMarkup } from "react-dom/server";
+import { prerender } from "react-dom/static";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getPublicCategories } from "@/lib/data/categories";
 import { getRegulationsByCategory } from "@/lib/data/regulations";
@@ -12,10 +12,12 @@ vi.mock("@/lib/data/regulations", () => ({ getRegulationsByCategory: vi.fn() }))
 
 type Parameter = Record<string, string | string[]>;
 
-const buka = async (parameter: Parameter = {}) =>
-  renderToStaticMarkup(
-    await HalamanDaftar({ params: Promise.resolve({}), searchParams: Promise.resolve(parameter) }),
-  );
+// prerender menunggu isi Suspense selesai; penanda "<!-- -->" di antara potongan teks dibuang.
+const buka = async (parameter: Parameter = {}) => {
+  const halaman = await HalamanDaftar({ params: Promise.resolve({}), searchParams: Promise.resolve(parameter) });
+  const { prelude } = await prerender(halaman);
+  return (await new Response(prelude).text()).replaceAll("<!-- -->", "");
+};
 
 const regulasi = (name: string, versions: Version[]) => ({
   slug: name.toLowerCase().replaceAll(" ", "-"),
