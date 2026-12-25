@@ -269,24 +269,39 @@ flowchart LR
 
 Bagian sebelumnya tidak diubah. Rilis v1.0 menambahkan asisten tanya-jawab. Ia berjalan di produksi; di VM staging image-nya hanya dibangun dan dipindai.
 
+### Status terkini elemen lama
+
+| ID | Keadaan di v1.0 |
+|----|-----------------|
+| E-03 | Berjalan di produksi: Google Gemini API. |
+| TB-03 | Berjalan. Yang menyeberang ke E-03 adalah P-10, bukan P-03. |
+| TB-04 | Di produksi menjadi internet terhadap server (A-27). Dari luar, web hanya bisa dijangkau lewat Nginx di port 80 dan 443. |
+| E-05, DF-27, DF-28 | Di produksi kode OTP terkirim ke kotak masuk asli. Sandbox hanya di staging. |
+| E-06, P-07 sampai P-09, D-08, D-09, DF-25, DF-26, DF-30 sampai DF-35 | Berjalan di staging. Produksi tidak memakai P-08, P-09, D-08, dan alirannya (DF-30 sampai DF-33). |
+| DF-17, DF-18 | Tidak dibuat seperti rancangan, karena pemanggilnya P-10. Digantikan DF-38. |
+
+### Elemen baru
+
 | ID | Nama | Tipe |
 |----|------|------|
 | P-10 | Layanan asisten dan pengindeks (services/ai) | Proses |
 | D-10 | Potongan dokumen dan antrean indeks (document_chunks, index_jobs) | Data Store |
-| E-07 | Google Gemini API | Entitas Eksternal |
 
-TB-09: server Kyrion vs Gemini API. Teks pertanyaan dan potongan dokumen keluar ke pihak ketiga.
+### Aliran data baru
 
 | ID | Dari | Ke | Data | Menyeberang TB |
 |----|------|----|------|----------------|
 | DF-36 | P-06 | P-10 | Pertanyaan dan riwayat singkat, dengan token internal | - |
 | DF-37 | P-10 | D-10 | Baca potongan (peran kyrion_agent); tulis potongan (peran kyrion_indexer) | TB-05 |
-| DF-38 | P-10 | E-07 | Pertanyaan, riwayat, potongan dokumen, halaman PDF untuk disalin | TB-09 |
+| DF-38 | P-10 | E-03 | Saat menjawab: pertanyaan, riwayat singkat, dan potongan dokumen. Saat mengindeks: potongan dokumen, dan gambar dari PDF (misalnya tabel) untuk disalin. Jawaban model kembali lewat aliran yang sama | TB-03 |
+| DF-39 | D-06 | P-10 | Token layanan, URL peran basis data, dan kunci Gemini; khusus pengindeks juga kunci induk HMAC (A-16) | TB-05 |
+| DF-40 | D-02, D-07 | P-10 | Khusus pengindeks, hanya baca: PDF versi dan `keyring.json` tanpa kunci privat | TB-05 |
+| DF-41 | E-01 | P-06, lewat P-07 | Tanpa login: `GET /api/health`, dan `POST /api/v1/vitals` yang menulis metrik performa ke log | TB-04 |
 
 ```mermaid
 flowchart LR
   subgraph LUAR["Luar (TB-04)"]
-    E01["E-01 Sivitas"]
+    E01["E-01 Anonim dan Sivitas"]
     E02["E-02 Admin"]
   end
   subgraph SRV["Server Kyrion"]
@@ -297,21 +312,25 @@ flowchart LR
       DB[("D-03, D-04, D-05, D-10 PostgreSQL")]
       V1[("D-02 Berkas PDF")]
     end
-    D07[("D-07 Kunci")]
+    D06[("D-06 Berkas secret")]
+    D07[("D-07 Kunci tanda tangan dan keyring")]
   end
   subgraph EXT["Layanan luar"]
     E05["E-05 Email (TB-07)"]
-    E07["E-07 Gemini API (TB-09)"]
+    E03["E-03 Gemini API (TB-03)"]
   end
-  E01 -->|HTTPS| P07
+  E01 -->|"HTTPS, DF-41"| P07
   E02 -->|HTTPS| P07
   P07 --> P06
   P06 --> DB
   P06 --> V1
+  D06 --> P06
   D07 --> P06
   P06 -->|OTP| E05
   P06 -->|DF-36| P10
   P10 -->|DF-37| DB
-  V1 -->|baca saja| P10
-  P10 -->|DF-38| E07
+  D06 -->|DF-39| P10
+  V1 -->|DF-40| P10
+  D07 -->|"DF-40, keyring saja"| P10
+  P10 -->|DF-38| E03
 ```

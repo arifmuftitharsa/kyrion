@@ -21,11 +21,11 @@ Residual risk mengacu ke matriks di `security/risk-register.md` bagian "Pembarua
 | Prioritas | Tindakan | Penanggung jawab | Tenggat | Menutup | Residual sesudahnya |
 |---|---|---|---|---|---|
 | 1 | Perbarui digest base image web, bangun, pindai, dan pasang ulang | Arif | 24 Jan 2027 | F-01 | Temuan baru sejak pemindaian |
-| 2 | Rotasi token Mailtrap staging | Arif | 2 Jan 2027 | R-11 | Rahasia di memori proses |
-| 3 | Pindahkan salinan cadangan dan kunci `age` ke media terpisah; rotasi kunci `age` | Arif | 31 Jan 2027 | R-12 | Salinan manual |
+| 2 | Rotasi token Mailtrap staging, sebelum pull request Final Project | Arif | 2 Jan 2027 | R-11 | Rahasia di memori proses |
+| 3 | Pindahkan salinan cadangan dan kunci `age` ke media terpisah; rotasi kunci `age` di staging dan produksi sekaligus, karena penerimanya sama | Arif | 31 Jan 2027 | R-11, R-12 | Salinan manual |
 | 4 | Faktor kedua untuk Admin | Arif | 28 Feb 2027 | R-14, S1 | Perangkat Admin dikuasai |
 | 5 | Notifikasi alert ke luar Grafana dan log terpusat di produksi | Arif | 31 Mar 2027 | R-15 | Ambang tanpa baseline |
 | 6 | CSP dengan nonce | Arif | 31 Mar 2027 | F-06 | - |
 | 7 | Perbarui base image asisten; Prisma 8 bila stabil | Arif | 31 Mar 2027 | F-02, F-04, F-05 | Temuan yang belum ada perbaikannya |
 
-Butir 2 sampai 7 dikerjakan sesudah rilis atau bila waktu cukup, dan tidak mengubah kode v1.0 yang dibekukan.
+Butir 1 dan 3 sampai 7 dikerjakan sesudah rilis, dan tidak mengubah kode v1.0 yang dibekukan.

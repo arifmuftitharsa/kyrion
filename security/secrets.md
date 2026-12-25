@@ -112,5 +112,7 @@ Batas: bersih hanya terhadap aturan bawaan 8.30.1; fingerprint berbasis commit s
 | `docker inspect` | Sepuluh nilai rahasia tidak terlihat | `24-rahasia-v1.0.txt` |
 | Gagal tertutup | Entrypoint berhenti bila URL database tidak terbaca | `24-rahasia-v1.0.txt` |
 | Riwayat Git | gitleaks 8.30.1, 396 commit, tanpa temuan | `25-gitleaks-v1.0.txt` |
-| Token Mailtrap | **Belum dirotasi**, menyimpang dari keputusan 22 November. Token sandbox staging, tidak ada tanda bocor. Tenggat: 2 Januari 2027 | - |
-| Kunci `age` | **Belum dirotasi**, menyimpang dari keputusan yang sama. Tidak ada tanda bocor, dan cadangan lama hanya terbuka dengan kunci lama. Ditunda bersama pemindahan kunci ke media terpisah (31 Januari 2027) | - |
+| Token Mailtrap | **Belum dirotasi** saat baris ini ditulis. Token sandbox staging, tidak ada tanda bocor. Dirotasi sebelum pull request Final Project, paling lambat 2 Januari 2027 | - |
+| Kunci `age` | **Belum dirotasi**, menyimpang dari keputusan 22 November. Tidak ada tanda bocor. **Dipakai bersama produksi:** penerimanya sama (`../deploy/backup/age-recipient.txt`), jadi rotasinya mengubah cadangan kyrion.app juga. Dikerjakan untuk keduanya sekaligus sesudah semua penilaian, paling lambat 31 Januari 2027, bersama pemindahan kunci ke media terpisah. Kunci lama disimpan selama masih ada cadangan yang memakainya | - |
+| Kunci induk HMAC | Tidak dirotasi. Di produksi dibaca dua proses, aplikasi web dan pengindeks (`../compose.vm.yaml`, `../compose.prod.yaml`) | - |
+| Perintah rotasi `kyrion_better_auth_secret` | Ditulis di `playbooks/PB-01-tebakan-otp-dan-rute-sensitif.md`, P-3 | - |

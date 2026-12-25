@@ -88,3 +88,10 @@ Rule tidak diubah. Perintah: `deploy/uji/10-deteksi-simulasi.ps1 -Skenario D-n -
 | D-3 | 14:55:44Z | 14:57:44Z | 120 detik | 30 port, semua filtered | `bukti/10-simulasi-D-3-serangan-v1.0.txt` |
 
 Ketiganya true positive (simulasi yang dibangkitkan Arif). Jarak antar skenario hanya sekitar 3 menit, bukan 6 menit seperti catatan skrip, sehingga D-1 masih Firing saat D-2 dimulai dan D-2 masih Firing saat D-3 dimulai. Rule sasaran tiap run berstatus `inactive` sebelum lalu lintasnya dikirim, jadi hasilnya tetap dapat dibaca. Run benign tidak diulang pada v1.0.
+
+**Sumber `34.120.177.193` pada run D-3 benign (26 November).** Sebelumnya tertulis belum diselidiki. Dugaannya paket balasan dari grafana.com yang datang terlambat, jadi kemungkinan false positive:
+
+- Sebuah [utas di forum komunitas Grafana](https://community.grafana.com/t/understanding-grafana-outgoing-connection-firewall-configuration/101332) menyebut alamat itu milik grafana.com.
+- `monitoring/compose.monitoring.yaml` mematikan laporan statistik dan pemeriksaan versi Grafana, tetapi tidak pemeriksaan versi plugin, yang juga menghubungi grafana.com.
+
+Ini tetap dugaan. Log aslinya sudah melewati masa simpan 30 hari, jadi tidak bisa dipastikan lagi.

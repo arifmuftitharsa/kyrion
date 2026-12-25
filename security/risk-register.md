@@ -117,17 +117,30 @@ Skor di bagian sebelumnya tidak diubah; teks hanya diubah pada R-09 (butir 1).
 
 ## Pembaruan v1.0
 
-Bagian sebelumnya tidak diubah. Ditambahkan 25 Desember 2026 sesudah asesmen (`asesmen-v1.0.md`). Skor sisa dinilai dari bukti v1.0 di staging (usulan yang berlaku begitu di-commit Arif); baris yang tidak disebut tetap pada skor sebelumnya.
+Bagian sebelumnya tidak diubah. Ditambahkan 25 Desember 2026 sesudah asesmen (`asesmen-v1.0.md`). Skor sisa dinilai dari bukti v1.0 di staging; untuk asisten, dari uji CI dan red team di server produksi. Skor diusulkan Claude dan ditinjau Arif sebelum di-commit. Baris yang tidak disebut tetap pada skor sebelumnya.
 
 ### Ancaman dan risiko baru
 
 | ID Threat | L | Alasan L | I | Alasan I | Skor | Level |
 |-----------|---|----------|---|----------|------|-------|
 | T-28 | 2 | Butuh eksekusi di dalam container lebih dulu; container berjalan non-root tanpa kapabilitas. | 3 | Dampak meluas di dalam container, tetapi rootfs hanya-baca dan jaringan dibatasi. | 6 | Moderate |
+| T-29 | 4 | Tanpa batas pertanyaan, satu akun saja cukup untuk menghabiskan kuota yang dipakai bersama. | 2 | Hanya asisten yang berhenti, paling lama 24 jam. Masuk, daftar regulasi, dan pemeriksaan berkas tetap jalan. | 8 | High |
+
+### Penilaian ulang ancaman lama
+
+| ID Threat | Sebelumnya | v1.0 | Alasan |
+|-----------|------------|------|--------|
+| T-10 | 3x3=9 | 2x3=**6** Moderate | L turun: hanya Admin yang mengunggah dan mengesahkan, jadi pelaku harus menipu Admin lebih dulu. L tidak 1, karena 1 dari 8 perintah di dokumen berhasil pada kedua run red team. I tetap 3: jawabannya bisa keliru, dan Sivitas tidak bisa membuka PDF untuk membandingkan, tetapi nama sumbernya tetap benar dan asisten tidak bisa mengubah data. |
+| T-11 | 2x4=8 | 1x4=**4** Moderate | L turun: kode 8 digit memperkecil peluang 100 kali menjadi sekitar 0,0043 persen per hari per alamat (dihitung, tidak dicoba), dan XFF palsu tidak lagi membuka batas laju (`bukti/v1.0/30-a2-batas-laju.txt`). |
+| T-14 | 4x2=8 | 2x4=**8** High | Skor tetap, alasannya berubah. Di produksi email masuk ke kotak masuk asli, jadi pelaku harus menguasai kotak masuk itu (L 2). Bila pemiliknya Admin, pelaku menjadi Admin yang sah (I 4). Diterima, seperti `../docs/keamanan.md` bagian 6 nomor 1. |
+
+### Risiko baru
 
 | ID Risiko | Threat | Kontrol | Turunkan L/I | Tugas | MK terkait | Alasan |
 |-----------|--------|---------|--------------|-------|------------|--------|
 | R-17 | T-28 | Image multi-stage dengan digest dipatok, non-root, `read_only`, `cap_drop: ALL`, `no-new-privileges`; pindai Trivy sebelum rilis; pembaruan digest base image | L 2 ke 1 (target, sesudah F-01 diperbaiki) | v1.0 (ditambahkan v1.0) | KKS, PAW | Temuan F-01 dan F-04. |
+| R-18 | T-29 | 3 pertanyaan per menit; per 24 jam 10 untuk Sivitas, 20 untuk Admin, dan 100 untuk semua Sivitas; paling banyak 6 panggilan model per pertanyaan | L 4 ke 3 | v1.0 (ditambahkan v1.0) | PAW, KKS | Kuota Gemini dipakai bersama. |
+| R-19 | T-10 | Pengesahan hanya oleh Admin; tag HMAC dan tanda tangan diperiksa sebelum pengindeksan; asisten hanya punya satu alat baca dan peran basis data terbatas; kutipan dicocokkan dengan potongan; nama sumber diisi server | L 3 ke 2 | v1.0 (ditambahkan v1.0) | PAW, KKS, Kriptografi | Skenario S2 di `attack-scenarios.md`. |
 
 Nomor R-16 tidak dipakai di register ini karena sudah diusulkan di `monitoring/README.md` untuk akses log oleh Alloy.
 
@@ -139,13 +152,38 @@ Bukti relatif terhadap `security/bukti/`.
 |---|---|---|---|---|---|
 | R-01 | Batas 11 MB di Nginx, 10 MB di aplikasi | `v1.0/34-a4-unggahan.txt`, `35`-`37` | uji negatif | 2x4=8 | Laju umum dan banjir permintaan tidak diuji |
 | R-03 | Otorisasi di server; D-2 | `v1.0/31-a3-hak-akses-admin/`, `10-simulasi-D-2-serangan-v1.0.txt` | uji negatif | 2x4=8 | Kepemilikan percakapan hanya diuji di CI |
-| R-05 | Tag HMAC dan tanda tangan Ed25519 | `v1.0/28-pemulihan-v1.0.txt` (data utuh); uji CI | uji otomatis | 1x5=5 | Unduhan tidak memeriksa tanda tangan |
+| R-05 | Tag HMAC dan tanda tangan Ed25519 | `v1.0/28-pemulihan-v1.0.txt` (data utuh); uji CI | uji otomatis | 1x5=5 | Unduhan tidak memeriksa tanda tangan; kunci induk dibaca dua proses di produksi |
 | R-08 | Pindai image dan SBOM | `v1.0/39-a5-trivy.txt` | pemindaian efektif | 1x4=4 untuk `effect` di runtime | Image tools masih memuatnya (F-02) |
-| R-09 | UFW, DOCKER-USER, D-3 | `v1.0/21-firewall-v1.0.txt`, `22-nmap-v1.0.txt`, `10-simulasi-D-3-serangan-v1.0.txt` | uji negatif | 2x4=8 | IPv6 belum diuji |
+| R-09 | UFW, DOCKER-USER, D-3 | `v1.0/21-firewall-v1.0.txt`, `22-nmap-v1.0.txt`, `10-simulasi-D-3-serangan-v1.0.txt` | uji negatif | 2x4=8 | IPv6 belum diuji; aturan masuk SSH di produksi belum tercatat |
 | R-10 | TLS 1.2/1.3, HSTS, cookie Secure | `v1.0/23-tls-v1.0.txt`, `29-a1-jaringan-tls.txt` | uji negatif | 1x4=4 | CA lokal di staging |
-| R-11 | Rahasia lewat berkas; gitleaks | `v1.0/19-rotasi-rahasia.txt`, `24-rahasia-v1.0.txt`, `25-gitleaks-v1.0.txt` | uji negatif | T-17 2x4=8; T-27 1x5=5 | Token Mailtrap dan kunci age belum dirotasi |
+| R-11 | Rahasia lewat berkas; gitleaks | `v1.0/19-rotasi-rahasia.txt`, `24-rahasia-v1.0.txt`, `25-gitleaks-v1.0.txt` | uji negatif | T-17 2x4=8; T-27 1x5=5 | Kunci age belum dirotasi, dan dipakai bersama produksi |
 | R-12 | Backup terenkripsi, salinan luar VM, uji pulih | `v1.0/18-rotasi-cadangan.txt`, `26`-`28` | bukti operasional | T-20 2x4=8; T-26 2x4=8 | Salinan dan kunci age di laptop yang sama; 2 detik bukan RTO |
 | R-13 | Peran DB terpisah | `v1.0/20-peran-db-v1.0.txt` | uji negatif | 1x4=4 | Peran superuser `kyrion` tetap ada untuk administrasi |
-| R-14 | Batas percobaan, XFF ditimpa, D-1 | `v1.0/30-a2-batas-laju.txt`, `10-simulasi-D-1-serangan-v1.0.txt` | uji negatif | T-11 2x4=8; T-12 1x3=3; T-13 2x3=6 | Penyerang dengan banyak IP; batas di memori proses |
+| R-14 | Batas percobaan, XFF ditimpa, D-1 | `v1.0/30-a2-batas-laju.txt`, `10-simulasi-D-1-serangan-v1.0.txt` | uji negatif | T-11 1x4=4; T-12 1x3=3; T-13 2x3=6 | Penyerang dengan banyak IP; batas di memori proses |
 | R-15 | Alloy, Loki, Grafana, D-1 sampai D-3 | `10-simulasi-D-{1,2,3}-serangan-v1.0.txt` | bukti operasional (simulasi) | T-21 3x3=9 | Tanpa notifikasi; produksi tanpa log terpusat |
 | R-17 | Container diperkeras, pindai image | `v1.0/38-a5-citra.txt`, `39-a5-trivy.txt` | konfigurasi dan pemindaian | 2x3=6 | F-01 diterima untuk v1.0; perbaikan paling lambat 24 Jan 2027 |
+| R-18 | Batas pertanyaan per menit, per akun, dan bersama | Uji CI: `../../apps/web/lib/data/percobaan-tanya.integration.test.ts`, `../../apps/web/e2e/tanya.spec.ts` | uji otomatis | 3x2=6 | Sepuluh akun Sivitas, atau pemakaian ramai yang wajar, menghabiskan jatah 100 |
+| R-19 | Verifikasi sebelum indeks, satu alat baca, validator kutipan | `../ai-red-team/HASIL-run2.md` (40 kasus di server produksi, dokumen sintetis) | uji negatif | 2x3=6 | 1 dari 8 perintah di dokumen berhasil; tanpa peringatan otomatis; tidak diuji di staging |
+
+### Kecocokan dengan 16 risiko di docs/keamanan.md
+
+Nomor mengikuti `../docs/keamanan.md` bagian 6. "Sama" berarti keputusannya tidak berbeda.
+
+| No | Risiko | Ancaman dan risiko di register | Skor sisa | Kecocokan |
+|---|---|---|---|---|
+| 1 | Admin diambil alih lewat kotak masuk | T-14 | 8 | Sama: diterima |
+| 2 | Membanjiri kotak masuk orang | T-13, R-14 | 6 | Sama: dikurangi |
+| 3 | Batas laju dihindari dengan XFF palsu | T-12, R-14 | 3 | Sama: ditutup, diuji ulang di A-2 |
+| 4 | Skrip sisipan, CSP `'unsafe-inline'` | Tanpa ID ancaman; temuan F-06 | - | Sama: diterima |
+| 5 | Asisten menuruti perintah di teks | T-10, R-19 | 6 | Sama: dikurangi, sisanya diterima |
+| 6 | Kerentanan dependensi | T-24, R-08; T-28, R-17 | 4; 6 | Sama: diterima. Nomor 6 diperbarui dengan temuan 25 Desember |
+| 7 | Percakapan tidak dienkripsi per kolom | Tanpa ID sendiri; bergantung pada R-09, R-11, dan R-13 | - | Sama: diterima |
+| 8 | Percakapan tidak bisa dihapus permanen | Keputusan privasi, bukan ancaman STRIDE | - | Sama: diterima |
+| 9 | Unduhan tidak memeriksa tanda tangan | T-09, R-05 | 5 | Sama: diterima |
+| 10 | Dua versi bertanggal sama disahkan bersamaan | Tanpa ID; pelakunya Admin yang sah | - | Sama: diterima |
+| 11 | Penolakan halaman tidak masuk log | T-21, R-15 | 9 | Sama: diterima |
+| 12 | Parameter asing di alamat diabaikan | T-04, R-02 | Tidak dinilai ulang | Sama: diterima |
+| 13 | Token sesi di badan jawaban saat masuk | Tanpa ID; terkait nomor 4 | - | Sama: diterima |
+| 14 | Keyring tidak ditandatangani | T-19 | 10 | Sama: diterima, dengan izin berkas sebagai pengganti |
+| 15 | Data hilang bersama server | T-20, R-12 | 8 | Sama: dikurangi |
+| 16 | Alamat tanpa login memenuhi log | T-21, R-15; DF-41 | 9 | Sama: dikurangi |

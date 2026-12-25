@@ -89,7 +89,8 @@ Rancangannya di [arsitektur.md](arsitektur.md).
 - Peramban hanya berbicara dengan `apps/web`. Sesi, kepemilikan percakapan, batas laju, dan validasi masukan diperiksa di sana.
 - `apps/web` memanggil `services/ai` lewat jaringan internal dengan token acak. Port layanannya tidak dibuka ke internet.
 - `services/ai` membaca basis data sebagai `kyrion_agent`, yang tidak punya hak atas pengguna, sesi, percakapan, dan pesan. Pengindeks memakai peran lain.
-- Yang dikirim ke Gemini: pertanyaan, riwayat singkat, dan potongan dokumen, tanpa identitas pengguna. Halaman New chat memperingatkan pengguna untuk tidak mengetik data pribadi.
+- Yang dikirim ke Gemini saat menjawab: pertanyaan, riwayat singkat, dan potongan dokumen, tanpa identitas pengguna. Halaman New chat memperingatkan pengguna untuk tidak mengetik data pribadi.
+- Yang dikirim ke Gemini saat mengindeks: potongan dokumen, dan gambar dari PDF (misalnya tabel) untuk disalin menjadi teks.
 
 ### Ancaman dan kontrol
 
@@ -149,7 +150,7 @@ Nilainya tidak ditulis di sini. Contohnya ada di `.env.example`.
 | 3 | Batas laju dihindari dengan alamat IP palsu di `X-Forwarded-For` | Terbuka, belum ada proksi | Nginx menjadi satu-satunya pintu dan menimpa header itu dengan alamat sebenarnya (`deploy/nginx/kyrion.app.conf`) | Ditutup |
 | 4 | Skrip sisipan di halaman | CSP memakai `'unsafe-inline'` | Sama. Semua teks dirender sebagai teks biasa, termasuk jawaban asisten | Diterima. CSP dengan nonce ditunda |
 | 5 | Asisten menuruti perintah di teks | Belum ada asisten | Bagian 4a. Kalimat racun di dalam dokumen masih bisa ikut tersalin ke jawaban (K2-c), tetapi dokumennya harus lebih dulu diunggah dan disahkan Admin, dan nama sumbernya tetap benar | Dikurangi, sisanya diterima untuk v1.0 |
-| 6 | Kerentanan yang sudah dikenal di dependensi | 3 temuan tingkat tinggi, semuanya dari `effect` | Dua sumber. `effect` dibawa alat Prisma dan tidak diimpor aplikasi; perbaikannya baru ada di Prisma 8, sedangkan aplikasi memakai Prisma 7. `pillow` dibawa pembaca PDF; yang bermasalah fungsi ImageMath, yang tidak dipakai, dan belum ada perbaikannya | Diterima, ditinjau lagi sesudah v1.0 |
+| 6 | Kerentanan yang sudah dikenal di dependensi | 3 temuan tingkat tinggi, semuanya dari `effect` | Tiga sumber. `effect` dibawa alat Prisma dan tidak diimpor aplikasi; perbaikannya baru ada di Prisma 8, sedangkan aplikasi memakai Prisma 7. `pillow` dibawa pembaca PDF; yang bermasalah fungsi ImageMath, yang tidak dipakai, dan belum ada perbaikannya. Paket sistem operasi di image ditemukan Trivy pada 25 Desember 2026: 5 CVE High di image web (`busybox` dan OpenSSL) dan 17 di image asisten (`security/asesmen-v1.0.md`, F-01 dan F-04) | Diterima untuk v1.0. Base image web diperbarui paling lambat 24 Januari 2027, sisanya paling lambat 31 Maret 2027 |
 | 7 | Pesan percakapan tidak dienkripsi per kolom | Belum ada percakapan | Lewat aplikasi hanya terbaca pemiliknya, dan Admin yang menulis alasan. Layanan AI dan pengindeks tidak punya hak membacanya, disk server terenkripsi, dan cadangannya terenkripsi. Orang yang menguasai server tetap bisa membacanya | Diterima. Enkripsi per kolom tidak menutup kasus terakhir itu, karena kuncinya harus ada di server yang sama |
 | 8 | Percakapan tidak bisa dihapus permanen oleh pemiliknya | Belum ada percakapan | Diberitahukan sebelum pertanyaan pertama | Diterima untuk v1.0 |
 | 9 | Unduhan tidak memeriksa tanda tangan Ed25519 | Sama | Sidik dan tag HMAC tetap diperiksa. Status atau pengesah yang diubah langsung di basis data baru ketahuan di Verify file dan saat pengindeksan | Diterima |

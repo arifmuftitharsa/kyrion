@@ -46,3 +46,7 @@ Pemutus: **Incident Commander (Arif)**.
 | DP-2 negatif dan penahanan P-1 atau P-2 cukup | BCP tidak diaktifkan | R-14 |
 
 Sebelum memulihkan: pilih cadangan sebelum awal insiden, terima kehilangan data sesudahnya, dan jangan menimpa database lama (PB-01 fase 5). Catat keputusan dan waktu UTC.
+
+## Pembaruan v1.0
+
+Bagian sebelumnya tidak diubah. Perintah menghentikan dan menjalankan lagi `kyrion-vm`, yang di bagian 3 tercatat tidak ada, kini ditulis di `playbooks/PB-01-tebakan-otp-dan-rute-sensitif.md`, P-4.

@@ -169,3 +169,7 @@ Bila hasil berbeda dari harapan, itu dicatat sebagai temuan; skrip tidak disesua
 - Skrip hanya memeriksa `KYRION_AI_URL` di terminalnya sendiri dan port 8000; variabel lingkungan proses dev server tidak terbaca. Hitungan stub pada T5 baru membuktikan arah permintaan sesudah satu pertanyaan terkirim.
 - ID Server Action dibaca dari manifest dev server (`apps/web/.next/dev/`), jadi tahap ini tidak berlaku untuk build produksi.
 - Uji N1, N2, N3 serta `deploy/uji/11-uji-asisten-vm.sh` dan `11-uji-asisten.ps1` belum dibuat; dijalankan saat deploy.
+
+## Pembaruan v1.0
+
+Bagian sebelumnya tidak diubah. Batas 20 pertanyaan per hari sudah diganti: per 24 jam 10 untuk Sivitas, 20 untuk Admin, dan 100 untuk semua Sivitas. Batas 3 per menit tetap (`../docs/keamanan.md` bagian 4a).
