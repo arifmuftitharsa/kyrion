@@ -1,0 +1,9 @@
+{
+  ulangan: 5,
+  lighthouse: '13.9.1',
+  url: 'https://kyrion.app/',
+  skor: 100,
+  lcp_ms: 856,
+  tbt_ms: 14,
+  cls: 0
+}

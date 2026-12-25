@@ -10,7 +10,7 @@ Dicatat pada 25 Desember 2026. Pengukuran "sesudah" memakai kondisi yang sama.
 | URL produksi | https://kyrion.app/ |
 | Halaman yang diukur | `/`, daftar regulasi (padanan "katalog" di modul) |
 | Commit sebelum | lokal `6aca19a`; produksi menjalankan `010d37e` (setelahnya hanya dokumen) |
-| Commit sesudah | lokal `bfc3748` |
+| Commit sesudah | lokal dan produksi `f060e81` |
 | Data lokal | 34 regulasi: 4 data seed dan 30 data sintetis dari `prisma/data-perf.ts` |
 | Data produksi | 5 regulasi |
 | Perangkat | Laptop Windows 11, RAM 16 GB, GPU RTX 5060 8 GB |
