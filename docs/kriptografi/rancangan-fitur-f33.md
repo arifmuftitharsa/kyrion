@@ -8,10 +8,11 @@ Jalur kode relatif ke `apps/web/`. ID `A-xx`, `B-xx`, `T-xx`, dan `M-xx` merujuk
 kode atau dokumen tanpa uji atau pernyataan tertulis yang mendukungnya ditandai
 **Inferensi, belum diuji**.
 
-Tingkat bukti: uji otomatis yang dirujuk berjalan pada fungsi murni, tiruan transaksi Prisma, atau
+Tingkat bukti di `krip-0.3`: uji otomatis yang dirujuk berjalan pada fungsi murni, tiruan transaksi Prisma, atau
 Server Action dengan layanan tiruan, serta fungsi layanan data dengan klien Prisma tiruan
 (`verifikasi-berkas.test.ts`, B-03). Tidak ada uji otomatis yang menjalankan basis data nyata,
-`storage/`, atau browser (tabel skenario, "Cara membaca").
+`storage/`, atau browser (tabel skenario, "Cara membaca"). Sejak v1.0 alurnya juga diuji di
+peramban dengan PostgreSQL dan berkas kunci sungguhan (`e2e/penerbitan.spec.ts`).
 
 ## 1. Masalah yang diselesaikan
 
@@ -190,8 +191,8 @@ Kolom hasil mengandaikan pemeriksaan sebelumnya lolos. Bila sidik atau tag HMAC 
 
 - Semua tanda tangan oleh kunci yang dicabut ditolak, termasuk yang dibuat sebelum kompromi (K-9;
   `lib/crypto/keyring.ts:181`; B-06).
-- Tanda tangan ulang belum ada dan ditunda ke v1.0 (`prisma/kelola-kunci.ts:88`; KEPUTUSAN bagian
-  10.6). Versi terdampak menjadi "Tidak cocok".
+- Tanda tangan ulang belum ada, juga di v1.0 (KEPUTUSAN bagian 10.6). Pesan di
+  `prisma/kelola-kunci.ts:88` masih menyebutnya ditunda ke v1.0. Versi terdampak menjadi "Tidak cocok".
 - Versi yang ditandatangani kunci lain tidak ditolak oleh pencabutan ini
   (**Inferensi, belum diuji**; pemeriksaan status kunci berlaku per kunci rujukan).
 
@@ -251,7 +252,7 @@ Tujuh butir KEPUTUSAN bagian 10.6, semuanya relevan:
 2. Di Windows, mode `0o600` tidak ditegakkan; folder kunci dilindungi dengan ACL. Di server, kunci
    masuk lewat volume atau secret, tidak ke image Docker.
 3. Tanda tangan ulang setelah pencabutan belum ada; versi bertanda tangan kunci dicabut menjadi
-   "tidak cocok". Ditunda ke v1.0.
+   "tidak cocok". Di v1.0 juga tidak dibuat.
 4. Versi Sah dari seed tidak berberkas dan tidak bertanda tangan. Pemeriksa melaporkannya "tidak
    bertanda tangan", tidak pernah "asli dan sah" (lihat juga M-03).
 5. Satu PDF dapat melekat pada beberapa versi; satu hasil per kandidat tanpa agregasi.

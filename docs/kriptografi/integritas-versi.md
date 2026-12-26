@@ -113,7 +113,8 @@ dijamin oleh `id` yang ada di dalam data yang ditandatangani.
 - **Kunci bocor:** pemegang kunci yang juga bisa menulis DB dapat membuat tag yang sah.
   Tanggapannya adalah kunci baru dan tanda tangan ulang seluruh versi; alat untuk itu belum ada.
 - **Rotasi kunci BELUM didukung di v0.2.** Tag tidak membawa identitas kunci, sehingga dua
-  kunci tidak bisa hidup berdampingan. Rotasi menjadi bagian siklus hidup kunci di Tugas 3.
+  kunci tidak bisa hidup berdampingan. Rotasi kunci induk tidak dibuat sampai v1.0; yang bisa dirotasi hanya kunci
+  penandatangan (Tugas 3).
 
 ## 6. Jenis galat
 
@@ -165,8 +166,9 @@ yang salah. Yang dapat dibedakan hanya kunci yang tidak ada atau tidak sah bentu
   repository dihitung dari sana.
 - **Flag `--conditions=react-server`** hanya dipakai di skrip CLI `backfill-integritas.ts`,
   tidak di aplikasi.
-- Tidak ada uji otomatis untuk jalur DB (`createVersion`, `updateDraftVersion`) maupun respons
-  HTTP `responsPdf`.
+- Di `krip-0.2` jalur DB (`createVersion`, `updateDraftVersion`) dan respons HTTP `responsPdf`
+  belum punya uji otomatis. Sejak v1.0 keduanya diuji di `lib/data/versions.test.ts` dan
+  `e2e/penerbitan.spec.ts`.
 
 ## 9. Cara menjalankan
 
