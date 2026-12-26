@@ -1,14 +1,15 @@
-# KEPUTUSAN.md: Tugas 2 Kriptografi (krip-0.2)
+# KEPUTUSAN.md: keputusan kriptografi Kyrion
 
 | | |
 |---|---|
 | Mata kuliah | Kriptografi (052357) |
 | Produk | Kyrion (`apps/web`) |
 | Pemilik | Arif Mufti Tharsa (105224041) |
-| Milestone | Tugas 2: Enkripsi Terautentikasi dan Integritas Data (tag `krip-0.2`) |
-| Fitur | F-31: integritas catatan versi (PRD-Kyrion 1.5, bagian 7.4 dan 10.3) |
-| Tanggal | 1 November 2026 |
-| Commit kriptografi | `059d294` (modul), `f982f75` (integrasi), `c622805` (skrip dan dokumentasi); commit akhir menyusul |
+| Milestone | Bagian 1 sampai 9: Tugas 2 (`krip-0.2`). Bagian 10: Tugas 3 (`krip-0.3`). Bagian 11 dan 12: Final Project (`v1.0`) |
+| Fitur | F-31 (bagian 1 sampai 9), F-32 dan F-33 (bagian 10), F-44 (bagian 11), F-20 (bagian 12) |
+| Tanggal | 1 November 2026, terakhir diperbarui 26 Desember 2026 |
+| Commit Tugas 2 | `059d294` (modul), `f982f75` (integrasi), `c622805` (skrip dan dokumentasi) |
+| Tabel semua mekanisme v1.0 | Bagian 12.1 |
 
 ## Ringkasan keputusan
 
@@ -19,7 +20,9 @@
 | K-3 | Data di luar perlindungan | `status`, `updated_at`, `change_summary`, tabel `changes` |
 | K-4 | Kunci | Kunci induk 32 byte dari CSPRNG, kunci MAC diturunkan dengan HKDF-SHA256, disimpan di berkas di luar repository |
 | K-5 | Waktu verifikasi | Saat unduh PDF, sebelum satu byte pun dikirim; gagal tertutup |
-| K-6 | Hash kata sandi Admin | scrypt bawaan `node:crypto` (N=65536, r=8, p=2, salt acak) |
+| K-6 | Hash kata sandi Admin | scrypt bawaan `node:crypto` (N=65536, r=8, p=2, salt acak). Dipensiunkan di K-11 |
+
+K-7 sampai K-11 ada di bagian 10, K-12 di bagian 11, dan K-13 di bagian 12.
 
 ---
 
@@ -338,7 +341,7 @@ Aturan lain:
 
 **Peninjauan dan bukti K-9.**
 
-- **Ditinjau ulang bila:** pencabutan membuat terlalu banyak versi sah menjadi "tidak cocok" sehingga operasional tidak sanggup; atau tanda tangan ulang (ditunda ke v1.0) sudah ada.
+- **Ditinjau ulang bila:** pencabutan membuat terlalu banyak versi sah menjadi "tidak cocok" sehingga operasional tidak sanggup; atau tanda tangan ulang (belum dibuat, juga di v1.0) sudah ada.
 - **Konsekuensi:** versi yang ditandatangani kunci dicabut menjadi "tidak cocok" dan belum bisa ditandatangani ulang (bagian 10.6).
 - **Bukti:** (jalur relatif ke `apps/web/lib/`, baris pada commit `bc1d3d5`)
   - Fungsi murni: `crypto/keyring.test.ts` > `kunciBolehMemverifikasi` > `dirotasi: tepat di dirotasiPada boleh, 1 ms sesudahnya tidak` (:147), `dicabut selalu ditolak` (:155), `1 ms sebelum dibuatPada ditolak (aktif dan dirotasi); tepat di dibuatPada boleh` (:161). B-05, B-06, T-08.
@@ -392,7 +395,7 @@ Aturan lain:
 
 - CHECK di basis data menjaga bentuk data, bukan transisi status; akar kepercayaannya keyring.
 - Di Windows, mode berkas `0o600` tidak ditegakkan; folder kunci dilindungi dengan ACL (hanya akun pengguna). Di server, kunci masuk lewat volume atau secret, tidak pernah ke image Docker.
-- Tanda tangan ulang setelah pencabutan kunci belum ada; versi yang ditandatangani kunci dicabut menjadi "tidak cocok". Ditunda ke v1.0.
+- Tanda tangan ulang setelah pencabutan kunci belum ada; versi yang ditandatangani kunci dicabut menjadi "tidak cocok". Rencananya di v1.0, tetapi di v1.0 juga tidak dibuat (`EVALUASI.md` bagian 8).
 - Versi Sah dari seed tidak berberkas dan tidak bertanda tangan; seed tidak diubah. Pemeriksa melaporkannya "tidak bertanda tangan", tidak pernah "asli dan sah".
 - Satu PDF yang sama bisa melekat pada beberapa versi; pemeriksa memberi satu hasil per versi kandidat tanpa agregasi.
 - Versi Sah dengan tanggal berlaku di masa depan tetap dilabeli "asli dan sah".
@@ -458,8 +461,63 @@ konfigurasi tidak memuatnya. Verifikasi gagal berarti pekerjaan `GAGAL` dan satu
     memeriksa Python terhadap berkas yang sama. Kunci di vektor sintetis, bukan kunci asli.
   - Commit `ef3a244` menambah pemanggilan `enqueueIndeks` di `isiTransaksiSahkan` (`apps/web/lib/data/pengesahan.ts`;
     dua baris tambahan: satu impor, satu pemanggilan). Bukti uji kriptografi di `docs/kriptografi/bukti/` dibuat
-    sebelum perubahan itu; menjalankannya ulang belum dilakukan [CEK: dijalankan Arif].
+    sebelum perubahan itu. Uji ulangnya untuk v1.0 ada di `EVALUASI.md` bagian 4.
 - **Bukti:** `services/ai/tests/test_verifikasi.py`, `test_vektor_lintas_bahasa.py`, dan `test_pipeline.py`
   (kasus tolak dari vektor TypeScript, termasuk kunci tidak sinkron, kunci dicabut, dan berkas diubah satu bita; versi
   gagal verifikasi menghasilkan `GAGAL` dan audit dalam satu transaksi). Commit `eaa15a9` (verifikasi) dan `653697f` (pipeline).
   Uji integrasi dengan PostgreSQL nyata dijalankan Arif di basis sementara (angka di `AI_LOG.md`).
+
+## 12. v1.0: ringkasan mekanisme dan penyimpanan kode masuk
+
+### 12.1 Semua mekanisme di v1.0
+
+| Jalur data | Mekanisme | Parameter | Standar | Pustaka | Keputusan |
+|---|---|---|---|---|---|
+| Berkas PDF versi (F-05, F-12, F-30) | SHA-256 | Keluaran 256 bit, ditulis hex | FIPS 180-4 | `node:crypto`; `hashlib` di pengindeks | F-30, `krip-0.1` |
+| Catatan versi (F-31) | HMAC-SHA256 atas bentuk kanonis | Kunci 32 byte, tag 256 bit, format `v1$` + hex | RFC 2104, vektor RFC 4231 | `node:crypto`; `hmac` di pengindeks | K-1 sampai K-5 |
+| Kunci HMAC catatan versi | HKDF-SHA256 | Salt kosong, `info` = `kyrion v0.2 version-mac`, keluaran 32 byte | RFC 5869 | `node:crypto`; di pengindeks ditulis di atas `hmac` menurut RFC 5869, dijaga vektor uji (KR-13) | K-4 |
+| Pengesahan versi (F-13, F-32) | Ed25519 | Tanda tangan 64 byte, domain `kyrion/pengesahan-versi/v1` | RFC 8032 | `node:crypto`; `cryptography` di pengindeks | K-7, K-8 |
+| Kunci publik penandatangan (F-33) | Keyring di luar basis data; ID kunci dari SHA-256 | 32 hex pertama (128 bit) dari SHA-256 atas SPKI DER | FIPS 180-4; siklus hidup kunci NIST SP 800-57 Bagian 1 | `node:crypto`; `cryptography` di pengindeks | K-9, K-10 |
+| Verifikasi sebelum diindeks (F-44) | SHA-256, HMAC-SHA256, dan Ed25519 yang sama | Sama dengan di atas | Sama dengan di atas | `hashlib`, `hmac`, `cryptography` | K-12 |
+| Potongan dokumen, `chunk_hash` (F-44) | SHA-256 tanpa kunci | Keluaran 256 bit, atas teks UTF-8 | FIPS 180-4 | `hashlib`; CHECK di PostgreSQL | Bagian 12.2 |
+| Kode masuk (F-20) | HMAC-SHA256 | Kunci 32 byte, keluaran 256 bit | RFC 2104 | `node:crypto` | K-13 |
+| Email kode masuk ke Mailtrap (F-50) | HTTPS | Pengaturan TLS bawaan Node, pengalihan ditolak | RFC 8446 (TLS 1.3), RFC 5246 (TLS 1.2) | `fetch` bawaan Node | Tidak ada pilihan khusus |
+| Peramban ke server (N-13) | HTTPS | TLS 1.2 dan 1.3, ECDHE dengan AES-GCM atau ChaCha20-Poly1305 | RFC 8446, RFC 5246 | Nginx | `deploy/nginx/kyrion.app.conf` |
+
+Tidak ada enkripsi isi dokumen, karena dokumennya umum bagi sivitas (bagian 1.3).
+
+### 12.2 `chunk_hash`: SHA-256 tanpa kunci
+
+- **Kapan dipakai:** pengindeks menghitungnya saat menyimpan potongan, dan asisten menghitung ulang setiap kali mengambil potongan. Yang tidak cocok dibuang. Basis data memeriksanya juga lewat CHECK.
+- **Yang dideteksi:** isi potongan yang berubah atau rusak tanpa hash-nya ikut dihitung ulang.
+- **Yang tidak dideteksi:** penyerang yang bisa menulis ke tabelnya, karena hash tanpa kunci bisa dihitung siapa saja. Yang membatasinya hak basis data: hanya peran `kyrion_indexer` dan pemilik basis data yang bisa menulis.
+- **Kenapa tanpa kunci:** HMAC mengharuskan layanan asisten memegang kunci rahasia, padahal layanan itu memproses pertanyaan pengguna dan teks dari luar. Potongan juga bisa dibuat ulang dari PDF yang sudah diverifikasi.
+
+### 12.3 Keputusan K-13: penyimpanan kode masuk
+
+Mekanisme ini dibuat di PAW `v0.3` dan baru dicatat sebagai keputusan kriptografi di v1.0. Kodenya tidak diubah.
+
+**Konteks.** Kode masuk 8 digit hanya punya 100 juta kemungkinan, berlaku 5 menit, dan paling banyak dicoba 3 kali. Yang dilindungi: orang yang bisa membaca basis data tidak boleh langsung mendapat kode yang masih berlaku.
+
+| Alternatif | Akibat |
+|---|---|
+| (a) Kode disimpan apa adanya | Pembaca basis data langsung bisa masuk sebagai siapa pun yang sedang meminta kode |
+| (b) SHA-256 tanpa kunci | 100 juta kemungkinan bisa dicoba semua dalam waktu singkat, jadi kodenya tetap ketemu |
+| (c) scrypt dengan salt | Lebih lambat ditebak, tetapi ruang kodenya tetap kecil dan setiap login menjadi berat |
+| **(d) HMAC-SHA256 dengan kunci di luar basis data (dipilih)** | Tanpa kuncinya, tebakan tidak bisa dicocokkan dari isi basis data saja |
+
+**Keputusan.** (d). Kuncinya HMAC-SHA256 dari `BETTER_AUTH_SECRET` dengan label tetap `kyrion-otp-v1` (`apps/web/lib/auth/otp.ts`). Labelnya membuat kunci ini berbeda dari kunci lain yang berasal dari rahasia yang sama. Kode dibandingkan oleh Better Auth dengan perbandingan waktu konstan.
+
+**Kenapa bukan HKDF seperti K-4.** Rahasianya disyaratkan minimal 32 karakter dan hanya satu kunci 32 byte yang diturunkan, jadi satu HMAC dengan label sudah memisahkan tujuannya. Kekurangannya, cara ini tidak seragam dengan F-31 dan bukan KDF yang dibakukan. Kode aplikasi sudah dibekukan, jadi penyeragaman ke HKDF dicatat sebagai arah perbaikan.
+
+**Peninjauan dan bukti K-13.**
+
+- **Ditinjau ulang bila:** kode masuk diganti kredensial yang berlaku lama, atau ada kunci lain yang diturunkan dari rahasia yang sama.
+- **Konsekuensi:** orang yang memegang basis data dan `BETTER_AUTH_SECRET` sekaligus tetap bisa menebak kodenya. Mengganti rahasia itu membuat semua sesi dan kode yang sedang berlaku tidak bisa dipakai.
+- **Batas:** panjang rahasianya diperiksa saat autentikasi disiapkan, tetapi keacakannya tidak.
+- **Bukti:** `apps/web/lib/auth/otp.test.ts` (KR-12) menguji fungsinya, bukan isi basis data.
+
+### 12.4 Rujukan tambahan
+
+- FIPS 180-4 (SHA-256), RFC 8032 (Ed25519), RFC 8446 (TLS 1.3), RFC 5246 (TLS 1.2).
+- NIST SP 800-57 Bagian 1 (siklus hidup dan pemisahan kunci).
