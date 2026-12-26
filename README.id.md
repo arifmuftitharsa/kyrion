@@ -14,33 +14,17 @@ Regulasi kampus dengan riwayat versi, PDF yang bisa diperiksa keasliannya, dan a
 
 ![Asisten Kyrion menjawab pertanyaan beserta regulasi, versi, dan pasalnya](docs/ciptaan/panduan/tanya.png)
 
-*Contoh dengan data sintetis. Gambar halaman lain ada di [panduan penggunaan](docs/ciptaan/panduan-penggunaan.md).*
+*Data dan jawabannya sintetis, bukan aturan kampus yang sebenarnya. Gambar halaman lain ada di [panduan penggunaan](docs/ciptaan/panduan-penggunaan.md).*
 
 > **Status:** [`v1.0`](https://github.com/arifmuftitharsa/kyrion/releases/tag/v1.0). Riwayat rilis ada di [CHANGELOG.md](CHANGELOG.md).
 
-## Daftar isi
-
-- [Latar belakang](#latar-belakang)
-- [Fitur](#fitur)
-- [Arsitektur](#arsitektur)
-- [Keamanan](#keamanan)
-- [Evaluasi](#evaluasi)
-- [Pemasangan](#pemasangan)
-- [Menjalankan](#menjalankan)
-- [Pengujian](#pengujian)
-- [Deployment](#deployment)
-- [Teknologi](#teknologi)
-- [Dokumentasi](#dokumentasi)
-- [Keterbatasan](#keterbatasan)
-- [Penggunaan AI](#penggunaan-ai)
-- [Pemilik produk](#pemilik-produk)
-- [Lisensi](#lisensi)
+[Latar belakang](#latar-belakang) · [Fitur](#fitur) · [Arsitektur](#arsitektur) · [Isi repository](#isi-repository) · [Keamanan](#keamanan) · [Evaluasi](#evaluasi) · [Pemasangan](#pemasangan) · [Menjalankan](#menjalankan) · [Pengujian](#pengujian) · [Deployment](#deployment) · [Teknologi](#teknologi) · [Dokumentasi](#dokumentasi) · [Keterbatasan](#keterbatasan) · [Berkontribusi](#berkontribusi) · [Penggunaan AI](#penggunaan-ai) · [Pemilik produk](#pemilik-produk) · [Lisensi](#lisensi)
 
 ## Latar belakang
 
 Regulasi kampus terbit sebagai berkas PDF terpisah yang direvisi setiap tahun akademik. Berkasnya tidak disertai riwayat versi, tanggal berlaku, maupun bukti keaslian. Akibatnya mahasiswa bisa mengikuti ketentuan yang sudah tidak berlaku.
 
-Kyrion menjawab tiga pertanyaan: versi mana yang berlaku pada tanggal tertentu, apa yang berubah antarversi, dan apakah sebuah PDF memang yang disahkan. Namanya dari kata Yunani *kyrion*, "yang sah, yang berlaku".
+Kyrion menyimpan setiap versi regulasi dan menentukan versi mana yang berlaku pada tanggal tertentu. Sivitas melihat daftarnya atau bertanya ke asisten. Admin juga bisa membandingkan versi dan memeriksa apakah sebuah PDF memang yang disahkan. Namanya dari kata Yunani *kyrion*, "yang sah, yang berlaku".
 
 ## Fitur
 
@@ -50,6 +34,10 @@ Kyrion menjawab tiga pertanyaan: versi mana yang berlaku pada tanggal tertentu, 
 - **Pengelolaan.** Regulasi, kategori, versi, dan catatan perubahan, dengan log audit yang hanya bisa ditambah.
 - **Percakapan pribadi.** Pengguna hanya melihat miliknya. Admin wajib menulis alasan untuk membukanya, dan pembukaannya tercatat.
 - **Masuk tanpa kata sandi.** Kode sekali pakai dikirim ke email kampus, dengan batas percobaan.
+
+| Riwayat versi | Pemeriksaan PDF, untuk Admin |
+|---|---|
+| ![Halaman regulasi dengan versi yang berlaku hari ini, linimasa, dan versi sebelumnya](docs/ciptaan/panduan/linimasa-versi.png) | ![Hasil pemeriksaan PDF: asli, tetapi sudah digantikan versi yang lebih baru](docs/ciptaan/panduan/periksa-berkas.png) |
 
 ## Arsitektur
 
@@ -65,13 +53,37 @@ flowchart LR
   I --> G
 ```
 
+### Dari pertanyaan sampai jawaban
+
+```mermaid
+flowchart LR
+  Q[Pertanyaan] --> R{Router<br/>kode biasa}
+  R -->|waktu tidak jelas| B[Bertanya balik]
+  R -->|tidak ada yang cocok| T[Menolak]
+  R -->|versi yang berlaku| M[Agen<br/>Gemini, satu alat cari]
+  M -->|dasarnya tidak ada| T
+  M --> V{Validator<br/>kode biasa}
+  V -->|kutipan cocok| J[Jawaban dengan sumber]
+  V -->|tidak cocok| T
+```
+
 Tiga keputusan yang membentuk rancangannya:
 
-1. **Versi dipilih kode, bukan model.** Router menentukan tanggal dan versi yang berlaku sebelum agen bekerja.
-2. **Setiap kutipan diperiksa.** Jawaban yang kutipannya tidak cocok dengan teks sumber tidak ditampilkan.
+1. **Versi dipilih kode, bukan model.** Router menentukan tanggal dan versi yang berlaku sebelum agen bekerja. Agen hanya bisa mencari di versi itu.
+2. **Setiap kutipan diperiksa.** Jawaban yang kutipannya tidak cocok dengan teks sumber tidak ditampilkan. Dokumen, versi, dan pasalnya diisi server, bukan model.
 3. **Yang belum terverifikasi tidak diindeks.** Indexer memeriksa hash, HMAC, dan tanda tangan PDF sebelum asisten boleh memakainya.
 
 Rinciannya di [docs/arsitektur.md](docs/arsitektur.md), dan alasannya di [catatan keputusan](docs/adr/README.md).
+
+## Isi repository
+
+| Lokasi | Isi |
+|---|---|
+| `apps/web` | Aplikasi web, REST API, skema basis data, dan migrasi |
+| `services/ai` | Asisten dan pengindeks dokumen |
+| `deploy` | Pemasangan produksi, peran basis data, cadangan, dan Nginx |
+| `security` | Analisis risiko, pengerasan, aturan deteksi, playbook, dan bukti |
+| `docs` | Kebutuhan, arsitektur, API, evaluasi, dan panduan pengguna |
 
 ## Keamanan
 
@@ -81,7 +93,7 @@ Kebutuhan perlindungan data dan mekanismenya:
 |---|---|---|
 | PDF regulasi | Setiap perubahan ketahuan | SHA-256, diperiksa sebelum setiap unduhan |
 | Catatan versi | Perubahan langsung di basis data ketahuan | HMAC-SHA256 dengan kunci turunan HKDF yang disimpan di luar basis data |
-| Pengesahan | Terbukti siapa yang mengesahkan | Tanda tangan Ed25519, dengan putar dan cabut kunci |
+| Pengesahan | Pengesahan palsu ketahuan | Tanda tangan Ed25519 atas versi, sidik berkas, pengesah, dan waktunya, dengan putar dan cabut kunci |
 | Kode masuk | Tetap rahasia bila basis data bocor | HMAC-SHA256, 8 digit, berlaku 5 menit, 3 percobaan |
 | Log audit | Tidak bisa diubah diam-diam | Peran basis data aplikasi hanya bisa menambah dan membaca |
 | Cadangan | Kerahasiaan | Dienkripsi age sebelum keluar dari server |
@@ -100,7 +112,7 @@ Hak akses diperiksa di server pada setiap halaman, aksi, dan endpoint. Agen hany
 | Performa (lab) | LCP terburuk 1,65 detik dan INP 46 ms; median CLS 0, dengan satu pencilan 0,527 dari 40 pengukuran |
 | Aksesibilitas (Lighthouse) | 100 di keempat halaman yang diukur |
 
-Ini hasil lab. Kemudahan pakai belum diuji pada responden, dan soal serta penilaian asisten disusun AI dengan sampel yang diperiksa pengembang. Metode dan batasannya ada di [docs/evaluasi/](docs/evaluasi/README.md).
+Angka performa adalah hasil lab. Asisten dan red team diuji sebelum perapian kode terakhir dan tidak diulang. Kemudahan pakai belum diuji pada responden. Soal dan penilaian asisten disusun AI, dengan sampel yang diperiksa pengembang. Metode dan batasannya ada di [docs/evaluasi/](docs/evaluasi/README.md).
 
 ## Pemasangan
 
@@ -128,7 +140,7 @@ Isi `apps/web/.env.local`:
 | `ADMIN_SEED_EMAIL` | Alamat rekaan di `universitaspertamina.ac.id` |
 | `EMAIL_ADAPTER` | `konsol`, supaya kode masuk tercetak di terminal |
 | `BETTER_AUTH_URL` | `http://localhost:3000` |
-| `BETTER_AUTH_SECRET` | Minimal 32 karakter acak |
+| `BETTER_AUTH_SECRET` | Minimal 32 karakter acak, misalnya dari `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"` |
 
 ## Menjalankan
 
@@ -151,11 +163,11 @@ npm test                # uji unit
 npm run uji:kripto      # hanya kriptografi; tanpa basis data dan kunci
 ```
 
-CI menjalankannya di setiap pull request, bersama uji integrasi PostgreSQL, uji peramban di Chromium, Firefox, dan WebKit, uji peran basis data, dan uji Python.
+CI menjalankannya di setiap pull request, bersama uji integrasi PostgreSQL, uji peramban di Chromium, pemeriksaan tata letak di Firefox dan WebKit, uji peran basis data, dan uji Python.
 
 ## Deployment
 
-Produksi berjalan di satu server ARM dengan Docker Compose, dan hanya Nginx yang terbuka ke internet. Satu perintah membuat cadangan, membangun image, menjalankan migrasi dan uji asap, lalu kembali ke image sebelumnya bila gagal:
+Produksi berjalan di satu server ARM dengan Docker Compose. Selain SSH, hanya Nginx yang bisa dijangkau dari internet. Satu perintah membuat cadangan, membangun image, menjalankan migrasi dan uji asap, lalu kembali ke image sebelumnya bila gagal:
 
 ```bash
 bash deploy/pasang.sh <commit atau tag>
@@ -181,6 +193,7 @@ Versi persisnya dikunci di `apps/web/package-lock.json` dan `services/ai/require
 | Topik | Dokumen |
 |---|---|
 | Kebutuhan dan keterlacakan | [docs/kebutuhan.md](docs/kebutuhan.md), [docs/keterlacakan.md](docs/keterlacakan.md) |
+| Panduan pengguna bergambar | [docs/ciptaan/panduan-penggunaan.md](docs/ciptaan/panduan-penggunaan.md) |
 | API | [docs/api/openapi.yaml](docs/api/openapi.yaml) |
 | Panduan pengembangan dan peta kode | [docs/pengembangan.md](docs/pengembangan.md) |
 | Kriptografi: keputusan dan evaluasi | [KEPUTUSAN.md](KEPUTUSAN.md), [EVALUASI.md](EVALUASI.md) |
@@ -193,12 +206,17 @@ Versi persisnya dikunci di `apps/web/package-lock.json` dan `services/ai/require
 ## Keterbatasan
 
 - Peran Admin diberikan lewat seed basis data, bukan lewat tampilan.
-- Catatan perubahan antarversi ditulis manual.
+- Catatan perubahan antarversi ditulis manual, dan hanya Admin yang bisa membandingkan versi.
+- Pengesahan ditandatangani dengan satu kunci aplikasi, bukan kunci pribadi setiap Admin.
 - Versi yang ditandatangani dengan kunci yang sudah dicabut belum bisa ditandatangani ulang.
 - Content Security Policy masih mengizinkan skrip inline.
 - Pertanyaan dikirim ke Gemini API tanpa identitas pengguna, tetapi jangan mengetik data pribadi.
 
 Dokumen kampus dipakai di produksi dengan izin dan tidak disertakan di repository ini.
+
+## Berkontribusi
+
+Kyrion dikelola satu orang. Laporan masalah diterima, dan cara mengusulkan perubahan ada di [CONTRIBUTING.md](CONTRIBUTING.md). Kerentanan dilaporkan secara tertutup menurut [SECURITY.md](SECURITY.md), dan jangan menguji kyrion.app.
 
 ## Penggunaan AI
 

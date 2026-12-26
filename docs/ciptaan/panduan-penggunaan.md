@@ -89,6 +89,10 @@ Begitu disahkan, versi itu masuk antrean indeks asisten. Keterangan "Indeks" ber
 
 Draf yang batal dipakai punya dua pilihan di titik tiga: **Batalkan versi** menyimpannya sebagai jejak, sedangkan **Delete** menghapusnya permanen.
 
+### Membandingkan dua versi
+
+Buka regulasinya di **Regulations**, lalu turun ke **Bandingkan versi** dan pilih versi lama serta versi barunya, lalu tekan **Compare**. Yang tampil adalah butir perubahan yang dicatat Admin di **Changes** beserta sumbernya, bukan hasil perbandingan otomatis. Bagian ini tidak terlihat oleh Sivitas.
+
 ### Memeriksa keaslian PDF
 
 ![Hasil pemeriksaan berkas](panduan/periksa-berkas.png)
