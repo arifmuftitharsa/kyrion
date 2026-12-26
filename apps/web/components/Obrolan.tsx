@@ -40,12 +40,12 @@ async function kirimPertanyaan(masukan: MasukanTanya): Promise<HasilTanyaUi> {
 
 function KepalaObrolan({ judul, id }: { judul: string; id?: string }) {
   return (
-    // Di bawah 1024 px mengisi bagian tengah bilah atas (Kerangka), jadi judulnya tetap satu di halaman ini.
+    // Selama ada bilah atas (Kerangka), judul mengisi bagian tengahnya, jadi judulnya tetap satu di halaman ini.
     <header
       data-judul-obrolan
       className={
-        "fixed inset-x-13.5 top-0 z-11 flex h-14 items-center justify-center lg:sticky lg:inset-x-auto " +
-        "lg:justify-between lg:gap-2 lg:border-b lg:border-line lg:bg-surface lg:pr-4 lg:pl-6"
+        "fixed inset-x-13.5 top-0 z-11 flex h-14 items-center justify-center bilah:sticky bilah:inset-x-auto " +
+        "bilah:justify-between bilah:gap-2 bilah:border-b bilah:border-line bilah:bg-surface bilah:pr-4 bilah:pl-6"
       }
     >
       <h1 className="truncate font-medium">{judul}</h1>
@@ -215,7 +215,7 @@ export default function Obrolan({ tersimpan, riwayat }: ObrolanProps) {
 
   return (
     <div
-      className={`flex min-h-[calc(100dvh-3.5rem)] flex-col lg:min-h-dvh ${
+      className={`flex min-h-[calc(100dvh-3.5rem)] flex-col bilah:min-h-dvh ${
         judul ? "" : "gap-4 pt-6 pb-3 md:justify-center md:gap-7 md:pt-8 md:pb-[14vh]"
       }`}
     >

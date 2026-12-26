@@ -168,8 +168,9 @@ kyrion/
 
 | Komponen | Peran |
 |---|---|
-| `Kerangka` | Bilah atas (di bawah 1024 px) dan panel menu untuk pengguna yang sudah masuk, dengan isi menurut peran dari `lib/menu.ts` (hanya tampilan; otorisasi di `wajibMasuk()`, `wajibAdmin()`, dan `jagaRoute()`). |
+| `Kerangka` | Bilah atas (di bawah 1024 px, atau saat panel dilipat) dan panel menu untuk pengguna yang sudah masuk, dengan isi menurut peran dari `lib/menu.ts` (hanya tampilan; otorisasi di `wajibMasuk()`, `wajibAdmin()`, dan `jagaRoute()`). |
 | `Laci` | Client Component. Wadah panel menu: laci (Popover API) di layar sempit, menempel di kiri di layar lebar; menutup setelah pindah halaman. |
+| `TombolBilah` | Client Component. Melipat dan membentangkan panel menu di layar lebar. Pilihannya disimpan di cookie `kyrion_bilah`, yang dibaca `app/layout.tsx` supaya HTML pertama sudah sesuai dan isi tidak bergeser. Kelasnya memakai varian `bilah:` di `globals.css`. |
 | `TautanPanel` | Client Component. Satu baris menu dengan `aria-current` pada halaman aktif dan penanda saat halaman tujuan sedang dimuat. New chat selalu dimuat penuh supaya layarnya kosong lagi. |
 | `KelompokPanel`, `RiwayatPercakapan` | Kelompok berlabel di panel menu, dan riwayat percakapan milik pengguna per kelompok waktu (`kelompokWaktu` di `lib/domain/percakapan.ts`). |
 | `MenuPercakapan`, `MenuPercakapanAdmin`, `DialogKonfirmasi` | Client Component. Titik tiga satu percakapan di bilah sisi dan di User chats, dan dialog modal yang bertanya sekali lagi sebelum menghapus atau menyembunyikannya. |

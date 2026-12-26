@@ -7,6 +7,7 @@ import Menu from "@/components/Menu";
 import RiwayatPercakapan, { type PercakapanRingkas } from "@/components/RiwayatPercakapan";
 import Tautan from "@/components/Tautan";
 import TautanPanel from "@/components/TautanPanel";
+import TombolBilah from "@/components/TombolBilah";
 import { ALAMAT_TANYA, MENU_ADMIN, MENU_UTAMA, type ItemMenu } from "@/lib/menu";
 import type { SesiPengguna } from "@/lib/sesi";
 import { KELAS_TOMBOL_IKON } from "@/lib/styles";
@@ -71,7 +72,7 @@ interface KerangkaProps extends Pick<SesiPengguna, "email" | "role"> {
 }
 
 /**
- * Bilah atas (di bawah 1024 px) dan panel menu untuk pengguna yang sudah masuk.
+ * Bilah atas (di bawah 1024 px, atau saat panel dilipat) dan panel menu untuk pengguna yang sudah masuk.
  * Hanya tampilan: otorisasi tetap di wajibMasuk() dan wajibAdmin() pada setiap halaman dan aksi.
  */
 export default function Kerangka({ email, role, percakapan }: KerangkaProps) {
@@ -81,11 +82,20 @@ export default function Kerangka({ email, role, percakapan }: KerangkaProps) {
     <>
       <header
         data-kerangka
-        className={"sticky top-0 z-10 flex h-14 items-center gap-1 border-b border-line bg-surface px-1.5 lg:hidden"}
+        className={
+          "sticky top-0 z-10 flex h-14 items-center gap-1 border-b border-line bg-surface px-1.5 lg:bg-ground bilah:hidden"
+        }
       >
-        <button type="button" popoverTarget={ID_PANEL} aria-label="Open menu" lang="en" className={KELAS_TOMBOL_IKON}>
+        <button
+          type="button"
+          popoverTarget={ID_PANEL}
+          aria-label="Open menu"
+          lang="en"
+          className={`${KELAS_TOMBOL_IKON} lg:hidden`}
+        >
           <Ikon nama="menu" ukuran={20} />
         </button>
+        <TombolBilah />
         {/* Di layar percakapan tempatnya dipakai judul percakapan (Obrolan). */}
         <div className="flex min-w-0 flex-1 justify-center [body:has([data-judul-obrolan])_&]:invisible">
           <LogoKyrion tinggi={20} />
@@ -112,6 +122,7 @@ export default function Kerangka({ email, role, percakapan }: KerangkaProps) {
           >
             <Ikon nama="x" ukuran={20} />
           </button>
+          <TombolBilah menutup />
         </div>
 
         <nav

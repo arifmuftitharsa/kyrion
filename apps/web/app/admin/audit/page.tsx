@@ -7,7 +7,7 @@ import Kosong from "@/components/Kosong";
 import Rincian, { type BarisRincian } from "@/components/Rincian";
 import { daftarAudit } from "@/lib/data/audit";
 import { kelompokHari, uraikanAudit } from "@/lib/domain/audit";
-import { formatJam } from "@/lib/format";
+import { formatJam, formatWaktuLengkap } from "@/lib/format";
 import { getPrisma } from "@/lib/prisma";
 import { wajibAdmin } from "@/lib/sesi";
 
@@ -15,15 +15,14 @@ export const metadata: Metadata = { title: "Audit log | Kyrion" };
 
 type Entri = Awaited<ReturnType<typeof daftarAudit>>[number];
 
-/** "2026-12-20 03:00:00 UTC", sama seperti di basis data. */
-const waktuUtc = (waktu: Date) => `${waktu.toISOString().slice(0, 19).replace("T", " ")} UTC`;
-
 const rincianEntri = ({ actor, action, objectType, objectId, createdAt }: Entri): BarisRincian[] => {
   const baris: BarisRincian[] = [
     ["Kode aksi", action],
     ["Jenis objek", objectType],
     ["ID objek", objectId],
-    ["Waktu UTC", waktuUtc(createdAt)],
+    ["Waktu WIB", formatWaktuLengkap.wib(createdAt)],
+    // Sama dengan jam di basis data dan log server.
+    ["Waktu UTC", formatWaktuLengkap.utc(createdAt)],
   ];
   return actor ? [["Pelaku", actor.email], ...baris] : baris;
 };
