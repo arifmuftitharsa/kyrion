@@ -2,7 +2,7 @@
 # Dependensi dikunci dengan hash di requirements*.lock.
 [project]
 name = "kyrion-ai"
-version = "0.1.0"
+version = "1.0.0"
 description = "Layanan AI Kyrion: pengindeks regulasi (F-44) dan asisten tanya-jawab (F-40)"
 requires-python = ">=3.14"
 license = "Apache-2.0"
