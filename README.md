@@ -14,33 +14,17 @@ Campus regulations with version history, tamper-evident PDFs, and an assistant t
 
 ![The Kyrion assistant answering a question and citing the regulation, version, and article](docs/ciptaan/panduan/tanya.png)
 
-*Synthetic data. More screens are in the [user guide](docs/ciptaan/panduan-penggunaan.md) (Indonesian).*
+*The data and the answer are synthetic, not actual campus rules. More screens are in the [user guide](docs/ciptaan/panduan-penggunaan.md) (Indonesian).*
 
 > **Status:** [`v1.0`](https://github.com/arifmuftitharsa/kyrion/releases/tag/v1.0). See the [changelog](CHANGELOG.md). The interface, code comments, and most documents are in Indonesian.
 
-## Table of contents
-
-- [Background](#background)
-- [Features](#features)
-- [Architecture](#architecture)
-- [Security](#security)
-- [Evaluation](#evaluation)
-- [Install](#install)
-- [Usage](#usage)
-- [Testing](#testing)
-- [Deployment](#deployment)
-- [Tech stack](#tech-stack)
-- [Documentation](#documentation)
-- [Limitations](#limitations)
-- [Use of AI](#use-of-ai)
-- [Maintainer](#maintainer)
-- [License](#license)
+[Background](#background) · [Features](#features) · [Architecture](#architecture) · [Repository layout](#repository-layout) · [Security](#security) · [Evaluation](#evaluation) · [Install](#install) · [Usage](#usage) · [Testing](#testing) · [Deployment](#deployment) · [Tech stack](#tech-stack) · [Documentation](#documentation) · [Limitations](#limitations) · [Contributing](#contributing) · [Use of AI](#use-of-ai) · [Maintainer](#maintainer) · [License](#license)
 
 ## Background
 
 Campus regulations are published as separate PDF files and revised every academic year. The files carry no version history, no effective dates, and no proof of authenticity, so students can end up following rules that no longer apply.
 
-Kyrion answers three questions: which version is in force on a given date, what changed between versions, and whether a PDF is the one that was approved. The name comes from the Greek *kyrion*, "that which is valid and in force".
+Kyrion keeps every version of a regulation and works out which one is in force on a given date. Students and staff browse the list or ask the assistant. Admins can also compare versions and check whether a PDF is the one that was approved. The name comes from the Greek *kyrion*, "that which is valid and in force".
 
 ## Features
 
@@ -50,6 +34,10 @@ Kyrion answers three questions: which version is in force on a given date, what 
 - **Administration.** Regulations, categories, versions, and change notes, with an append-only audit log.
 - **Private conversations.** Users see only their own. An admin must state a reason to open one, and that access is logged.
 - **Passwordless sign-in.** One-time codes sent to campus email, with rate limits.
+
+| Version history | PDF check, for admins |
+|---|---|
+| ![A regulation page showing the version in force today, a timeline, and the older version](docs/ciptaan/panduan/linimasa-versi.png) | ![The result of checking a PDF: genuine, but replaced by a newer version](docs/ciptaan/panduan/periksa-berkas.png) |
 
 ## Architecture
 
@@ -65,13 +53,37 @@ flowchart LR
   I --> G
 ```
 
+### How an answer is produced
+
+```mermaid
+flowchart LR
+  Q[Question] --> R{Router<br/>plain code}
+  R -->|date unclear| B[Ask back]
+  R -->|nothing relevant| T[Decline]
+  R -->|versions in force| M[Agent<br/>Gemini, one search tool]
+  M -->|no answer in the text| T
+  M --> V{Validator<br/>plain code}
+  V -->|quotations match| J[Answer with sources]
+  V -->|mismatch| T
+```
+
 Three decisions shape the design:
 
-1. **Code picks the version, not the model.** A router resolves the date and the versions in force before the agent runs.
-2. **Every quotation is checked.** An answer whose quotations do not match the source text is not shown.
+1. **Code picks the version, not the model.** The router resolves the date and the versions in force before the agent runs. The agent can only search those versions.
+2. **Every quotation is checked.** An answer whose quotations do not match the source text is not shown. The server fills in the document, version, and article, not the model.
 3. **Nothing unverified gets indexed.** The indexer checks the hash, HMAC, and signature of a PDF before the assistant can use it.
 
 Details are in [docs/arsitektur.md](docs/arsitektur.md), and the reasoning is in the [decision records](docs/adr/README.md).
+
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| `apps/web` | Web app, REST API, database schema, and migrations |
+| `services/ai` | Assistant and document indexer |
+| `deploy` | Production install, database roles, backups, and Nginx |
+| `security` | Risk analysis, hardening, detection rules, playbooks, and evidence |
+| `docs` | Requirements, architecture, API, evaluation, and user guide |
 
 ## Security
 
@@ -79,7 +91,7 @@ Details are in [docs/arsitektur.md](docs/arsitektur.md), and the reasoning is in
 |---|---|---|
 | Regulation PDFs | Detect any change | SHA-256, checked before every download |
 | Version records | Detect changes made directly in the database | HMAC-SHA256 with a key derived by HKDF, stored outside the database |
-| Approvals | Prove who approved a version | Ed25519 signatures, with key rotation and revocation |
+| Approvals | Detect a forged approval | Ed25519 signature over the version, file hash, approver, and time, with key rotation and revocation |
 | Sign-in codes | Stay secret if the database leaks | HMAC-SHA256, 8 digits, valid for 5 minutes, 3 attempts |
 | Audit log | Prevent silent edits | The application's database role can only insert and read |
 | Backups | Confidentiality | Encrypted with age before they leave the server |
@@ -98,7 +110,7 @@ Authorization is enforced on the server for every page, action, and endpoint. Th
 | Performance (lab) | Worst case LCP 1.65 s and INP 46 ms; median CLS 0, with one outlier of 0.527 in 40 runs |
 | Accessibility (Lighthouse) | 100 on all four measured pages |
 
-These are lab results. Usability was not tested with participants, and the assistant's questions and grading were prepared by AI, with samples reviewed by the author. Methods and caveats are in [docs/evaluasi/](docs/evaluasi/README.md).
+Performance figures are lab measurements. The assistant and red team were tested before the final code cleanup and were not run again. Usability was not tested with participants. The assistant's questions and grading were prepared by AI, with samples reviewed by the author. Methods and caveats are in [docs/evaluasi/](docs/evaluasi/README.md).
 
 ## Install
 
@@ -126,7 +138,7 @@ Set these in `apps/web/.env.local`:
 | `ADMIN_SEED_EMAIL` | A made-up address at `universitaspertamina.ac.id` |
 | `EMAIL_ADAPTER` | `konsol`, which prints sign-in codes in the terminal |
 | `BETTER_AUTH_URL` | `http://localhost:3000` |
-| `BETTER_AUTH_SECRET` | At least 32 random characters |
+| `BETTER_AUTH_SECRET` | At least 32 random characters, for example from `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"` |
 
 ## Usage
 
@@ -149,11 +161,11 @@ npm test                # unit tests
 npm run uji:kripto      # cryptography only; needs no database or keys
 ```
 
-CI runs these on every pull request, together with integration tests on PostgreSQL, browser tests in Chromium, Firefox, and WebKit, database role checks, and the Python suite.
+CI runs these on every pull request, together with integration tests on PostgreSQL, browser tests in Chromium, layout checks in Firefox and WebKit, database role checks, and the Python suite.
 
 ## Deployment
 
-Production runs on a single ARM server with Docker Compose. Only Nginx is exposed to the internet. One command backs up, builds, migrates, runs smoke tests, and returns to the previous images on failure:
+Production runs on a single ARM server with Docker Compose. Apart from SSH, only Nginx is reachable from the internet. One command backs up, builds, migrates, runs smoke tests, and returns to the previous images on failure:
 
 ```bash
 bash deploy/pasang.sh <commit or tag>
@@ -179,6 +191,7 @@ Exact versions are locked in `apps/web/package-lock.json` and `services/ai/requi
 | Topic | Document |
 |---|---|
 | Requirements and traceability | [docs/kebutuhan.md](docs/kebutuhan.md), [docs/keterlacakan.md](docs/keterlacakan.md) |
+| User guide with screenshots | [docs/ciptaan/panduan-penggunaan.md](docs/ciptaan/panduan-penggunaan.md) |
 | API | [docs/api/openapi.yaml](docs/api/openapi.yaml) |
 | Development guide and code map | [docs/pengembangan.md](docs/pengembangan.md) |
 | Cryptography: decisions and evaluation | [KEPUTUSAN.md](KEPUTUSAN.md), [EVALUASI.md](EVALUASI.md) |
@@ -189,16 +202,21 @@ Exact versions are locked in `apps/web/package-lock.json` and `services/ai/requi
 ## Limitations
 
 - Admin roles are assigned by the database seed, not in the interface.
-- Change notes between versions are written by hand.
+- Change notes between versions are written by hand, and only admins can compare versions.
+- Approvals are signed with one application key, not with a personal key for each admin.
 - Versions signed with a revoked key cannot be re-signed yet.
 - The Content Security Policy still allows inline scripts.
 - Questions go to the Gemini API without the user's identity, but users should not type personal data.
 
 Campus documents are used with permission in production and are not included in this repository.
 
+## Contributing
+
+Kyrion has one maintainer. Bug reports are welcome, and [CONTRIBUTING.md](CONTRIBUTING.md) explains how to propose a change. Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md), and do not run tests against kyrion.app.
+
 ## Use of AI
 
-Most of the code was written with Claude (Anthropic) from plans I reviewed. I made the product decisions, ran the deployments and manual tests, and merged each change after CI passed. Who did what is described in [docs/penggunaan-ai.md](docs/penggunaan-ai.md), and the work is logged task by task in [AI_LOG.md](AI_LOG.md).
+Most of the code was written with Claude (Anthropic) from plans I reviewed. I made the product decisions, ran the deployments and manual tests, and merged each change after CI passed. Claude was never given `.env` contents, passwords, or keys. Who did what is described in [docs/penggunaan-ai.md](docs/penggunaan-ai.md), and the work is logged task by task in [AI_LOG.md](AI_LOG.md).
 
 ## Maintainer
 

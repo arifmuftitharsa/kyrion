@@ -1,6 +1,6 @@
 # Kriptografi Kyrion
 
-Kriptografi di Kyrion menjawab dua pertanyaan: apakah berkas regulasi masih sama dengan yang disahkan, dan siapa yang mengesahkannya. Isi dokumen tidak dienkripsi di aplikasi karena umum bagi sivitas; yang terenkripsi adalah salinannya di cadangan.
+Kriptografi di Kyrion menjawab dua pertanyaan: apakah berkas regulasi masih sama dengan yang disahkan, dan apakah catatan pengesahannya asli. Isi dokumen tidak dienkripsi di aplikasi karena umum bagi sivitas; yang terenkripsi adalah salinannya di cadangan.
 
 ## Menjalankan uji
 

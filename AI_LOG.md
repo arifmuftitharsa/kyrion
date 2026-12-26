@@ -51,6 +51,7 @@ Kyrion dikembangkan dengan bantuan Claude (Anthropic). Pembagian perannya ada di
 | 2026-12-26 | Claude | [PAW] [KRIP] [KKS] Perapian kode, log galat, dan dokumen | Perilaku tidak boleh berubah; log tidak memuat isi galat | `apps/web/`, `services/ai/`, `README.md`, `AI_LOG.md`, `security/` | Di lingkungan AI: kode lama dan baru memberi hasil yang sama, dan semua uji lulus |
 | 2026-12-26 | Claude | [PAW] Bilah sisi yang bisa dilipat, dan waktu di log audit | Tambah tombol lipat, dan perjelas waktu UTC yang membingungkan | `components/TombolBilah.tsx`, `app/layout.tsx`, `app/globals.css`, `app/admin/audit/page.tsx` | Di lingkungan AI: uji ditulis lebih dulu, lalu semua uji lulus |
 | 2026-12-26 sampai 2026-12-27 | Claude | [PAW] [KRIP] [KKS] Pengukuran akhir dan dokumen rilis v1.0 | Ukur ulang versi yang terpasang; tulis juga hasil yang janggal | `docs/`, `security/`, `README.md`, `CHANGELOG.md`, `EVALUASI.md` | Lighthouse, INP, uji keamanan, dan pertanyaan ke asisten saya jalankan sendiri di produksi; dokumennya disusun AI |
+| 2026-12-27 | Claude | [PAW] [KRIP] README dan gambar panduan sesudah rilis | Cocokkan setiap klaim README dengan kode; ganti contoh percakapan | `README.md`, `README.id.md`, `docs/ciptaan/`, `docs/kriptografi/README.md` | Di lingkungan AI: langkah pemasangan dijalankan dari klon bersih sampai masuk sebagai Admin |
 
 ## Praktikum
 
