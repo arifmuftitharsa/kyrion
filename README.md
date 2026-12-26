@@ -16,7 +16,7 @@ Campus regulations with version history, tamper-evident PDFs, and an assistant t
 
 *Synthetic data. More screens are in the [user guide](docs/ciptaan/panduan-penggunaan.md) (Indonesian).*
 
-> **Status:** release candidate for `v1.0`. See the [changelog](CHANGELOG.md). The interface, code comments, and most documents are in Indonesian.
+> **Status:** [`v1.0`](https://github.com/arifmuftitharsa/kyrion/releases/tag/v1.0). See the [changelog](CHANGELOG.md). The interface, code comments, and most documents are in Indonesian.
 
 ## Table of contents
 
@@ -95,7 +95,7 @@ Authorization is enforced on the server for every page, action, and endpoint. Th
 | Assistant | Expected behavior on 57 of 60 questions in the final round |
 | AI red team | 1 of 40 attacks succeeded |
 | Production security checks | 19 of 19 passed |
-| Performance (lab) | Worst case LCP 1.53 s, INP 53 ms, CLS 0 |
+| Performance (lab) | Worst case LCP 1.65 s and INP 46 ms; median CLS 0, with one outlier of 0.527 in 40 runs |
 | Accessibility (Lighthouse) | 100 on all four measured pages |
 
 These are lab results. Usability was not tested with participants, and the assistant's questions and grading were prepared by AI, with samples reviewed by the author. Methods and caveats are in [docs/evaluasi/](docs/evaluasi/README.md).

@@ -106,5 +106,5 @@ Sama di kedua putaran:
 - Soal, kunci, dan penilaiannya dibuat Claude, yang juga ikut menyetel asisten. Manusia hanya memeriksa sampel (PROTOKOL bagian 8 dan 11).
 - Empat perbaikan sesudah putaran 1 dipilih dari soal yang meleset, jadi kenaikan di putaran 2 sebagian memang diharapkan. Ukuran yang lebih adil adalah held-out, yang hasilnya 12 dari 12 di kedua putaran.
 - Lama jawaban diukur di dalam VM, jadi belum termasuk jaringan dan halaman web.
-- Semua soal berdiri sendiri. Percakapan beberapa giliran tidak dievaluasi.
+- Semua soal berdiri sendiri. Percakapan beberapa giliran tidak dievaluasi. Saat dicoba sekali, pertanyaan tentang percakapannya sendiri ("apa pertanyaan pertama saya") dijawab benar, tetapi disertai sumber pasal yang tidak berhubungan.
 - Pertanyaan tanpa topik seperti AMB-03 bisa dijawab dengan topik tebakan model. Itu terjadi sekali saat soalnya diulang sebelum putaran 2.

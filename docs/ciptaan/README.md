@@ -1,8 +1,8 @@
 # Pencatatan Ciptaan
 
-Berkas persiapan untuk satu permohonan pencatatan ciptaan ke Direktorat Jenderal Kekayaan Intelektual (DJKI). Permohonannya satu untuk produk bersama Pengembangan Aplikasi Web, Kriptografi, serta Keamanan Komputasi dan Siber.
+Berkas yang disiapkan untuk satu permohonan pencatatan ciptaan ke Direktorat Jenderal Kekayaan Intelektual (DJKI). Permohonannya satu untuk produk bersama Pengembangan Aplikasi Web, Kriptografi, serta Keamanan Komputasi dan Siber.
 
-> **Status: belum diajukan.** Isi folder ini disiapkan supaya permohonannya bisa dibuat dari tag `v1.0`.
+> **Status: tidak diajukan**, atas keputusan pemilik pada 24 Desember 2026. Isi folder ini tetap disimpan sebagai identitas ciptaan dan panduan penggunaan.
 
 ## Identitas ciptaan
 
@@ -12,7 +12,7 @@ Berkas persiapan untuk satu permohonan pencatatan ciptaan ke Direktorat Jenderal
 | Jenis ciptaan | Program Komputer |
 | Deskripsi singkat | Aplikasi web untuk mengetahui ketentuan kampus yang sedang berlaku. Kyrion menyimpan setiap regulasi beserta riwayat versinya, menentukan versi yang berlaku pada suatu tanggal, mengesahkan dokumen dengan tanda tangan digital, memeriksa keaslian PDF, dan menjawab pertanyaan pengguna dengan menyebut dokumen serta versi sumbernya. |
 | Versi | `v1.0` |
-| Tanggal rilis | Belum ada, mengikuti tag `v1.0` |
+| Tanggal rilis | Sama dengan tanggal tag `v1.0` |
 | Pencipta | Arif Mufti Tharsa |
 | Pemegang hak cipta | Arif Mufti Tharsa. Belum dicocokkan dengan kebijakan kekayaan intelektual universitas |
 | Kode sumber | https://github.com/arifmuftitharsa/kyrion |
@@ -22,7 +22,7 @@ Bagian yang orisinal, yang memakai karya pihak ketiga, dan yang dibantu AI diura
 
 ## Dokumen untuk DJKI
 
-Persyaratan menurut halaman [Syarat dan Prosedur Hak Cipta DJKI](https://www.dgip.go.id/menu-utama/hak-cipta/syarat-prosedur), dilihat lewat hasil pencarian pada 24 Desember 2026. Daftarnya dicocokkan lagi di formulir saat pengajuan.
+Persyaratan menurut halaman [Syarat dan Prosedur Hak Cipta DJKI](https://www.dgip.go.id/menu-utama/hak-cipta/syarat-prosedur), dilihat lewat hasil pencarian pada 24 Desember 2026. Daftar ini hanya berguna bila permohonannya kelak dibuat, dan perlu dicocokkan lagi dengan formulirnya.
 
 | Dokumen | Keadaan |
 |---|---|
@@ -35,4 +35,4 @@ Tarifnya Rp0 sejak 30 November 2026 (Peraturan Menteri Hukum Nomor 26 Tahun 2026
 
 ## Bukti pengajuan
 
-Belum ada. Setelah permohonan dikirim, tangkapan layarnya disimpan di folder ini dengan data pribadi disamarkan.
+Tidak ada, karena permohonannya tidak diajukan.

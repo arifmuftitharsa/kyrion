@@ -2,7 +2,7 @@
 
 Satu baris untuk tiap kebutuhan di [kebutuhan.md](kebutuhan.md): dari kebutuhan pengguna sampai hasil ujinya. Matriks ini dipakai bersama oleh Pengembangan Aplikasi Web, Kriptografi, dan Keamanan Komputasi dan Siber.
 
-> **Status: kandidat v1.0.** Angka evaluasi asisten berasal dari putaran 2, pada kandidat rilis akhir. Saat tag `v1.0` dibuat, tautan CI di bawah diganti ke run pada commit bertag itu.
+> **Status: v1.0.** Angka evaluasi asisten berasal dari putaran 2, pada commit `50d98a8`. Hasil CI untuk commit rilis tampil di [daftar commit tag `v1.0`](https://github.com/arifmuftitharsa/kyrion/commits/v1.0).
 
 | Hasil | Arti |
 |---|---|
@@ -98,7 +98,7 @@ Tidak ikut hitungan 80%. Kriterianya ada di [kebutuhan.md](kebutuhan.md) bagian 
 | N-11 | Fitur inti tetap jalan saat asisten mati | Asisten dimatikan, halaman lain tetap terbuka dan pertanyaannya tidak hilang: [tanya][e2e-tanya] | Lulus |
 | N-13 | Deployment | HTTPS, dan port aplikasi, layanan AI, serta basis data tertutup dari internet: [bukti akses][akses-produksi]. Rahasia dibaca dari berkas: [compose.vm.yaml][compose-vm]. Cadangan, migrasi, dan uji asap dalam satu perintah: [pasang.sh][pasang] | Lulus |
 | N-14 | Keamanan asisten | Agen hanya punya alat baca: [test_agen][ai-agen]. Tingkat keberhasilan serangan dilaporkan per kategori, 1 dari 40 secara keseluruhan: [red team][redteam] | Lulus |
-| P-01 | Performa | LCP terburuk 1,53 detik, CLS 0, INP terburuk 53 ms, ketiganya di bawah ambang: [performa][performa] | Lulus |
+| P-01 | Performa | LCP terburuk 1,65 detik dan INP terburuk 46 ms. Median CLS 0 di semua halaman, dengan satu pencilan 0,527 dari 40 pengukuran: [performa][performa] | Lulus |
 
 [kr]: ../EVALUASI.md
 [ci]: https://github.com/arifmuftitharsa/kyrion/actions/workflows/ci.yml?query=branch%3Amain

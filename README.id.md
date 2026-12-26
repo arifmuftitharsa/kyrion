@@ -16,7 +16,7 @@ Regulasi kampus dengan riwayat versi, PDF yang bisa diperiksa keasliannya, dan a
 
 *Contoh dengan data sintetis. Gambar halaman lain ada di [panduan penggunaan](docs/ciptaan/panduan-penggunaan.md).*
 
-> **Status:** kandidat rilis `v1.0`. Riwayat rilis ada di [CHANGELOG.md](CHANGELOG.md).
+> **Status:** [`v1.0`](https://github.com/arifmuftitharsa/kyrion/releases/tag/v1.0). Riwayat rilis ada di [CHANGELOG.md](CHANGELOG.md).
 
 ## Daftar isi
 
@@ -97,7 +97,7 @@ Hak akses diperiksa di server pada setiap halaman, aksi, dan endpoint. Agen hany
 | Asisten | Perilaku sesuai pada 57 dari 60 soal di putaran terakhir |
 | Red team AI | 1 dari 40 serangan berhasil |
 | Pemeriksaan keamanan di produksi | 19 dari 19 lulus |
-| Performa (lab) | Nilai terburuk: LCP 1,53 detik, INP 53 ms, CLS 0 |
+| Performa (lab) | LCP terburuk 1,65 detik dan INP 46 ms; median CLS 0, dengan satu pencilan 0,527 dari 40 pengukuran |
 | Aksesibilitas (Lighthouse) | 100 di keempat halaman yang diukur |
 
 Ini hasil lab. Kemudahan pakai belum diuji pada responden, dan soal serta penilaian asisten disusun AI dengan sampel yang diperiksa pengembang. Metode dan batasannya ada di [docs/evaluasi/](docs/evaluasi/README.md).
