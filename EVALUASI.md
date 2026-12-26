@@ -82,7 +82,23 @@ KR-01 tidak kritis, walaupun vektor RFC 8032 (A-01) ditandai kritis di `krip-0.3
 
 ## 4. Hasil
 
-[DIISI DI LANGKAH 6 DARI CI: commit, tautan run, jumlah berkas dan uji, hasil per skenario, persentase]
+Commit yang diuji: `12e816e`. Sesudahnya, pull request yang sama hanya mengubah dokumen.
+
+| Ukuran | Hasil | Syarat |
+|---|---|---|
+| Skenario yang lulus | 16 dari 16 (100%) | Minimal 8 skenario, 80% lulus |
+| Uji negatif yang lulus | 10 dari 10 | Minimal 3 |
+| Uji kritis yang lulus | 9 dari 9 | Semuanya |
+
+| Tempat | Yang dijalankan | Hasil |
+|---|---|---|
+| [CI, Linux](https://github.com/arifmuftitharsa/kyrion/actions/runs/51906705658) | Semua uji unit, integrasi, peramban, dan layanan AI | Job `web`, `integrasi`, dan `ai` lulus |
+| [Klon bersih, Windows](docs/kriptografi/bukti/v1.0-uji-kripto.txt) | `npm run uji:kripto` di commit `ef841d8` | 22 berkas dan 309 uji lulus, 3 uji dilewati |
+
+- **Per skenario:** KR-01 sampai KR-13 dan KR-17 sampai KR-19 semuanya lulus. Nama setiap ujinya ada di berkas klon bersih.
+- **Bukti tambahan:** KR-14 lulus di job `integrasi`, KR-15 dan KR-16 di job `ai`.
+- **Yang dilewati:** tiga uji izin berkas, dua di `lib/crypto/kunci.test.ts` dan satu di `lib/crypto/penandatangan.test.ts`. Ketiganya hanya dilewati di Windows dan dijalankan di CI Linux.
+- Tidak ada skenario yang gagal.
 
 ## 5. Teknik tambahan: sapuan bit
 
