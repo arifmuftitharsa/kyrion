@@ -11,3 +11,8 @@ license = "Apache-2.0"
 testpaths = ["tests"]
 pythonpath = ["."]
 markers = ["integrasi: butuh PostgreSQL sementara (KYRION_UJI_DB_URL); dilewati bila tidak diisi"]
+
+[tool.ruff]
+line-length = 120
+# Di py314 pemformat membuang kurung pada `except (A, B)`, yang mudah disangka sintaks Python 2.
+target-version = "py313"

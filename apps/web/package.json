@@ -11,6 +11,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "lint": "eslint",
     "test": "vitest run --project unit",
     "test:unit": "vitest run --project unit",
@@ -19,7 +21,7 @@
     "db:uji": "node scripts/cek-db-uji.mjs && dotenv -o -e .env.test -- prisma migrate reset --force && dotenv -o -e .env.test -- tsx prisma/seed-uji.ts",
     "e2e": "npm run db:uji && playwright test",
     "uji:kripto": "vitest run --project unit lib/crypto lib/data/pengesahan.test.ts lib/data/versions.test.ts lib/data/verifikasi-berkas.test.ts lib/data/penandatangan-env.test.ts lib/auth/otp.test.ts lib/auth/index.test.ts lib/email/mailtrap.test.ts app/admin/verifikasi",
-    "uji:semua": "npm run lint && tsc --noEmit && npm run db:uji && npm run test:cakupan && npm run e2e"
+    "uji:semua": "npm run format:check && npm run lint && tsc --noEmit && npm run db:uji && npm run test:cakupan && npm run e2e"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",
@@ -43,6 +45,7 @@
     "dotenv-cli": "^11.1.0",
     "eslint": "^9",
     "eslint-config-next": "^16.4.2",
+    "prettier": "3.10.3",
     "prisma": "7.10.1",
     "tailwindcss": "^4",
     "tsx": "4.23.15",

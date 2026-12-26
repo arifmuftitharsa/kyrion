@@ -52,6 +52,7 @@ jobs:
       # Membuat next-env.d.ts dan tipe rute di mesin bersih supaya tsc tidak bergantung
       # pada berkas lokal yang di-ignore git.
       - run: npx next typegen
+      - run: npm run format:check
       - run: npm run lint
       - run: npx tsc --noEmit
       - run: npm test
@@ -134,5 +135,6 @@ jobs:
               python -m venv /tmp/venv
               /tmp/venv/bin/pip install --require-hashes --only-binary=:all: --no-cache-dir \
                 -r requirements.lock -r requirements-dev.lock
+              /tmp/venv/bin/python -m ruff format --check --no-cache .
               /tmp/venv/bin/python -m pytest -p no:cacheprovider
             '

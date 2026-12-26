@@ -1,6 +1,6 @@
 # F-31: Integritas catatan versi (HMAC-SHA256)
 
-Dokumen ini hanya memuat hal yang dapat dicocokkan dengan kode di `apps/web`. Hasil uji
+Dokumen ini hanya memuat hal yang dapat dicocokkan dengan kode di `apps/web`. Nomor baris merujuk tag `krip-0.2`. Hasil uji
 manual (bagian 11) dilaporkan oleh pemilik repo; hal yang tidak diuji manual dicatat di bagian itu.
 
 ## 1. Tujuan dan ancaman

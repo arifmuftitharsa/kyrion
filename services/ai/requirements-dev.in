@@ -1,3 +1,4 @@
 # Dependensi uji. Kunci berhash: requirements-dev.lock
 -c requirements.lock
 pytest
+ruff==0.17.8  # pemformat dan lint; versinya dikunci karena bentuk hasilnya ikut versi

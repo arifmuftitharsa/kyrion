@@ -439,7 +439,7 @@ adalah berkas di luar basis data, jadi indexer hanya bisa memeriksa tag integrit
 | (b) Indexer hanya memeriksa sidik dan Ed25519 (tanpa kunci induk) | Tidak ada rahasia tambahan di indexer, tetapi kalimat F-44 butir 2 ("tag integritas") tidak terpenuhi, dan hasilnya bisa berbeda dari F-33 untuk versi yang tag HMAC-nya rusak tetapi tanda tangannya sah |
 | (c) Verifikasi hanya di web app (saat pengesahan dan unduh); indexer memercayai isi antrean | Indexer tidak punya pertahanan sendiri bila antrean atau berkas storage diubah sesudah pengesahan; kegagalan verifikasi tidak tercatat di sisi indexer |
 
-**Keputusan.** (a). Indexer memeriksa dengan urutan yang sama dengan `verifikasi-pengesahan.ts:130-145`
+**Keputusan.** (a). Indexer memeriksa dengan urutan yang sama dengan `periksaKandidat` di `verifikasi-pengesahan.ts`
 (integritas: sidik dan HMAC; kelengkapan tanda tangan; keyring dan `kunciSinkron`; `kunciBolehMemverifikasi`;
 Ed25519), gagal tertutup di tiap langkah, dengan kode alasan yang sama dengan sisi TypeScript. Implementasi:
 `services/ai/kyrion_indexer/verifikasi.py` dan `kanonis.py`. Kunci induk dibaca dari berkas yang lokasinya di
