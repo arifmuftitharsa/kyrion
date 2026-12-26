@@ -6,6 +6,8 @@ import RootLayout from "./layout";
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/font/google", () => ({ Geist: () => ({ variable: "" }), Geist_Mono: () => ({ variable: "" }) }));
+const h = vi.hoisted(() => ({ kuki: new Map<string, { value: string }>() }));
+vi.mock("next/headers", () => ({ cookies: async () => h.kuki }));
 vi.mock("next/navigation", () => ({ usePathname: () => "/", unstable_rethrow: vi.fn() }));
 vi.mock("@/app/masuk/actions", () => ({ keluar: vi.fn() }));
 vi.mock("@/app/tanya/actions", () => ({ hapusPercakapanSaya: vi.fn() }));
@@ -19,6 +21,7 @@ const tampil = async () =>
 
 beforeEach(() => {
   vi.clearAllMocks();
+  h.kuki.clear();
   vi.mocked(daftarPercakapanMilik).mockResolvedValue([]);
 });
 
@@ -26,6 +29,15 @@ describe("RootLayout", () => {
   it("sudah masuk: menu tampil di sekitar isi", async () => {
     vi.mocked(bacaSesi).mockResolvedValue(SESI);
     expect(await tampil()).toContain('aria-label="Main"');
+  });
+
+  it("bilah sisi terlipat sejak HTML pertama bila pengguna melipatnya, supaya tampilan tidak bergeser", async () => {
+    vi.mocked(bacaSesi).mockResolvedValue(SESI);
+    expect(await tampil()).not.toContain("data-bilah");
+    h.kuki.set("kyrion_bilah", { value: "tutup" });
+    expect(await tampil()).toMatch(/<body[^>]* data-bilah="tutup"/);
+    h.kuki.set("kyrion_bilah", { value: "nilai lain" });
+    expect(await tampil()).not.toContain("data-bilah");
   });
 
   it("riwayat yang ditampilkan milik pengguna di sesi itu (F-22)", async () => {

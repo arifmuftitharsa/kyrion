@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { cookies } from "next/headers";
 import { unstable_rethrow } from "next/navigation";
 import WebVitals from "@/app/_components/web-vitals";
 import Kerangka from "@/components/Kerangka";
 import { PenyediaPercakapan } from "@/components/PercakapanTampil";
+import { BILAH_TUTUP, KUKI_BILAH } from "@/lib/bilah";
 import { daftarPercakapanMilik } from "@/lib/data/percakapan";
 import { bacaSesi } from "@/lib/sesi";
 import "./globals.css";
@@ -39,11 +41,12 @@ async function bacaKerangka() {
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const kerangka = await bacaKerangka();
+  const dilipat = kerangka !== null && (await cookies()).get(KUKI_BILAH)?.value === BILAH_TUTUP;
 
   return (
     // lang="id" agar pembaca layar melafalkan teks dengan aturan Bahasa Indonesia; label Inggris diberi lang="en".
     <html lang="id" className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
-      <body className="min-h-dvh bg-surface text-ink">
+      <body data-bilah={dilipat ? BILAH_TUTUP : undefined} className="min-h-dvh bg-surface text-ink">
         {/* Skip link: pengguna keyboard bisa melompati menu langsung ke isi. */}
         <a
           href="#konten"
@@ -56,7 +59,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <PenyediaPercakapan>
           {kerangka && <Kerangka email={kerangka.email} role={kerangka.role} percakapan={kerangka.percakapan} />}
-          <main id="konten" tabIndex={-1} className={`@container/isi outline-none ${kerangka ? "lg:pl-66" : ""}`}>
+          <main id="konten" tabIndex={-1} className={`@container/isi outline-none ${kerangka ? "bilah:pl-66" : ""}`}>
             {children}
           </main>
         </PenyediaPercakapan>

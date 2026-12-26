@@ -23,6 +23,7 @@ Satu produk dirilis untuk tiga mata kuliah. Tag PAW memakai `v0.x`, Kriptografi 
 - Panduan penggunaan bergambar dan berkas pencatatan ciptaan.
 - Pencarian regulasi menurut nama, dan gambar letak hari ini di antara masa berlaku versi-versinya.
 - Riwayat percakapan di bilah sisi semua halaman, dikelompokkan menurut waktu.
+- Bilah sisi bisa dilipat di layar lebar, dan pilihannya diingat di peramban.
 - Pencatatan Web Vitals pengunjung ke log server lewat `POST /api/v1/vitals` (Praktikum Modul 14). Metrik yang tidak sah dijawab 422, seperti rute lain.
 - Evaluasi kriptografi dengan satu perintah, `npm run uji:kripto`: 16 skenario, termasuk sapuan setiap bit PDF, tag, dan tanda tangan ([EVALUASI.md](EVALUASI.md)).
 - Tabel semua mekanisme kriptografi beserta standarnya, dan keputusan penyimpanan kode masuk (K-13, [KEPUTUSAN.md](KEPUTUSAN.md) bagian 12).
@@ -39,6 +40,7 @@ Satu produk dirilis untuk tiga mata kuliah. Tag PAW memakai `v0.x`, Kriptografi 
 - Tanda tangan ulang sesudah pencabutan kunci tidak dibuat di v1.0 dan dicatat sebagai keterbatasan.
 
 ### Diperbaiki
+- Rincian log audit menulis waktu dalam WIB dan UTC dengan format yang sama. Sebelumnya hanya UTC, sehingga tampak berbeda 7 jam dari jam di barisnya.
 - Isian dan PDF yang sudah dipilih tidak hilang lagi saat formulir Admin ditolak atau koneksi putus.
 - Hasil Verify file tidak lagi tampil untuk berkas lain yang baru dipilih.
 - Halaman gangguan juga tampil saat basis data mati; sebelumnya yang muncul halaman galat bawaan Next.js.

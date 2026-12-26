@@ -75,15 +75,17 @@ describe("halaman /admin/audit", () => {
 
   it("rinciannya memuat catatan asli: email pelaku, kode aksi, objek, dan waktu UTC", async () => {
     const html = await render();
-    for (const isi of [
-      "admin@contoh.invalid",
-      "BUKA_PERCAKAPAN",
-      "conversation",
-      "objek-2",
-      "2026-12-20 03:00:02 UTC",
-    ]) {
+    for (const isi of ["admin@contoh.invalid", "BUKA_PERCAKAPAN", "conversation", "objek-2"]) {
       expect(html).toMatch(new RegExp(`<dd[^>]*>${isi}</dd>`));
     }
+  });
+
+  // Jam WIB di baris dan jam UTC di rincian pernah disangka dua kejadian yang berbeda.
+  it("waktu lengkap ditulis dalam WIB dan UTC, juga bila tanggalnya berbeda", async () => {
+    tabel = [entri(1, { createdAt: new Date("2026-12-23T19:02:14Z") })];
+    const html = await render();
+    expect(html).toMatch(/Waktu WIB<\/dt><dd[^>]*>24 Des 2026, 02\.02\.14<\/dd>/);
+    expect(html).toMatch(/Waktu UTC<\/dt><dd[^>]*>23 Des 2026, 19\.02\.14<\/dd>/);
   });
 
   it("paling banyak 200 entri terbaru", async () => {

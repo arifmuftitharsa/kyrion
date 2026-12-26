@@ -197,7 +197,7 @@ test("unduhan sama persis dengan berkas yang disahkan, dan ditolak bila isi di d
 
 test("setiap langkah tercatat di log audit beserta pelaku dan waktu UTC (F-15)", async ({ page }) => {
   await page.goto("/admin/audit");
-  const entri = page.getByRole("listitem").filter({ hasText: akunUji().admin.email }).filter({ hasText: / UTC/ });
+  const entri = page.getByRole("listitem").filter({ hasText: akunUji().admin.email }).filter({ hasText: "Waktu UTC" });
   for (const aksi of ["UNGGAH_BERKAS", "PENGESAHAN"]) {
     await expect(entri.filter({ hasText: REGULASI }).filter({ hasText: aksi })).toHaveCount(2);
   }

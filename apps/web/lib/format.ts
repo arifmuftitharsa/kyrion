@@ -33,6 +33,17 @@ export function formatWaktu(iso: string): string {
   return formatterWaktu.format(new Date(iso));
 }
 
+const formatterLengkap = (timeZone: string) =>
+  new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "medium", timeZone });
+const formatterWib = formatterLengkap("Asia/Jakarta");
+const formatterUtc = formatterLengkap("UTC");
+
+/** Waktu sampai detik, mis. "24 Des 2026, 02.02.14". Zonanya ditulis pemanggil di labelnya. */
+export const formatWaktuLengkap = {
+  wib: (waktu: Date) => formatterWib.format(waktu),
+  utc: (waktu: Date) => formatterUtc.format(waktu),
+};
+
 const formatterJam = new Intl.DateTimeFormat("id-ID", { timeStyle: "short", timeZone: "Asia/Jakarta" });
 
 /** Jam WIB saja, mis. "08.31". */

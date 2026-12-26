@@ -1,5 +1,14 @@
 @import "tailwindcss";
 
+/* Layar lebar dengan bilah sisi terbentang. Saat dilipat, layar lebar memakai susunan layar sempit. */
+@custom-variant bilah {
+  @media (width >= 64rem) {
+    body:not([data-bilah="tutup"]) & {
+      @slot;
+    }
+  }
+}
+
 /* Token tampilan. Biru hanya untuk "berlaku hari ini", fokus, dan logo. */
 @theme {
   --color-ink: #0f172b;

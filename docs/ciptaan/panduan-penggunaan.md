@@ -22,7 +22,7 @@ Kyrion tidak memakai kata sandi. Akun dibuat otomatis saat pertama kali masuk.
 
 ### Berpindah halaman
 
-Di laptop, menunya selalu ada di sebelah kiri. Di HP, buka lewat ikon tiga garis di kiri atas.
+Di laptop, menunya ada di sebelah kiri. Ikon panel di samping logo melipatnya supaya isi halaman lebih lebar, dan ikon yang sama di kiri atas membukanya lagi. Pilihan ini diingat di peramban yang dipakai. Di HP, buka menunya lewat ikon tiga garis di kiri atas.
 
 <img src="panduan/menu-hp.png" alt="Menu di HP" width="260"> <img src="panduan/tanya-hp.png" alt="Jawaban asisten di HP" width="260">
 
@@ -107,7 +107,7 @@ Di **User chats**, Admin harus menulis alasan sebelum membuka isi percakapan pen
 
 ![Log audit](panduan/log-audit.png)
 
-**Audit log** hanya bisa dibaca. Isinya siapa melakukan apa, kapan, dan pada objek mana. Waktunya dalam WIB; waktu UTC dan kode aslinya ada di **Details**.
+**Audit log** hanya bisa dibaca. Isinya siapa melakukan apa, kapan, dan pada objek mana. Waktunya dalam WIB. **Details** memuat waktu sampai detik dalam WIB dan UTC, serta kode aslinya.
 
 ## Bila ada masalah
 
