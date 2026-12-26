@@ -82,7 +82,7 @@ KR-01 tidak kritis, walaupun vektor RFC 8032 (A-01) ditandai kritis di `krip-0.3
 
 ## 4. Hasil
 
-Commit yang diuji: `12e816e`. Sesudahnya, pull request yang sama hanya mengubah dokumen.
+Commit yang diuji: `12e816e`. Sesudah itu kode di `lib/crypto/` dirapikan tanpa perubahan perilaku yang disengaja ([PR #85](https://github.com/arifmuftitharsa/kyrion/pull/85) dan [#86](https://github.com/arifmuftitharsa/kyrion/pull/86)). Pemeriksaannya di commit `604784c`, dari klon bersih di Linux (lingkungan AI): `uji:kripto` lulus 312 dari 312, dan tetap 312 saat berkas uji dari sebelum perapian dijalankan terhadap kode yang baru.
 
 | Ukuran | Hasil | Syarat |
 |---|---|---|
@@ -131,7 +131,7 @@ Satu PDF sintetis 39 bita, tag-nya, dan tanda tangannya disapu bit demi bit (KR-
 
 | Berkas | Perubahan | Keputusan |
 |---|---|---|
-| `lib/crypto/` | Tidak ada uji lama yang diubah. Dua berkas uji ditambahkan | Dipertahankan |
+| `lib/crypto/` | Isi uji lama tidak diubah, hanya format penulisannya. Dua berkas uji ditambahkan | Dipertahankan |
 | `lib/data/pengesahan.test.ts` | Tiruannya ditambah antrean indeks, karena pengesahan sekarang juga mengisi antrean (F-44) | Tiga uji baru, termasuk satu uji negatif: pengesahan yang ditolak tidak masuk antrean. Satu uji lama diperketat: pembatalan juga tidak boleh membuat antrean |
 | `lib/data/versions.test.ts` | Uji untuk F-12, F-13, dan F-44 ditambahkan | Uji lamanya tidak diubah |
 | `lib/email/mailtrap.test.ts` | Uji lama dijalankan untuk layanan kirim sungguhan juga | Pemeriksaannya sama, cakupannya bertambah |
