@@ -26,9 +26,8 @@ threshold:
     Dari SATU pengukuran: pemindaian 30 port (9001-9030) hanya menghasilkan 10 baris [UFW BLOCK] dengan 5 DPT berbeda
     (security/bukti/08-deteksi-uji.txt baris 11-19 dan 32-34). Aturan log UFW dibatasi 3 per menit dengan burst 10
     (baris 27-30). Pembatas itu sebagai penyebab hanya 5 DPT tercatat adalah penjelasan yang cocok dengan angka
-    tersebut, belum diuji terpisah. Akibatnya ambang 20 pada slide tidak mungkin tercapai pada kondisi ini (isi slide
-    tidak ada di repo: belum terbukti). Ambang minimal 4 belum divalidasi dengan pengukuran kedua maupun lalu lintas
-    normal.
+    tersebut, belum diuji terpisah. Ambang minimal 4 memicu alert pada dua simulasi serangan, tetapi belum
+    divalidasi dengan lalu lintas normal.
 
 level: medium
 tags:
@@ -36,10 +35,6 @@ tags:
 related_risk:
   - R-09
   - R-15
-
-catatan_risiko: >-
-  Sebelum dikoreksi 2026-11-26, teks R-09 di security/risk-register.md menyebut D-3 sebagai deteksi percobaan SSH. Itu
-  bertentangan dengan definisi rule ini (pemindaian port).
 
 bukti:
   - berkas: security/bukti/08-deteksi-uji.txt
@@ -50,8 +45,12 @@ bukti:
   - berkas: security/bukti/07-deteksi-periksa.txt
     isi: >-
       Baris 61-70: bentuk baris [UFW BLOCK]; 10 baris untuk dua port (8081 dan 8082), 5 baris per port.
+  - berkas: security/bukti/10-simulasi-D-3-serangan.txt
+    isi: >-
+      Alert dengan jendela [5m] mencapai Firing pada simulasi 25 November 2026. Diulang pada rilis v1.0, 25 Desember 2026
+      (security/bukti/10-simulasi-D-3-serangan-v1.0.txt), dan Firing lagi.
   - belum_terbukti: >-
-      Query dengan jendela [5m], alert yang benar-benar Firing, pengulangan pengukuran, dan perilaku untuk UDP atau IPv6.
+      Tingkat lalu lintas normal, perilaku tepat di batas ambang, serta perilaku untuk UDP atau IPv6.
 
 false_positive:
   - Perangkat atau layanan sah di jaringan yang mencoba beberapa port tertutup, termasuk paket UDP siaran. Belum terbukti.

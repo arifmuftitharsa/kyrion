@@ -39,9 +39,12 @@ bukti:
   - berkas: security/bukti/07-deteksi-periksa.txt
     isi: >-
       Baris 46-47 dan 54-55: GET /admin 307 dan POST approval 401 lewat Nginx.
+  - berkas: security/bukti/10-simulasi-D-2-serangan.txt
+    isi: >-
+      Alert dengan jendela [5m] mencapai Firing pada simulasi 25 November 2026. Diulang pada rilis v1.0, 25 Desember 2026
+      (security/bukti/10-simulasi-D-2-serangan-v1.0.txt), dan Firing lagi.
   - belum_terbukti: >-
-      Query dengan jendela [5m], alert yang benar-benar Firing pada nilai di atas 10, serta status 403 dan 404 lewat
-      Nginx.
+      Tingkat lalu lintas normal, perilaku tepat di batas ambang, serta status 403 dan 404 lewat Nginx.
 
 false_positive:
   - 404 untuk data yang memang tidak ada (tautan lama, salah ketik), termasuk yang dibuka Admin.

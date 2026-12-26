@@ -1,4 +1,6 @@
-# Klasifikasi Data Kyrion (sec-0.3 Bagian A2)
+# Klasifikasi Data Kyrion
+
+> Keadaan terbaru ada di [Pembaruan v1.0](#pembaruan-v10). Bagian sebelumnya adalah catatan pada tanggal penulisannya.
 
 | | |
 |---|---|
@@ -71,60 +73,53 @@ Dua kunci di atas tidak boleh terpisah dari cadangannya secara tidak sengaja: ke
 ## 4. Hubungan dengan kontrol sec-0.3
 
 - Aset Rahasia dan Internal wajib masuk cadangan terenkripsi (R-12), dipertahankan 14 hari, dan tidak boleh muncul sebagai nilai di bukti (R-11).
-- Data pribadi umum (email, IP, user agent) di log: email disamarkan sebelum masuk Loki (kontrol di Tugas 6; **belum terbukti**).
-- Aset berkelas Rahasia di VM bergantung pada kontrol R-11 (/run/secrets). Kontrol itu sudah di-commit tetapi belum dibangun atau diuji di VM, jadi **belum terbukti**.
-- Cadangan (A-20) berstatus Rancangan di asset-inventory.md; **belum terbukti** ada backup terjadwal atau uji pemulihan.
+- Data pribadi umum (email, IP, user agent) di log: email disamarkan sebelum masuk Loki (lulus uji, `bukti/06-monitoring-jalankan.txt`).
+- Aset berkelas Rahasia di VM bergantung pada kontrol R-11 (/run/secrets), yang diuji di VM (`secrets.md` bagian 7).
+- Cadangan (A-20) dibuat lewat timer systemd, dan pemulihannya diuji (`backup-restore.md`, Pembaruan v1.0).
 
 ## 5. Keputusan dan pertanyaan terbuka
 
-### Keputusan (Arif, 2026-11-22, final)
+### Keputusan (2026-11-22)
 
 | # | Keputusan | Catatan |
 |---|-----------|---------|
 | 1 | Retensi: log 30 hari; cadangan 14 hari; akun nonaktif 12 bulan; audit_logs minimal 1 tahun (aplikasi hanya INSERT dan SELECT; penghapusan hanya lewat peran DDL dan tercatat). | Retensi akun nonaktif adalah **ASUMSI**, ditinjau di v1.0 karena percakapan pengguna permanen. Penerapan (Loki, rotasi backup, pencatatan penghapusan) belum terbukti. |
 | 2 | Email kampus (A-18) berkelas Rahasia. Alasan: mengidentifikasi orang secara langsung (memuat NIM), termasuk data pribadi, kebocoran memungkinkan phishing terarah. | Konsekuensi: email tidak boleh muncul polos di log Loki. Dampak ke kelas aset lain di bagian 7. |
 | 3 | Disk VM tidak dienkripsi (tanpa LUKS). Risiko diterima untuk staging. | Kompensasi: cadangan terenkripsi, izin berkas rahasia, kunci tidak di image. BitLocker laptop belum dicek. |
-| 4 | A-14 (kunci SSH): tidak langsung, tidak ada risiko baru. Aturan Arif: soal kunci SSH atau akses host tetap tidak langsung. | Dirujuk ke R-07 karena kontrolnya (SSH hanya kunci publik dan hanya akun arif, login root mati) mempersempit jalur yang memakai kunci A-14, dan ke R-09 karena kontrolnya membatasi SSH ke satu alamat admin sehingga kunci A-14 yang bocor tetap hanya berguna dari alamat itu (belum terbukti sampai bukti firewall diuji). R-06 (hash kata sandi admin, tidak berlaku sejak v0.3) dan R-08 (rantai pasok image) teksnya tidak menyangkut kunci SSH sehingga tidak dirujuk. |
+| 4 | A-14 (kunci SSH): tidak langsung, tidak ada risiko baru. Soal kunci SSH atau akses host selalu dirujuk tidak langsung. | Dirujuk ke R-07 karena kontrolnya (SSH hanya kunci publik dan hanya akun arif, login root mati) mempersempit jalur yang memakai kunci A-14, dan ke R-09 karena kontrolnya membatasi SSH ke satu alamat admin sehingga kunci A-14 yang bocor tetap hanya berguna dari alamat itu (belum terbukti sampai bukti firewall diuji). R-06 (hash kata sandi admin, tidak berlaku sejak v0.3) dan R-08 (rantai pasok image) teksnya tidak menyangkut kunci SSH sehingga tidak dirujuk. |
 | 5 | IP dan user agent (tabel sessions, log Nginx) termasuk data pribadi umum. | Dipakai pada bagian 7. |
 | 6 | Versi lama regulasi dan PDF-nya disimpan permanen. | **ASUMSI**: inti fitur riwayat versi. Belum dicocokkan dengan PRD bagian 9 dan 11 (PRD tidak terbaca dari repo). |
 | 7 | A-22 (Mailtrap sandbox) tetap Internal. | Naik ke Rahasia bila sandbox pernah berisi email sivitas nyata. |
-| 8 | T-19: diputuskan saat Tugas 13 (pembaruan risk-register), setelah kontrol tahap 3 ada. | Tidak ada risiko baru yang ditulis sekarang. |
+| 8 | T-19: tidak ada risiko baru. | Diterima dengan izin berkas sebagai pengganti (`risk-register.md`, matriks v1.0 baris 14). |
 
-### Pertanyaan terbuka
+### Yang masih terbuka
 
-1. BitLocker laptop **belum dicek**. Laptop menyimpan A-14, CA lokal A-23, dan salinan cadangan bila offsite = laptop. Ini butuh pengecekan, bukan keputusan; masuk daftar periksa di bawah.
-
-### Daftar periksa pra-v1.0
-
-- [ ] Cek BitLocker laptop (menjawab pertanyaan terbuka 1 dan melengkapi kompensasi Keputusan 3).
-- [ ] Tinjau retensi akun nonaktif 12 bulan (ASUMSI, Keputusan 1) karena percakapan pengguna permanen.
-- [ ] Cocokkan retensi permanen versi lama dan PDF (ASUMSI, Keputusan 6) dengan PRD bagian 9 dan 11.
-- [ ] Periksa apakah sandbox Mailtrap pernah berisi email sivitas nyata; bila ya, naikkan A-22 ke Rahasia (Keputusan 7).
+- BitLocker laptop belum dicek. Laptop menyimpan kunci SSH (A-14), CA lokal (A-23), dan salinan cadangan.
+- Retensi akun nonaktif 12 bulan dan penyimpanan versi lama secara permanen masih asumsi (Keputusan 1 dan 6).
 
 ## 6. Batas
 
 - Klasifikasi adalah keputusan dokumen; belum ada pengujian bahwa penanganan di atas dijalankan di VM.
-- Keputusan 3: disk VM tidak dienkripsi; **risiko diterima untuk staging** dengan kompensasi cadangan terenkripsi, izin berkas rahasia, dan kunci tidak di image. Kompensasi itu sendiri belum terbukti (R-11 dan R-12 belum diuji di VM). BitLocker laptop belum dicek.
-- Pertanyaan terbuka 1 (BitLocker laptop) belum dijawab karena belum dicek; tidak ada kolom Jenis data pribadi yang masih bertanda [PERLU KEPUTUSAN ARIF]. Keputusan 8 (T-19) ditunda ke Tugas 13. Keputusan 6 belum dicocokkan dengan PRD.
-- Kutipan PRD berasal dari PRD-Kyrion.md di Project Kyrion; tidak ada di repo sehingga tidak diverifikasi terhadap repo.
+- Keputusan 3: disk VM tidak dienkripsi; **risiko diterima untuk staging** dengan kompensasi cadangan terenkripsi, izin berkas rahasia, dan kunci tidak di image. Kompensasinya diuji di VM (`secrets.md` bagian 7 dan `backup-restore.md`). BitLocker laptop belum dicek.
+- Kutipan PRD merujuk dokumen kebutuhan produk yang tidak ada di repository ini.
 - Kolom Kripto mengikuti asset-inventory.md; yang berstatus "rencana" belum diverifikasi di berkas ini.
 
-## 7. DAMPAK KEPUTUSAN 2 DAN 5
+## 7. Dampak Keputusan 2 dan 5
 
-Aturan: aset yang memuat data pribadi umum (email kampus, IP, user agent) berkelas minimal Rahasia. Tabel ini untuk Arif menolak atau menyetujui satu per satu.
+Aturan: aset yang memuat data pribadi umum (email kampus, IP, user agent) berkelas minimal Rahasia.
 
 | Aset | Kelas lama | Kelas baru | Alasan |
 |------|-----------|------------|--------|
 | A-18 Akun, OTP, sesi | Internal | Rahasia | Email kampus (NIM), IP, dan user agent (Keputusan 2 dan 5). |
-| A-05 Riwayat dan log audit | Internal | Rahasia | actor_id mengidentifikasi admin; Arif menetapkan A-05 memuat data pribadi umum. |
+| A-05 Riwayat dan log audit | Internal | Rahasia | actor_id mengidentifikasi admin; A-05 ditetapkan memuat data pribadi umum. |
 | A-08 Basis data utama | Internal | Rahasia | Menyimpan A-18 dan A-05. |
 | A-19 Log operasional | Internal | Rahasia | IP klien di log Nginx (Keputusan 5); email bila tidak disamarkan (Keputusan 2). |
 | A-24 Stack log terpusat | Internal | Rahasia | Menyimpan salinan A-19. |
 | A-22 Mailtrap sandbox | Internal | Internal (tidak berubah) | Isi sandbox hanya data uji sintetis; naik ke Rahasia bila sandbox pernah berisi email sivitas nyata. Keputusan 7: tetap Internal. |
 | A-09, A-20 | Rahasia | Rahasia (tidak berubah) | Sudah Rahasia; kolom jenis data pribadi diisi umum. |
-| A-13, A-11 | Internal | Internal (tidak berubah) | Bukan data pribadi menurut Arif (A-11 belum berjalan). Catatan: A-13 menjadi host A-08, tetapi kelas A-13 mengikuti keputusan Arif. |
+| A-13, A-11 | Internal | Internal (tidak berubah) | Bukan data pribadi (A-11 belum berjalan saat itu). A-13 menjadi host A-08, tetapi kelasnya tetap Internal. |
 
-Selisih dengan asset-inventory.md (tidak diubah di sini): rating C untuk A-05, A-08, A-18, A-19, dan A-24 di inventaris masih Sedang, sedangkan kelas di berkas ini Rahasia. Perlu diselaraskan di tugas lain bila Arif setuju.
+Selisih dengan asset-inventory.md (tidak diubah di sini): rating C untuk A-05, A-08, A-18, A-19, dan A-24 di inventaris masih Sedang, sedangkan kelas di berkas ini Rahasia. Yang berlaku untuk penanganan data adalah kelas di berkas ini.
 
 ## Pembaruan v1.0
 

@@ -1,5 +1,7 @@
 # Threat Model
 
+> Keadaan terbaru ada di [Pembaruan v1.0](#pembaruan-v10). Bagian sebelumnya adalah catatan pada tanggal penulisannya.
+
 Daftar threat per elemen DFD berdasarkan kategori STRIDE.
 
 | ID | Elemen DFD | STRIDE | Aset | Threat statement |
@@ -19,7 +21,7 @@ Mayoritas elemen yang dianalisis berstatus Rancangan (lihat dfd.md); ancaman pad
 
 ## Pembaruan sec-0.3
 
-Bagian sebelumnya tidak diubah. Ancaman T-11 sampai T-27 ditambahkan pada tahap 1 Tugas 3 (kondisi per 21 Nov 2026, rilis v0.3, merge main 16acfdb). ID elemen merujuk ke "Pembaruan sec-0.3" di dfd.md dan ID aset ke "Pembaruan sec-0.3" di asset-inventory.md. Perilaku yang ditandai "belum diuji" berasal dari pembacaan kode dan dibuktikan pada tahap pengumpulan bukti. Nilai L dan I ada di risk-register.md.
+Bagian sebelumnya tidak diubah. Ancaman T-11 sampai T-27 ditambahkan pada awal sec-0.3 (kondisi per 21 Nov 2026, rilis v0.3, merge main 16acfdb). ID elemen merujuk ke "Pembaruan sec-0.3" di dfd.md dan ID aset ke "Pembaruan sec-0.3" di asset-inventory.md. Perilaku yang ditandai "belum diuji" berasal dari pembacaan kode dan dibuktikan pada tahap pengumpulan bukti. Nilai L dan I ada di risk-register.md.
 
 | ID | Elemen DFD | STRIDE | Aset | Threat statement |
 |----|------------|--------|------|------------------|

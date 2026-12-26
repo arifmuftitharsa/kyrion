@@ -21,7 +21,7 @@ Disusun 2026-11-25. Jalur relatif terhadap `security/`. Isi tabel hanya dari ber
 | `14-timer-backup-catchup-boot.txt` | 2026-11-26 | sec-0.3 | `ssh kyrion-staging`, lalu `uptime -s`, `sudo journalctl -u kyrion-backup.service -b --no-pager`, `systemctl list-timers kyrion-backup.timer --no-pager` |
 | `15-rto-latihan-pulih.txt` | 2026-11-26 | sec-0.3 | `restore-test.sh` (uji terisolasi), lalu latihan pulih produksi: fase 1 (hentikan layanan, ambil dan verifikasi cadangan), fase 2 (DB lama diganti nama `kyrion_lama`, DB baru, `pg_restore`, `roles.sql`), fase 3a (storage dan kunci), fase 3b (jalankan kembali layanan), dan verifikasi browser; teks perintah per fase tidak tercatat di berkas |
 | `16-hsts-header-https.txt` | 2026-11-26 | sec-0.3 | di VM: `date -u`, `curl -skI --resolve kyrion.test:443:127.0.0.1 https://kyrion.test/masuk`, `curl -sI http://127.0.0.1/ -H "Host: kyrion.test"` |
-| `17-cookie-sesi-atribut.png` | 2026-11-26 (keterangan Arif; tidak tercatat di gambar) | sec-0.3 | DevTools Chrome, tab Application, Cookies (tangkapan layar; kolom Value disamarkan) |
+| `17-cookie-sesi-atribut.png` | 2026-11-26 (keterangan operator; tidak tercatat di gambar) | sec-0.3 | DevTools Chrome, tab Application, Cookies (tangkapan layar; kolom Value disamarkan) |
 | `npm-audit-2026-11-26.txt` | 2026-11-26 | v0.3 | `npm audit --omit=dev --audit-level=high; npm ls next effect prisma @prisma/client` |
 | `ir-plan.md` | 2026-11-26 | sec-0.3 | tidak tercatat di berkas (dokumen) |
 | `playbooks/PB-02-pemindaian-port.md` | 2026-11-26 | sec-0.3 | tidak tercatat di berkas (dokumen) |
@@ -50,11 +50,11 @@ Disusun 2026-11-25. Jalur relatif terhadap `security/`. Isi tabel hanya dari ber
 | `server-action-guard.txt` | tidak tercatat di berkas | sec-0.2 (dari `access-tests.md`) | pencarian statis; perintah tidak tercatat di berkas (dari `access-tests.md`) |
 | `akses-v0.3-anonim.txt`, `-sivitas`, `-admin`, `-503`, `-pemilik` | tidak tercatat di berkas (`access-tests-v0.3.md`: waktu run tidak dapat dipastikan) | v0.3 (dari dokumen itu) | `uji-akses-v0.3.ps1` (dari dokumen itu) |
 | `vitest-akses-v0.3.txt` | tidak tercatat di berkas | v0.3 (dari `access-tests-v0.3.md`) | Vitest 5.0.4 (dari dokumen itu); perintah tidak tercatat di berkas |
-| `vitest-penuh-2026-11-26.txt` | 2026-11-26 (keterangan Arif; berkas hanya mencatat mulai 14:39:14) | tidak tercatat di berkas | `npm test` dari `apps/web` (keterangan Arif; di berkas: `vitest run`) |
+| `vitest-penuh-2026-11-26.txt` | 2026-11-26 (keterangan operator; berkas hanya mencatat mulai 14:39:14) | tidak tercatat di berkas | `npm test` dari `apps/web` (keterangan operator; di berkas: `vitest run`) |
 | `npm-audit-v0.3.txt`, `grep-injeksi-v0.3.txt` | tidak tercatat di berkas | tidak tercatat di berkas | tidak tercatat di berkas (tidak ada dokumen `.md` perujuk yang ditemukan) |
-| `egress-sebelum-2026-12-22.txt` | 2026-12-22 | commit server 938fe8b (keterangan Arif) | skrip uji di `deploy/README-produksi.md` bagian Egress langkah 1 dan 2 (`ai` lalu `app`), sebelum aturan dipasang; disalin manual dari keluaran terminal pada 23 Desember, bukan direkam langsung; keluaran `cat resolv.conf` tidak disertakan (keterangan Arif) |
-| `egress-sesudah-2026-12-23.txt` | 2026-12-23 | commit server ea5e1f7 (keterangan Arif) | skrip uji yang sama ditambah `iptables -nvL DOCKER-USER`, direkam langsung dengan `tee` (keterangan Arif) |
-| `peran-db-produksi-2026-12-23.txt` | 2026-12-23 | commit server ea5e1f7 (keterangan Arif) | `deploy/db/uji-negatif-peran.sh` tanpa `--terapkan-roles`, `DOCKER_CMD="sudo docker"`, direkam lewat `KELUARAN` (keterangan Arif) |
+| `egress-sebelum-2026-12-22.txt` | 2026-12-22 | commit server 938fe8b (keterangan operator) | skrip uji di `deploy/README-produksi.md` bagian Egress langkah 1 dan 2 (`ai` lalu `app`), sebelum aturan dipasang; disalin manual dari keluaran terminal pada 23 Desember, bukan direkam langsung; keluaran `cat resolv.conf` tidak disertakan (keterangan operator) |
+| `egress-sesudah-2026-12-23.txt` | 2026-12-23 | commit server ea5e1f7 (keterangan operator) | skrip uji yang sama ditambah `iptables -nvL DOCKER-USER`, direkam langsung dengan `tee` (keterangan operator) |
+| `peran-db-produksi-2026-12-23.txt` | 2026-12-23 | commit server ea5e1f7 (keterangan operator) | `deploy/db/uji-negatif-peran.sh` tanpa `--terapkan-roles`, `DOCKER_CMD="sudo docker"`, direkam lewat `KELUARAN` (keterangan operator) |
 | `akses-produksi-2026-12-24.txt` | 2026-12-24 | commit server cfed2b4; image asisten dari fe9eb25 | `curl.exe` dan `Test-NetConnection` dari laptop tanpa login; `fetch` dari container `app` dan `docker run --network bridge` di server. Dijalankan Arif, disalin dari keluaran terminal |
 | `cadangan-produksi-2026-12-24.txt` | 2026-12-24 | commit server 50d98a8 | `deploy/uji/03-backup-vm.sh pasang` di server (disalin dari keluaran terminal), lalu `deploy/backup/restore-test.sh` lewat ssh dari laptop, direkam dengan `Tee-Object`. Dijalankan Arif; nama host disamarkan |
 | `uji-keamanan-rilis-2026-12-24.txt` | 2026-12-24 | commit server 50d98a8 | `node docs/evaluasi/alat/uji-keamanan.mjs` dari laptop, dijalankan Arif. Salinan utuh ringkasan yang ditulis skripnya |
@@ -82,7 +82,7 @@ Disusun 2026-11-25. Jalur relatif terhadap `security/`. Isi tabel hanya dari ber
 
 ## Celah: berkas dengan data tidak lengkap
 
-- **Disalin manual:** `egress-sebelum-2026-12-22.txt` disalin dari keluaran terminal pada 23 Desember 2026, bukan direkam langsung (keterangan Arif).
+- **Disalin manual:** `egress-sebelum-2026-12-22.txt` disalin dari keluaran terminal pada 23 Desember 2026, bukan direkam langsung (keterangan operator).
 - **Tanggal tidak tercatat di berkas:** `sshd-T-before`, `sshd-T-after`, `server-action-guard`, `akses-v0.3-*` (lima), `vitest-akses-v0.3`, `npm-audit-v0.3`, `grep-injeksi-v0.3`, `detection/*`.
 - **Rilis tidak tercatat di berkas:** `access-admin.txt`, `access-admin-keluar.txt`, `access-admin-restart.txt`, `access-admin-tambahan.txt`, `access-anonim.txt`, `os-hardening-after.txt`, `npm-audit-v0.3.txt`, `grep-injeksi-v0.3.txt` (commit yang menambahkannya sudah ada sebelum atau pada tag `v0.3`).
 - **Perintah atau skrip tidak tercatat di berkas:** `bukti-sebelum-tahap-2` (nama skrip), `sbom-v0.3`, `secrets-efektif`, `offsite-checksum`, `access-admin*` (empat), `access-anonim`, `access-port-laptop`, `container-hardening`, `hash-kata-sandi`, `sshd-T-*` (tiga), `os-hardening-after`, `server-action-guard`, `vitest-akses-v0.3`, `npm-audit-v0.3`, `grep-injeksi-v0.3`; dokumen: `firewall-rules`, `detection/README`, rule `.yml`, PB-01, `bcp`, `tabletop-report`.

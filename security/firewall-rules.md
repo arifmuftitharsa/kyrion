@@ -1,6 +1,6 @@
-# Firewall, Segmentasi, dan TLS (Kyrion staging, sec-0.3 Bagian A1)
+# Firewall, Segmentasi, dan TLS (Kyrion staging)
 
-Tanggal: 2026-11-22. Basis commit: b600ecf (cabang sec-0.3/tahap-3, pra-tag sec-0.3).
+Tanggal: 2026-11-22. Basis commit: b600ecf.
 Lingkup: VM kyrion-staging (Ubuntu 24.04, host-only 192.168.56.101). Data sintetis.
 Risiko terkait di risk-register.md: R-09 (T-23), R-10 (T-15), R-14 (T-11 sampai T-13).
 

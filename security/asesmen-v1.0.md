@@ -107,7 +107,7 @@ Dependensi pengembangan: `npm audit` penuh menambah temuan moderate (`minimatch`
 Tidak ada temuan Critical. Semua temuan High vendor ada di F-01 sampai F-04.
 
 - F-02 ditutup di image yang melayani pengguna; F-02 (tools), F-03, F-04 diterima dengan alasan pada tabel.
-- F-01 punya perbaikan (memperbarui digest base image `node:24-alpine` di `apps/web/Dockerfile`), tetapi **diterima untuk v1.0** (keputusan Arif, 25 Desember 2026). Batas: digest diperbarui dan image dipindai ulang paling lambat 24 Januari 2027 (30 hari, sesuai P-K7).
+- F-01 punya perbaikan (memperbarui digest base image `node:24-alpine` di `apps/web/Dockerfile`), tetapi **diterima untuk v1.0** (keputusan 25 Desember 2026). Batas: digest diperbarui dan image dipindai ulang paling lambat 24 Januari 2027 (30 hari, sesuai P-K7).
   - Fungsi yang cacat tidak dipakai menurut konteks pada tabel, dan penilaian kelompoknya Medium.
   - OpenSSL sendiri menilai CVE-2026-107494 dan CVE-2026-124709 sebagai Low ([daftar kerentanan OpenSSL 3.5](https://openssl-library.org/news/vulnerabilities-3.5/)). Label High berasal dari Trivy.
   - Keduanya ada pada QUIC. TLS dari pengguna diakhiri di Nginx, dan koneksi HTTPS keluar dari aplikasi ke Mailtrap (`apps/web/lib/email/mailtrap.ts`) tidak memakai QUIC.

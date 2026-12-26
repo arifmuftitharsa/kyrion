@@ -42,8 +42,12 @@ bukti:
   - berkas: security/bukti/uji-rate-limit.txt
     isi: >-
       Baris 5-14: status 400 (permintaan 1-3) lalu 429 (4-10).
+  - berkas: security/bukti/10-simulasi-D-1-serangan.txt
+    isi: >-
+      Alert dengan jendela [5m] mencapai Firing pada simulasi 25 November 2026. Diulang pada rilis v1.0, 25 Desember 2026
+      (security/bukti/10-simulasi-D-1-serangan-v1.0.txt), dan Firing lagi.
   - belum_terbukti: >-
-      Query dengan jendela [5m], alert yang benar-benar Firing pada nilai di atas 10, dan tingkat lalu lintas normal.
+      Tingkat lalu lintas normal, dan perilaku tepat di batas ambang.
 
 false_positive:
   - Pengguna sah yang berulang kali salah memasukkan atau memakai OTP kedaluwarsa. Frekuensinya belum terbukti.

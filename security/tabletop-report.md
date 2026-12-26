@@ -1,4 +1,4 @@
-# Laporan tabletop Kyrion: tebakan OTP sampai pemulihan (sec-0.3 Bagian B)
+# Laporan tabletop Kyrion: tebakan OTP sampai pemulihan
 
 | | |
 |---|---|
@@ -47,7 +47,7 @@ Menit relatif. Kolom "Isi inject" adalah **ringkasan yang direkonstruksi dari ja
 - **Inferensi:** `Persistent=true` menyusulkan jadwal 02:00 yang terlewat sesudah VM menyala, sehingga cadangan berlomba dengan start database. Waktu run (bukan 02:00) dan tanda boot cocok dengan ini; waktu VM dimatikan dan dinyalakan tidak ada di bukti, dan inferensi ini belum diuji.
 - Salinan "offsite" berada di laptop yang sama dengan host VM; RPO bila VM atau laptop hilang tidak dapat diturunkan.
 
-### RTO (target 2 jam, usulan Arif, asumsi awal)
+### RTO (target 2 jam, usulan, asumsi awal)
 
 - Estimasi operator: 15 + 30 + 20 + 15 = 80 menit. Ini **tebakan tanpa pengukuran**.
 - Langkah yang tidak terhitung dalam rincian estimasi: pemulihan storage PDF; kunci Ed25519, keyring, dan kunci induk HMAC; `roles.sql`; rebuild image atau VM bila perlu.

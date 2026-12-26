@@ -52,7 +52,7 @@ services:
       # mode-nya; root tanpa CAP_DAC_OVERRIDE (cap_drop ALL) lalu tidak dapat mkdir di sana. /alloy-state tidak ada di
       # image, jadi volume baru dimulai root:root 0755 dan root menjadi pemilik. Volume lama alloy-data tidak dipakai lagi.
       - alloy-state:/alloy-state
-      # Aset dan risiko baru: akses baca ke seluruh journal host (usulan R-16 di README.md). Bukan docker.sock.
+      # Akses baca ke seluruh journal host, bukan docker.sock (lihat README.md).
       - type: bind
         source: /var/log/journal
         target: /var/log/journal

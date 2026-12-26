@@ -1,5 +1,7 @@
 # Analisis peringatan D-1..D-3
 
+> Keadaan terbaru ada di [Pembaruan v1.0](#pembaruan-v10-uji-ulang-di-staging-25-desember-2026). Bagian sebelumnya adalah catatan pada tanggal penulisannya.
+
 - Rilis: sec-0.3. Tanggal bukti: 2026-11-25, kecuali D-3 benign 2026-11-26 (semua waktu UTC). Sasaran: VM milik sendiri (192.168.56.101).
 - Perintah penghasil bukti:
   - `.\deploy\uji\08-deteksi-uji.ps1` (uji query jendela 15 menit, tanpa ambang).
@@ -47,9 +49,9 @@ Catatan pengamatan:
 
 ## Penyetelan (tuning)
 
-### D-3: ambang 20 menjadi > 3 (minimal 4 DPT berbeda)
+### D-3: ambang > 3 (minimal 4 DPT berbeda)
 
-- Angka 20 berasal dari slide. Slide tidak ada di repo (**belum terbukti**), dan bukti tidak menunjukkan rule ber-ambang 20 pernah dipasang.
+- Rancangan awal memakai ambang 20 dari contoh materi kuliah. Bukti tidak menunjukkan rule dengan ambang itu pernah dipasang.
 - Pengukuran (satu kali): pindai 30 port menghasilkan 10 baris `[UFW BLOCK]` dengan 5 DPT berbeda (`bukti/08-deteksi-uji.txt`, bagian A dan B2). Pada kondisi itu ambang 20 tidak tercapai.
 - Aturan LOG UFW dibatasi `--limit 3/min --limit-burst 10` (bagian B1). Pembatas ini penjelasan yang cocok dengan angka di atas, tetapi **belum diuji terpisah** (`detection/D-3-pemindaian-port.yml`).
 - Hasil: run serangan 30 port mencapai Firing. Ambang ini belum divalidasi dengan pengukuran kedua maupun lalu lintas normal.
@@ -65,7 +67,7 @@ Tidak ada penyetelan lain sesudah simulasi yang tercatat di bukti.
 
 ## Keterbatasan
 
-- Ambang D-1 dan D-2 (> 10) adalah keputusan Arif, belum diukur dari baseline lalu lintas normal.
+- Ambang D-1 dan D-2 (> 10) ditetapkan dari pertimbangan, belum diukur dari baseline lalu lintas normal.
 - Uji di batas ambang (tepat di bawah dan tepat di atas) tidak dilakukan.
 - Ambang D-3 hanya dari satu pengukuran.
 - Bucket pembatas log UFW dipakai bersama semua sumber (dampaknya belum diuji).
@@ -75,7 +77,7 @@ Tidak ada penyetelan lain sesudah simulasi yang tercatat di bukti.
 - D-1 tidak mencakup endpoint kirim OTP.
 - D-2 ikut menghitung 404 untuk data yang memang tidak ada. Status 403 dan 404 tidak diuji pada simulasi.
 - Hasil render annotation `{{ .Labels.ip }}` dan `{{ .Labels.src }}` belum diverifikasi.
-- Tidak ada kanal notifikasi eksternal (keputusan Arif). Bukti alert adalah status Firing.
+- Tidak ada kanal notifikasi eksternal (keputusan pemilik produk). Bukti alert adalah status Firing.
 
 ## Pembaruan v1.0: uji ulang di staging (25 Desember 2026)
 

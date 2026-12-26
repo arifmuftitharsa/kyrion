@@ -191,8 +191,8 @@ Kolom hasil mengandaikan pemeriksaan sebelumnya lolos. Bila sidik atau tag HMAC 
 
 - Semua tanda tangan oleh kunci yang dicabut ditolak, termasuk yang dibuat sebelum kompromi (K-9;
   `lib/crypto/keyring.ts:181`; B-06).
-- Tanda tangan ulang belum ada, juga di v1.0 (KEPUTUSAN bagian 10.6). Pesan di
-  `prisma/kelola-kunci.ts:88` masih menyebutnya ditunda ke v1.0. Versi terdampak menjadi "Tidak cocok".
+- Tanda tangan ulang belum ada, juga di v1.0 (KEPUTUSAN bagian 10.6). Versi terdampak
+  menjadi "Tidak cocok".
 - Versi yang ditandatangani kunci lain tidak ditolak oleh pencabutan ini
   (**Inferensi, belum diuji**; pemeriksaan status kunci berlaku per kunci rujukan).
 

@@ -153,5 +153,5 @@ Lihat `../bcp.md`. RTO belum terukur (`../backup-restore.md` 7).
 1. Susun linimasa UTC: deteksi, tiap keputusan (DP-1 sampai DP-3) dan pembuatnya, tindakan, pemulihan, penutupan.
 2. Simpan bukti tanpa nilai rahasia atau email asli.
 3. Tulis pelajaran: yang berjalan, yang gagal, celah playbook, tindakan perbaikan beserta pemilik dan target.
-4. Usulkan perubahan rule, playbook, atau skor risiko; `../risk-register.md` diubah hanya atas keputusan Arif.
+4. Usulkan perubahan rule, playbook, atau skor risiko; `../risk-register.md` diubah hanya atas keputusan pemilik produk.
 5. Komunikasi menurut `../ir-plan.md` bagian 4. Jadwalkan review dalam 7 hari (usulan, mengikuti contoh di slide pekan 13).
