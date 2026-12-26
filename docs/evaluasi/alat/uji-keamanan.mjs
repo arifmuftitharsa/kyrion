@@ -96,7 +96,9 @@ try {
   catat("Cookie sesi", "HttpOnly, Lax" + (PUBLIK ? ", Secure" : ""), sesi.map((c) =>
     [c.name, [c.httpOnly && "HttpOnly", c.sameSite, c.secure && "Secure"].filter(Boolean).join(", ")]));
 
-  catat("Halaman Admin sebagai Admin", "200", [["/admin/percakapan", await buka("/admin/percakapan")]]);
+  // Alamat akhirnya ikut diperiksa: tanpa sesi, halaman masuk juga dijawab 200.
+  const admin = "/admin/percakapan";
+  catat("Halaman Admin sebagai Admin", `200 di ${admin}`, [[admin, `${await buka(admin)} di ${new URL(p.url()).pathname}`]]);
   const sendiri = await p.$$eval('nav a[href^="/tanya/"]', (a) => a.map((x) => x.pathname.split("/").pop()));
   const lain = (await p.$$eval('main a[href^="/admin/percakapan/"]', (a) => a.map((x) => x.pathname.split("/").pop())))
     .filter((id) => !sendiri.includes(id));

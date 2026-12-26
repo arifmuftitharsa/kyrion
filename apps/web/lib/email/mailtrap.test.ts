@@ -48,7 +48,7 @@ describe("buatPengirimMailtrap: permintaan", () => {
       Accept: "application/json",
       "User-Agent": USER_AGENT_KYRION,
     });
-    expect(USER_AGENT_KYRION).toBe("kyrion-web/0.3");
+    expect(USER_AGENT_KYRION).toBe("kyrion-web");
     expect(JSON.parse(init.body as string)).toEqual({
       from,
       to: [{ email: pesan.penerima }],
