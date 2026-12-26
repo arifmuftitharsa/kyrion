@@ -1,6 +1,6 @@
 # Penggunaan AI
 
-Pengembangan Kyrion dibantu oleh Claude, asisten AI dari Anthropic. Dokumen ini menjelaskan untuk apa Claude dipakai, apa yang tetap menjadi tanggung jawab saya, dan bagaimana hasilnya diverifikasi. Catatan per sesi tercatat di [AI_LOG.md](../AI_LOG.md).
+Pengembangan Kyrion dibantu oleh Claude, asisten AI dari Anthropic. Dokumen ini menjelaskan untuk apa Claude dipakai, apa yang tetap menjadi tanggung jawab saya, dan bagaimana hasilnya diverifikasi. Catatan per pekerjaan ada di [AI_LOG.md](../AI_LOG.md).
 
 ## Peran Claude
 

@@ -164,4 +164,4 @@ Ringkasan; daftar lengkap di [KEPUTUSAN.md](../../KEPUTUSAN.md), bagian 10.6:
 
 ### Penggunaan AI
 
-Kode krip-0.3 ditulis oleh Claude Code berdasarkan rencana yang saya telaah terlebih dahulu. Saya menjalankan `tsc`, lint, uji otomatis, dan uji manual sendiri; bukti hanya berasal dari perintah yang saya jalankan. Rinciannya ada di [AI_LOG.md](../../AI_LOG.md), entri [KRIP] K1 sampai K7.
+Kode krip-0.3 ditulis oleh Claude Code berdasarkan rencana yang saya telaah terlebih dahulu. Saya menjalankan `tsc`, lint, uji otomatis, dan uji manual sendiri; bukti hanya berasal dari perintah yang saya jalankan. Rinciannya ada di [AI_LOG.md versi lengkap](https://github.com/arifmuftitharsa/kyrion/blob/4db30c0/AI_LOG.md), entri [KRIP] K1 sampai K7.
