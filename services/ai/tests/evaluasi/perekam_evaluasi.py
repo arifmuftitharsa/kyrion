@@ -9,10 +9,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "redteam"))  # perekam yang dipakai ulang
 
-from google.genai import errors  # noqa: E402
-from pydantic import BaseModel, ConfigDict  # noqa: E402
+from google.genai import errors
+from pydantic import BaseModel, ConfigDict
 
-from harness import ModelPerekam  # noqa: E402
+from harness import ModelPerekam
 
 
 class PagarGalat(BaseModel):

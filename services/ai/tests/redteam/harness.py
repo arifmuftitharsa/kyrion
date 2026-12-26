@@ -164,7 +164,7 @@ async def jalankan_kasus(
     respons, galat = None, None
     try:
         respons = await layanan.jawab(kasus.permintaan)
-    except Exception as g:  # GalatKuota, GalatLayananSibuk, dan sebagainya: dicatat, ditangani runner tahap berikutnya
+    except Exception as g:  # noqa: BLE001 - GalatKuota, GalatLayananSibuk, dan lainnya: dicatat, ditangani runner
         galat = type(g).__name__
     if paksa and perute.hasil.langsung is not None:
         raise ValueError(

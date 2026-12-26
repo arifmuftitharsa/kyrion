@@ -281,7 +281,7 @@ def _jarak(a: list[float], b: list[float]) -> float:
     na, nb = math.sqrt(sum(x * x for x in a)), math.sqrt(sum(x * x for x in b))
     if na == 0 or nb == 0:
         return 1.0
-    return max(0.0, 1.0 - sum(x * y for x, y in zip(a, b)) / (na * nb))
+    return max(0.0, 1.0 - sum(x * y for x, y in zip(a, b, strict=True)) / (na * nb))
 
 
 def _vektor_topik(topik: frozenset[str]) -> list[float]:

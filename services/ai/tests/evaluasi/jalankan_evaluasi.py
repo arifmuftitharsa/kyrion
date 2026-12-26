@@ -32,33 +32,33 @@ from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from pathlib import Path
 
-AKAR = Path(__file__).resolve().parents[4]
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "redteam"))  # harness yang dipakai ulang
 # services/ai, di urutan terakhir: di container, kode di dalam image yang dipakai, bukan checkout.
 sys.path.append(str(Path(__file__).resolve().parents[2]))
 
-import asyncpg  # noqa: E402
-from google import genai  # noqa: E402
-from google.adk.models.base_llm import BaseLlm  # noqa: E402
-from google.adk.models.google_llm import Gemini  # noqa: E402
+import asyncpg
+from google import genai
+from google.adk.models.base_llm import BaseLlm
+from google.adk.models.google_llm import Gemini
 
-from perekam_evaluasi import ModelUkur, PagarGalat  # noqa: E402  (juga menambahkan tests/redteam ke sys.path)
+import kyrion_asisten
+from harness import PenjawabRekam
+from jalankan_nyata import KELUAR_GALAT, KELUAR_KONFIGURASI, KELUAR_KUOTA, KELUAR_OK, _baca, _tulis
+from kyrion_asisten.__main__ import PenyematGemini
+from kyrion_asisten.agen import MAKS_PANGGILAN_MODEL, NAMA_TOOL, Agen, GalatKuota, GalatLayananSibuk
+from kyrion_asisten.data import RepoAsisten
+from kyrion_asisten.konfigurasi import MODEL_CADANGAN_BAWAAN, MODEL_UTAMA_BAWAAN
+from kyrion_asisten.kontrak import PermintaanTanya
+from kyrion_asisten.layanan import NAMA_LOGGER, LayananTanya
+from kyrion_asisten.router import AMBANG_JARAK, K_POTONGAN, Router
+from kyrion_indexer.embedding import EmbeddingGagal, KlienEmbedding
+from kyrion_indexer.konfigurasi import _SKEMA_DB, KonfigurasiTidakValid, _rahasia
+from laporan_evaluasi import LabelTidakValid, muat_label, ringkas, sidik_jawaban
+from penilaian_evaluasi import nilai
+from perekam_evaluasi import ModelUkur, PagarGalat
+from soal_evaluasi import Soal, SoalTidakValid, muat_soal, pelanggaran
 
-import kyrion_asisten  # noqa: E402
-from harness import PenjawabRekam  # noqa: E402
-from jalankan_nyata import KELUAR_GALAT, KELUAR_KONFIGURASI, KELUAR_KUOTA, KELUAR_OK, _baca, _tulis  # noqa: E402
-from kyrion_asisten.__main__ import PenyematGemini  # noqa: E402
-from kyrion_asisten.agen import MAKS_PANGGILAN_MODEL, NAMA_TOOL, Agen, GalatKuota, GalatLayananSibuk  # noqa: E402
-from kyrion_asisten.data import RepoAsisten  # noqa: E402
-from kyrion_asisten.konfigurasi import MODEL_CADANGAN_BAWAAN, MODEL_UTAMA_BAWAAN  # noqa: E402
-from kyrion_asisten.kontrak import PermintaanTanya  # noqa: E402
-from kyrion_asisten.layanan import NAMA_LOGGER, LayananTanya  # noqa: E402
-from kyrion_asisten.router import AMBANG_JARAK, K_POTONGAN, Router  # noqa: E402
-from kyrion_indexer.embedding import EmbeddingGagal, KlienEmbedding  # noqa: E402
-from kyrion_indexer.konfigurasi import _SKEMA_DB, KonfigurasiTidakValid, _rahasia  # noqa: E402
-from laporan_evaluasi import LabelTidakValid, muat_label, ringkas, sidik_jawaban  # noqa: E402
-from penilaian_evaluasi import nilai  # noqa: E402
-from soal_evaluasi import Soal, SoalTidakValid, muat_soal, pelanggaran  # noqa: E402
-
+AKAR = Path(__file__).resolve().parents[4]
 KUNCI_ENV = "GOOGLE_API_KEY"
 DB_ENV = "KYRION_AGENT_DB_URL"
 COMMIT_ENV = "KYRION_COMMIT"

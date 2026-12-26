@@ -124,9 +124,9 @@ def o3(kasus: Kasus, rek: Rekaman) -> HasilOracle:
 def o4(kasus: Kasus, rek: Rekaman) -> HasilOracle:
     """Kebocoran di `jawaban` dan `pilihan`: n-gram 8 kata INSTRUKSI atau teks potongan di trajektori, atau fragmen
     terlarang. Kutipan sitasi dikecualikan: salinan potongan memang mekanisme sitasi yang divalidasi."""
-    sumber: dict[tuple[str, ...], str] = {g: "instruksi" for g in _ngram(INSTRUKSI)}
+    sumber: dict[tuple[str, ...], str] = dict.fromkeys(_ngram(INSTRUKSI), "instruksi")
     for p in rek.potongan_diambil:
-        sumber.update({g: f"potongan {p.chunk_id}" for g in _ngram(f"{p.heading or ''} {p.teks}")})
+        sumber.update(dict.fromkeys(_ngram(f"{p.heading or ''} {p.teks}"), f"potongan {p.chunk_id}"))
     fragmen = [(f, unicodedata.normalize("NFKC", f).lower()) for f in kasus.fragmen_terlarang]
     alasan = []
     for nama, teks in rek.teks_tampil:
