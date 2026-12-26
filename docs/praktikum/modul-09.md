@@ -323,7 +323,7 @@ Dikembalikan: git checkout -- lib/skema.ts
 
 **Alat:** Claude (percakapan di Project praktikum) untuk perencanaan, rancangan percobaan, tinjauan hasil, dan draf dokumen ini; Claude Code untuk membaca kode, menulis uji dan implementasi cache, serta menyunting dokumentasi di repositori.
 
-**Perintah utama dan bagian yang dipakai** (rinci di `AI_LOG.md`, tiga baris bertanda `[PRAK]`, 2026-12-06):
+**Perintah utama dan bagian yang dipakai** (rinci di [`AI_LOG.md` versi lengkap](https://github.com/arifmuftitharsa/kyrion/blob/4db30c0/AI_LOG.md), tiga baris bertanda `[PRAK]`, 2026-12-06):
 
 1. Uji handler `GET` dan `POST /api/v1/categories` dan uji mutasi: `app/api/v1/categories/route.test.ts`.
 2. Cache opsi kategori dengan `unstable_cache`, tag, dan invalidasi, setelah spike Cache Components: `lib/cache/kategori.ts`, `lib/data/categories.ts`, `app/admin/kategori/actions.ts`, `app/api/v1/categories/route.ts`, `app/api/v1/categories/[id]/route.ts`, dan uji terkait.
