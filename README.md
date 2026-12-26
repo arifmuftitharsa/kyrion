@@ -182,7 +182,8 @@ Exact versions are locked in `apps/web/package-lock.json` and `services/ai/requi
 | API | [docs/api/openapi.yaml](docs/api/openapi.yaml) |
 | Development guide and code map | [docs/pengembangan.md](docs/pengembangan.md) |
 | Cryptography: decisions and evaluation | [KEPUTUSAN.md](KEPUTUSAN.md), [EVALUASI.md](EVALUASI.md) |
-| Security assessment | [security/asesmen-v1.0.md](security/asesmen-v1.0.md) |
+| Security: risk analysis, controls, and assessment | [security/README.md](security/README.md) |
+| All documents | [docs/README.md](docs/README.md) |
 | Coursework milestones | [v0.1](docs/tugas-1/README.md), [v0.2](docs/tugas-2/README.md), [v0.3](docs/tugas-3/README.md), [lab modules](docs/praktikum/) |
 
 ## Limitations
@@ -197,7 +198,7 @@ Campus documents are used with permission in production and are not included in 
 
 ## Use of AI
 
-Most of the code was written with Claude (Anthropic) from plans I reviewed. I made the product decisions, ran the deployments and manual tests, and merged each change after CI passed. Who did what is described in [docs/penggunaan-ai.md](docs/penggunaan-ai.md), and each session is recorded in [AI_LOG.md](AI_LOG.md).
+Most of the code was written with Claude (Anthropic) from plans I reviewed. I made the product decisions, ran the deployments and manual tests, and merged each change after CI passed. Who did what is described in [docs/penggunaan-ai.md](docs/penggunaan-ai.md), and the work is logged task by task in [AI_LOG.md](AI_LOG.md).
 
 ## Maintainer
 
