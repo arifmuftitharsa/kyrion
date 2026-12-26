@@ -39,7 +39,7 @@ import { catatGalat } from "@/lib/log/galat";
 import { hapusBerkas, simpanBerkas } from "@/lib/penyimpanan";
 import { skemaIdRegulasi, skemaIdVersi, skemaVersi, type MasukanVersi } from "@/lib/skema";
 import { wajibAdmin } from "@/lib/sesi";
-import type { StatusForm } from "@/lib/status-form";
+import { tolakIsian, type StatusForm } from "@/lib/status-form";
 import type { VersionStatus } from "@/lib/types";
 
 const GALAT_NOMOR_TERPAKAI = { versionNumber: ["Nomor versi ini sudah dipakai pada regulasi ini"] };
@@ -61,16 +61,7 @@ function periksaMasukan(formData: FormData): HasilMasukan {
     changeSummary: String(mentah.changeSummary ?? ""),
   };
   const hasil = skemaVersi.safeParse(mentah);
-  if (!hasil.success) {
-    return {
-      ok: false,
-      status: {
-        galat: z.flattenError(hasil.error).fieldErrors,
-        pesan: "Periksa kembali isian formulir.",
-        nilai,
-      },
-    };
-  }
+  if (!hasil.success) return { ok: false, status: tolakIsian(hasil.error, nilai) };
   return { ok: true, masukan: hasil.data, nilai };
 }
 
@@ -93,17 +84,19 @@ async function cariTarget(
   return { regulasi, versi };
 }
 
-/** Status dibaca ulang setelah mutasi bersyarat gagal, untuk pesan yang tepat. */
+/**
+ * Status dibaca ulang setelah mutasi bersyarat gagal, untuk pesan yang tepat. Masih Draf berarti yang berubah adalah
+ * isinya, bukan statusnya; pada ubah dan hapus itu berarti berkasnya diganti permintaan lain.
+ */
 async function pesanSetelahGagal(
   regulationId: string,
   versionId: string,
   pesanTolak: (status: VersionStatus) => string,
+  pesanMasihDraf = PESAN_BERKAS_BERUBAH,
 ): Promise<string> {
   const terbaru = await findVersion(regulationId, versionId);
   if (!terbaru) return PESAN_VERSI_TIDAK_ADA;
-  // Masih Draf berarti yang berubah adalah berkasnya (diganti permintaan lain).
-  if (terbaru.status === "DRAF") return PESAN_BERKAS_BERUBAH;
-  return pesanTolak(terbaru.status);
+  return terbaru.status === "DRAF" ? pesanMasihDraf : pesanTolak(terbaru.status);
 }
 
 type Unggahan =
@@ -290,10 +283,8 @@ export async function sahkanVersi(regulationId: string, versionId: string, penan
     if (e instanceof VersionEffectiveDateTakenError) return { pesan: PESAN_TANGGAL_KEMBAR };
     if (e instanceof PenandatanganBelumSiapError) return { pesan: PESAN_KUNCI_BELUM_SIAP };
     if (e instanceof VersionNotEditableError) {
-      const terbaru = await findVersion(regulationId, versionId);
-      if (!terbaru) return { pesan: PESAN_VERSI_TIDAK_ADA };
-      if (terbaru.status === "DRAF") return { pesan: PESAN_VERSI_BERUBAH };
-      return { pesan: pesanTolakSahkan("BUKAN_DRAF", terbaru.status) };
+      const tolak = (status: VersionStatus) => pesanTolakSahkan("BUKAN_DRAF", status);
+      return { pesan: await pesanSetelahGagal(regulationId, versionId, tolak, PESAN_VERSI_BERUBAH) };
     }
     catatGalat("sahkanVersi gagal", e);
     return { pesan: "Versi gagal disahkan. Coba lagi." };

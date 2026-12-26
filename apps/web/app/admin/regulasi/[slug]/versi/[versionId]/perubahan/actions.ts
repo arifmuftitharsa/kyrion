@@ -1,17 +1,16 @@
 "use server";
 
-import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createChange, deleteChange, findChange, updateChange } from "@/lib/data/changes";
 import { getAdminRegulationById, type AdminRegulation } from "@/lib/data/regulations";
 import { findVersion, type AdminVersion } from "@/lib/data/versions";
 import { ChangeNotFoundError, pesanTolakHapusPerubahan, pesanTolakUbahPerubahan } from "@/lib/domain/perubahan";
-import { catatGalat } from "@/lib/log/galat";
 import { VersionNotEditableError, versiBolehDiubah } from "@/lib/domain/versi-admin";
+import { catatGalat } from "@/lib/log/galat";
 import { skemaIdPerubahan, skemaIdRegulasi, skemaIdVersi, skemaPerubahan, type MasukanPerubahan } from "@/lib/skema";
 import { wajibAdmin } from "@/lib/sesi";
-import type { StatusForm } from "@/lib/status-form";
+import { tolakIsian, type StatusForm } from "@/lib/status-form";
 import type { VersionStatus } from "@/lib/types";
 
 const PESAN_VERSI_TIDAK_ADA = "Versi tidak ditemukan atau sudah dihapus.";
@@ -56,16 +55,7 @@ function periksaMasukan(formData: FormData): HasilMasukan {
     page: String(mentah.page ?? ""),
   };
   const hasil = skemaPerubahan.safeParse(mentah);
-  if (!hasil.success) {
-    return {
-      ok: false,
-      status: {
-        galat: z.flattenError(hasil.error).fieldErrors,
-        pesan: "Periksa kembali isian formulir.",
-        nilai,
-      },
-    };
-  }
+  if (!hasil.success) return { ok: false, status: tolakIsian(hasil.error, nilai) };
   return { ok: true, masukan: hasil.data, nilai };
 }
 

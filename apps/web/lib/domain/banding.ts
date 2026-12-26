@@ -2,7 +2,7 @@
 import type { ChangeSource, VersionStatus } from "../types";
 import { PERNAH_DISAHKAN } from "./versi";
 
-export interface PerubahanRingkas {
+interface PerubahanRingkas {
   id: string;
   description: string;
   source: ChangeSource;

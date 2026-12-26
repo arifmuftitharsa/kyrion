@@ -3,7 +3,7 @@ import Kabar from "@/components/Kabar";
 import Kolom from "@/components/Kolom";
 import Tanggal from "@/components/Tanggal";
 import Tombol from "@/components/Tombol";
-import { getPublicVersionsForComparison } from "@/lib/data/changes";
+import { getVersionsForComparison } from "@/lib/data/changes";
 import { perubahanAntaraVersi, type GalatBanding, type HasilBanding } from "@/lib/domain/banding";
 import { skemaBanding } from "@/lib/skema";
 import { SUMBER_PERUBAHAN_LABEL, VERSION_STATUS_LABEL, type Version } from "@/lib/types";
@@ -138,5 +138,5 @@ function DaftarPerubahan({ kelompok }: Pick<Extract<HasilBanding, { ok: true }>,
 }
 
 async function bandingkan(slug: string, dari: string, ke: string) {
-  return perubahanAntaraVersi(await getPublicVersionsForComparison(slug), dari, ke);
+  return perubahanAntaraVersi(await getVersionsForComparison(slug), dari, ke);
 }

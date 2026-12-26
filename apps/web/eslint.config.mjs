@@ -31,6 +31,11 @@ const eslintConfig = defineConfig([
     ],
     rules: { "no-console": "error" },
   },
+  {
+    files: ["**/*.ts", "**/*.tsx"],
+    ignores: ["**/*.test.*", "e2e/**", "tests/**"],
+    rules: { complexity: ["error", 15] },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

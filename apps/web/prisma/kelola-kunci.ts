@@ -116,8 +116,7 @@ main(prisma)
     process.exitCode = kode;
   })
   .catch((error: unknown) => {
-    // Tanpa stack. Pesan hanya untuk galat dengan alasan tetap; galat lain (mis. Prisma)
-    // hanya namanya, karena pesannya bisa memuat detail koneksi atau query.
+    // Pesan hanya dicetak untuk galat dengan alasan tetap.
     if (error instanceof KeadaanTidakPasti) {
       console.error(error.message);
       for (const baris of PEMULIHAN_MANUAL) console.error(baris);

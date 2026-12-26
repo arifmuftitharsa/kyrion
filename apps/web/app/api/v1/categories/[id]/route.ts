@@ -2,8 +2,8 @@ import { revalidatePath } from "next/cache";
 import { jagaRoute } from "@/lib/akses/jaga-route";
 import { buatMasalah, galatInternal } from "@/lib/api/masalah";
 import { periksaOrigin } from "@/lib/api/origin";
-import { invalidasiKategori } from "@/lib/cache/kategori";
 import { bacaJson, galatValidasi } from "@/lib/api/validasi";
+import { invalidasiKategori } from "@/lib/cache/kategori";
 import {
   type AdminCategory,
   deleteEmptyCategory,
@@ -38,6 +38,20 @@ const galatIsi = (request: Request, field: string, message: string) =>
 const kirimKategori = ({ id, name, slug }: AdminCategory) =>
   Response.json({ data: { id, name, slug } }, { headers: { "Cache-Control": "no-store" } });
 
+/** Nama baru beserta slug-nya dari body, atau respons penolakannya. */
+async function bacaNamaBaru(request: Request): Promise<{ name: string; slug: string } | Response> {
+  const body = await bacaJson(request);
+  if (!body.ok) return body.res;
+  const masukan = skemaKategoriUbah.safeParse(body.data);
+  if (!masukan.success) return galatValidasi(masukan.error, request);
+
+  const { name } = masukan.data;
+  // refine sudah menolak ini, tetapi tipe hasil skema tetap opsional.
+  if (name === undefined) return galatIsi(request, "body", "Kirim minimal satu field untuk diubah");
+  const slug = createSlug(name);
+  return slug === "" ? galatIsi(request, "name", "Nama harus mengandung huruf atau angka") : { name, slug };
+}
+
 export async function GET(request: Request, { params }: Konteks): Promise<Response> {
   const jaga = await jagaRoute("admin", request, "problem");
   if ("respons" in jaga) return jaga.respons;
@@ -64,21 +78,13 @@ export async function PATCH(request: Request, { params }: Konteks): Promise<Resp
     // Dicek sebelum body agar ID yang tidak ada tidak dijawab 409 karena nama bentrok.
     if (!(await findCategoryById(id.data))) return tidakDitemukan(request);
 
-    const body = await bacaJson(request);
-    if (!body.ok) return body.res;
-    const masukan = skemaKategoriUbah.safeParse(body.data);
-    if (!masukan.success) return galatValidasi(masukan.error, request);
-
-    const { name } = masukan.data;
-    // refine sudah menolak ini, tetapi tipe hasil skema tetap opsional.
-    if (name === undefined) return galatIsi(request, "body", "Kirim minimal satu field untuk diubah");
-    const slug = createSlug(name);
-    if (slug === "") return galatIsi(request, "name", "Nama harus mengandung huruf atau angka");
+    const baru = await bacaNamaBaru(request);
+    if (baru instanceof Response) return baru;
 
     const slugBentrok = () => konflik(request, "Kategori dengan nama serupa sudah ada.");
-    if (await isCategorySlugTaken(slug, id.data)) return slugBentrok();
+    if (await isCategorySlugTaken(baru.slug, id.data)) return slugBentrok();
     try {
-      await renameCategory(id.data, name, slug);
+      await renameCategory(id.data, baru.name, baru.slug);
     } catch (e) {
       // Keadaan bisa berubah oleh request lain setelah pra-cek.
       if (e instanceof CategorySlugTakenError) return slugBentrok();

@@ -38,6 +38,7 @@ export default function AreaUnggah({
   const [berkas, setBerkas] = useState<File>();
   const [diseret, setDiseret] = useState(false);
   const pesan = berkas && melebihiBatasUkuran(berkas.size) ? PESAN_UKURAN_MAKS : galat;
+  const warnaGaris = berkas ? "border-line-2" : "border-control";
 
   // Berkas yang dipilih sebelum JavaScript siap belum terlihat namanya.
   useEffect(() => {
@@ -73,7 +74,7 @@ export default function AreaUnggah({
             className={
               "relative grid rounded-kartu border-[1.5px] wrap-anywhere transition-colors hover:bg-ground " +
               "has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-blue " +
-              `${salah ? "border-red" : berkas ? "border-line-2" : "border-control"} ${berkas ? TERISI : KOSONG} ` +
+              `${salah ? "border-red" : warnaGaris} ${berkas ? TERISI : KOSONG} ` +
               (diseret ? "bg-fill" : "")
             }
           >

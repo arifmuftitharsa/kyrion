@@ -3,7 +3,7 @@ import "server-only";
 import { muatKonfigurasiAsisten, type KonfigurasiAsisten } from "./konfigurasi";
 import { skemaPermintaanTanya, skemaResponsTanya, type PermintaanTanya, type ResponsTanya } from "./kontrak";
 
-export const BATAS_WAKTU_MS = 45_000; // di atas batas internal services/ai (40 detik)
+const BATAS_WAKTU_MS = 45_000; // di atas batas internal services/ai (40 detik)
 
 export type KodeGalatAsisten =
   | "kuota_habis"

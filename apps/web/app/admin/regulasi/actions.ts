@@ -1,6 +1,5 @@
 "use server";
 
-import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { findCategoryById } from "@/lib/data/categories";
@@ -19,11 +18,11 @@ import {
   pesanTolakHapus,
   regulasiBolehDihapus,
 } from "@/lib/domain/regulasi";
-import { catatGalat } from "@/lib/log/galat";
 import { createSlug } from "@/lib/domain/slug";
+import { catatGalat } from "@/lib/log/galat";
 import { skemaIdRegulasi, skemaRegulasi, type MasukanRegulasi } from "@/lib/skema";
 import { wajibAdmin } from "@/lib/sesi";
-import type { StatusForm } from "@/lib/status-form";
+import { tolakIsian, type StatusForm } from "@/lib/status-form";
 
 const GALAT_SLUG_TERPAKAI = { name: ["Regulasi dengan nama ini sudah ada"] };
 const GALAT_KATEGORI_HILANG = { categoryId: ["Kategori tidak ditemukan"] };
@@ -46,16 +45,7 @@ async function periksaMasukan(formData: FormData, exceptId?: string): Promise<Ha
   };
 
   const hasil = skemaRegulasi.safeParse(mentah);
-  if (!hasil.success) {
-    return {
-      ok: false,
-      status: {
-        galat: z.flattenError(hasil.error).fieldErrors,
-        pesan: "Periksa kembali isian formulir.",
-        nilai,
-      },
-    };
-  }
+  if (!hasil.success) return { ok: false, status: tolakIsian(hasil.error, nilai) };
 
   const slug = createSlug(hasil.data.name);
   if (slug === "") {

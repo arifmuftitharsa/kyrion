@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useTransition, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useTransition, type SubmitEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import Ikon from "@/components/Ikon";
 import Kosong from "@/components/Kosong";
@@ -71,7 +71,7 @@ export default function PencarianRegulasi({
     if (jeda.current) saring();
   }
 
-  function saatDikirim(e: FormEvent) {
+  function saatDikirim(e: SubmitEvent) {
     e.preventDefault();
     saring();
   }

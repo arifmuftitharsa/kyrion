@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState, useTransition, type FormEvent } from "react";
+import { useActionState, useEffect, useRef, useState, useTransition, type SubmitEvent } from "react";
 import { jalankanAksi } from "@/lib/aksi";
 import type { StatusForm } from "@/lib/status-form";
 
@@ -23,7 +23,7 @@ export function useFormulir<S extends StatusForm>(
 
   useEffect(() => fokuskanYangSalah(ref.current!), [status]);
 
-  function onSubmit(e: FormEvent<HTMLFormElement>) {
+  function onSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     const formulir = e.currentTarget;
     // Yang sudah pasti ditolak, misalnya PDF terlalu besar, tidak dikirim.

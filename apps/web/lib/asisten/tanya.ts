@@ -49,8 +49,9 @@ function lamaTunggu(detik: number): string {
   if (detik < 60) return `${detik} detik`;
   const menit = Math.ceil(detik / 60);
   if (menit < 60) return `${menit} menit`;
+  const jam = `${Math.floor(menit / 60)} jam`;
   const sisaMenit = menit % 60;
-  return `${Math.floor(menit / 60)} jam${sisaMenit ? ` ${sisaMenit} menit` : ""}`;
+  return sisaMenit ? `${jam} ${sisaMenit} menit` : jam;
 }
 
 type PesanLama = Awaited<ReturnType<typeof riwayatTerakhir>>[number];

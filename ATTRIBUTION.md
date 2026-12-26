@@ -24,7 +24,7 @@ Kode Kyrion berlisensi Apache-2.0 (`LICENSE`), hak cipta 2026 Arif Mufti Tharsa.
 | zod | 4.6.7 | MIT | Validasi masukan |
 | server-only | 0.0.1 | MIT | Mencegah modul server masuk ke peramban |
 
-Hanya untuk pengembangan dan pengujian: Playwright, Prisma CLI, dan TypeScript (Apache-2.0); dotenv (BSD-2-Clause); Tailwind CSS, Vitest, ESLint, `eslint-config-next`, Prettier, tsx, dotenv-cli, `@next/env`, dan paket `@types/*` (MIT).
+Hanya untuk pengembangan dan pengujian: Playwright, Prisma CLI, dan TypeScript (Apache-2.0); Tailwind CSS, Vitest, ESLint, `eslint-config-next`, Prettier, tsx, dotenv-cli, `@next/env`, dan paket `@types/*` (MIT).
 
 Dependensi tidak langsung memakai MIT, Apache-2.0, ISC, BSD-2-Clause, BSD-3-Clause, 0BSD, BlueOak-1.0.0 (`minimatch`), Python-2.0 (`argparse`), Unlicense (`postgres`, `robust-predicates`), CC0-1.0 (`language-subtag-registry`), CC-BY-4.0 (`caniuse-lite`), MPL-2.0 (`lightningcss`, `axe-core`), EPL-2.0 (`elkjs`, dibawa Prisma CLI), dan LGPL-3.0-or-later (pustaka biner libvips untuk `sharp`, bawaan Next.js dan tidak diubah). Daftar lengkapnya di `apps/web/package-lock.json`.
 

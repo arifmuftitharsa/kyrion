@@ -2,7 +2,7 @@ import { z } from "zod";
 import { GalatPengirimEmail, type PengirimEmail } from "./pengirim";
 
 export const USER_AGENT_KYRION = "kyrion-web/0.3";
-export const BATAS_WAKTU_BAWAAN_MS = 5000;
+const BATAS_WAKTU_BAWAAN_MS = 5000;
 
 export interface OpsiMailtrapSending {
   token: string;

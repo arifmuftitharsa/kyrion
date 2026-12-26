@@ -3,7 +3,7 @@
 // Hanya dua endpoint yang dipakai FormMasuk. /get-session lewat HTTP mengembalikan token sesi
 // (diperiksa pada better-auth 1.7.22) dan tak dipakai siapa pun;
 // keluar() memakai auth.api.signOut tanpa HTTP.
-export const ENDPOINT_DIIZINKAN: Readonly<Record<string, readonly string[]>> = {
+const ENDPOINT_DIIZINKAN: Readonly<Record<string, readonly string[]>> = {
   "/email-otp/send-verification-otp": ["POST"],
   "/sign-in/email-otp": ["POST"],
 };

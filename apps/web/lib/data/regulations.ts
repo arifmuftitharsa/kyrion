@@ -53,16 +53,6 @@ function toRegulation(row: RegulationRow, today: string): Regulation {
 // connection(): halaman yang membaca database dirender saat request, bukan
 // saat build, sehingga build tidak butuh database dan data selalu terbaru.
 
-export async function getRegulations(): Promise<Regulation[]> {
-  await connection();
-  const rows = await getPrisma().regulation.findMany({
-    ...withPublicVersions,
-    orderBy: { name: "asc" },
-  });
-  const today = todayInJakarta(new Date());
-  return rows.map((row) => toRegulation(row, today));
-}
-
 export async function getRegulationBySlug(slug: string): Promise<Regulation | undefined> {
   await connection();
   const row = await getPrisma().regulation.findUnique({

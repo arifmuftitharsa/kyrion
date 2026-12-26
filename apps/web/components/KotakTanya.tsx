@@ -1,4 +1,4 @@
-import type { FormEvent, KeyboardEvent, Ref } from "react";
+import type { SubmitEvent, KeyboardEvent, Ref } from "react";
 import Ikon from "@/components/Ikon";
 import { layarSentuh } from "@/lib/layar";
 
@@ -14,7 +14,7 @@ interface KotakTanyaProps {
 
 /** Kotak tulis pertanyaan. Isinya tidak disimpan di state, jadi yang diketik sebelum JavaScript siap tidak hilang. */
 export default function KotakTanya({ ref, placeholder, catatan, menunggu, onKirim }: KotakTanyaProps) {
-  function kirim(e: FormEvent<HTMLFormElement>) {
+  function kirim(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     const pertanyaan = String(new FormData(e.currentTarget).get("pertanyaan")).trim();
     if (pertanyaan) onKirim(pertanyaan);

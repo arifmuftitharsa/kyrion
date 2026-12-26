@@ -8,5 +8,3 @@ export const KODE_GALAT = {
   JEDA_OTP: { code: "JEDA_OTP", message: "Tunggu sebelum meminta kode lagi." },
   AKUN_TIDAK_AKTIF: { code: "AKUN_TIDAK_AKTIF", message: "Akun tidak aktif." },
 } as const;
-
-export type KodeGalat = keyof typeof KODE_GALAT;

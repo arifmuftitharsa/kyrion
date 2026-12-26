@@ -48,7 +48,7 @@ export async function findChange(versionId: string, changeId: string): Promise<A
  * Versi yang pernah disahkan milik regulasi `slug` beserta Change-nya, untuk
  * perbandingan versi (khusus Admin). Draf dan Dibatalkan tidak pernah keluar dari sini.
  */
-export async function getPublicVersionsForComparison(slug: string): Promise<VersiBanding[]> {
+export async function getVersionsForComparison(slug: string): Promise<VersiBanding[]> {
   await connection();
   const rows = await getPrisma().version.findMany({
     select: {
