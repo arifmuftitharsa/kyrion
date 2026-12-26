@@ -1,10 +1,10 @@
 import { revalidatePath } from "next/cache";
 import { jagaRoute } from "@/lib/akses/jaga-route";
-import { kumpulkanQuery, susunGalatField } from "@/lib/api/daftar-regulasi";
-import { buatMasalah } from "@/lib/api/masalah";
-import { invalidasiKategori } from "@/lib/cache/kategori";
+import { kumpulkanQuery } from "@/lib/api/daftar-regulasi";
+import { buatMasalah, galatInternal } from "@/lib/api/masalah";
 import { periksaOrigin } from "@/lib/api/origin";
-import { bacaJson, galatValidasi } from "@/lib/api/validasi";
+import { bacaJson, galatQuery, galatValidasi } from "@/lib/api/validasi";
+import { invalidasiKategori } from "@/lib/cache/kategori";
 import { createCategory, getAdminCategoryBySlug, getCategoryPage, isCategorySlugTaken } from "@/lib/data/categories";
 import { CategorySlugTakenError } from "@/lib/domain/kategori";
 import { createSlug } from "@/lib/domain/slug";
@@ -15,21 +15,14 @@ export async function GET(request: Request): Promise<Response> {
   const jaga = await jagaRoute("admin", request, "problem");
   if ("respons" in jaga) return jaga.respons;
   const query = skemaKueriKategori.safeParse(kumpulkanQuery(new URL(request.url).searchParams));
-  if (!query.success) {
-    return buatMasalah("validation-error", request, {
-      detail: "Parameter query tidak valid.",
-      errors: susunGalatField(query.error),
-    });
-  }
+  if (!query.success) return galatQuery(query.error, request);
 
   try {
     const { page, limit } = query.data;
     const { data, total } = await getCategoryPage(page, limit);
     return Response.json({ data, meta: { page, limit, total } }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
-    // Hanya nama galat yang dicatat: pesan atau stack bisa membawa jejak data.
-    console.error("Galat daftar kategori:", error instanceof Error ? error.name : "galat tidak dikenal");
-    return buatMasalah("internal-error", request);
+    return galatInternal(request, "Galat daftar kategori", error);
   }
 }
 
@@ -80,8 +73,6 @@ export async function POST(request: Request): Promise<Response> {
       },
     );
   } catch (error) {
-    // Hanya nama galat yang dicatat: pesan atau stack bisa membawa jejak data.
-    console.error("Galat tambah kategori:", error instanceof Error ? error.name : "galat tidak dikenal");
-    return buatMasalah("internal-error", request);
+    return galatInternal(request, "Galat tambah kategori", error);
   }
 }

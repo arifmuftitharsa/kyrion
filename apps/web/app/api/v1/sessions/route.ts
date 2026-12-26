@@ -1,5 +1,5 @@
 import { jagaRoute } from "@/lib/akses/jaga-route";
-import { buatMasalah } from "@/lib/api/masalah";
+import { galatInternal } from "@/lib/api/masalah";
 import { petakanSesi } from "@/lib/api/sesi";
 import { daftarSesiAktif } from "@/lib/data/sesi";
 
@@ -17,8 +17,6 @@ export async function GET(request: Request): Promise<Response> {
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch (error) {
-    // Hanya nama galat yang dicatat: pesan atau stack bisa membawa jejak data.
-    console.error("Galat daftar sesi:", error instanceof Error ? error.name : "galat tidak dikenal");
-    return buatMasalah("internal-error", request);
+    return galatInternal(request, "Galat daftar sesi", error);
   }
 }

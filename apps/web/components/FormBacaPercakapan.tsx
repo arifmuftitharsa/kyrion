@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
+import { useEffect, useRef, useState, useTransition, type SubmitEvent } from "react";
 import { unstable_rethrow } from "next/navigation";
 import { bacaPercakapan, type PesanTersimpan } from "@/app/admin/percakapan/actions";
 import JawabanAsisten from "@/components/JawabanAsisten";
@@ -43,7 +43,7 @@ export default function FormBacaPercakapan({ id, maksAlasan }: { id: string; mak
     if (daftar) document.getElementById("konten")?.focus();
   }, [daftar]);
 
-  function kirim(e: FormEvent<HTMLFormElement>) {
+  function kirim(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     const alasan = isian.current!.value;
     setGagal("");

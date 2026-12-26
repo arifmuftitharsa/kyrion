@@ -3,7 +3,7 @@
 import "server-only";
 import { readFileSync } from "node:fs";
 
-export const PANJANG_TOKEN_MIN = 32;
+const PANJANG_TOKEN_MIN = 32;
 
 export class GalatKonfigurasiAsisten extends Error {
   constructor(pesan: string) {

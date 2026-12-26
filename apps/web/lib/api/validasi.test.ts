@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { susunGalatField } from "@/lib/api/daftar-regulasi";
-import { skemaKategori, skemaKategoriUbah } from "@/lib/skema";
-import { bacaJson, galatValidasi } from "./validasi";
+import { skemaKategori, skemaKategoriUbah, skemaKueriKategori } from "@/lib/skema";
+import { bacaJson, galatQuery, galatValidasi } from "./validasi";
 
 const URL_UJI = "http://localhost/api/v1/categories";
 const kirim = (body: string) => new Request(URL_UJI, { method: "POST", body });
@@ -28,6 +28,16 @@ describe("susunGalatField", () => {
     expect(susunGalatField(skemaKategoriUbah.safeParse({}).error!)).toEqual([
       { field: "query", message: "Kirim minimal satu field untuk diubah" },
     ]);
+  });
+});
+
+describe("galatQuery", () => {
+  it("400 dengan field dari parameter yang salah", async () => {
+    const res = galatQuery(skemaKueriKategori.safeParse({ limit: "0" }).error!, new Request(URL_UJI));
+    expect(res.status).toBe(400);
+    const badan = await res.json();
+    expect(badan).toMatchObject({ type: "/problems/validation-error", detail: "Parameter query tidak valid." });
+    expect(badan.errors).toEqual([expect.objectContaining({ field: "limit" })]);
   });
 });
 

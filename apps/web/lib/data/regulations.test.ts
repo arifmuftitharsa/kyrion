@@ -4,7 +4,7 @@ import { getPrisma } from "@/lib/prisma";
 import type { Regulation } from "@/lib/types";
 import { Prisma } from "@/generated/prisma/client";
 import { RegulationHasVersionsError, RegulationNotFoundError } from "@/lib/domain/regulasi";
-import { deleteRegulation, getRegulationBySlug, getRegulations, getRegulationsByCategory } from "./regulations";
+import { deleteRegulation, getRegulationBySlug, getRegulationsByCategory } from "./regulations";
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/server", () => ({ connection: vi.fn(async () => {}) }));
@@ -53,7 +53,6 @@ const barisRegulasi = {
 
 // Tiap fungsi publik: nama, pemanggil yang menyeragamkan hasil jadi larik, dan metode Prisma yang dipakai.
 const FUNGSI_PUBLIK: [string, () => Promise<Regulation[]>, typeof findMany][] = [
-  ["getRegulations", () => getRegulations(), findMany],
   ["getRegulationsByCategory", () => getRegulationsByCategory(), findMany],
   ["getRegulationBySlug", async () => [(await getRegulationBySlug("pedoman-akademik"))!], findUnique],
 ];

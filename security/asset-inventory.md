@@ -69,7 +69,7 @@ Baris sebelumnya tidak diubah. Kondisi 25 Desember 2026, rilis v1.0 (`45eec74`).
 - A-10 (kunci rahasia lingkungan dan API key AI): kunci Gemini kini dipakai di produksi. Bertambah token layanan asisten dan URL peran basis data `kyrion_agent` dan `kyrion_indexer`. Semuanya berkas secret di luar repository dan image. Kunci Gemini tidak ada di staging.
 - A-11 (layanan AI eksternal): berjalan di produksi, yaitu Google Gemini API. Data yang dikirim ada di `dfd.md`, DF-38.
 - A-16 (kunci induk HMAC): di produksi dibaca dua proses, yaitu aplikasi web dan pengindeks yang berjalan terus. Kunci privat tanda tangan (A-17) tetap hanya di aplikasi web; pengindeks hanya menerima `keyring.json`.
-- A-19 (log operasional): di produksi paling banyak 100 MB per container untuk Nginx dan aplikasi, lalu yang terlama terhapus (`../compose.prod.yaml`). Tidak ada log terpusat di produksi.
+- A-19 (log operasional): di produksi paling banyak 100 MB per container untuk Nginx dan aplikasi, lalu yang terlama terhapus (`../compose.prod.yaml`). Tidak ada log terpusat di produksi. Galat yang ditangkap kode aplikasi hanya dicatat nama kelas dan kodenya (T-22).
 - A-20 (cadangan): dijadwalkan harian di staging dan produksi, terenkripsi `age`.
 - A-22 (Mailtrap): di produksi mengirim email sungguhan. Sandbox hanya di staging.
 - A-23 (TLS): di produksi memakai sertifikat Let's Encrypt. CA lokal hanya untuk `kyrion.test`.

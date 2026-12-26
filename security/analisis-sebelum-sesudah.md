@@ -100,5 +100,6 @@ Bagian sebelumnya tidak diubah. Skor sisa per risiko ada di `risk-register.md`, 
 | Rotasi rahasia | Belum diuji | Tiga nilai diganti | `v1.0/19-rotasi-rahasia.txt` |
 | Peran DB | 17 uji lulus | Uji negatif diulang pada skema v1.0 | `v1.0/20-peran-db-v1.0.txt` |
 | Selang deteksi (lalu lintas ke Firing) | 93 sampai 108 detik | 71, 82, 120 detik | `10-simulasi-*-serangan-v1.0.txt` |
+| Isi log galat aplikasi (T-22) | Objek galat lengkap di 13 tempat, ditambah cetakan Prisma | Nama kelas dan kode saja (26 Des); galat yang tidak tertangkap masih dicetak lengkap oleh Next.js dan Better Auth | Uji `../apps/web/lib/log/galat.test.ts` dan `../apps/web/lib/prisma.test.ts`; ESLint di CI |
 
 Perbandingan image tidak setara: basis data kerentanan Trivy berubah di antara kedua tanggal.

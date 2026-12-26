@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { buatMasalah, DETAIL_INTERNAL, type JenisMasalah } from "./masalah";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { buatMasalah, DETAIL_INTERNAL, galatInternal, type JenisMasalah } from "./masalah";
 
 const request = new Request("http://localhost/api/v1/regulations?x=1&y=2");
 const errors = [{ field: "slug", message: "Wajib diisi" }];
@@ -86,5 +86,19 @@ describe("buatMasalah", () => {
   ])("instance hanya pathname (%s)", async (_label, url) => {
     const body = await buat("not-found", new Request(url)).json();
     expect(body.instance).toBe("/api/v1/regulations");
+  });
+});
+
+describe("galatInternal", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("membalas 500 dengan kalimat tetap dan hanya mencatat nama galat", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const res = galatInternal(request, "Galat daftar regulasi", new TypeError("postgresql://kyrion:rahasia@db"));
+    expect(res.status).toBe(500);
+    expect((await res.json()).detail).toBe(DETAIL_INTERNAL);
+    expect(log).toHaveBeenCalledExactlyOnceWith("Galat daftar regulasi:", "TypeError");
   });
 });

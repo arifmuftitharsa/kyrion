@@ -43,10 +43,6 @@ export function alasanTolakSahkan(b: BahanSahkan): AlasanTolakSahkan | undefined
   return undefined;
 }
 
-export function versiBolehDisahkan(b: BahanSahkan): boolean {
-  return alasanTolakSahkan(b) === undefined;
-}
-
 export const PESAN_TANPA_BERKAS = "Versi belum punya berkas PDF lengkap. Tambahkan berkasnya dulu, lalu sahkan.";
 export const PESAN_TANGGAL_KEMBAR =
   "Sudah ada versi lain yang disahkan dengan tanggal berlaku yang sama. Ubah tanggal berlaku versi ini.";

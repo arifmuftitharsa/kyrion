@@ -65,7 +65,8 @@ describe("tanya", () => {
     ["catatPercobaan", catatPercobaan],
     ["riwayatTerakhir", riwayatTerakhir],
     ["simpanGiliran", simpanGiliran],
-  ])("galat dari %s: hasil seragam, log hanya kode galat_internal", async (_nama, dependensi) => {
+  ])("galat dari %s: hasil seragam, log tanpa pesan galatnya", async (_nama, dependensi) => {
+    const catatan = vi.spyOn(console, "error").mockImplementation(() => {});
     siapkanBerhasil();
     vi.mocked(dependensi).mockRejectedValueOnce(new Error("postgres://rahasia isi pertanyaan"));
 
@@ -76,6 +77,7 @@ describe("tanya", () => {
     });
     expect(dependensi).toHaveBeenCalled();
     expect(vi.mocked(catatKejadian).mock.calls).toEqual([["asisten_gagal", { kode: "galat_internal" }]]);
+    expect(catatan.mock.calls).toEqual([["tanya gagal:", "Error"]]);
     expect(refresh).not.toHaveBeenCalled();
   });
 

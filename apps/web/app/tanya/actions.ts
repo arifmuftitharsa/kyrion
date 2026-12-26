@@ -6,6 +6,7 @@ import { tanyaAsisten } from "@/lib/asisten/klien";
 import { gagalTanya, jalankanTanya, type HasilTanyaUi } from "@/lib/asisten/tanya";
 import { cariPercakapanMilik, hapusPercakapanMilik, riwayatTerakhir, simpanGiliran } from "@/lib/data/percakapan";
 import { catatPercobaan } from "@/lib/data/percobaan-tanya";
+import { catatGalat } from "@/lib/log/galat";
 import { catatKejadian } from "@/lib/log/keamanan";
 import { wajibMasuk } from "@/lib/sesi";
 import { skemaIdPercakapan, skemaTanya } from "@/lib/skema";
@@ -33,8 +34,8 @@ export async function tanya(masukan: unknown): Promise<HasilTanyaUi> {
     });
     if (hasil.ok) refresh(); // riwayat di bilah sisi ikut berubah
     return hasil;
-  } catch {
-    // Galat asli tidak dicatat: pesan atau tumpukannya bisa memuat isi percakapan atau DSN.
+  } catch (e) {
+    catatGalat("tanya gagal", e);
     catatKejadian("asisten_gagal", { kode: "galat_internal" });
     return gagalTanya("asisten_tidak_tersedia");
   }

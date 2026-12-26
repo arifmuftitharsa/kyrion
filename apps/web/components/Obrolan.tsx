@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
+import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { unstable_rethrow } from "next/navigation";
 import { tanya } from "@/app/tanya/actions";
 import ContohPertanyaan from "@/components/ContohPertanyaan";
@@ -78,6 +78,17 @@ function Menunggu() {
   );
 }
 
+function KabarGagal({ gagal: { kode, pesan } }: { gagal: Gagal }) {
+  const batasLaju = kode === "batas_laju";
+  return (
+    <div className="pb-2.5">
+      <Kabar ragam={batasLaju ? "kuning" : "merah"} ikon={batasLaju ? "clock" : "circle-alert"} role="alert">
+        {pesan}
+      </Kabar>
+    </div>
+  );
+}
+
 interface PilihanProps {
   giliran: Giliran & { hasil: Berhasil };
   onPilih: (masukan: MasukanTanya) => void;
@@ -104,6 +115,42 @@ function Pilihan({ giliran: { asal, hasil }, onPilih, onTulisSendiri }: PilihanP
   );
 }
 
+interface TampilanGiliranProps extends Pick<PilihanProps, "onPilih"> {
+  giliran: Giliran;
+  /** Tanya balik hanya berlaku di giliran terakhir. */
+  terakhir: boolean;
+  onLengkapiTanggal: (pertanyaan: string) => void;
+}
+
+function TampilanGiliran({ giliran, terakhir, onPilih, onLengkapiTanggal }: TampilanGiliranProps) {
+  const { asal, hasil } = giliran;
+  return (
+    <>
+      <PesanPengguna isi={asal.pertanyaan} />
+      {hasil ? (
+        <JawabanAsisten
+          status={hasil.status}
+          jawaban={hasil.jawaban}
+          sitasi={hasil.sitasi}
+          tanggalAcuan={hasil.tanggal_acuan}
+          regulasiBelumTersedia={hasil.regulasi_belum_tersedia}
+          alasan={hasil.alasan}
+        >
+          {terakhir && hasil.pilihan.length > 0 && (
+            <Pilihan
+              giliran={{ asal, hasil }}
+              onPilih={onPilih}
+              onTulisSendiri={() => onLengkapiTanggal(asal.pertanyaan)}
+            />
+          )}
+        </JawabanAsisten>
+      ) : (
+        <Menunggu />
+      )}
+    </>
+  );
+}
+
 interface ObrolanProps {
   /** Ada bila membuka percakapan tersimpan. */
   tersimpan?: { id: string; judul: string };
@@ -122,8 +169,8 @@ export default function Obrolan({ tersimpan, riwayat }: ObrolanProps) {
   const kotak = useRef<HTMLTextAreaElement>(null);
   const pesan = useRef<HTMLDivElement>(null);
 
-  const id = tersimpan?.id ?? giliran[0]?.hasil?.percakapanId;
-  const judul = tersimpan?.judul ?? giliran[0]?.asal.pertanyaan;
+  const pertama = giliran[0];
+  const { id, judul } = tersimpan ?? { id: pertama?.hasil?.percakapanId, judul: pertama?.asal.pertanyaan };
   const terjawab = giliran.filter((g) => g.hasil).length;
   const adaYangDitunggu = terjawab < giliran.length;
   useTandaiPercakapan(id);
@@ -183,31 +230,14 @@ export default function Obrolan({ tersimpan, riwayat }: ObrolanProps) {
         }
       >
         {riwayatAwal}
-        {giliran.map(({ asal, hasil }, i) => (
-          <Fragment key={i}>
-            <PesanPengguna isi={asal.pertanyaan} />
-            {hasil ? (
-              <JawabanAsisten
-                status={hasil.status}
-                jawaban={hasil.jawaban}
-                sitasi={hasil.sitasi}
-                tanggalAcuan={hasil.tanggal_acuan}
-                regulasiBelumTersedia={hasil.regulasi_belum_tersedia}
-                alasan={hasil.alasan}
-              >
-                {/* Hanya di giliran terakhir: tanya balik yang lama sudah tidak berlaku. */}
-                {i === giliran.length - 1 && hasil.pilihan.length > 0 && (
-                  <Pilihan
-                    giliran={{ asal, hasil }}
-                    onPilih={kirim}
-                    onTulisSendiri={() => lengkapiTanggal(asal.pertanyaan)}
-                  />
-                )}
-              </JawabanAsisten>
-            ) : (
-              <Menunggu />
-            )}
-          </Fragment>
+        {giliran.map((g, i) => (
+          <TampilanGiliran
+            key={i}
+            giliran={g}
+            terakhir={i === giliran.length - 1}
+            onPilih={kirim}
+            onLengkapiTanggal={lengkapiTanggal}
+          />
         ))}
       </div>
 
@@ -218,17 +248,7 @@ export default function Obrolan({ tersimpan, riwayat }: ObrolanProps) {
           judul ? "sticky bottom-0 z-5 bg-linear-to-t from-surface from-82% to-surface/0 pb-3" : "max-md:order-2"
         }`}
       >
-        {gagal && (
-          <div className="pb-2.5">
-            <Kabar
-              ragam={gagal.kode === "batas_laju" ? "kuning" : "merah"}
-              ikon={gagal.kode === "batas_laju" ? "clock" : "circle-alert"}
-              role="alert"
-            >
-              {gagal.pesan}
-            </Kabar>
-          </div>
-        )}
+        {gagal && <KabarGagal gagal={gagal} />}
         <KotakTanya
           ref={kotak}
           placeholder={judul ? "Tanya lagi" : "Tulis pertanyaan"}

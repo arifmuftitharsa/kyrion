@@ -47,14 +47,10 @@ function dekodeKunciPublik(base64: string): Buffer | null {
   }
 }
 
-function periksaStempel(e: EntriKunci): void {
-  const sah =
-    e.status === "aktif"
-      ? e.dirotasiPada === null && e.dicabutPada === null
-      : e.status === "dirotasi"
-        ? e.dirotasiPada !== null
-        : e.dicabutPada !== null;
-  if (!sah) throw new KeyringTidakValid(`stempel waktu tidak sesuai status "${e.status}"`);
+function stempelSesuaiStatus(e: EntriKunci): boolean {
+  if (e.status === "aktif") return e.dirotasiPada === null && e.dicabutPada === null;
+  if (e.status === "dirotasi") return e.dirotasiPada !== null;
+  return e.dicabutPada !== null;
 }
 
 /** Aturan di luar bentuk JSON. Gagal tertutup: galat pertama langsung dilempar. */
@@ -67,7 +63,7 @@ function periksaAturan(keyring: Keyring): void {
     if (e.id !== idKunci(der)) throw new KeyringTidakValid("id tidak cocok dengan kunciPublik");
     if (idTerlihat.has(e.id)) throw new KeyringTidakValid("id ganda");
     idTerlihat.add(e.id);
-    periksaStempel(e);
+    if (!stempelSesuaiStatus(e)) throw new KeyringTidakValid(`stempel waktu tidak sesuai status "${e.status}"`);
     if (e.status === "aktif") jumlahAktif += 1;
   }
   if (jumlahAktif > 1) throw new KeyringTidakValid("lebih dari satu kunci aktif");

@@ -21,6 +21,7 @@ import {
   putarKunciOperator,
   type Konteks,
 } from "../lib/crypto/operasi-kunci";
+import { catatGalat } from "../lib/log/galat";
 
 loadEnvConfig(process.cwd());
 
@@ -86,7 +87,8 @@ async function main(prisma: PrismaClient): Promise<number> {
         "PERINGATAN: tidak ada kunci aktif tersisa; penandatanganan gagal tertutup sampai kunci baru dibuat (perintah buat).",
       );
     }
-    console.log("Tanda tangan lama dari kunci yang dicabut ditolak selamanya (re-sign ditunda ke v1.0).");
+    console.log("Tanda tangan lama dari kunci yang dicabut ditolak selamanya.");
+    console.log("Penandatanganan ulang belum ada: versi yang disahkan dengan kunci ini tidak lolos verifikasi lagi.");
   }
   return 0;
 }
@@ -114,15 +116,14 @@ main(prisma)
     process.exitCode = kode;
   })
   .catch((error: unknown) => {
-    // Tanpa stack. Pesan hanya untuk galat dengan alasan tetap; galat lain (mis. Prisma)
-    // hanya namanya, karena pesannya bisa memuat detail koneksi atau query.
+    // Pesan hanya dicetak untuk galat dengan alasan tetap.
     if (error instanceof KeadaanTidakPasti) {
       console.error(error.message);
       for (const baris of PEMULIHAN_MANUAL) console.error(baris);
     } else if (error instanceof OperasiKunciGagal || error instanceof KeyringTidakValid) {
       console.error(error.message);
     } else {
-      console.error("Operasi gagal:", error instanceof Error ? error.name : "galat tidak dikenal");
+      catatGalat("Operasi gagal", error);
     }
     process.exitCode = 1;
   })

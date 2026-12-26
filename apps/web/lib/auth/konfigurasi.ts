@@ -2,7 +2,7 @@
 // hanya menyebut NAMA variabel, tidak pernah nilainya.
 import { z } from "zod";
 
-export const skemaEnvAuth = z.object({
+const skemaEnvAuth = z.object({
   BETTER_AUTH_SECRET: z.string().min(32),
   BETTER_AUTH_URL: z.url({ protocol: /^https?$/ }),
 });

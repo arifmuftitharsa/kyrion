@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useRef, useState, type SubmitEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import Kolom from "@/components/Kolom";
 import Tombol from "@/components/Tombol";
@@ -70,7 +70,7 @@ export default function FormMasuk() {
     return !hasil;
   }
 
-  async function kirimEmail(e: FormEvent<HTMLFormElement>) {
+  async function kirimEmail(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     const alamat = normalkanEmail(String(new FormData(e.currentTarget).get("email")));
     if (!(await mintaKode(alamat))) return;
@@ -94,7 +94,7 @@ export default function FormMasuk() {
     });
   }
 
-  async function kirimKode(e: FormEvent<HTMLFormElement>) {
+  async function kirimKode(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     const otp = String(new FormData(e.currentTarget).get("kode")).trim();
     setGalat("");

@@ -1,6 +1,5 @@
 "use server";
 
-import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { invalidasiKategori } from "@/lib/cache/kategori";
@@ -19,9 +18,10 @@ import {
   pesanTolakHapusKategori,
 } from "@/lib/domain/kategori";
 import { createSlug } from "@/lib/domain/slug";
+import { catatGalat } from "@/lib/log/galat";
 import { skemaIdKategori, skemaKategori } from "@/lib/skema";
 import { wajibAdmin } from "@/lib/sesi";
-import type { StatusForm } from "@/lib/status-form";
+import { tolakIsian, type StatusForm } from "@/lib/status-form";
 
 const GALAT_NAMA_SERUPA = { name: ["Kategori dengan nama serupa sudah ada"] };
 const PESAN_TIDAK_DITEMUKAN = "Kategori tidak ditemukan atau sudah dihapus.";
@@ -38,16 +38,7 @@ async function periksaMasukan(formData: FormData, exceptId?: string): Promise<Ha
   const nilai = { name: String(mentah.name ?? "") };
 
   const hasil = skemaKategori.safeParse(mentah);
-  if (!hasil.success) {
-    return {
-      ok: false,
-      status: {
-        galat: z.flattenError(hasil.error).fieldErrors,
-        pesan: "Periksa kembali isian formulir.",
-        nilai,
-      },
-    };
-  }
+  if (!hasil.success) return { ok: false, status: tolakIsian(hasil.error, nilai) };
 
   const slug = createSlug(hasil.data.name);
   if (slug === "") {
@@ -72,7 +63,7 @@ export async function simpanKategori(_sebelumnya: StatusForm, formData: FormData
   } catch (e) {
     // Slug bisa direbut request lain setelah pra-cek; tetap jadi galat field.
     if (e instanceof CategorySlugTakenError) return { galat: GALAT_NAMA_SERUPA, nilai: hasil.nilai };
-    console.error("simpanKategori gagal:", e);
+    catatGalat("simpanKategori gagal", e);
     return { pesan: "Kategori gagal disimpan. Coba lagi.", nilai: hasil.nilai };
   }
 
@@ -97,7 +88,7 @@ export async function gantiNamaKategori(id: string, _sebelumnya: StatusForm, for
   } catch (e) {
     if (e instanceof CategorySlugTakenError) return { galat: GALAT_NAMA_SERUPA, nilai: hasil.nilai };
     if (e instanceof CategoryNotFoundError) return { pesan: PESAN_TIDAK_DITEMUKAN, nilai: hasil.nilai };
-    console.error("gantiNamaKategori gagal:", e);
+    catatGalat("gantiNamaKategori gagal", e);
     return { pesan: "Kategori gagal disimpan. Coba lagi.", nilai: hasil.nilai };
   }
 
@@ -129,7 +120,7 @@ export async function hapusKategori(id: string): Promise<StatusForm> {
       return { pesan: pesanTolakHapusKategori(terbaru?.regulationCount ?? 1) };
     }
     if (e instanceof CategoryNotFoundError) return { pesan: PESAN_TIDAK_DITEMUKAN };
-    console.error("hapusKategori gagal:", e);
+    catatGalat("hapusKategori gagal", e);
     return { pesan: "Kategori gagal dihapus. Coba lagi." };
   }
 

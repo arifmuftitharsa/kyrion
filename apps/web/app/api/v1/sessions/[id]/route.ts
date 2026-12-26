@@ -1,5 +1,5 @@
 import { jagaRoute } from "@/lib/akses/jaga-route";
-import { buatMasalah } from "@/lib/api/masalah";
+import { buatMasalah, galatInternal } from "@/lib/api/masalah";
 import { periksaOrigin } from "@/lib/api/origin";
 import { cabutSesi } from "@/lib/data/sesi";
 import { skemaIdSesi } from "@/lib/skema";
@@ -20,8 +20,6 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
 
     return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
   } catch (error) {
-    // Hanya nama galat yang dicatat: pesan atau stack bisa membawa jejak data.
-    console.error("Galat cabut sesi:", error instanceof Error ? error.name : "galat tidak dikenal");
-    return buatMasalah("internal-error", request);
+    return galatInternal(request, "Galat cabut sesi", error);
   }
 }

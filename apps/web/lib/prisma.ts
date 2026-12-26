@@ -11,8 +11,9 @@ function createPrismaClient(): PrismaClient {
   if (!connectionString) throw new Error("DATABASE_URL belum diatur.");
   return new PrismaClient({
     adapter: new PrismaPg({ connectionString }),
+    // Tanpa "error": galatnya sudah dilempar ke pemanggil, dan cetakan Prisma memuat pesan lengkapnya (T-22).
     // PRISMA_LOG=query menampilkan setiap SQL; dipakai menghitung query per halaman, bukan untuk produksi.
-    log: process.env.PRISMA_LOG === "query" ? ["query", "warn", "error"] : ["warn", "error"],
+    log: process.env.PRISMA_LOG === "query" ? ["query", "warn"] : ["warn"],
   });
 }
 

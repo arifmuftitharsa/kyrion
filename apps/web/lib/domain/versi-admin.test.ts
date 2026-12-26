@@ -5,7 +5,6 @@ import {
   pesanTolakBatalkanVersi,
   pesanTolakSahkan,
   versiBolehDibatalkan,
-  versiBolehDisahkan,
   pesanTolakHapusVersi,
   pesanTolakUbahVersi,
   versiBolehDihapus,
@@ -52,11 +51,10 @@ describe("versiBolehDibatalkan", () => {
   });
 });
 
-describe("versiBolehDisahkan", () => {
+describe("alasanTolakSahkan", () => {
   const ok = { status: "DRAF" as VersionStatus, berkasLengkap: true, tanggalKembar: false };
 
   it("Draf berberkas tanpa tanggal kembar boleh", () => {
-    expect(versiBolehDisahkan(ok)).toBe(true);
     expect(alasanTolakSahkan(ok)).toBeUndefined();
   });
 
@@ -70,7 +68,7 @@ describe("versiBolehDisahkan", () => {
 
   it.each(["SAH", "DIGANTIKAN", "DIBATALKAN"] as VersionStatus[])("status %s ditolak lebih dulu", (status) => {
     expect(alasanTolakSahkan({ status, berkasLengkap: false, tanggalKembar: true })).toBe("BUKAN_DRAF");
-    expect(versiBolehDisahkan({ ...ok, status })).toBe(false);
+    expect(alasanTolakSahkan({ ...ok, status })).toBe("BUKAN_DRAF");
   });
 
   it("pesan tiap alasan", () => {

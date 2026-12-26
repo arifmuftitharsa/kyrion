@@ -90,15 +90,7 @@ function tandaTanganValid(
   approvedAt: Date,
 ): boolean {
   try {
-    const data = dataTerlindungDariBaris({
-      id: k.id,
-      regulationId: k.regulationId,
-      versionNumber: k.versionNumber,
-      effectiveDate: k.effectiveDate,
-      fileSha256: k.fileSha256,
-      fileName: k.fileName,
-      fileSize: k.fileSize,
-    });
+    const data = dataTerlindungDariBaris(k);
     if (!data) return false;
     const payload = bangunPayloadPengesahan({ ...data, approvedById, approvedAt, signingKeyId });
     return verifikasiTandaTangan(payload, signature, Buffer.from(entri.kunciPublik, "base64"));
@@ -109,15 +101,7 @@ function tandaTanganValid(
 
 function integritasLolos(m: MasukanVerifikasi, k: KandidatVersi): boolean {
   try {
-    const data = dataTerlindungDariBaris({
-      id: k.id,
-      regulationId: k.regulationId,
-      versionNumber: k.versionNumber,
-      effectiveDate: k.effectiveDate,
-      fileSha256: k.fileSha256,
-      fileName: k.fileName,
-      fileSize: k.fileSize,
-    });
+    const data = dataTerlindungDariBaris(k);
     if (!data) return false;
     periksaIntegritasVersi({ kunciInduk: m.kunciInduk, data, tag: k.integrityTag, bytes: m.bytes });
     return true;

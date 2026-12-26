@@ -75,6 +75,7 @@ Bagian sebelumnya tidak diubah. Kondisi 25 Desember 2026, rilis v1.0 (`45eec74`)
 | T-15 | HTTP tanpa TLS | HTTPS wajib sejak sec-0.3. Produksi memakai Let's Encrypt dan HSTS satu tahun. |
 | T-18 | Peran basis data diduga superuser | Aplikasi memakai `kyrion_app`, yang hanya bisa menambah dan membaca `audit_logs` (`bukti/v1.0/20-peran-db-v1.0.txt`). |
 | T-20 | Belum ada cadangan terjadwal | Cadangan dijadwalkan harian di staging dan produksi, dan pemulihannya diuji (`bukti/v1.0/28-pemulihan-v1.0.txt`, `bukti/cadangan-produksi-2026-12-24.txt`). |
+| T-22 | `console.error` mencetak objek galat penuh di banyak Server Action | Galat yang ditangkap kode aplikasi hanya dicatat nama kelas dan kodenya. Galat yang tidak tertangkap masih dicetak Next.js dan Better Auth beserta pesan dan stack-nya. |
 | T-23 | Jaringan host-only tanpa firewall | UFW dan DOCKER-USER aktif di staging. Server produksi ada di internet; port 3000, 5432, dan 8000 terbukti tertutup (`bukti/akses-produksi-2026-12-24.txt`). Aturan masuk SSH di produksi belum tercatat di repository. |
 | T-24 | `effect` ada di image yang berjalan | Tidak ada lagi di image runtime (`bukti/v1.0/39-a5-trivy.txt`). Masih ada di image `tools` (F-02). |
 | T-26 | Cadangan di luar VM dapat tidak terenkripsi | Semua cadangan dienkripsi `age`. Salinan dan kunci privatnya masih di laptop yang sama. |

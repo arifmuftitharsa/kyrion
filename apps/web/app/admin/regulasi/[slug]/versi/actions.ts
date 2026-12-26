@@ -35,10 +35,11 @@ import {
   versiBolehDihapus,
   versiBolehDiubah,
 } from "@/lib/domain/versi-admin";
+import { catatGalat } from "@/lib/log/galat";
 import { hapusBerkas, simpanBerkas } from "@/lib/penyimpanan";
 import { skemaIdRegulasi, skemaIdVersi, skemaVersi, type MasukanVersi } from "@/lib/skema";
 import { wajibAdmin } from "@/lib/sesi";
-import type { StatusForm } from "@/lib/status-form";
+import { tolakIsian, type StatusForm } from "@/lib/status-form";
 import type { VersionStatus } from "@/lib/types";
 
 const GALAT_NOMOR_TERPAKAI = { versionNumber: ["Nomor versi ini sudah dipakai pada regulasi ini"] };
@@ -60,16 +61,7 @@ function periksaMasukan(formData: FormData): HasilMasukan {
     changeSummary: String(mentah.changeSummary ?? ""),
   };
   const hasil = skemaVersi.safeParse(mentah);
-  if (!hasil.success) {
-    return {
-      ok: false,
-      status: {
-        galat: z.flattenError(hasil.error).fieldErrors,
-        pesan: "Periksa kembali isian formulir.",
-        nilai,
-      },
-    };
-  }
+  if (!hasil.success) return { ok: false, status: tolakIsian(hasil.error, nilai) };
   return { ok: true, masukan: hasil.data, nilai };
 }
 
@@ -92,17 +84,19 @@ async function cariTarget(
   return { regulasi, versi };
 }
 
-/** Status dibaca ulang setelah mutasi bersyarat gagal, untuk pesan yang tepat. */
+/**
+ * Status dibaca ulang setelah mutasi bersyarat gagal, untuk pesan yang tepat. Masih Draf berarti yang berubah adalah
+ * isinya, bukan statusnya; pada ubah dan hapus itu berarti berkasnya diganti permintaan lain.
+ */
 async function pesanSetelahGagal(
   regulationId: string,
   versionId: string,
   pesanTolak: (status: VersionStatus) => string,
+  pesanMasihDraf = PESAN_BERKAS_BERUBAH,
 ): Promise<string> {
   const terbaru = await findVersion(regulationId, versionId);
   if (!terbaru) return PESAN_VERSI_TIDAK_ADA;
-  // Masih Draf berarti yang berubah adalah berkasnya (diganti permintaan lain).
-  if (terbaru.status === "DRAF") return PESAN_BERKAS_BERUBAH;
-  return pesanTolak(terbaru.status);
+  return terbaru.status === "DRAF" ? pesanMasihDraf : pesanTolak(terbaru.status);
 }
 
 type Unggahan =
@@ -167,7 +161,7 @@ export async function simpanVersi(
     // Constraint unik menangani nomor kembar, termasuk saat dua request bersamaan.
     if (e instanceof VersionNumberTakenError) return { galat: GALAT_NOMOR_TERPAKAI, nilai: hasil.nilai };
     if (e instanceof RegulationNotFoundError) return { pesan: PESAN_REGULASI_TIDAK_ADA };
-    console.error("simpanVersi gagal:", e);
+    catatGalat("simpanVersi gagal", e);
     return { pesan: "Versi gagal disimpan. Coba lagi.", nilai: hasil.nilai };
   }
 
@@ -219,7 +213,7 @@ export async function ubahVersi(
     if (e instanceof VersionNotEditableError) {
       return { pesan: await pesanSetelahGagal(regulationId, versionId, pesanTolakUbahVersi) };
     }
-    console.error("ubahVersi gagal:", e);
+    catatGalat("ubahVersi gagal", e);
     return { pesan: "Versi gagal disimpan. Coba lagi.", nilai: hasil.nilai };
   }
   if (berkasBaru && keyLama) await hapusBerkas(keyLama);
@@ -247,7 +241,7 @@ export async function hapusVersi(regulationId: string, versionId: string): Promi
     if (e instanceof VersionNotEditableError) {
       return { pesan: await pesanSetelahGagal(regulationId, versionId, pesanTolakHapusVersi) };
     }
-    console.error("hapusVersi gagal:", e);
+    catatGalat("hapusVersi gagal", e);
     return { pesan: "Versi gagal dihapus. Coba lagi." };
   }
   if (fileKey) await hapusBerkas(fileKey);
@@ -258,10 +252,6 @@ export async function hapusVersi(regulationId: string, versionId: string): Promi
 
 const PESAN_HALAMAN_KEDALUWARSA = "Halaman kedaluwarsa. Muat ulang halaman, lalu coba lagi.";
 const PESAN_VERSI_BERUBAH = "Versi ini baru saja diubah. Muat ulang halaman, lalu coba lagi.";
-
-function namaGalat(e: unknown): string {
-  return e instanceof Error ? e.name : "galat tidak dikenal";
-}
 
 // Dipakai lewat useActionState (status sebelumnya tidak dibutuhkan); penanda (updatedAt ISO dari halaman konfirmasi) diikat lewat .bind.
 export async function sahkanVersi(regulationId: string, versionId: string, penanda: string): Promise<StatusForm> {
@@ -293,12 +283,10 @@ export async function sahkanVersi(regulationId: string, versionId: string, penan
     if (e instanceof VersionEffectiveDateTakenError) return { pesan: PESAN_TANGGAL_KEMBAR };
     if (e instanceof PenandatanganBelumSiapError) return { pesan: PESAN_KUNCI_BELUM_SIAP };
     if (e instanceof VersionNotEditableError) {
-      const terbaru = await findVersion(regulationId, versionId);
-      if (!terbaru) return { pesan: PESAN_VERSI_TIDAK_ADA };
-      if (terbaru.status === "DRAF") return { pesan: PESAN_VERSI_BERUBAH };
-      return { pesan: pesanTolakSahkan("BUKAN_DRAF", terbaru.status) };
+      const tolak = (status: VersionStatus) => pesanTolakSahkan("BUKAN_DRAF", status);
+      return { pesan: await pesanSetelahGagal(regulationId, versionId, tolak, PESAN_VERSI_BERUBAH) };
     }
-    console.error("sahkanVersi gagal:", namaGalat(e));
+    catatGalat("sahkanVersi gagal", e);
     return { pesan: "Versi gagal disahkan. Coba lagi." };
   }
 
@@ -326,7 +314,7 @@ export async function batalkanVersi(regulationId: string, versionId: string): Pr
     if (e instanceof VersionNotEditableError) {
       return { pesan: await pesanSetelahGagal(regulationId, versionId, pesanTolakBatalkanVersi) };
     }
-    console.error("batalkanVersi gagal:", namaGalat(e));
+    catatGalat("batalkanVersi gagal", e);
     return { pesan: "Versi gagal dibatalkan. Coba lagi." };
   }
 

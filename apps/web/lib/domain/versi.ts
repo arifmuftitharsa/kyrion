@@ -61,6 +61,8 @@ export interface MasaBerlaku<T> {
   waktu: "LALU" | "BERLAKU" | "NANTI";
 }
 
+const posisiWaktu = (effectiveDate: string, today: string) => (effectiveDate > today ? "NANTI" : "LALU");
+
 /**
  * Masa berlaku setiap versi yang pernah disahkan pada `today`, terbaru lebih dulu. Satu versi berlaku sampai
  * sehari sebelum versi sah berikutnya mulai, sejalan dengan findEffectiveVersion. Bila dua versi bertanggal
@@ -76,7 +78,7 @@ export function hitungMasaBerlaku<T extends StatusDanTanggal>(versions: readonly
       return {
         versi,
         sampai: berikutnya && berikutnya > versi.effectiveDate ? sehariSebelum(berikutnya) : null,
-        waktu: versi === berlaku ? "BERLAKU" : versi.effectiveDate > today ? "NANTI" : "LALU",
+        waktu: versi === berlaku ? "BERLAKU" : posisiWaktu(versi.effectiveDate, today),
       };
     });
 }

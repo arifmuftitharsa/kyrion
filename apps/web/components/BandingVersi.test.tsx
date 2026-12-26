@@ -1,9 +1,9 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { getPublicVersionsForComparison } from "@/lib/data/changes";
+import { getVersionsForComparison } from "@/lib/data/changes";
 import BandingVersi from "./BandingVersi";
 
-vi.mock("@/lib/data/changes", () => ({ getPublicVersionsForComparison: vi.fn() }));
+vi.mock("@/lib/data/changes", () => ({ getVersionsForComparison: vi.fn() }));
 
 const V1 = "0198a3a0-0000-7000-8000-000000000001";
 const V2 = "0198a3a0-0000-7000-8000-000000000002";
@@ -17,7 +17,7 @@ const versi = (id: string, versionNumber: string, effectiveDate: string) => ({
 const UBAH = { id: "c1", description: "Batas SKS naik", source: "CHANGELOG" as const, page: 12 };
 
 const banding = async (dari: string, ke: string, perubahan = [UBAH]) => {
-  vi.mocked(getPublicVersionsForComparison).mockResolvedValue([
+  vi.mocked(getVersionsForComparison).mockResolvedValue([
     { ...versi(V1, "1.0", "2025-01-01"), perubahan: [] },
     { ...versi(V2, "2.0", "2026-01-01"), perubahan },
   ]);

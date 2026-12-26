@@ -73,13 +73,11 @@ export async function getCategoryPage(
 
 // Tanpa cookies/headers/connection/revalidate* di dalam: syarat unstable_cache.
 const bacaOpsiKategori = unstable_cache(
-  async (): Promise<CategoryOption[]> => {
-    console.log("[cache] kategori diambil pukul", new Date().toISOString());
-    return getPrisma().category.findMany({
+  (): Promise<CategoryOption[]> =>
+    getPrisma().category.findMany({
       select: { id: true, name: true },
       orderBy: { name: "asc" },
-    });
-  },
+    }),
   ["kategori-opsi"],
   { tags: [TAG_KATEGORI], revalidate: 3600 },
 );

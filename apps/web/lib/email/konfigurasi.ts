@@ -9,7 +9,7 @@ import { bolehMemoriDanKonsol, type PengirimEmail } from "./pengirim";
 
 export const NAMA_PENGIRIM = "Kyrion";
 
-export const skemaEnvEmail = z.object({
+const skemaEnvEmail = z.object({
   EMAIL_ADAPTER: z.enum(["memori", "konsol", "mailtrap", "mailtrap-sending"]),
   EMAIL_FROM: z.email(),
   MAILTRAP_API_TOKEN: z.string().min(1),

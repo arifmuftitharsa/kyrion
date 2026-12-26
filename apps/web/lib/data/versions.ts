@@ -71,7 +71,7 @@ function toFileData(berkas: DataBerkas) {
  * Kolom yang dibutuhkan unduhan dan verifikasi tag (F-31): ketujuh field terlindung,
  * kunci disk, dan tag. Dipakai unduhan admin (F-05).
  */
-export const berkasSelect = {
+const berkasSelect = {
   id: true,
   regulationId: true,
   versionNumber: true,
@@ -86,7 +86,7 @@ export const berkasSelect = {
 type BerkasRow = Prisma.VersionGetPayload<{ select: typeof berkasSelect }>;
 
 /** undefined bila baris tidak ada atau versinya tidak punya berkas lengkap. */
-export function toBerkasTersimpan(row: BerkasRow | null): BerkasTersimpan | undefined {
+function toBerkasTersimpan(row: BerkasRow | null): BerkasTersimpan | undefined {
   if (!row?.fileKey || !row.fileName || !row.fileSha256 || row.fileSize === null) return undefined;
   return {
     id: row.id,
@@ -279,7 +279,7 @@ export async function deleteDraftVersion(
 }
 
 /** Pengesahan atomik bersama log audit (F-13, F-15); galat bertipe dari isiTransaksiSahkan. */
-export async function sahkanVersiDraf(p: ParamSahkan): Promise<void> {
+async function sahkanVersiDraf(p: ParamSahkan): Promise<void> {
   await getPrisma().$transaction((tx) => isiTransaksiSahkan(tx, p));
 }
 

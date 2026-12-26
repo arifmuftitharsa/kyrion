@@ -97,6 +97,7 @@ const tanpaData = () => {
 beforeEach(() => {
   vi.clearAllMocks();
   vi.spyOn(console, "warn").mockImplementation(() => {});
+  vi.spyOn(console, "error").mockImplementation(() => {});
   h.prisma = prismaTiruan;
   h.getSession.mockResolvedValue({ user: { id: ADMIN }, session: { id: "s" } });
   sebagai("ADMIN");
@@ -164,6 +165,7 @@ describe("bacaPercakapan", () => {
     const log = JSON.stringify(vi.mocked(console.warn).mock.calls);
     expect(log).toContain("baca_percakapan_gagal");
     expect(log).not.toMatch(/laporan|rahasia|@/);
+    expect(vi.mocked(console.error).mock.calls).toEqual([["bacaPercakapan gagal:", "Error"]]);
   });
 
   it("tidak ada dan sudah dihapus Admin dijawab sama, tanpa audit", async () => {

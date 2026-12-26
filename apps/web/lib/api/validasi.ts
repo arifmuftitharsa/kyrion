@@ -20,6 +20,14 @@ export async function bacaJson(request: Request): Promise<HasilBacaJson> {
   }
 }
 
+/** Respons 400 untuk parameter query yang ditolak skema. */
+export function galatQuery(error: z.ZodError, request: Request): Response {
+  return buatMasalah("validation-error", request, {
+    detail: "Parameter query tidak valid.",
+    errors: susunGalatField(error),
+  });
+}
+
 /** Respons 422 untuk body yang berupa JSON sah tetapi ditolak skema. */
 export function galatValidasi(error: z.ZodError, request: Request): Response {
   return buatMasalah("unprocessable-content", request, {
