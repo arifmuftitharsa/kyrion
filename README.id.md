@@ -1,0 +1,212 @@
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/merek/kyrion-logo-gelap.svg">
+    <img src="docs/merek/kyrion-logo.svg" alt="Kyrion" width="240" height="48">
+  </picture>
+</h1>
+
+[![CI](https://github.com/arifmuftitharsa/kyrion/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/arifmuftitharsa/kyrion/actions/workflows/ci.yml?query=branch%3Amain)
+[![Lisensi: Apache-2.0](https://img.shields.io/badge/lisensi-Apache--2.0-blue.svg)](LICENSE)
+
+Regulasi kampus dengan riwayat versi, PDF yang bisa diperiksa keasliannya, dan asisten yang menyebut sumbernya.
+
+[English](README.md) · Berjalan di [kyrion.app](https://kyrion.app) (khusus akun Universitas Pertamina)
+
+![Asisten Kyrion menjawab pertanyaan beserta regulasi, versi, dan pasalnya](docs/ciptaan/panduan/tanya.png)
+
+*Contoh dengan data sintetis. Gambar halaman lain ada di [panduan penggunaan](docs/ciptaan/panduan-penggunaan.md).*
+
+> **Status:** kandidat rilis `v1.0`. Riwayat rilis ada di [CHANGELOG.md](CHANGELOG.md).
+
+## Daftar isi
+
+- [Latar belakang](#latar-belakang)
+- [Fitur](#fitur)
+- [Arsitektur](#arsitektur)
+- [Keamanan](#keamanan)
+- [Evaluasi](#evaluasi)
+- [Pemasangan](#pemasangan)
+- [Menjalankan](#menjalankan)
+- [Pengujian](#pengujian)
+- [Deployment](#deployment)
+- [Teknologi](#teknologi)
+- [Dokumentasi](#dokumentasi)
+- [Keterbatasan](#keterbatasan)
+- [Penggunaan AI](#penggunaan-ai)
+- [Pemilik produk](#pemilik-produk)
+- [Lisensi](#lisensi)
+
+## Latar belakang
+
+Regulasi kampus terbit sebagai berkas PDF terpisah yang direvisi setiap tahun akademik. Berkasnya tidak disertai riwayat versi, tanggal berlaku, maupun bukti keaslian. Akibatnya mahasiswa bisa mengikuti ketentuan yang sudah tidak berlaku.
+
+Kyrion menjawab tiga pertanyaan: versi mana yang berlaku pada tanggal tertentu, apa yang berubah antarversi, dan apakah sebuah PDF memang yang disahkan. Namanya dari kata Yunani *kyrion*, "yang sah, yang berlaku".
+
+## Fitur
+
+- **Regulasi dan versinya.** Cari, saring, dan lihat versi yang berlaku hari ini beserta riwayatnya.
+- **Asisten dengan sumber.** Menjawab pertanyaan sehari-hari dari versi yang berlaku, lalu menyebut dokumen, versi, dan pasalnya. Asisten bertanya balik bila waktunya tidak jelas, dan menolak bila dasarnya tidak ada di dokumen.
+- **Pengesahan dan pemeriksaan.** Admin mengesahkan versi dengan tanda tangan digital, dan bisa mencocokkan PDF apa pun dengan catatan.
+- **Pengelolaan.** Regulasi, kategori, versi, dan catatan perubahan, dengan log audit yang hanya bisa ditambah.
+- **Percakapan pribadi.** Pengguna hanya melihat miliknya. Admin wajib menulis alasan untuk membukanya, dan pembukaannya tercatat.
+- **Masuk tanpa kata sandi.** Kode sekali pakai dikirim ke email kampus, dengan batas percobaan.
+
+## Arsitektur
+
+```mermaid
+flowchart LR
+  U[Peramban] -->|HTTPS| N[Nginx]
+  N --> W[Aplikasi web<br/>Next.js]
+  W --> D[(PostgreSQL<br/>pgvector)]
+  W -->|jaringan internal| A[Asisten<br/>FastAPI, Google ADK]
+  I[Indexer<br/>Python] --> D
+  A --> D
+  A --> G[Gemini API]
+  I --> G
+```
+
+Tiga keputusan yang membentuk rancangannya:
+
+1. **Versi dipilih kode, bukan model.** Router menentukan tanggal dan versi yang berlaku sebelum agen bekerja.
+2. **Setiap kutipan diperiksa.** Jawaban yang kutipannya tidak cocok dengan teks sumber tidak ditampilkan.
+3. **Yang belum terverifikasi tidak diindeks.** Indexer memeriksa hash, HMAC, dan tanda tangan PDF sebelum asisten boleh memakainya.
+
+Rinciannya di [docs/arsitektur.md](docs/arsitektur.md), dan alasannya di [catatan keputusan](docs/adr/README.md).
+
+## Keamanan
+
+Kebutuhan perlindungan data dan mekanismenya:
+
+| Data | Tujuan | Mekanisme |
+|---|---|---|
+| PDF regulasi | Setiap perubahan ketahuan | SHA-256, diperiksa sebelum setiap unduhan |
+| Catatan versi | Perubahan langsung di basis data ketahuan | HMAC-SHA256 dengan kunci turunan HKDF yang disimpan di luar basis data |
+| Pengesahan | Terbukti siapa yang mengesahkan | Tanda tangan Ed25519, dengan putar dan cabut kunci |
+| Kode masuk | Tetap rahasia bila basis data bocor | HMAC-SHA256, 8 digit, berlaku 5 menit, 3 percobaan |
+| Log audit | Tidak bisa diubah diam-diam | Peran basis data aplikasi hanya bisa menambah dan membaca |
+| Cadangan | Kerahasiaan | Dienkripsi age sebelum keluar dari server |
+| Data dalam perjalanan | Kerahasiaan dan integritas | TLS 1.2 dan 1.3 |
+
+Hak akses diperiksa di server pada setiap halaman, aksi, dan endpoint. Agen hanya punya satu alat baca, dan layanannya tidak bisa dijangkau dari internet. Risiko yang tersisa ditulis terbuka di [docs/keamanan.md](docs/keamanan.md). Lihat juga [panduan kriptografi](docs/kriptografi/README.md), serta model ancaman, uji, dan playbook di [security/](security/).
+
+## Evaluasi
+
+| Bidang | Hasil |
+|---|---|
+| Kebutuhan | 23 dari 24 kebutuhan wajib terpenuhi, 1 sebagian |
+| Asisten | Perilaku sesuai pada 57 dari 60 soal di putaran terakhir |
+| Red team AI | 1 dari 40 serangan berhasil |
+| Pemeriksaan keamanan di produksi | 19 dari 19 lulus |
+| Performa (lab) | Nilai terburuk: LCP 1,53 detik, INP 53 ms, CLS 0 |
+| Aksesibilitas (Lighthouse) | 100 di keempat halaman yang diukur |
+
+Ini hasil lab. Kemudahan pakai belum diuji pada responden, dan soal serta penilaian asisten disusun AI dengan sampel yang diperiksa pengembang. Metode dan batasannya ada di [docs/evaluasi/](docs/evaluasi/README.md).
+
+## Pemasangan
+
+Yang dibutuhkan: Node.js 24 dan Docker.
+
+```bash
+git clone https://github.com/arifmuftitharsa/kyrion.git
+cd kyrion
+cp .env.example .env              # isi nilai POSTGRES_*
+docker compose up -d --wait db
+
+cd apps/web
+npm ci
+cp .env.example .env.local        # isi variabel di tabel bawah
+npx prisma migrate dev
+npx prisma generate
+npx prisma db seed
+```
+
+Isi `apps/web/.env.local`:
+
+| Variabel | Nilai untuk pengembangan |
+|---|---|
+| `DATABASE_URL` | Host `127.0.0.1`, port `5433`, dengan akun dari `.env` |
+| `ADMIN_SEED_EMAIL` | Alamat rekaan di `universitaspertamina.ac.id` |
+| `EMAIL_ADAPTER` | `konsol`, supaya kode masuk tercetak di terminal |
+| `BETTER_AUTH_URL` | `http://localhost:3000` |
+| `BETTER_AUTH_SECRET` | Minimal 32 karakter acak |
+
+## Menjalankan
+
+```bash
+npm run dev
+```
+
+Buka <http://localhost:3000>, masuk dengan alamat Admin dari seed, lalu salin kodenya dari terminal. Data seed sintetis.
+
+Mengunggah dan mengesahkan PDF juga butuh [berkas kunci](docs/kriptografi/README.md#menyiapkan-kunci). Asisten bersifat opsional dan punya [langkahnya sendiri](services/ai/README.md). Langkah lengkapnya ada di [panduan pengembangan](docs/pengembangan.md).
+
+## Pengujian
+
+Dari `apps/web`:
+
+```bash
+npm run lint
+npx tsc --noEmit
+npm test                # uji unit
+npm run uji:kripto      # hanya kriptografi; tanpa basis data dan kunci
+```
+
+CI menjalankannya di setiap pull request, bersama uji integrasi PostgreSQL, uji peramban di Chromium, Firefox, dan WebKit, uji peran basis data, dan uji Python.
+
+## Deployment
+
+Produksi berjalan di satu server ARM dengan Docker Compose, dan hanya Nginx yang terbuka ke internet. Satu perintah membuat cadangan, membangun image, menjalankan migrasi dan uji asap, lalu kembali ke image sebelumnya bila gagal:
+
+```bash
+bash deploy/pasang.sh <commit atau tag>
+```
+
+Penyiapan server, rahasia, dan pemulihan ada di [deploy/README-produksi.md](deploy/README-produksi.md).
+
+## Teknologi
+
+| Bagian | Teknologi |
+|---|---|
+| Web | Next.js 16.4.6, React 19.3.1, TypeScript 5.9.3, Tailwind CSS 4.3.3 |
+| Data | PostgreSQL 18 dengan pgvector, Prisma ORM 7.10.1, Zod 4.6.7 |
+| Masuk | Better Auth 1.7.22 |
+| Layanan AI | Python 3.14, FastAPI 0.168.1, Google ADK 2.16.0, google-genai 3.9.0 |
+| Uji | Vitest 5.0.4, Playwright 1.66.1, pytest |
+| Operasi | Docker Compose, Nginx, Let's Encrypt, GitHub Actions |
+
+Versi persisnya dikunci di `apps/web/package-lock.json` dan `services/ai/requirements.lock`.
+
+## Dokumentasi
+
+| Topik | Dokumen |
+|---|---|
+| Kebutuhan dan keterlacakan | [docs/kebutuhan.md](docs/kebutuhan.md), [docs/keterlacakan.md](docs/keterlacakan.md) |
+| API | [docs/api/openapi.yaml](docs/api/openapi.yaml) |
+| Panduan pengembangan dan peta kode | [docs/pengembangan.md](docs/pengembangan.md) |
+| Kriptografi: keputusan dan evaluasi | [KEPUTUSAN.md](KEPUTUSAN.md), [EVALUASI.md](EVALUASI.md) |
+| Asesmen keamanan | [security/asesmen-v1.0.md](security/asesmen-v1.0.md) |
+| Pencatatan ciptaan | [docs/ciptaan/README.md](docs/ciptaan/README.md) |
+| Tugas per milestone | [v0.1](docs/tugas-1/README.md), [v0.2](docs/tugas-2/README.md), [v0.3](docs/tugas-3/README.md) |
+| Praktikum | Modul 4 dan seterusnya di [docs/praktikum/](docs/praktikum/); modul 1 sampai 3 di [praktikum-paw](https://github.com/arifmuftitharsa/praktikum-paw/tree/main/docs/praktikum) |
+
+## Keterbatasan
+
+- Peran Admin diberikan lewat seed basis data, bukan lewat tampilan.
+- Catatan perubahan antarversi ditulis manual.
+- Versi yang ditandatangani dengan kunci yang sudah dicabut belum bisa ditandatangani ulang.
+- Content Security Policy masih mengizinkan skrip inline.
+- Pertanyaan dikirim ke Gemini API tanpa identitas pengguna, tetapi jangan mengetik data pribadi.
+
+Dokumen kampus dipakai di produksi dengan izin dan tidak disertakan di repository ini.
+
+## Penggunaan AI
+
+Sebagian besar kode ditulis dengan bantuan Claude (Anthropic) dari rencana yang saya telaah. Keputusan produk, deployment, dan uji manual saya kerjakan sendiri, dan setiap perubahan saya gabungkan sesudah CI lulus. Claude tidak menerima isi `.env`, kata sandi, atau kunci. Pembagian perannya ada di [docs/penggunaan-ai.md](docs/penggunaan-ai.md), dan catatan setiap sesi di [AI_LOG.md](AI_LOG.md).
+
+## Pemilik produk
+
+Arif Mufti Tharsa ([@arifmuftitharsa](https://github.com/arifmuftitharsa)), Ilmu Komputer, Universitas Pertamina. Kyrion adalah satu produk untuk tiga mata kuliah: Pengembangan Aplikasi Web, Kriptografi, serta Keamanan Komputasi dan Siber.
+
+## Lisensi
+
+[Apache-2.0](LICENSE) © Arif Mufti Tharsa. Lisensi pihak ketiga ada di [ATTRIBUTION.md](ATTRIBUTION.md).

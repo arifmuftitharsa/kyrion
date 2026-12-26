@@ -170,7 +170,7 @@ Kolom hasil mengandaikan pemeriksaan sebelumnya lolos. Bila sidik atau tag HMAC 
    `buat` sesudah pencabutan satu-satunya kunci aktif tidak punya uji khusus
    (**Inferensi, belum diuji**).
 4. **Arahkan `KYRION_SIGNING_KEY_FILE`** ke berkas privat baru (`prisma/kelola-kunci.ts:76`) dan
-   mulai ulang server ([README.md](../../README.md), "Menyiapkan kunci penandatangan").
+   mulai ulang server ([README.md](README.md), "Menyiapkan kunci penandatangan").
 5. **Periksa hasilnya**: PDF versi yang ditandatangani kunci lama, yang pemeriksaan integritasnya
    masih lolos, harus menghasilkan "Tidak cocok" dengan "Kunci penandatangan sudah dicabut."
    (`lib/crypto/hasil-verifikasi.ts`). Langkah manual ini belum punya bukti tersimpan.
@@ -281,7 +281,7 @@ Batas lain:
 Dokumen: [KEPUTUSAN.md](../../KEPUTUSAN.md) (bagian 1.2, 3.3, 6.1, 7, 10);
 [alur-tanda-tangan.md](alur-tanda-tangan.md); [peran-kunci.md](peran-kunci.md);
 [tabel-skenario-krip-0.3.md](tabel-skenario-krip-0.3.md); [keamanan.md](../keamanan.md);
-[README.md](../../README.md).
+[README.md](README.md).
 
 Kode (`apps/web/`): `prisma/kelola-kunci.ts`; `lib/crypto/keyring.ts`, `operasi-kunci.ts`,
 `penandatangan.ts`, `verifikasi-pengesahan.ts`, `hasil-verifikasi.ts`; `lib/data/verifikasi-berkas.ts`,
