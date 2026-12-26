@@ -1,7 +1,7 @@
-# Bukti backup terenkripsi, offsite, dan uji pemulihan (Tugas 3, R-12). Dijalankan Arif sekali dari PowerShell 5.1.
+# Bukti backup terenkripsi, offsite, dan uji pemulihan (R-12). Dijalankan operator sekali dari PowerShell 5.1.
 #   .\deploy\uji\03-backup.ps1 -KunciPrivat C:\jalur\age-kunci-privat.txt -TujuanOffsite D:\kyrion-backup-offsite
 # Prasyarat (belum dibuat oleh skrip ini):
-#   1. age terpasang di VM:  sudo apt-get install -y age   (keputusan Arif)
+#   1. age terpasang di VM:  sudo apt-get install -y age
 #   2. pasangan kunci age dibuat di LAPTOP; deploy\backup\age-recipient.txt berisi KUNCI PUBLIK saja (baris age1...).
 # Kunci privat dikirim sementara ke tmpfs VM (/dev/shm) hanya selama fase restore, lalu dihapus. Itu jendela paparan
 # yang harus dicatat sebagai residual. ssh akan meminta passphrase dan sudo meminta kata sandi; keduanya tidak disimpan.
@@ -79,7 +79,7 @@ if ($kodePasang -eq 0) {
 # 5. Susun berkas bukti
 $tanggal = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd HH:mm:ss') + ' UTC'
 $kepala = @(
-  '# Bukti backup, offsite, dan uji pemulihan (Tugas 3, R-12)',
+  '# Bukti backup, offsite, dan uji pemulihan (R-12)',
   "# Tanggal: $tanggal",
   "# Hash commit: $hash",
   '# Perintah: .\deploy\uji\03-backup.ps1 (ssh -t kyrion-staging sudo bash 03-backup-vm.sh pasang | restore; offsite.ps1)',

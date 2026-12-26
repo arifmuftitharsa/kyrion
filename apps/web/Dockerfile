@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# Dockerfile diperkeras Kyrion (sec-0.2). Satu Dockerfile untuk semua lingkungan.
+# Image web Kyrion yang diperkeras. Satu Dockerfile untuk semua lingkungan.
 # Image dasar di-pin dengan digest (diambil 2026-11-01 lewat docker pull node:24-alpine).
 ARG NODE_IMAGE=node:24-alpine@sha256:8a32c8cf649a49915a66e81e7a609223c708d0adabf288ee3f4077d765542f85
 

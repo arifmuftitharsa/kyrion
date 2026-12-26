@@ -1,5 +1,4 @@
-// Perbandingan perubahan antarversi (F-04, alur 6.3): fungsi murni, tanpa akses data.
-// Import relatif: Vitest berjalan tanpa config alias "@/".
+// Perbandingan perubahan antarversi (F-04): fungsi murni, tanpa akses data.
 import type { ChangeSource, VersionStatus } from "../types";
 import { PERNAH_DISAHKAN } from "./versi";
 

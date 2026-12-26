@@ -1,4 +1,4 @@
-# Bukti sumber daya VM untuk Tugas 6 (free -m, df -h, docker system df). Dijalankan Arif sekali dari PowerShell 5.1.
+# Bukti sumber daya VM (free -m, df -h, docker system df). Dijalankan operator sekali dari PowerShell 5.1.
 #   .\deploy\uji\06-sumber-daya.ps1
 # Hanya membaca di VM. ssh meminta passphrase dan sudo meminta kata sandi; keduanya tidak disimpan.
 $ErrorActionPreference = 'Stop'
@@ -21,7 +21,7 @@ if ($LASTEXITCODE -ne 0) { throw 'scp keluaran gagal' }
 
 $tanggal = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd HH:mm:ss') + ' UTC'
 $kepala = @(
-  '# Bukti sumber daya VM (Tugas 6)',
+  '# Bukti sumber daya VM',
   "# Tanggal: $tanggal",
   "# Hash commit: $hash",
   '# Perintah: ssh -t kyrion-staging sudo bash 06-sumber-daya-vm.sh (free -m, df -h, docker system df, docker stats, timedatectl)',

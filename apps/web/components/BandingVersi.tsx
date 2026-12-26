@@ -16,7 +16,7 @@ const PESAN_GALAT: Record<GalatBanding, string> = {
 
 interface BandingVersiProps {
   slug: string;
-  /** Versi publik regulasi ini (SAH/DIGANTIKAN), untuk pilihan formulir. */
+  /** Versi regulasi ini yang pernah disahkan (SAH/DIGANTIKAN), untuk pilihan formulir. */
   versions: Version[];
   /** Nilai mentah query string; undefined bila belum ada pencarian. */
   dari?: string | string[];

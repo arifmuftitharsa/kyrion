@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Uji pemulihan backup Kyrion (sec-0.3, R-12). Dijalankan root di VM:
+# Uji pemulihan backup Kyrion (R-12). Dijalankan root di VM:
 #   sudo bash restore-test.sh <jalur-kunci-privat-age> [berkas-backup.tar.age]
 # Tanpa argumen kedua, dipakai cadangan terbaru di BACKUP_DIR.
 #

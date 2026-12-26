@@ -1,7 +1,7 @@
 """Verifikasi versi sebelum diindeks (F-44): sidik berkas (F-30), HMAC (F-31), keyring dan Ed25519 (F-32).
 
 Cermin apps/web/lib/crypto/{mac,verifikasi,keyring,verifikasi-pengesahan}.ts dengan urutan
-pemeriksaan verifikasi-pengesahan.ts:130-145, gagal tertutup di setiap langkah. Murni: tanpa DB dan tanpa
+pemeriksaan `periksaKandidat` di verifikasi-pengesahan.ts, gagal tertutup di setiap langkah. Murni: tanpa DB dan tanpa
 jam; berkas kunci hanya dibaca lewat fungsi baca_*. Alasan tolak memakai kode yang sama dengan TS.
 """
 
@@ -346,7 +346,7 @@ def _tanda_tangan_valid(k: KandidatVersi, entri: EntriKunci, signature: bytes, s
 
 def verifikasi_versi(*, berkas: bytes, kandidat: KandidatVersi, kunci_induk: bytes, keyring: Keyring,
                      kunci_db: list[BarisKunciDb]) -> HasilVerifikasi:
-    """Urutan sama dengan verifikasi-pengesahan.ts:130-145; yang pertama gagal menentukan alasan."""
+    """Urutan sama dengan `periksaKandidat` di verifikasi-pengesahan.ts; yang pertama gagal menentukan alasan."""
     def tolak(alasan: str) -> HasilVerifikasi:
         return HasilVerifikasi(False, alasan)
 

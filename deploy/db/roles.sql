@@ -1,4 +1,4 @@
--- Peran DB terpisah untuk Kyrion (sec-0.3, R-13, T-18). Idempotent: aman dijalankan ulang.
+-- Peran DB terpisah untuk Kyrion (R-13, T-18). Idempotent: aman dijalankan ulang.
 --
 -- kyrion_ddl : pemilik objek di skema public; dipakai migrasi (prisma migrate deploy), seed, dan kelola-kunci.
 -- kyrion_app : dipakai aplikasi; hanya DML pada tabel yang dibutuhkan, tanpa CREATE, tanpa superuser.
@@ -115,7 +115,7 @@ REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM kyrion_app, kyrion_agent, kyri
 GRANT SELECT, INSERT, UPDATE, DELETE ON categories, regulations, versions, changes TO kyrion_app;
 GRANT SELECT, INSERT, UPDATE, DELETE ON sessions, accounts, verifications TO kyrion_app;
 GRANT SELECT, INSERT, UPDATE ON users TO kyrion_app;
--- Log audit hanya ditambah dan dibaca (PRD F-15, T-18). Tanpa UPDATE, DELETE, TRUNCATE.
+-- Log audit hanya ditambah dan dibaca (F-15, T-18). Tanpa UPDATE, DELETE, TRUNCATE.
 GRANT SELECT, INSERT ON audit_logs TO kyrion_app;
 -- Kunci publik penandatangan: aplikasi hanya membaca; penulisan lewat kelola-kunci (peran kyrion_ddl).
 GRANT SELECT ON signing_keys TO kyrion_app;

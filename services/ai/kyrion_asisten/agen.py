@@ -29,8 +29,8 @@ from kyrion_asisten.tanggal import format_tanggal
 
 NAMA_TOOL = "kyrion_cari_potongan"
 BATAS_LANGKAH_TOOL = 4  # F-45 butir 2
-MAKS_PANGGILAN_MODEL = 6  # [ASUMSI]
-MAKS_TOKEN_KELUARAN = 8192  # [ASUMSI] per panggilan, F-45 butir 2; terpanjang di evaluasi putaran 1: 849
+MAKS_PANGGILAN_MODEL = 6  # sedikit di atas batas langkah tool, untuk jawaban penutupnya
+MAKS_TOKEN_KELUARAN = 8192  # per panggilan, F-45 butir 2; terpanjang di evaluasi putaran 1: 849
 PESAN_BATAS_LANGKAH = "batas langkah tercapai, akhiri dengan status TOLAK dan alasan batas_langkah"
 
 _APP = "kyrion"

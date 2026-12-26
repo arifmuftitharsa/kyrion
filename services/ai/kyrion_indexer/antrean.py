@@ -25,7 +25,7 @@ from .normalisasi import chunk_hash
 from .potong import Potongan
 
 MAX_ATTEMPTS = 3  # satu-satunya sumber (F-44): galat sementara dicoba ulang selama attempts < 3
-BASI_MENIT = 15  # shortcut: BERJALAN lebih dari 15 menit dianggap indexer mati; setel bila embedding sah lebih lama
+BASI_MENIT = 15  # BERJALAN lebih lama dari ini dianggap indexer mati; naikkan bila satu dokumen butuh lebih lama
 ALASAN_PERCOBAAN_HABIS = "percobaan-habis"
 
 _KODE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")

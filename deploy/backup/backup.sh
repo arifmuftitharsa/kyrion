@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
-# Backup terenkripsi Kyrion (sec-0.3, R-12; T-20, T-26). Dijalankan root oleh kyrion-backup.service.
+# Backup terenkripsi Kyrion (R-12; T-20, T-26). Dijalankan root oleh kyrion-backup.service.
 #
 # Isi arsip: dump PostgreSQL (container db), volume Docker kyrion-storage (PDF versi), folder /srv/kyrion/keys,
 # dan kunci induk HMAC. Dienkripsi age ke penerima PUBLIK (age-recipient.txt). Kunci privat age tidak ada di VM.
 # Tahap penyusunan memakai tmpfs (/dev/shm): data mentah dan kunci tidak pernah ditulis ke disk tanpa enkripsi.
 # Tidak ada nilai rahasia yang dicetak; keluaran hanya nama berkas, ukuran, dan waktu UTC.
 #
-# shortcut: staging di tmpfs dibatasi RAM VM; naikkan ke streaming per komponen bila data tumbuh besar.
+# Keterbatasan: penyusunan di tmpfs dibatasi RAM VM; ganti ke streaming per komponen bila data tumbuh besar.
 set -euo pipefail
 umask 077
 
 # --- Parameter ---
-RETENSI_HARI=14                      # Keputusan Arif 2026-11-22 (security/data-classification.md): cadangan 14 hari
+RETENSI_HARI=14                      # kebijakan retensi cadangan: security/data-classification.md
 BACKUP_DIR=/srv/kyrion/backup
 BACKUP_GROUP=arif                    # grup yang boleh membaca berkas terenkripsi (untuk offsite.ps1)
 DB_CONTAINER=kyrion-vm-db-1

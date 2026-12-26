@@ -1,6 +1,5 @@
 // Validasi berkas PDF unggahan (F-12): fungsi murni, tanpa akses disk atau DB.
 // MIME dan ekstensi dari browser tidak dipercaya; bukti format adalah magic bytes.
-// Impor relatif: Vitest berjalan tanpa config alias "@/".
 // Modul ini juga dipakai Client Component, jadi hanya mengimpor ../crypto/batas
 // (tanpa node:crypto), bukan fingerprint.ts.
 import { MAX_INPUT_BYTES } from "../crypto/batas";

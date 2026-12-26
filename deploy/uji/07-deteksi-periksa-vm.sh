@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Dijalankan di VM oleh deploy/uji/07-deteksi-periksa.ps1 (sudo). Memeriksa sumber log untuk aturan deteksi (Tugas 7).
+# Dijalankan di VM oleh deploy/uji/07-deteksi-periksa.ps1 (sudo). Memeriksa sumber log untuk aturan deteksi.
 # Hanya membaca, kecuali empat request uji sintetis ke nginx di VM ini. Skrip tidak menyimpulkan apa pun:
 # yang kosong atau gagal diambil ditandai "BELUM TERBUKTI".
 set -u
@@ -28,7 +28,7 @@ loki_get() {
   if [ "$rc" -ne 126 ] && [ "$rc" -ne 127 ]; then echo "$out"; return "$rc"; fi
   out=$(docker run --rm --network kyrion-mon_logs --entrypoint curl "$ALLOY_IMAGE" -s -f "$url" 2>&1); rc=$?
   if [ "$rc" -ne 126 ] && [ "$rc" -ne 127 ]; then echo "$out"; return "$rc"; fi
-  echo "TIDAK ADA KLIEN HTTP: image Grafana tanpa wget dan image Alloy tanpa curl (tanya Arif sebelum menambah image)"
+  echo "TIDAK ADA KLIEN HTTP: image Grafana tanpa wget dan image Alloy tanpa curl (tidak ada image yang ditambah otomatis)"
   return 127
 }
 

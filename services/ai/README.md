@@ -1,7 +1,7 @@
 # services/ai: indexer Kyrion (F-44)
 
 Proses Python terpisah yang mengubah versi regulasi yang sudah disahkan menjadi potongan teks berembedding
-(`document_chunks`). Direktori `spike/` adalah kode buangan percobaan ADK (ADR-0001, ADR-0002) dan bukan bagian indexer.
+(`document_chunks`).
 
 ```mermaid
 flowchart LR

@@ -13,7 +13,7 @@ ts() { date -u +%Y-%m-%dT%H:%M:%SZ; }
 
 fase_pasang() {
   echo "[$(ts)] Fase pasang"
-  command -v age >/dev/null 2>&1 || { echo "FATAL: age belum terpasang di VM. Pasang dulu (keputusan Arif): sudo apt-get install -y age"; return 1; }
+  command -v age >/dev/null 2>&1 || { echo "FATAL: age belum terpasang di VM. Pasang dulu: sudo apt-get install -y age"; return 1; }
   echo "age: $(age --version)"
   echo "-- sumber daya (untuk staging tmpfs)"
   free -m

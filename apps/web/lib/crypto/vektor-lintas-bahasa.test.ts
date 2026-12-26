@@ -157,7 +157,7 @@ const KASUS_KUNCI_BOLEH: { nama: string; entri: EntriKunci; approvedAt: Date }[]
   { nama: "dicabut", entri: KEYRING_CABUT.kunci[0], approvedAt: T1 },
 ];
 
-// ---- verifikasi lengkap (urutan verifikasi-pengesahan.ts:130-145) ----
+// ---- verifikasi lengkap (urutan periksaKandidat di verifikasi-pengesahan.ts) ----
 interface Kasus {
   bytes: Buffer;
   kandidat: KandidatVersi;

@@ -24,7 +24,7 @@ export default async function HalamanKelolaVersi({ params }: PageProps<"/admin/r
   await wajibAdmin();
   const regulation = await getAdminRegulationBySlug((await params).slug);
   if (!regulation) notFound();
-  // Semua status ditampilkan untuk admin, berbeda dengan halaman publik.
+  // Semua status ditampilkan untuk admin, berbeda dengan halaman baca.
   const versions = await getAdminVersions(regulation.id);
   const berlaku = findEffectiveVersion(versions, todayInJakarta(new Date()));
   const dasar = `/admin/regulasi/${regulation.slug}/versi`;

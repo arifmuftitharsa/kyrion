@@ -17,7 +17,7 @@ import { skemaIdVersi, skemaSlugRegulasi } from "@/lib/skema";
 
 const DETAIL_BUKAN_DRAF = "Versi bukan Draf atau sudah berubah.";
 
-// Endpoint 4: pengesahan versi. Tanpa body dan tanpa penguncian optimistik dari klien; penanda
+// Pengesahan versi (F-13). Tanpa body dan tanpa penguncian optimistik dari klien; penanda
 // (updatedAt) dibaca di sini, dan pengaman sebenarnya adalah status DRAF di dalam transaksi.
 export async function POST(
   request: Request,

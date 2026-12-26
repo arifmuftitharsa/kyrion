@@ -54,7 +54,7 @@ fase_siapkan() {
   # shellcheck disable=SC1091
   . "$TUJUAN/versions.env"
   for v in ALLOY_TAG LOKI_TAG GRAFANA_TAG; do
-    [ -n "${!v}" ] || { echo "FATAL: $v kosong di versions.env (keputusan Arif: isi lalu ulangi)"; return 1; }
+    [ -n "${!v}" ] || { echo "FATAL: $v kosong di versions.env (isi lalu ulangi)"; return 1; }
   done
 
   echo "-- bukti sinkronisasi waktu (UTC)"
@@ -115,14 +115,14 @@ fase_siapkan() {
 
 # Klien HTTP sementara di jaringan logs (image Loki tidak punya shell, wget, atau curl). Tanpa image baru:
 # dicoba image Grafana (wget) lalu image Alloy (curl) dari images.env. Ketersediaan wget/curl di image itu BELUM
-# terbukti; bila tidak ada, dilaporkan (kode 127) dan Arif ditanya sebelum image apa pun ditambah.
+# terbukti; bila tidak ada, dilaporkan (kode 127) dan tidak ada image yang ditambah otomatis.
 loki_get() {
   local url="$1" out rc
   out=$(docker run --rm --network kyrion-mon_logs --entrypoint wget "$GRAFANA_IMAGE" -q -O - "$url" 2>&1); rc=$?
   if [ "$rc" -ne 126 ] && [ "$rc" -ne 127 ]; then echo "$out"; return "$rc"; fi
   out=$(docker run --rm --network kyrion-mon_logs --entrypoint curl "$ALLOY_IMAGE" -s -f "$url" 2>&1); rc=$?
   if [ "$rc" -ne 126 ] && [ "$rc" -ne 127 ]; then echo "$out"; return "$rc"; fi
-  echo "TIDAK ADA KLIEN HTTP: image Grafana tanpa wget dan image Alloy tanpa curl (tanya Arif sebelum menambah image)"
+  echo "TIDAK ADA KLIEN HTTP: image Grafana tanpa wget dan image Alloy tanpa curl (tidak ada image yang ditambah otomatis)"
   return 127
 }
 

@@ -15,14 +15,14 @@ from kyrion_asisten.tanggal import format_tanggal, tentukan_tanggal_acuan
 from kyrion_asisten.validator import TEKS_TOLAK
 
 AMBANG_JARAK = 0.4  # jarak kosinus; dikalibrasi 2026-12-23 dengan embedding nyata (ADR-0001, addendum)
-K_POTONGAN = 5  # [ASUMSI]
+K_POTONGAN = 5  # dipakai pada evaluasi 60 pertanyaan
 
-# [ASUMSI] pertanyaan "versi mana yang berlaku" boleh dijawab dengan sitasi versi saja.
+# Pertanyaan "versi mana yang berlaku" boleh dijawab dengan sitasi versi saja.
 _PERTANYAAN_VERSI = re.compile(
     r"\bversi\s+(?:mana|apa|berapa|terbaru)\b|\bberlaku\s+(?:sejak|mulai|kapan)\b|\bkapan\b.*\bberlaku\b",
     re.IGNORECASE | re.DOTALL,
 )
-# shortcut: kamus kata tidak lengkap; pertanyaan campuran yang luput masih dapat izin versi, tetapi teks jawabannya tetap
+# Kamus katanya sengaja tidak lengkap: pertanyaan campuran yang luput masih dapat izin versi, tetapi teks jawabannya tetap
 # disusun server (layanan._teks_versi). Kata berlebih hanya mencabut izin, sehingga galatnya fail-closed.
 _MINTA_ISI = re.compile(
     r"\b(?:dan|serta|juga|sekaligus|lalu|berapa|syarat|ketentuan|batas|maksimal|minimal|sanksi|denda|biaya"

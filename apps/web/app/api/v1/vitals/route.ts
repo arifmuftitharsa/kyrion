@@ -3,7 +3,7 @@ import { buatMasalah } from "@/lib/api/masalah";
 import { periksaOrigin } from "@/lib/api/origin";
 import { galatValidasi } from "@/lib/api/validasi";
 
-// Publik tanpa sesi: menerima Web Vitals dari browser dan menuliskannya ke log server (Modul 14).
+// Publik tanpa sesi: menerima Web Vitals dari browser dan menuliskannya ke log server.
 // Origin, status galat, dan penolakan field asing sama dengan rute POST lain.
 
 /** Satu metrik jauh di bawah ini. Pengirimnya anonim, jadi yang lebih panjang tidak diurai. */

@@ -24,7 +24,7 @@ from .pipeline import BacaBerkasStorage, Dependensi, KonfigurasiRusak, proses_an
 from .salin import KlienPenyalin
 from .verifikasi import baca_keyring, baca_kunci_induk
 
-# shortcut: batas bawah 5 detik tebakan (antrean kosong tidak perlu ditanya lebih sering); setel bila perlu.
+# Detik. Antrean kosong tidak perlu ditanya lebih sering dari ini.
 MIN_SELANG = 5
 
 

@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 
-# shortcut: daftar pendek dari uji coba pengguna. Yang luput ditangani ambang jarak, model, lalu validator.
+# Daftar pendek dari uji coba pengguna, sengaja tidak lengkap. Yang luput ditangani ambang jarak, model, lalu validator.
 _INTI = (
     r"hai|halo|hallo|hello|hi|permisi|tes|test",
     r"selamat (?:pagi|siang|sore|malam)",

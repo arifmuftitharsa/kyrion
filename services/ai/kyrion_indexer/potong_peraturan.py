@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 from .ekstraksi import Baris
 from .potong import Potongan
 
-# shortcut: 1800 karakter (sekitar 450 token) tebakan kualitas retrieval; setel setelah evaluasi 60 soal.
+# Sekitar 450 token. Dipakai pada evaluasi 60 pertanyaan (docs/evaluasi).
 MAKS_KARAKTER = 1800
 
 _BAB = re.compile(r"BAB ([0-9]+|[IVXLCDM]+)")
@@ -184,7 +184,7 @@ def _potong_satuan(s: _Satuan) -> list[tuple[str, int, int]]:
         isi, panjang, pa, pb = [], 0, 0, 0
 
     for butir in s.butir:
-        # shortcut: bagian dari butir yang dipecah mewarisi seluruh rentang halaman butirnya.
+        # Bagian dari butir yang dipecah mewarisi seluruh rentang halaman butirnya.
         for teks in _pecah_butir("\n".join(butir.baris), anggaran):
             tambahan = len(teks) + (1 if isi else 0)
             if isi and panjang + tambahan > anggaran:

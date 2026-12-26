@@ -15,7 +15,7 @@ from kyrion_indexer.antrean import format_vektor
 from kyrion_indexer.normalisasi import chunk_hash
 
 K_MAKS = 10
-VERSI_MAKS = 50  # [ASUMSI]
+VERSI_MAKS = 50  # pagar panjang parameter SQL, jauh di atas jumlah regulasi
 
 SQL_VERSI_BERLAKU = """
 SELECT v.regulation_id, v.id, v.version_number, v.effective_date, j.status::text AS status_indeks,

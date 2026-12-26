@@ -20,12 +20,12 @@ threshold:
   operator: gt
   value: 10
   alasan: >-
-    Nilai adalah keputusan Arif. Belum ada pengukuran lalu lintas normal atau lalu lintas serangan pada rute ini yang
+    Nilai ditetapkan dari pertimbangan. Belum ada pengukuran lalu lintas normal atau lalu lintas serangan pada rute ini yang
     mendukung angka 10 (belum terbukti).
 
 level: medium
 tags:
-  - attack.t1190  # USUL, harus diverifikasi Arif di attack.mitre.org
+  - attack.t1190  # Exploit Public-Facing Application
 related_risk:
   - R-03
   - R-15

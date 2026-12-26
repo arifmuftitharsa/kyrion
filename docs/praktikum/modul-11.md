@@ -226,7 +226,7 @@ HTTP 400
 
 ### 4.1 Pemeriksa header
 
-Skrip baru `apps/web/scripts/cek-header.mjs` meminta `http://localhost:3000/masuk` (halaman publik, tanpa cookie) lalu memeriksa empat header wajib (`content-security-policy`, `x-content-type-options`, `referrer-policy`, `permissions-policy`) dan memastikan `x-powered-by` tidak dikirim. Skrip keluar dengan kode 1 bila ada yang kurang.
+Skrip baru [`apps/web/scripts/cek-header.mjs`](https://github.com/arifmuftitharsa/kyrion/blob/0b646b507eb11c2170ac3f4d3b1dbf52e191142f/apps/web/scripts/cek-header.mjs) (sudah dihapus dari `main`) meminta `http://localhost:3000/masuk` (halaman publik, tanpa cookie) lalu memeriksa empat header wajib (`content-security-policy`, `x-content-type-options`, `referrer-policy`, `permissions-policy`) dan memastikan `x-powered-by` tidak dikirim. Skrip keluar dengan kode 1 bila ada yang kurang.
 
 **Sebelum** (`modul-11-a02-header-sebelum.txt`): kode asli tidak punya CSP.
 

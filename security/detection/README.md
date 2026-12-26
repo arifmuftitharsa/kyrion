@@ -11,13 +11,13 @@ Status ketiga rule: **test**. Query bentuk [15m] sudah dijawab Loki di VM (`secu
 
 Query penuh ada di tiap berkas rule; harus sama dengan `expr` di rules.yaml.
 
-| Rule | Query singkat (jendela 5 menit) | Alert bila | Risiko | ATT&CK (usul) |
+| Rule | Query singkat (jendela 5 menit) | Alert bila | Risiko | ATT&CK |
 |---|---|---|---|---|
-| D-1 | non-2xx pada `/api/auth/sign-in/email-otp`, per `ip` | > 10 | R-14 (T-11, T-12, T-13) | T1110 |
+| D-1 | non-2xx pada `/api/auth/sign-in/email-otp`, per `ip` | > 10 | R-14 (T-11, T-12, T-13) | T1110.001 |
 | D-2 | 401, 403, 404 pada awalan `/admin` atau `/api/v1/`, per `ip`; 307 dikecualikan | > 10 | R-03, R-15 | T1190 |
 | D-3 | jumlah `DPT` berbeda pada `[UFW BLOCK]`, per `src` | > 3 (minimal 4) | R-09, R-15 | T1046 |
 
-**Semua ID ATT&CK adalah USUL dan harus diverifikasi Arif di attack.mitre.org.**
+ID ATT&CK dicocokkan dengan attack.mitre.org (Enterprise v20.2) pada 25 Desember 2026. Pemetaan per langkah serangan ada di `../attack-scenarios.md`.
 
 Sebelum dikoreksi 2026-11-26, teks R-09 di `security/risk-register.md` menyebut D-3 sebagai deteksi percobaan SSH. Itu bertentangan dengan D-3 di sini (pemindaian port).
 

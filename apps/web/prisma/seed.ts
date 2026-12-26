@@ -1,5 +1,5 @@
-// DATA SINTETIS: seluruh regulasi dan versi di bawah ini fiktif, diturunkan
-// dari data tiruan lib/data/regulations.ts, hanya untuk pengembangan.
+// DATA SINTETIS: seluruh regulasi dan versi di bawah ini fiktif, hanya untuk
+// pengembangan.
 import { loadEnvConfig } from "@next/env";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient, type ChangeSource, type VersionStatus } from "../generated/prisma/client";

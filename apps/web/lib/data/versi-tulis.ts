@@ -3,7 +3,7 @@ import { VersionNotEditableError } from "../domain/versi-admin";
 import { catatAudit } from "./audit";
 
 // Tanpa "server-only": berkas ini hanya mengimpor tipe Prisma dan selalu menerima tx dari
-// pemanggil. Impor relatif karena Vitest berjalan tanpa alias "@/".
+// pemanggil.
 
 export interface PelakuAudit {
   actorId: string;

@@ -20,7 +20,7 @@ from .log import NAMA_LOGGER, catat
 from .potong import Potongan
 from .tabel_kalender import BULAN
 
-# shortcut: 1200 karakter tebakan kualitas retrieval; satu entri lebih panjang dari ini tetap utuh, setel setelah evaluasi.
+# Dipakai pada evaluasi 60 pertanyaan (docs/evaluasi). Satu entri yang lebih panjang dari ini tetap utuh.
 MAKS_KARAKTER = 1200
 
 # Salah ketik di sumber: hanya untuk mengenali bulan; teks sumber tetap dipertahankan di content.

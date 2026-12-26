@@ -1,4 +1,4 @@
-# Simulasi serangan dan kasus benign D-1..D-3 beserta pemantau status alert Grafana (Tugas 7). PowerShell 5.1:
+# Simulasi serangan dan kasus benign D-1..D-3 beserta pemantau status alert Grafana. PowerShell 5.1:
 #   .\deploy\uji\10-deteksi-simulasi.ps1 -Skenario D-1 -Mode serangan
 # Urutan: pemantau "awal" di VM, lalu lintas dari laptop ke VM sendiri, pemantau "pantau" di VM, ambil bukti.
 # Hasil: security\bukti\10-simulasi-<skenario>-<mode>.txt. ssh meminta passphrase, sudo meminta kata sandi
@@ -72,7 +72,7 @@ if (-not $tersalin) {
 function Read-Hasil([string]$Jalur) { ([System.IO.File]::ReadAllText($Jalur)) -replace "`r", '' }
 $tanggal = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd HH:mm:ss') + ' UTC'
 $kepala = @(
-  "# Bukti simulasi deteksi $Skenario $Mode (Tugas 7)",
+  "# Bukti simulasi deteksi $Skenario $Mode",
   "# Tanggal: $tanggal",
   "# Hash commit: $hash",
   "# Perintah: .\deploy\uji\10-deteksi-simulasi.ps1 -Skenario $Skenario -Mode $Mode -Rilis $Rilis",

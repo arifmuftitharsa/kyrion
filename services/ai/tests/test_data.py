@@ -74,7 +74,7 @@ def test_k_di_luar_batas_ditolak_sebelum_kueri(k):
     assert koneksi.panggilan == []
 
 
-# ---- integrasi DB (dijalankan Arif) ----
+# ---- integrasi DB ----
 
 URL_UJI = os.environ.get("KYRION_UJI_DB_URL")
 

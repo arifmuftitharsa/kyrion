@@ -1,4 +1,4 @@
-// Aturan domain kategori (PRD F-10): fungsi murni dan galat domain, tanpa akses
+// Aturan domain kategori (F-10): fungsi murni dan galat domain, tanpa akses
 // data. Nama mirip (beda huruf besar-kecil/spasi) ditolak lewat slug yang sama:
 // slug selalu createSlug(nama) dan unik di basis data.
 

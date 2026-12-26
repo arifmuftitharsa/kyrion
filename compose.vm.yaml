@@ -1,4 +1,4 @@
-# Compose untuk VM staging Kyrion (sec-0.3). compose.yaml di root tetap konfigurasi pengembangan.
+# Compose untuk VM: staging, dan produksi bersama compose.prod.yaml. compose.yaml di root untuk pengembangan.
 # Jalankan: sudo docker compose --env-file /srv/kyrion/env/kyrion.env -f compose.vm.yaml up -d
 name: kyrion-vm
 

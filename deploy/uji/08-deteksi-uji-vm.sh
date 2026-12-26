@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Dijalankan di VM oleh deploy/uji/08-deteksi-uji.ps1 (sudo). Menguji query kandidat D-1..D-3 (Tugas 7) tanpa
+# Dijalankan di VM oleh deploy/uji/08-deteksi-uji.ps1 (sudo). Menguji query kandidat D-1..D-3 tanpa
 # threshold. Hanya membaca. Argumen: waktu awal lalu lintas uji dari laptop (detik epoch UTC).
 # Skrip tidak menyimpulkan apa pun: hasil kosong atau query gagal ditandai "BELUM TERBUKTI".
 set -u
@@ -31,7 +31,7 @@ loki_get() {
   if [ "$rc" -ne 126 ] && [ "$rc" -ne 127 ]; then echo "$out"; return "$rc"; fi
   out=$(docker run --rm --network kyrion-mon_logs --entrypoint curl "$ALLOY_IMAGE" -s -f "$url" 2>&1); rc=$?
   if [ "$rc" -ne 126 ] && [ "$rc" -ne 127 ]; then echo "$out"; return "$rc"; fi
-  echo "TIDAK ADA KLIEN HTTP: image Grafana tanpa wget dan image Alloy tanpa curl (tanya Arif sebelum menambah image)"
+  echo "TIDAK ADA KLIEN HTTP: image Grafana tanpa wget dan image Alloy tanpa curl (tidak ada image yang ditambah otomatis)"
   return 127
 }
 

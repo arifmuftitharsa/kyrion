@@ -2,7 +2,7 @@ import "server-only";
 import type { UserRole } from "@/generated/prisma/client";
 import { getPrisma } from "@/lib/prisma";
 
-// Batas laju asisten (F-45). Jendela bergulir; angka 10 dan 100 [ASUMSI].
+// Batas laju asisten (F-45). Jendela bergulir; angkanya perkiraan awal, belum disetel dari pemakaian nyata.
 const MENIT_MS = 60_000;
 const HARI_MS = 24 * 60 * MENIT_MS;
 type Batas = { jendelaMs: number; maks: number };

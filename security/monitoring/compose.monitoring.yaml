@@ -1,4 +1,4 @@
-# Log terpusat Kyrion: Alloy -> Loki -> Grafana (sec-0.3 Bagian B; R-15, T-21, T-25, T-22).
+# Log terpusat Kyrion: Alloy -> Loki -> Grafana (R-15; T-21, T-22, T-25).
 # Terpisah dari compose.vm.yaml. Jalankan dari /srv/kyrion/monitoring di VM:
 #   sudo docker compose -p kyrion-mon --env-file images.env -f compose.monitoring.yaml up -d
 # (overlay journald untuk app dan nginx dipasang terpisah ke compose.vm.yaml; lihat README.md)

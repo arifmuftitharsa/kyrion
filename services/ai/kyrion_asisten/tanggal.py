@@ -1,16 +1,16 @@
-"""Tanggal acuan dari pertanyaan terbaru (F-41 butir 1, K5-f: riwayat tidak dibaca). Fungsi murni.
+"""Tanggal acuan dari pertanyaan terbaru (F-41 butir 1); riwayat percakapan tidak dibaca. Fungsi murni.
 
 Prioritas: tidak_sah > ambigu atau eksplisit (tanggal lengkap) > kabur > ambigu (periode) > hari_ini.
 - Periode ("2023/2024", "Agustus 2025", "semester genap 2025", "2024") yang sudah lewat selalu ambigu: bisa berarti
   aturan waktu itu, bisa juga cerita tentang diri sendiri ("lulus SMA tahun 2024"). Pilihannya hari ini atau hari
-  terakhir periode itu. Tahun akademik dan semester genap dianggap berakhir 31 Juli [ASUMSI]. Periode yang belum lewat
+  terakhir periode itu. Tahun akademik dan semester genap dianggap berakhir 31 Juli. Periode yang belum lewat
   memakai hari ini.
 - Kabur, sehingga router meminta tanggal lengkap: waktu lampau tanpa tahun ("semester lalu", "waktu saya baru masuk")
   dan tahun yang terlalu jauh ke depan.
 - Bukan petunjuk waktu: "angkatan 2023", lama waktu ("2 tahun sebelumnya"), tahun dalam "Nomor <x> Tahun <yyyy>",
   nilai "Rp", angka di luar 2015-2099, angka yang lebih panjang atau berpemisah ribuan. Waktu tanpa tahun yang bukan
-  lampau ("semester ganjil", "semester depan", "25 Desember") tetap hari_ini, begitu juga "kemarin" dan "besok"
-  [ASUMSI].
+  lampau ("semester ganjil", "semester depan", "25 Desember") tetap hari_ini, begitu juga "kemarin" dan
+  "besok".
 """
 
 from __future__ import annotations

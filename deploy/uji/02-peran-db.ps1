@@ -1,7 +1,7 @@
-# Uji peran DB terpisah (Tugas 2, R-13, T-18). Dijalankan Arif sekali dari PowerShell 5.1 di laptop.
+# Uji peran DB terpisah (R-13, T-18). Dijalankan operator sekali dari PowerShell 5.1.
 #   .\deploy\uji\02-peran-db.ps1                   -> hanya uji (roles.sql sudah diterapkan)
 #   .\deploy\uji\02-peran-db.ps1 -TerapkanRoles    -> terapkan roles.sql dulu, lalu uji
-# Prasyarat di VM: /srv/kyrion/secrets/kyrion_db_ddl_password dan kyrion_db_app_password sudah ada (lihat laporan Tugas 2).
+# Prasyarat di VM: /srv/kyrion/secrets/kyrion_db_ddl_password dan kyrion_db_app_password sudah ada.
 # ssh akan meminta passphrase kunci dan sudo meminta kata sandi; skrip ini tidak menyimpan keduanya.
 param([switch]$TerapkanRoles)
 $ErrorActionPreference = 'Stop'
@@ -32,7 +32,7 @@ if ($LASTEXITCODE -ne 0) { throw 'scp keluaran gagal' }
 
 $tanggal = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd HH:mm:ss') + ' UTC'
 $kepala = @(
-  '# Bukti uji peran DB terpisah (Tugas 2, R-13, T-18)',
+  '# Bukti uji peran DB terpisah (R-13, T-18)',
   "# Tanggal: $tanggal",
   "# Hash commit: $hash",
   "# Perintah: $perintah",

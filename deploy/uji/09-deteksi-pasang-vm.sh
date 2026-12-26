@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Dijalankan di VM oleh deploy/uji/09-deteksi-pasang.ps1 (sudo). Memasang rules.yaml alerting, me-restart Grafana,
-# lalu mencetak rule yang termuat dan hasil evaluasinya (Tugas 7). Skrip tidak menyimpulkan lulus atau gagal:
+# lalu mencetak rule yang termuat dan hasil evaluasinya. Skrip tidak menyimpulkan lulus atau gagal:
 # langkah yang gagal atau kosong ditandai "BELUM TERBUKTI".
 # Rahasia: kata sandi admin Grafana hanya hidup di variabel lokal dan pipa dari printf (bawaan shell), sehingga tidak
 # muncul di argumen proses, lingkungan, atau berkas. Keluaran ditahan dulu dan baru ditampilkan sesudah diperiksa.

@@ -85,9 +85,9 @@ def muat(env: Mapping[str, str]) -> Konfigurasi:
         storage_dir=_lokasi(env, "KYRION_STORAGE_DIR", folder=True),
         keyring_file=_lokasi(env, "KYRION_KEYRING_FILE", folder=False),
         master_key_file=_lokasi(env, "KYRION_MASTER_KEY_FILE", folder=False),
-        # shortcut: bawaan konservatif tanpa angka resmi (batas free tier embedding belum tercatat); ganti setelah dicek di AI Studio.
+        # Bawaan konservatif: batas resmi free tier untuk embedding belum diketahui (ADR-0002).
         embed_rpm=_bilangan(env, "KYRION_EMBED_RPM", 10, 1, 1000),
-        # shortcut: 16 tebakan konservatif; batas Content per panggilan belum diketahui.
+        # Bawaan konservatif: batas Content per panggilan belum diketahui.
         embed_batch=_bilangan(env, "KYRION_EMBED_BATCH", 16, 1, 100),
         polling_detik=_bilangan(env, "KYRION_POLLING_DETIK", 10, 1, 3600),
         salin_model=env.get("KYRION_SALIN_MODEL", "").strip() or MODEL_SALIN_BAWAAN,

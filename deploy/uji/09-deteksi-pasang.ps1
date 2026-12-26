@@ -1,4 +1,4 @@
-# Pasang dan verifikasi rule alert Grafana D-1..D-3 (Tugas 7). Dijalankan Arif dari PowerShell 5.1:
+# Pasang dan verifikasi rule alert Grafana D-1..D-3. Dijalankan operator dari PowerShell 5.1:
 #   .\deploy\uji\09-deteksi-pasang.ps1
 # Yang dikirim hanya rules.yaml dan skrip VM. Grafana di VM di-restart. Hasil: security\bukti\09-deteksi-pasang.txt
 # (tinjau sebelum di-commit: memuat baris log Grafana). ssh meminta passphrase, sudo meminta kata sandi; tidak disimpan.
@@ -37,7 +37,7 @@ if (-not $tersalin) {
 
 $tanggal = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd HH:mm:ss') + ' UTC'
 $kepala = @(
-  '# Bukti pemasangan rule alert deteksi (Tugas 7)',
+  '# Bukti pemasangan rule alert deteksi',
   "# Tanggal: $tanggal",
   "# Hash commit: $hash",
   '# Perintah: .\deploy\uji\09-deteksi-pasang.ps1 (ssh -t kyrion-staging sudo bash 09-deteksi-pasang-vm.sh)',

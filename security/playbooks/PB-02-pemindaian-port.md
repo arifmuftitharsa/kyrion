@@ -4,7 +4,7 @@
 |---|---|
 | Versi, tanggal | 1, 2026-11-26 (sec-0.3) |
 | Pemicu | Alert D-3 berstatus Firing di Grafana, folder "Kyrion Deteksi" (`../detection/D-3-pemindaian-port.yml`) |
-| Technique ATT&CK | T1046 Network Service Discovery (usulan di rule D-3, belum diverifikasi Arif di attack.mitre.org) |
+| Technique ATT&CK | T1046 Network Service Discovery. ID dicocokkan dengan attack.mitre.org (v20.2) pada 25 Desember 2026 |
 | Risiko | R-09, R-15 |
 | Rencana induk | Peran, kontak, severity, dan komunikasi ada di `../ir-plan.md` |
 | Status | Belum dilatih. Tindakan yang dirujuk ke PB-01 membawa status ujinya sendiri; pemeriksaan di bagian 5 belum dijalankan dalam konteks playbook ini |

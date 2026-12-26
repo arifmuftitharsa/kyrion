@@ -17,9 +17,8 @@ const csp = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
-  /* config options here */
   poweredByHeader: false,
-  // Modul 13: server mandiri berisi hanya berkas yang dibutuhkan runtime, sehingga image lebih kecil.
+  // Server mandiri berisi hanya berkas yang dibutuhkan runtime, sehingga image lebih kecil.
   output: "standalone",
   // Header keamanan dasar untuk semua rute (OWASP A02). Lapisan tambahan, bukan pengganti otorisasi.
   // CSP-nya statis: rancangan nonce untuk Next ditunda (docs/keamanan.md bagian 6).

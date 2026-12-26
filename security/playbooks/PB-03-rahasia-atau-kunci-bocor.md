@@ -4,7 +4,7 @@
 |---|---|
 | Versi, tanggal | 1, 2026-11-26 (sec-0.3) |
 | Pemicu | Manual: temuan gitleaks, rahasia terlihat di repo, log, bukti atau layar bersama, laptop atau berkas kunci hilang, atau tanda penyalahgunaan dari PB-01 atau PB-02. **Tidak ada rule DET untuk skenario ini** |
-| Technique ATT&CK | T1552 Unsecured Credentials (usulan, belum diverifikasi Arif di attack.mitre.org) |
+| Technique ATT&CK | T1552 Unsecured Credentials. ID dicocokkan dengan attack.mitre.org pada 26 Desember 2026 |
 | Risiko | R-11, T-17 (`../risk-register.md`); kunci: `../../docs/kriptografi/peran-kunci.md` |
 | Rencana induk | Peran, kontak, severity, dan komunikasi ada di `../ir-plan.md` |
 | Status | Belum dilatih. Semua langkah rotasi di bagian 3 berstatus "belum diuji" (`../secrets.md` bagian 3) |

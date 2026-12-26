@@ -86,7 +86,7 @@ kyrion-web:modul13-tools   0ad60e1cc687       1.51GB          319MB   U
 
 Image aplikasi (`kyrion-web:modul13`) 316 MB di disk dengan isi 78,2 MB. Image `tools`, yang membawa hasil build lengkap beserta seluruh dependensi, 1,51 GB (isi 319 MB).
 
-Uji di laptop memakai `compose.modul13.yaml` (basis data kosong sekali pakai, tanpa data asli). `docker compose -f compose.modul13.yaml ps -a` dan respons `/api/health` saat basis data hidup:
+Uji di laptop memakai [`compose.modul13.yaml`](https://github.com/arifmuftitharsa/kyrion/blob/0b646b507eb11c2170ac3f4d3b1dbf52e191142f/compose.modul13.yaml) (sudah dihapus dari `main`; basis data kosong sekali pakai, tanpa data asli). `docker compose -f compose.modul13.yaml ps -a` dan respons `/api/health` saat basis data hidup:
 
 ```
 NAME                       IMAGE                                                                                       COMMAND                  SERVICE   CREATED          STATUS                      PORTS

@@ -14,7 +14,7 @@ import { enqueueIndeks } from "./antrean-indeks";
 import { catatAudit } from "./audit";
 
 // Tanpa "server-only": berkas ini hanya mengimpor tipe Prisma dan selalu menerima tx dari
-// pemanggil. Impor relatif karena Vitest berjalan tanpa alias "@/".
+// pemanggil.
 
 export interface ParamBatalkan {
   regulationId: string;

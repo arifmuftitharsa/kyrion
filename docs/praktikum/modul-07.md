@@ -90,7 +90,7 @@ Commit kode usulan AI (sebelum perbaikan): `ff3b7c9` (Galat 1) dan `3169014` (Ga
 2. Tes membangun `FormData` dengan `tersedia = "false"`, mengubahnya dengan `Object.fromEntries`, lalu memanggil `skemaStatus.parse`.
 3. Hasil yang diharapkan: `tersedia` bernilai `false`.
 
-Kyrion tidak memiliki kolom boolean pada formulirnya, sehingga galat ini diuji lewat tes Vitest terisolasi pada `apps/web/lib/status-boolean.test.ts`, bukan lewat tampilan antarmuka.
+Kyrion tidak memiliki kolom boolean pada formulirnya, sehingga galat ini diuji lewat tes Vitest terisolasi pada [`apps/web/lib/status-boolean.test.ts`](https://github.com/arifmuftitharsa/kyrion/blob/0b646b507eb11c2170ac3f4d3b1dbf52e191142f/apps/web/lib/status-boolean.test.ts) (sudah dihapus dari `main`), bukan lewat tampilan antarmuka.
 
 **Bukti sebelum perbaikan** (commit `ff3b7c9`)
 
