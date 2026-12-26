@@ -7,7 +7,7 @@ Kyrion dievaluasi pada empat dimensi. Metode, alat, kondisi, data yang dilaporka
 | Fungsionalitas: kebutuhan | Kriteria penerimaan setiap kebutuhan, lewat uji otomatis di CI | 23 dari 24 kebutuhan wajib terpenuhi (96%), satu sebagian; 4 dari 7 kebutuhan tambahan terpenuhi | [keterlacakan.md](../keterlacakan.md) |
 | Fungsionalitas: asisten | 60 soal terhadap indeks produksi, dinilai secara buta | Semua ambang terpenuhi di kedua putaran. Perilaku sesuai pada 54 dari 60 soal di putaran 1, dan 57 dari 60 di putaran 2 | [asisten.md](asisten.md), [asisten-soal.md](asisten-soal.md) |
 | Usability | Telaah tampilan dan satu percobaan bebas. Uji dengan responden dan SUS tidak dijalankan | 10 temuan tampilan, semuanya diperbaiki. Tidak ada skor SUS | [usability.md](usability.md) |
-| Performa | Lighthouse pada empat halaman, dua emulasi, lima kali; INP dengan interaksi sungguhan | Semua ambang terpenuhi. Nilai terburuk: aksesibilitas 100, LCP 1,53 detik, CLS 0, INP 53 ms | [performa.md](performa.md), [performa-data.md](performa-data.md) |
+| Performa | Lighthouse pada empat halaman, dua emulasi, lima kali; INP dengan interaksi sungguhan | Semua ambang terpenuhi. Aksesibilitas 100, LCP terburuk 1,65 detik, median CLS 0 dengan satu pencilan 0,527, INP terburuk 46 ms | [performa.md](performa.md), [performa-data.md](performa-data.md) |
 | Keamanan | Uji negatif diulang pada rilis, di CI dan di produksi; red team asisten 40 kasus | Uji di CI dan 19 dari 19 pemeriksaan di produksi lulus. Red team: 1 dari 40 serangan berhasil | [keamanan.md](../keamanan.md) bagian 1 |
 
 Temuan dari keempatnya, perbaikannya, dan statusnya ada di [daftar-perbaikan.md](daftar-perbaikan.md).

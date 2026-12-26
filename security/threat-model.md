@@ -59,7 +59,7 @@ Teks T-01 sampai T-10 tidak diubah. Catatan berikut menjelaskan perubahan kondis
 
 ## Pembaruan v1.0
 
-Bagian sebelumnya tidak diubah. Kondisi 25 Desember 2026, rilis v1.0 (`45eec74`).
+Bagian sebelumnya tidak diubah. Kondisi 25 Desember 2026, kandidat rilis v1.0 (`45eec74`).
 
 | ID | Elemen DFD | STRIDE | Aset | Threat statement |
 |----|------------|--------|------|------------------|

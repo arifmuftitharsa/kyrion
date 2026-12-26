@@ -64,7 +64,7 @@ Baris A-01 sampai A-16 di atas tidak diubah. Kondisi per 21 Nov 2026 (rilis v0.3
 
 ## Pembaruan v1.0
 
-Baris sebelumnya tidak diubah. Kondisi 25 Desember 2026, rilis v1.0 (`45eec74`).
+Baris sebelumnya tidak diubah. Kondisi 25 Desember 2026, kandidat rilis v1.0 (`45eec74`).
 
 ### Perubahan pada aset lama
 

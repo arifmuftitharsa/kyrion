@@ -2,7 +2,7 @@
 
 Satu produk dirilis untuk tiga mata kuliah. Tag PAW memakai `v0.x`, Kriptografi `krip-0.x`, dan Keamanan Komputasi dan Siber `sec-0.x`. Rilis akhir bersama adalah `v1.0`.
 
-## [Belum dirilis] v1.0
+## v1.0 (Desember 2026)
 
 ### Ditambahkan
 - Endpoint `/api/health` untuk memeriksa aplikasi dan basis data (Praktikum Modul 13), juga di spesifikasi API.

@@ -16,7 +16,7 @@ Saya, Arif Mufti Tharsa, pemilik produk Kyrion dan pemilik VM `kyrion-staging` y
 |---|---|
 | Sasaran | VM `kyrion-staging`, `192.168.56.101` (`kyrion.test`), jaringan host-only VirtualBox |
 | Sumber pengujian | Laptop penguji, `192.168.56.1`, dan pemindaian image di dalam VM |
-| Versi | Rilis v1.0, commit `45eec74`. Sesudahnya hanya bukti, dokumen, dan skrip uji yang berubah |
+| Versi | Kandidat rilis v1.0, commit `45eec74`. Perubahan sesudahnya ada di bagian 8 |
 | Image | `kyrion-web:hardened`, `kyrion-web:tools`, `kyrion-ai:hardened` (dibangun saja, tidak dijalankan) |
 | Akun | Akun uji dengan alamat fiktif. Satu akun di staging memakai alamat penguji sendiri (dibuat saat verifikasi pemasangan) |
 | Data | Data sintetis. Berkas unggahan uji dibuat sendiri |
@@ -120,7 +120,20 @@ Tidak ada temuan Critical. Semua temuan High vendor ada di F-01 sampai F-04.
 - Container app menjalankan Node 24.22.2 dengan OpenSSL bawaan 3.5.9, `llhttp` 9.4.3, dan `undici` 7.30.1 (`41-openssl-node.txt`, `44-node-versi.txt`). Node memakai OpenSSL bawaannya sendiri, bukan paket Alpine.
 - Versi itu ketinggalan dua rilis keamanan: [11 November 2026](https://nodejs.org/en/blog/vulnerability/november-2026-security-releases) (diperbaiki di 24.22.3) dan [9 Desember 2026](https://nodejs.org/en/blog/vulnerability/december-2026-security-releases) (diperbaiki di 24.24.0). Keduanya memuat CVE berlabel High.
 - Syarat yang disebut advisori dicocokkan dengan kode dan compose: tidak ada server HTTP/2 atau TLS di Node (Nginx yang melayaninya), `createPublicKey` hanya membaca DER milik aplikasi (`apps/web/lib/crypto/`), dan tidak ditemukan `https.Agent` khusus, proxy lewat environment, atau `blockList`. Tidak ditemukan syarat yang terpenuhi.
-- **Yang tidak dapat dipastikan:** kedua rilis juga memperbarui `llhttp` (mengurai setiap permintaan HTTP yang diteruskan Nginx) dan `undici` (dipakai `fetch`) tanpa menyebut CVE atau perilaku yang diperbaiki. Pemetaan ini hasil membaca advisori dan kode, **tidak diuji**.
+- `undici` (dipakai `fetch`): [catatan rilis 7.30.2](https://github.com/nodejs/undici/releases/tag/v7.30.2) memuat enam perbaikan keamanan pada cache, pengalihan, dan pemeriksaan SRI, satu di antaranya High. Server aplikasi punya dua `fetch` keluar (`apps/web/lib/asisten/klien.ts` dan `apps/web/lib/email/mailtrap.ts`). Keduanya menolak pengalihan dan tidak memakai cache `undici` atau SRI.
+- **Yang tidak dapat dipastikan:** kedua rilis juga memperbarui `llhttp` (mengurai setiap permintaan HTTP yang diteruskan Nginx) tanpa menyebut CVE atau perilaku yang diperbaiki. Pemetaan ini hasil membaca advisori dan kode, **tidak diuji**.
 - Batas yang sama, 24 Januari 2027, dengan syarat tambahan: image baru memuat Node 24.24.0 atau lebih baru dan OpenSSL 3.5.10 atau lebih baru, diperiksa dengan `node -v` dan `node -p process.versions.openssl`. Memperbarui paket Alpine saja tidak cukup.
 
 Pemilik seluruh tindakan: Arif Mufti Tharsa.
+
+## 8. Perubahan sesudah asesmen
+
+Asesmen ini berlaku untuk commit `45eec74`. Staging tidak diuji ulang sesudahnya. Aplikasi v1.0 yang terpasang di produksi adalah commit `37a518b`, dengan perbedaan berikut:
+
+| Bagian | Yang berubah |
+|---|---|
+| Kode web dan layanan AI | Dirapikan tanpa perubahan perilaku yang disengaja, dan log galat tidak lagi memuat isi galat |
+| Tampilan | Bilah sisi bisa dilipat, dengan cookie pilihan tampilan `kyrion_bilah`. Rincian log audit menulis waktu WIB dan UTC |
+| Skema dan migrasi, peran basis data, Dockerfile, compose, dan Nginx | Tidak ada, selain komentar |
+
+Yang diulang pada `37a518b`: semua uji di CI, dan 19 pemeriksaan akses, header, sesi, serta batas laju di produksi (`bukti/uji-keamanan-rilis-2026-12-26.txt`). Yang tidak diulang: pemindaian port dan TLS, unggahan, serta pemindaian image. Temuan F-01 sampai F-06 dianggap tetap berlaku.
