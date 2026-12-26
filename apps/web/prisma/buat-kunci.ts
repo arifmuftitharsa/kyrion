@@ -34,7 +34,9 @@ async function main(): Promise<number> {
   }
   const lokasi = path.resolve(diatur);
   if (didalamRepository(lokasi)) {
-    return gagal("Lokasi kunci berada di dalam repository. Pilih lokasi di luar repository agar kunci tidak ikut ter-commit.");
+    return gagal(
+      "Lokasi kunci berada di dalam repository. Pilih lokasi di luar repository agar kunci tidak ikut ter-commit.",
+    );
   }
 
   try {
@@ -50,7 +52,9 @@ async function main(): Promise<number> {
   }
 
   console.log(`Berkas kunci dibuat: ${lokasi}`);
-  console.log("Segera buat cadangan berkas ini di tempat aman. Kunci hilang berarti semua unduhan versi berberkas ditolak.");
+  console.log(
+    "Segera buat cadangan berkas ini di tempat aman. Kunci hilang berarti semua unduhan versi berberkas ditolak.",
+  );
   return 0;
 }
 

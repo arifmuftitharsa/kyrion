@@ -17,7 +17,10 @@ describe("daftarSumber", () => {
   });
 
   it("versi berbeda tidak digabung", () => {
-    expect(keterangan(sitasi("Pasal 5", "1"), sitasi("Pasal 5", "2"))).toEqual(["Versi 1, Pasal 5", "Versi 2, Pasal 5"]);
+    expect(keterangan(sitasi("Pasal 5", "1"), sitasi("Pasal 5", "2"))).toEqual([
+      "Versi 1, Pasal 5",
+      "Versi 2, Pasal 5",
+    ]);
   });
 
   it("regulasi berbeda dengan versi dan bagian yang sama tidak digabung", () => {

@@ -21,10 +21,7 @@ const PANJANG_NAMA_MAKS = 120;
 const EKSTENSI = ".pdf";
 
 function diawaliMagicPdf(awal: Uint8Array): boolean {
-  return (
-    awal.length >= PDF_MAGIC_BYTES.length &&
-    PDF_MAGIC_BYTES.every((byte, i) => awal[i] === byte)
-  );
+  return awal.length >= PDF_MAGIC_BYTES.length && PDF_MAGIC_BYTES.every((byte, i) => awal[i] === byte);
 }
 
 /**
@@ -64,6 +61,9 @@ export function sanitasiNamaBerkas(nama: string): string {
     .replace(/[\u0000-\u001f\u007f"]/g, "")
     .replace(/\s+/g, " ")
     .trim();
-  const dasar = bersih.replace(/\.pdf$/i, "").slice(0, PANJANG_NAMA_MAKS - EKSTENSI.length).trim();
+  const dasar = bersih
+    .replace(/\.pdf$/i, "")
+    .slice(0, PANJANG_NAMA_MAKS - EKSTENSI.length)
+    .trim();
   return `${dasar || "dokumen"}${EKSTENSI}`;
 }

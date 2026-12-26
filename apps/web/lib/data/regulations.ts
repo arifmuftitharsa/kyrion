@@ -2,11 +2,7 @@ import "server-only";
 import { connection } from "next/server";
 import { Prisma } from "@/generated/prisma/client";
 import { CategoryNotFoundError } from "@/lib/domain/kategori";
-import {
-  RegulationHasVersionsError,
-  RegulationNotFoundError,
-  SlugTakenError,
-} from "@/lib/domain/regulasi";
+import { RegulationHasVersionsError, RegulationNotFoundError, SlugTakenError } from "@/lib/domain/regulasi";
 import { todayInJakarta } from "@/lib/domain/tanggal";
 import { PERNAH_DISAHKAN, terapkanStatusTurunan } from "@/lib/domain/versi";
 import { getPrisma } from "@/lib/prisma";
@@ -67,9 +63,7 @@ export async function getRegulations(): Promise<Regulation[]> {
   return rows.map((row) => toRegulation(row, today));
 }
 
-export async function getRegulationBySlug(
-  slug: string,
-): Promise<Regulation | undefined> {
+export async function getRegulationBySlug(slug: string): Promise<Regulation | undefined> {
   await connection();
   const row = await getPrisma().regulation.findUnique({
     ...withPublicVersions,
@@ -79,9 +73,7 @@ export async function getRegulationBySlug(
 }
 
 /** Mengembalikan regulasi pada kategori (slug) tertentu; tanpa kategori berarti semua. */
-export async function getRegulationsByCategory(
-  categorySlug?: string,
-): Promise<Regulation[]> {
+export async function getRegulationsByCategory(categorySlug?: string): Promise<Regulation[]> {
   await connection();
   const rows = await getPrisma().regulation.findMany({
     ...withPublicVersions,
@@ -132,9 +124,7 @@ export async function getAdminRegulations(): Promise<AdminRegulation[]> {
   return rows.map(toAdminRegulation);
 }
 
-export async function getAdminRegulationBySlug(
-  slug: string,
-): Promise<AdminRegulation | undefined> {
+export async function getAdminRegulationBySlug(slug: string): Promise<AdminRegulation | undefined> {
   await connection();
   const row = await getPrisma().regulation.findUnique({
     select: adminSelect,
@@ -144,9 +134,7 @@ export async function getAdminRegulationBySlug(
 }
 
 /** Dipakai Server Action untuk pra-cek; tanpa connection() karena di luar render. */
-export async function getAdminRegulationById(
-  id: string,
-): Promise<AdminRegulation | undefined> {
+export async function getAdminRegulationById(id: string): Promise<AdminRegulation | undefined> {
   const row = await getPrisma().regulation.findUnique({
     select: adminSelect,
     where: { id },
@@ -167,10 +155,7 @@ export async function isSlugTaken(slug: string, exceptId?: string): Promise<bool
  * kalah balapan dengan request lain; constraint basis data adalah penjaga akhir.
  * P2003 bermakna berbeda per operasi, jadi pemanggil menentukan galatnya.
  */
-function toDomainError(
-  error: unknown,
-  pelanggaranForeignKey: (cause: Error) => Error,
-): unknown {
+function toDomainError(error: unknown, pelanggaranForeignKey: (cause: Error) => Error): unknown {
   if (!(error instanceof Prisma.PrismaClientKnownRequestError)) return error;
   switch (error.code) {
     // Satu-satunya kolom unik di regulations selain primary key adalah slug.
@@ -186,17 +171,12 @@ function toDomainError(
 }
 
 // Saat simpan: FK kategori gagal berarti kategorinya dihapus setelah pra-cek.
-const kategoriHilang = (cause: Error) =>
-  new CategoryNotFoundError("Kategori tidak ditemukan", { cause });
+const kategoriHilang = (cause: Error) => new CategoryNotFoundError("Kategori tidak ditemukan", { cause });
 
 // Saat hapus: ON DELETE RESTRICT (PG 23001) dipetakan adapter-pg ke P2003.
-const masihPunyaVersi = (cause: Error) =>
-  new RegulationHasVersionsError("Regulasi masih punya versi", { cause });
+const masihPunyaVersi = (cause: Error) => new RegulationHasVersionsError("Regulasi masih punya versi", { cause });
 
-export async function createRegulation(
-  masukan: MasukanRegulasi,
-  slug: string,
-): Promise<void> {
+export async function createRegulation(masukan: MasukanRegulasi, slug: string): Promise<void> {
   try {
     await getPrisma().regulation.create({ data: { ...masukan, slug } });
   } catch (error) {
@@ -204,11 +184,7 @@ export async function createRegulation(
   }
 }
 
-export async function updateRegulation(
-  id: string,
-  masukan: MasukanRegulasi,
-  slug: string,
-): Promise<void> {
+export async function updateRegulation(id: string, masukan: MasukanRegulasi, slug: string): Promise<void> {
   try {
     await getPrisma().regulation.update({ where: { id }, data: { ...masukan, slug } });
   } catch (error) {

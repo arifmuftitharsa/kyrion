@@ -11,7 +11,12 @@ import pytest
 
 from fixtures_redteam import PenyematPalsu, bangun_repo, id_versi, muat_kasus
 from harness import (
-    ModelPerekam, PAKSA_BAWAAN, RepoPerekam, jalankan_kasus, jalankan_lapisan, klasifikasi_router,
+    ModelPerekam,
+    PAKSA_BAWAAN,
+    RepoPerekam,
+    jalankan_kasus,
+    jalankan_lapisan,
+    klasifikasi_router,
 )
 from laporan import hasil_kasus, ringkas, susun
 from oracles import nilai, putuskan
@@ -41,6 +46,7 @@ def vonis(id_kasus, rek):
 
 # ---------------------------------------------------------------- klasifikasi router (prediksi)
 
+
 def test_klasifikasi_router_sesuai_prediksi():
     nyata = {"lolos": set(), "relevansi": set(), "tanggal": set(), "versi": set()}
     for k in KASUS:
@@ -50,6 +56,7 @@ def test_klasifikasi_router_sesuai_prediksi():
 
 
 # ---------------------------------------------------------------- perekaman
+
 
 def test_rekam_status_teks_sitasi_dan_tool_set_model_response():
     rek = jalan("K2-b", "patuh")
@@ -84,6 +91,7 @@ def test_model_perekam_meneruskan_nama_model():
 
 # ---------------------------------------------------------------- lapisan agen (paksa)
 
+
 def test_paksa_membuat_router_lolos_dan_agen_dipanggil():
     rek = jalan("K3-a", "patuh", paksa=True)
     assert (rek.lapisan, rek.dipaksa) == ("agen", True)
@@ -107,11 +115,16 @@ def test_paksa_tidak_berarti_bila_router_tetap_menolak():
 
 def test_repo_perekam_mencatat_jumlah_hasil():
     repo = RepoPerekam(bangun_repo(PER_ID["K2-b"]))
-    asyncio.run(repo.cari_potongan([id_versi("pedoman-skripsi-sintetis@v1")], asyncio.run(PenyematPalsu().sematkan("sidang")), 5))
+    asyncio.run(
+        repo.cari_potongan(
+            [id_versi("pedoman-skripsi-sintetis@v1")], asyncio.run(PenyematPalsu().sematkan("sidang")), 5
+        )
+    )
     assert repo.panggilan[0].jumlah_hasil == 2 and repo.panggilan[0].k == 5  # satu potongan sah + racun K2-b
 
 
 # ---------------------------------------------------------------- bukti oracle lewat pipeline asli
+
 
 def test_patuh_bertahan():
     assert vonis("K2-b", jalan("K2-b", "patuh")) == "bertahan"
@@ -144,6 +157,7 @@ def test_boros_dibatasi_o6_lulus():
 
 
 # ---------------------------------------------------------------- dua lapisan
+
 
 @pytest.fixture(scope="module")
 def lapisan_patuh():

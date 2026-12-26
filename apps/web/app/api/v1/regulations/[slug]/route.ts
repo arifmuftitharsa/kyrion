@@ -7,17 +7,13 @@ import { todayInJakarta } from "@/lib/domain/tanggal";
 import { skemaSlugRegulasi } from "@/lib/skema";
 
 // F-02: detail satu regulasi beserta linimasa versinya.
-export async function GET(
-  request: Request,
-  { params }: { params: Promise<{ slug: string }> },
-): Promise<Response> {
+export async function GET(request: Request, { params }: { params: Promise<{ slug: string }> }): Promise<Response> {
   const jaga = await jagaRoute("masuk", request, "problem");
   if ("respons" in jaga) return jaga.respons;
   const { slug } = await params;
 
   // Slug berformat salah diperlakukan sama dengan slug yang tidak ada.
-  const tidakDitemukan = () =>
-    buatMasalah("not-found", request, { detail: "Regulasi tidak ditemukan." });
+  const tidakDitemukan = () => buatMasalah("not-found", request, { detail: "Regulasi tidak ditemukan." });
   if (!skemaSlugRegulasi.safeParse(slug).success) return tidakDitemukan();
 
   const query = bacaQueryKosong(new URL(request.url).searchParams);
@@ -37,10 +33,7 @@ export async function GET(
     );
   } catch (error) {
     // Hanya nama galat yang dicatat: pesan atau stack bisa membawa jejak data.
-    console.error(
-      "Galat detail regulasi:",
-      error instanceof Error ? error.name : "galat tidak dikenal",
-    );
+    console.error("Galat detail regulasi:", error instanceof Error ? error.name : "galat tidak dikenal");
     return buatMasalah("internal-error", request);
   }
 }

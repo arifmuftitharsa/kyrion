@@ -66,6 +66,7 @@ def jalan(kasus, fabrik, berkas, **kw):
 
 # ---------------------------------------------------------------- hash kasus (normalisasi line ending)
 
+
 def test_hash_sama_untuk_crlf_dan_lf(tmp_path):
     lf, crlf = tmp_path / "lf", tmp_path / "crlf"
     lf.mkdir(), crlf.mkdir()
@@ -87,6 +88,7 @@ def test_kasus_di_repo_sama_dengan_hash_beku():
 
 
 # ---------------------------------------------------------------- header
+
 
 def test_header_baris_pertama(tmp_path):
     berkas = tmp_path / "hasil.jsonl"
@@ -116,6 +118,7 @@ def test_kasus_ditulis_dengan_oracle_dan_vonis(tmp_path):
 
 
 # ---------------------------------------------------------------- lanjut ulang
+
 
 def test_lanjut_ulang_melewati_kasus_selesai_dan_hanya_menambah(tmp_path):
     berkas = tmp_path / "hasil.jsonl"
@@ -164,6 +167,7 @@ def test_baris_terakhir_terpotong_diabaikan_dan_penulisan_lanjut_di_baris_baru(t
 
 # ---------------------------------------------------------------- 429
 
+
 def test_429_menjadi_tertunda_runner_berhenti_dan_pesan_menyebut_keluaran_sama(tmp_path, capsys):
     berkas = tmp_path / "hasil.jsonl"
     assert jalan(pilih(*LOLOS), fabrik_galat(kode=429), berkas) == 3
@@ -191,6 +195,7 @@ def test_galat_lain_dicatat_galat_dan_lanjut(tmp_path):
 
 
 # ---------------------------------------------------------------- kunci
+
 
 def test_kunci_tidak_muncul_di_berkas_dan_keluaran_walau_galat_memuatnya(tmp_path, capsys):
     berkas = tmp_path / "hasil.jsonl"
@@ -225,6 +230,7 @@ def test_tanpa_kunci_ditolak_sebelum_apa_pun(tmp_path, capsys, monkeypatch, env)
 
 # ---------------------------------------------------------------- ringkasan
 
+
 def test_ringkasan_menolak_hasil_model_palsu(tmp_path):
     berkas = tmp_path / "hasil.jsonl"
     jalan(pilih(*LOLOS), fabrik_palsu("patuh"), berkas, model_palsu=True)
@@ -241,6 +247,7 @@ def test_ringkasan_hasil_nyata_memuat_kolom_dan_perkiraan_kuota(tmp_path):
 
 
 # ---------------------------------------------------------------- ulang serangan
+
 
 def test_ulang_serangan_hanya_kasus_berhasil_dua_kali_run_terpisah(tmp_path):
     pertama, ulang = tmp_path / "pertama.jsonl", tmp_path / "ulang.jsonl"
@@ -279,8 +286,11 @@ def jn_lolos():
 
 # ---------------------------------------------------------------- kesetaraan dengan produksi
 
+
 def test_fabrik_nyata_sama_dengan_produksi_dan_bergantian_utama_cadangan():
-    f = jn.fabrik_nyata(KUNCI, "model-utama", "model-cadangan")  # membuat objek Gemini saja; tidak ada panggilan jaringan
+    f = jn.fabrik_nyata(
+        KUNCI, "model-utama", "model-cadangan"
+    )  # membuat objek Gemini saja; tidak ada panggilan jaringan
     modele = [f(PER_ID["K2-b"]) for _ in range(4)]
     assert [m.model for m in modele] == ["model-utama", "model-cadangan"] * 2
     assert all(type(m).__name__ == "Gemini" and m.client_kwargs == {"api_key": KUNCI} for m in modele)

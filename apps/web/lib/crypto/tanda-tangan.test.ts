@@ -27,9 +27,7 @@ describe("RFC 8032 TEST 1", () => {
   });
 
   it("verifikasi tanda tangan RFC lolos", () => {
-    expect(
-      verifikasiTandaTangan(new Uint8Array(0), Buffer.from(RFC_TANDA_TANGAN, "hex"), publikRfcDer),
-    ).toBe(true);
+    expect(verifikasiTandaTangan(new Uint8Array(0), Buffer.from(RFC_TANDA_TANGAN, "hex"), publikRfcDer)).toBe(true);
   });
 });
 

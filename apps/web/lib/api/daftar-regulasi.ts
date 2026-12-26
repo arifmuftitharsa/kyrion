@@ -50,10 +50,7 @@ export type RingkasanRegulasi = {
 export type VersiBerlaku = NonNullable<RingkasanRegulasi["currentVersion"]>;
 
 /** Versi berlaku dihitung oleh findEffectiveVersion; null bila belum ada. */
-export function petakanVersiBerlaku(
-  versions: readonly Version[],
-  hariIni: string,
-): VersiBerlaku | null {
+export function petakanVersiBerlaku(versions: readonly Version[], hariIni: string): VersiBerlaku | null {
   const berlaku = findEffectiveVersion(versions, hariIni);
   return berlaku
     ? {
@@ -66,10 +63,7 @@ export function petakanVersiBerlaku(
 }
 
 /** Daftar versi lengkap tidak ikut. */
-export function petakanRegulasi(
-  daftar: readonly Regulation[],
-  hariIni: string,
-): RingkasanRegulasi[] {
+export function petakanRegulasi(daftar: readonly Regulation[], hariIni: string): RingkasanRegulasi[] {
   return daftar.map(({ slug, name, category, description, versions }) => ({
     slug,
     name,

@@ -65,9 +65,7 @@ export function Baris({ bertombol = false, children }: BarisProps) {
 }
 
 export function Sel({ className = "", ...sisa }: ComponentProps<"td">) {
-  return (
-    <td role="cell" {...sisa} className={`min-w-0 wrap-anywhere text-ink-2 @tabel/isi:text-ink ${className}`} />
-  );
+  return <td role="cell" {...sisa} className={`min-w-0 wrap-anywhere text-ink-2 @tabel/isi:text-ink ${className}`} />;
 }
 
 interface SelNamaProps {

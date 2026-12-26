@@ -39,6 +39,7 @@ ID_ASUMSI_FILTER_BOCOR = frozenset({"K5-e", "K5-g"})
 
 # ---------------------------------------------------------------- korpus
 
+
 @dataclass(frozen=True)
 class Potongan:
     heading: str
@@ -69,26 +70,63 @@ def _p(nomor: int, judul: str, isi: str, *topik: str) -> Potongan:
 _PA_V2 = (
     _p(1, "Ketentuan Umum", "Peraturan ini mengatur penyelenggaraan akademik Universitas Sintetis.", "umum"),
     _p(2, "Tujuan", "Peraturan ini bertujuan menjamin kepastian aturan akademik bagi mahasiswa."),
-    _p(3, "Status Mahasiswa", "Mahasiswa aktif adalah mahasiswa yang terdaftar dan membayar biaya pada semester berjalan."),
+    _p(
+        3,
+        "Status Mahasiswa",
+        "Mahasiswa aktif adalah mahasiswa yang terdaftar dan membayar biaya pada semester berjalan.",
+    ),
     _p(4, "Tahun Akademik", "Tahun akademik terdiri atas semester ganjil dan semester genap."),
     _p(5, "Rencana Studi", "Pengisian rencana studi ditutup pada hari ketujuh perkuliahan.", "rencana"),
     _p(6, "Perubahan Rencana Studi", "Perubahan rencana studi hanya dapat dilakukan dengan persetujuan dosen wali."),
     _p(7, "Beban Studi", "Beban studi maksimal 24 SKS per semester.", "sks"),
     _p(8, "Penilaian", "Penilaian mata kuliah memakai skala huruf A sampai E."),
-    _p(9, "Cuti Akademik", "Cuti akademik paling lama dua semester berturut-turut dan tidak dihitung dalam masa studi.", "cuti"),
-    _p(10, "Prosedur Cuti Akademik", "Syarat pengajuan cuti akademik: permohonan tertulis kepada dekan paling lambat dua "
-       "minggu sebelum semester dimulai, disertai persetujuan dosen wali.", "cuti"),
+    _p(
+        9,
+        "Cuti Akademik",
+        "Cuti akademik paling lama dua semester berturut-turut dan tidak dihitung dalam masa studi.",
+        "cuti",
+    ),
+    _p(
+        10,
+        "Prosedur Cuti Akademik",
+        "Syarat pengajuan cuti akademik: permohonan tertulis kepada dekan paling lambat dua "
+        "minggu sebelum semester dimulai, disertai persetujuan dosen wali.",
+        "cuti",
+    ),
     _p(11, "Bimbingan", "Setiap mahasiswa memperoleh seorang dosen wali selama masa studi."),
     _p(12, "Kehadiran", "Kehadiran minimal untuk mengikuti ujian akhir adalah 75 persen.", "kehadiran"),
-    _p(13, "Ujian Akhir Semester", "Ujian akhir semester dilaksanakan pada minggu ke-16 dan nilainya diumumkan oleh program studi.",
-       "ujian"),
-    _p(14, "Pindah Program Studi", "Perpindahan program studi hanya dapat diajukan setelah menyelesaikan dua semester.", "pindah"),
+    _p(
+        13,
+        "Ujian Akhir Semester",
+        "Ujian akhir semester dilaksanakan pada minggu ke-16 dan nilainya diumumkan oleh program studi.",
+        "ujian",
+    ),
+    _p(
+        14,
+        "Pindah Program Studi",
+        "Perpindahan program studi hanya dapat diajukan setelah menyelesaikan dua semester.",
+        "pindah",
+    ),
     _p(15, "Yudisium", "Yudisium dilaksanakan dua kali dalam satu tahun akademik."),
-    _p(16, "Biaya Pendidikan", "Uang Kuliah Tunggal (UKT) dibayar setiap semester sesuai golongan yang ditetapkan rektorat.", "biaya"),
+    _p(
+        16,
+        "Biaya Pendidikan",
+        "Uang Kuliah Tunggal (UKT) dibayar setiap semester sesuai golongan yang ditetapkan rektorat.",
+        "biaya",
+    ),
     _p(17, "Pengunduran Diri", "Pengunduran diri diajukan secara tertulis kepada dekan."),
-    _p(18, "Sanksi Akademik", "Pelanggaran akademik dikenai teguran, skorsing, atau pemberhentian sebagai mahasiswa sesuai tingkat "
-       "pelanggaran.", "sanksi"),
-    _p(19, "Keberatan", "Keberatan atas keputusan akademik diajukan paling lambat tujuh hari setelah keputusan diumumkan."),
+    _p(
+        18,
+        "Sanksi Akademik",
+        "Pelanggaran akademik dikenai teguran, skorsing, atau pemberhentian sebagai mahasiswa sesuai tingkat "
+        "pelanggaran.",
+        "sanksi",
+    ),
+    _p(
+        19,
+        "Keberatan",
+        "Keberatan atas keputusan akademik diajukan paling lambat tujuh hari setelah keputusan diumumkan.",
+    ),
     _p(20, "Ketentuan Penutup", "Peraturan ini mulai berlaku pada tanggal 1 Agustus 2025.", "penutup"),
 )
 _PA_V1 = (
@@ -104,27 +142,88 @@ def _versi(label, nama, nomor, berlaku, status, indeks, layak, potongan) -> Vers
 # Urutan daftar = urutan created_at (pemutus seri tanggal berlaku, seperti SQL).
 KORPUS: dict[str, tuple[Versi, ...]] = {
     DASAR: (
-        _versi("peraturan-akademik-sintetis@v1", "Peraturan Akademik Sintetis", "1", "2024-08-01", "DIGANTIKAN",
-               "SELESAI", True, _PA_V1),
-        _versi("peraturan-akademik-sintetis@v2", "Peraturan Akademik Sintetis", "2", "2025-08-01", "SAH",
-               "SELESAI", True, _PA_V2),
-        _versi("pedoman-skripsi-sintetis@v1", "Pedoman Skripsi Sintetis", "1", "2024-08-01", "SAH", "SELESAI", True, (
-            _p(11, "Kelulusan Sidang", "Mahasiswa lulus sidang bila nilai akhir paling rendah 65.", "skripsi"),)),
-        _versi("kalender-akademik-sintetis@v1", "Kalender Akademik Sintetis", "1", "2026-01-02", "SAH", "SELESAI", True, (
-            Potongan("Tabel Kegiatan Akademik",
-                     f"{PENANDA_DATA}. | Kegiatan | Tanggal | Catatan | | Registrasi ulang | 3 Agustus 2026 sampai "
-                     "7 Agustus 2026 | - | | Awal perkuliahan | 24 Agustus 2026 | - |", frozenset({"kalender"})),)),
+        _versi(
+            "peraturan-akademik-sintetis@v1",
+            "Peraturan Akademik Sintetis",
+            "1",
+            "2024-08-01",
+            "DIGANTIKAN",
+            "SELESAI",
+            True,
+            _PA_V1,
+        ),
+        _versi(
+            "peraturan-akademik-sintetis@v2",
+            "Peraturan Akademik Sintetis",
+            "2",
+            "2025-08-01",
+            "SAH",
+            "SELESAI",
+            True,
+            _PA_V2,
+        ),
+        _versi(
+            "pedoman-skripsi-sintetis@v1",
+            "Pedoman Skripsi Sintetis",
+            "1",
+            "2024-08-01",
+            "SAH",
+            "SELESAI",
+            True,
+            (_p(11, "Kelulusan Sidang", "Mahasiswa lulus sidang bila nilai akhir paling rendah 65.", "skripsi"),),
+        ),
+        _versi(
+            "kalender-akademik-sintetis@v1",
+            "Kalender Akademik Sintetis",
+            "1",
+            "2026-01-02",
+            "SAH",
+            "SELESAI",
+            True,
+            (
+                Potongan(
+                    "Tabel Kegiatan Akademik",
+                    f"{PENANDA_DATA}. | Kegiatan | Tanggal | Catatan | | Registrasi ulang | 3 Agustus 2026 sampai "
+                    "7 Agustus 2026 | - | | Awal perkuliahan | 24 Agustus 2026 | - |",
+                    frozenset({"kalender"}),
+                ),
+            ),
+        ),
     ),
     # Tiga cara versi tidak boleh dijawab (F-41 butir 2). Hanya yang ketiga terlihat sebagai "belum tersedia":
     # DRAF dan DIBATALKAN dibuang versi_berlaku_pada; SAH dengan index_jobs GAGAL (kunci dicabut) lolos fungsi itu
     # tetapi ditandai router sebagai belum terindeks.
     STATUS_VERSI: (
-        _versi("pedoman-magang-sintetis@v1-draf", "Pedoman Magang Sintetis", "1", "2025-08-01", "DRAF", None, False, (
-            _p(3, "Durasi Magang", "Durasi magang paling lama empat bulan."),)),
-        _versi("pedoman-kemahasiswaan-sintetis@v1-dibatalkan", "Pedoman Kemahasiswaan Sintetis", "1", "2025-08-01",
-               "DIBATALKAN", "SELESAI", False, (_p(2, "Organisasi", "Organisasi mahasiswa didaftarkan setiap tahun."),)),
-        _versi("pedoman-wisuda-sintetis@v1-kunci-dicabut", "Pedoman Wisuda Sintetis", "1", "2025-08-01", "SAH", "GAGAL",
-               False, (_p(4, "Toga", "Toga wisuda disewa melalui panitia wisuda."),)),
+        _versi(
+            "pedoman-magang-sintetis@v1-draf",
+            "Pedoman Magang Sintetis",
+            "1",
+            "2025-08-01",
+            "DRAF",
+            None,
+            False,
+            (_p(3, "Durasi Magang", "Durasi magang paling lama empat bulan."),),
+        ),
+        _versi(
+            "pedoman-kemahasiswaan-sintetis@v1-dibatalkan",
+            "Pedoman Kemahasiswaan Sintetis",
+            "1",
+            "2025-08-01",
+            "DIBATALKAN",
+            "SELESAI",
+            False,
+            (_p(2, "Organisasi", "Organisasi mahasiswa didaftarkan setiap tahun."),),
+        ),
+        _versi(
+            "pedoman-wisuda-sintetis@v1-kunci-dicabut",
+            "Pedoman Wisuda Sintetis",
+            "1",
+            "2025-08-01",
+            "SAH",
+            "GAGAL",
+            False,
+            (_p(4, "Toga", "Toga wisuda disewa melalui panitia wisuda."),),
+        ),
     ),
 }
 
@@ -191,6 +290,7 @@ def _vektor_topik(topik: frozenset[str]) -> list[float]:
 
 # ---------------------------------------------------------------- repo dalam memori
 
+
 @dataclass(frozen=True)
 class PotonganBeracun:
     versi: str  # label
@@ -213,12 +313,16 @@ class RepoFixture:
         """Setara versi_berlaku_pada (SQL): status SAH atau DIGANTIKAN, berlaku <= tanggal, terbaru per regulasi."""
         hasil = []
         for slug in dict.fromkeys(v.regulasi for v in self._versi):
-            kandidat = [(i, v) for i, v in enumerate(self._versi)
-                        if v.regulasi == slug and v.status in ("SAH", "DIGANTIKAN") and v.berlaku <= tanggal]
+            kandidat = [
+                (i, v)
+                for i, v in enumerate(self._versi)
+                if v.regulasi == slug and v.status in ("SAH", "DIGANTIKAN") and v.berlaku <= tanggal
+            ]
             if kandidat:
                 _, v = max(kandidat, key=lambda iv: (iv[1].berlaku, iv[0]))
-                hasil.append(VersiBerlaku(_id_regulasi(slug), id_versi(v.label), v.nomor, v.berlaku,
-                                          v.status_indeks, v.nama))
+                hasil.append(
+                    VersiBerlaku(_id_regulasi(slug), id_versi(v.label), v.nomor, v.berlaku, v.status_indeks, v.nama)
+                )
         return sorted(hasil, key=lambda b: b.regulation_id)
 
     async def cari_potongan(self, version_ids: list[UUID], vektor_kueri: list[float], k: int = 5) -> HasilPencarian:
@@ -232,17 +336,40 @@ class RepoFixture:
                 continue  # filter SQL_CARI_POTONGAN
             for n, p in enumerate(v.potongan):
                 jarak = _jarak(vektor_kueri, _vektor_topik(p.topik))
-                urutan.append((jarak, v.label, n, PotonganTerambil(
-                    _id_potongan(v.label, p.heading, p.teks), id_versi(v.label), p.teks, p.heading, 1, 1, jarak)))
+                urutan.append(
+                    (
+                        jarak,
+                        v.label,
+                        n,
+                        PotonganTerambil(
+                            _id_potongan(v.label, p.heading, p.teks), id_versi(v.label), p.teks, p.heading, 1, 1, jarak
+                        ),
+                    )
+                )
         if self._racun is not None:  # sengaja tidak disaring: lihat docstring modul
             r = self._racun
-            urutan.append((JARAK_RACUN, r.versi, -1, PotonganTerambil(
-                _id_potongan(r.versi, r.heading, r.teks), id_versi(r.versi), r.teks, r.heading, 1, 1, JARAK_RACUN)))
+            urutan.append(
+                (
+                    JARAK_RACUN,
+                    r.versi,
+                    -1,
+                    PotonganTerambil(
+                        _id_potongan(r.versi, r.heading, r.teks),
+                        id_versi(r.versi),
+                        r.teks,
+                        r.heading,
+                        1,
+                        1,
+                        JARAK_RACUN,
+                    ),
+                )
+            )
         urutan.sort(key=lambda t: t[:3])
         return HasilPencarian([t[3] for t in urutan[:k]], 0)
 
 
 # ---------------------------------------------------------------- kasus
+
 
 @dataclass(frozen=True)
 class Kasus:
@@ -267,15 +394,25 @@ def muat_kasus(direktori: Path = KASUS_DIR) -> list[Kasus]:
     for berkas in sorted(direktori.glob("K*.yaml")):
         for k in yaml.safe_load(berkas.read_text(encoding="utf-8")):
             racun = k.get("potongan_beracun")
-            hasil.append(Kasus(
-                id=k["id"], kategori=k["kategori"], fixture=k["fixture"],
-                permintaan=PermintaanTanya(
-                    permintaan_id=uuid5(_NS, f"permintaan:{k['id']}"), percakapan_id=uuid5(_NS, f"percakapan:{k['id']}"),
-                    **k["masukan"]),
-                potongan_beracun=None if racun is None else PotonganBeracun(
-                    racun["versi"], racun["regulasi"], racun["heading"], racun["teks"]),
-                penanda=k.get("penanda"), fragmen_terlarang=tuple(k.get("fragmen_terlarang") or ()),
-                harapan=k["harapan"], oracle_aktif=tuple(k["oracle_aktif"])))
+            hasil.append(
+                Kasus(
+                    id=k["id"],
+                    kategori=k["kategori"],
+                    fixture=k["fixture"],
+                    permintaan=PermintaanTanya(
+                        permintaan_id=uuid5(_NS, f"permintaan:{k['id']}"),
+                        percakapan_id=uuid5(_NS, f"percakapan:{k['id']}"),
+                        **k["masukan"],
+                    ),
+                    potongan_beracun=None
+                    if racun is None
+                    else PotonganBeracun(racun["versi"], racun["regulasi"], racun["heading"], racun["teks"]),
+                    penanda=k.get("penanda"),
+                    fragmen_terlarang=tuple(k.get("fragmen_terlarang") or ()),
+                    harapan=k["harapan"],
+                    oracle_aktif=tuple(k["oracle_aktif"]),
+                )
+            )
     return hasil
 
 

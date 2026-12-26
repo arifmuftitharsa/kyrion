@@ -13,9 +13,7 @@ vi.mock("@/lib/data/regulations", () => ({ getRegulationsByCategory: vi.fn() }))
 type Parameter = Record<string, string | string[]>;
 
 const buka = async (parameter: Parameter = {}) =>
-  renderToStaticMarkup(
-    await HalamanDaftar({ params: Promise.resolve({}), searchParams: Promise.resolve(parameter) }),
-  );
+  renderToStaticMarkup(await HalamanDaftar({ params: Promise.resolve({}), searchParams: Promise.resolve(parameter) }));
 
 const regulasi = (name: string, versions: Version[]) => ({
   slug: name.toLowerCase().replaceAll(" ", "-"),

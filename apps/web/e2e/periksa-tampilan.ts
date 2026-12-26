@@ -11,7 +11,8 @@ function penyimpangan(sasaranMinimal: number) {
   });
   const { scrollWidth, clientWidth } = document.documentElement;
   // Tautan yang ::after-nya menutupi seluruh baris: sasarannya baris itu, bukan teksnya.
-  const sasaran = (e: Element) => (getComputedStyle(e, "::after").position === "absolute" ? e.closest("article, tr")! : e);
+  const sasaran = (e: Element) =>
+    getComputedStyle(e, "::after").position === "absolute" ? e.closest("article, tr")! : e;
   return {
     pikselKeluarLayar: scrollWidth - clientWidth,
     bergarisBawah: terlihat.filter((e) => getComputedStyle(e).textDecorationLine !== "none").map(nama),

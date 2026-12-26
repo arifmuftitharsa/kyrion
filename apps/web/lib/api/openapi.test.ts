@@ -13,16 +13,23 @@ function operasiDiKode(): string[] {
     .map((berkas) => berkas.replaceAll("\\", "/"))
     .filter((berkas) => berkas.endsWith("/route.ts") && !DILEWATI.includes(berkas))
     .flatMap((berkas) => {
-      const alamat = berkas.slice(0, -"/route.ts".length).replace(/^v1\//, "").replace(/\[(\w+)\]/g, "{$1}");
+      const alamat = berkas
+        .slice(0, -"/route.ts".length)
+        .replace(/^v1\//, "")
+        .replace(/\[(\w+)\]/g, "{$1}");
       const isi = readFileSync(new URL(berkas, AKAR_API), "utf8");
-      return [...isi.matchAll(/^export async function (GET|POST|PUT|PATCH|DELETE)\b/gm)].map((m) => `${m[1]} /${alamat}`);
+      return [...isi.matchAll(/^export async function (GET|POST|PUT|PATCH|DELETE)\b/gm)].map(
+        (m) => `${m[1]} /${alamat}`,
+      );
     })
     .sort();
 }
 
 /** Dibaca per baris: alamat menjorok dua spasi, metodenya empat. */
 function operasiDiSpesifikasi(): string[] {
-  const bagianPaths = readFileSync(SPESIFIKASI, "utf8").split(/^paths:\s*$/m)[1].split(/^\S/m)[0];
+  const bagianPaths = readFileSync(SPESIFIKASI, "utf8")
+    .split(/^paths:\s*$/m)[1]
+    .split(/^\S/m)[0];
   let alamat = "";
   return bagianPaths
     .split("\n")

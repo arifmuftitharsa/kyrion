@@ -6,19 +6,9 @@ import { redirect } from "next/navigation";
 import { createChange, deleteChange, findChange, updateChange } from "@/lib/data/changes";
 import { getAdminRegulationById, type AdminRegulation } from "@/lib/data/regulations";
 import { findVersion, type AdminVersion } from "@/lib/data/versions";
-import {
-  ChangeNotFoundError,
-  pesanTolakHapusPerubahan,
-  pesanTolakUbahPerubahan,
-} from "@/lib/domain/perubahan";
+import { ChangeNotFoundError, pesanTolakHapusPerubahan, pesanTolakUbahPerubahan } from "@/lib/domain/perubahan";
 import { VersionNotEditableError, versiBolehDiubah } from "@/lib/domain/versi-admin";
-import {
-  skemaIdPerubahan,
-  skemaIdRegulasi,
-  skemaIdVersi,
-  skemaPerubahan,
-  type MasukanPerubahan,
-} from "@/lib/skema";
+import { skemaIdPerubahan, skemaIdRegulasi, skemaIdVersi, skemaPerubahan, type MasukanPerubahan } from "@/lib/skema";
 import { wajibAdmin } from "@/lib/sesi";
 import type { StatusForm } from "@/lib/status-form";
 import type { VersionStatus } from "@/lib/types";
@@ -55,8 +45,7 @@ async function pesanSetelahGagal(
 }
 
 type HasilMasukan =
-  | { ok: true; masukan: MasukanPerubahan; nilai: Record<string, string> }
-  | { ok: false; status: StatusForm };
+  { ok: true; masukan: MasukanPerubahan; nilai: Record<string, string> } | { ok: false; status: StatusForm };
 
 function periksaMasukan(formData: FormData): HasilMasukan {
   const mentah = Object.fromEntries(formData);
@@ -150,11 +139,7 @@ export async function ubahPerubahan(
 }
 
 // Dipakai lewat useActionState; status sebelumnya dan FormData tidak dibutuhkan.
-export async function hapusPerubahan(
-  regulationId: string,
-  versionId: string,
-  changeId: string,
-): Promise<StatusForm> {
+export async function hapusPerubahan(regulationId: string, versionId: string, changeId: string): Promise<StatusForm> {
   await wajibAdmin();
 
   const { regulasi, versi } = await cariTarget(regulationId, versionId);

@@ -68,21 +68,29 @@ class AgenPalsu:
 
 def jawab(hasil_router, agen=None, logger=None) -> ResponsTanya:
     permintaan = PermintaanTanya(
-        permintaan_id=UUID(int=7), percakapan_id=UUID(int=8), tanggal_hari_ini=HARI_INI, pertanyaan=PERTANYAAN,
-        riwayat=[{"peran": "pengguna", "isi": RIWAYAT}])
+        permintaan_id=UUID(int=7),
+        percakapan_id=UUID(int=8),
+        tanggal_hari_ini=HARI_INI,
+        pertanyaan=PERTANYAAN,
+        riwayat=[{"peran": "pengguna", "isi": RIWAYAT}],
+    )
     waktu = iter([10.0, 11.5])
     layanan = LayananTanya(RouterPalsu(hasil_router), agen or AgenPalsu(), lambda: next(waktu), logger)
     return asyncio.run(layanan.jawab(permintaan))
 
 
-@pytest.mark.parametrize(
-    "alasan", ["tanggal_tidak_sah", "versi_tidak_tersedia", "tidak_ada_konteks"])
+@pytest.mark.parametrize("alasan", ["tanggal_tidak_sah", "versi_tidak_tersedia", "tidak_ada_konteks"])
 def test_tolak_langsung_tanpa_agen(alasan):
     agen = AgenPalsu()
     langsung = Langsung("TOLAK", TEKS_TOLAK[alasan], [], alasan, regulasi_belum_tersedia=["Keuangan"])
     r = jawab(HasilRouter(HARI_INI, langsung=langsung), agen)
     assert (r.status, r.alasan, r.jawaban, r.sitasi, r.regulasi_belum_tersedia) == (
-        "TOLAK", alasan, TEKS_TOLAK[alasan], [], ["Keuangan"])
+        "TOLAK",
+        alasan,
+        TEKS_TOLAK[alasan],
+        [],
+        ["Keuangan"],
+    )
     assert (r.meta.model, r.meta.panggilan_model, r.meta.durasi_ms) == ("tanpa_model", 0, 1500)
     assert agen.dipanggil == 0
 
@@ -96,8 +104,11 @@ def test_tanya_balik_langsung_membawa_tanggal_pilihan():
 
 @pytest.mark.parametrize(
     ("kejadian", "alasan"),
-    [("batas_langkah", "batas_langkah"), ("diblokir_model", "diblokir_model"),
-     ("json_tidak_valid", "tidak_terverifikasi")],
+    [
+        ("batas_langkah", "batas_langkah"),
+        ("diblokir_model", "diblokir_model"),
+        ("json_tidak_valid", "tidak_terverifikasi"),
+    ],
 )
 def test_kejadian_agen_menjadi_tolak(kejadian, alasan):
     r = jawab(lanjut(), AgenPalsu(kejadian=kejadian))
@@ -123,7 +134,11 @@ def test_jawaban_lulus_sitasi_potongan_dan_versi_dari_data_server():
     assert (r.status, r.alasan, r.jawaban) == ("JAWABAN", None, k.jawaban)
     potongan, versi = r.sitasi
     assert (potongan.regulasi, potongan.versi, potongan.chunk_id, potongan.heading) == (
-        "Peraturan Akademik", "2", C1, "Pasal 7")
+        "Peraturan Akademik",
+        "2",
+        C1,
+        "Pasal 7",
+    )
     assert (potongan.page_start, potongan.page_end, potongan.kutipan) == (3, 4, KUTIPAN)
     assert (versi.jenis, versi.regulasi, versi.versi, versi.version_id) == ("versi", "Peraturan Akademik", "2", VA)
     assert (versi.chunk_id, versi.heading, versi.page_start, versi.kutipan) == (None, None, None, None)
@@ -206,8 +221,12 @@ def isi_log(record):
 
 @pytest.mark.parametrize(
     "agen",
-    [AgenPalsu(keluaran()), AgenPalsu(keluaran(rujukan=[])), AgenPalsu(keluaran("TANYA_BALIK")),
-     AgenPalsu(keluaran(), potongan=[PotonganTerambil(C1, VA, ISI, None, 5, 4, 0.1)])],
+    [
+        AgenPalsu(keluaran()),
+        AgenPalsu(keluaran(rujukan=[])),
+        AgenPalsu(keluaran("TANYA_BALIK")),
+        AgenPalsu(keluaran(), potongan=[PotonganTerambil(C1, VA, ISI, None, 5, 4, 0.1)]),
+    ],
     ids=["lulus", "validator-gagal", "tanya-balik", "galat-internal"],
 )
 def test_log_satu_baris_tanpa_isi_percakapan(agen, caplog):
@@ -217,7 +236,10 @@ def test_log_satu_baris_tanpa_isi_percakapan(agen, caplog):
     assert not any(r in isi_log(catatan) for r in RAHASIA)
     assert catatan.medan["permintaan_id"] == str(UUID(int=7))
     assert (catatan.medan["jumlah_potongan"], catatan.medan["panggilan_model"], catatan.medan["durasi_ms"]) == (
-        1, 2, 1500)
+        1,
+        2,
+        1500,
+    )
 
 
 def test_log_json_memuat_medan_dan_alasan_validator():
@@ -226,5 +248,9 @@ def test_log_json_memuat_medan_dan_alasan_validator():
     (baris,) = [json.loads(b) for b in aliran.getvalue().splitlines()]
     assert baris["peristiwa"] == "tanya_selesai"
     assert (baris["status"], baris["alasan"], baris["kejadian"], baris["jumlah_langkah_tool"]) == (
-        "TOLAK", "tidak_terverifikasi", "selesai", 1)
+        "TOLAK",
+        "tidak_terverifikasi",
+        "selesai",
+        1,
+    )
     assert baris["alasan_validator"] == "status JAWABAN wajib punya minimal satu rujukan"

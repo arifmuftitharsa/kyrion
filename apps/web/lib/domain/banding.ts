@@ -38,11 +38,7 @@ export type HasilBanding =
  * Urutan terbalik ditukar otomatis. Posisi diambil dari indeks hasil sort stabil
  * (tanggal berlaku naik), jadi dua versi bertanggal sama tetap tidak ambigu.
  */
-export function perubahanAntaraVersi(
-  versi: readonly VersiBanding[],
-  dariId: string,
-  keId: string,
-): HasilBanding {
+export function perubahanAntaraVersi(versi: readonly VersiBanding[], dariId: string, keId: string): HasilBanding {
   if (dariId === keId) return { ok: false, galat: "VERSI_SAMA" };
 
   const urut = versi

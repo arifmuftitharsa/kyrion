@@ -180,7 +180,11 @@ describe("negatif: berkas dan status", () => {
   });
 
   it("A-06 status DRAF diubah ke SAH tanpa tanda tangan", () => {
-    const palsu: KandidatVersi = { ...dasar, status: "SAH", integrityTag: buatTagVersi(KUNCI_INDUK, dataTerlindungDariBaris(dasar)!) };
+    const palsu: KandidatVersi = {
+      ...dasar,
+      status: "SAH",
+      integrityTag: buatTagVersi(KUNCI_INDUK, dataTerlindungDariBaris(dasar)!),
+    };
     expect(satu({ kandidat: [palsu] })).toEqual(tidakCocok("tanpa-tanda-tangan"));
   });
 

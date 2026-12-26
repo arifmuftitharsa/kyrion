@@ -5,7 +5,9 @@ import { isiTransaksiHapusKategoriKosong, isiTransaksiHapusRegulasi } from "./pe
 const ID = "0198a3a0-0000-7000-8000-000000000001";
 const audit = { actorId: "0198a3a0-0000-7000-8000-000000000009", keterangan: "Pedoman Akademik" };
 
-function buatTx(o: { hapusReg?: ReturnType<typeof vi.fn>; hapusKat?: ReturnType<typeof vi.fn>; log?: ReturnType<typeof vi.fn> } = {}) {
+function buatTx(
+  o: { hapusReg?: ReturnType<typeof vi.fn>; hapusKat?: ReturnType<typeof vi.fn>; log?: ReturnType<typeof vi.fn> } = {},
+) {
   const regDelete = o.hapusReg ?? vi.fn().mockResolvedValue({});
   const katDeleteMany = o.hapusKat ?? vi.fn().mockResolvedValue({ count: 1 });
   const logCreate = o.log ?? vi.fn().mockResolvedValue({});
@@ -23,7 +25,13 @@ describe("isiTransaksiHapusRegulasi", () => {
     await isiTransaksiHapusRegulasi(tx, ID, audit);
     expect(regDelete).toHaveBeenCalledWith({ where: { id: ID } });
     expect(logCreate).toHaveBeenCalledWith({
-      data: { actorId: audit.actorId, action: "PENGHAPUSAN", objectType: "regulation", objectId: ID, keterangan: audit.keterangan },
+      data: {
+        actorId: audit.actorId,
+        action: "PENGHAPUSAN",
+        objectType: "regulation",
+        objectId: ID,
+        keterangan: audit.keterangan,
+      },
     });
   });
 
@@ -46,7 +54,13 @@ describe("isiTransaksiHapusKategoriKosong", () => {
     expect(await isiTransaksiHapusKategoriKosong(tx, ID, audit)).toBe(true);
     expect(katDeleteMany).toHaveBeenCalledWith({ where: { id: ID, regulations: { none: {} } } });
     expect(logCreate).toHaveBeenCalledWith({
-      data: { actorId: audit.actorId, action: "PENGHAPUSAN", objectType: "category", objectId: ID, keterangan: audit.keterangan },
+      data: {
+        actorId: audit.actorId,
+        action: "PENGHAPUSAN",
+        objectType: "category",
+        objectId: ID,
+        keterangan: audit.keterangan,
+      },
     });
   });
 

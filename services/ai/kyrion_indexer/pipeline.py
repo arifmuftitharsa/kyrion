@@ -141,11 +141,19 @@ async def muat_versi(conn: asyncpg.Connection, version_id: UUID) -> tuple[Kandid
     if r is None:
         raise LookupError("versi tidak ditemukan")
     kandidat = KandidatVersi(
-        id=str(r["id"]), regulation_id=str(r["regulation_id"]), version_number=r["version_number"],
-        effective_date=r["effective_date"].isoformat(), status=r["status"], file_sha256=r["file_sha256"],
-        file_name=r["file_name"], file_size=r["file_size"], integrity_tag=r["integrity_tag"],
-        signature=bytes(r["signature"]) if r["signature"] is not None else None, signing_key_id=r["signing_key_id"],
-        approved_by_id=str(r["approved_by_id"]) if r["approved_by_id"] is not None else None, approved_at=r["approved_at"],
+        id=str(r["id"]),
+        regulation_id=str(r["regulation_id"]),
+        version_number=r["version_number"],
+        effective_date=r["effective_date"].isoformat(),
+        status=r["status"],
+        file_sha256=r["file_sha256"],
+        file_name=r["file_name"],
+        file_size=r["file_size"],
+        integrity_tag=r["integrity_tag"],
+        signature=bytes(r["signature"]) if r["signature"] is not None else None,
+        signing_key_id=r["signing_key_id"],
+        approved_by_id=str(r["approved_by_id"]) if r["approved_by_id"] is not None else None,
+        approved_at=r["approved_at"],
     )
     return kandidat, r["file_key"]
 
@@ -160,8 +168,9 @@ async def muat_kunci_db(conn: asyncpg.Connection) -> list[BarisKunciDb]:
 # ---- langkah ----
 
 
-def _verifikasi(dep: Dependensi, kandidat: KandidatVersi, file_key: str | None,
-                kunci_db: list[BarisKunciDb]) -> tuple[bytes | None, str | None]:
+def _verifikasi(
+    dep: Dependensi, kandidat: KandidatVersi, file_key: str | None, kunci_db: list[BarisKunciDb]
+) -> tuple[bytes | None, str | None]:
     """(byte berkas, None) bila lolos; (None, kode alasan) bila gagal. Satu pembacaan berkas dipakai seluruh langkah."""
     if file_key is None:
         return None, "tanpa-berkas"
@@ -169,8 +178,13 @@ def _verifikasi(dep: Dependensi, kandidat: KandidatVersi, file_key: str | None,
         berkas = dep.baca_berkas(file_key)
     except BerkasBermasalah as galat:
         return None, galat.kode
-    hasil = dep.verifikasi(berkas=berkas, kandidat=kandidat, kunci_induk=dep.muat_kunci_induk(),
-                           keyring=dep.muat_keyring(), kunci_db=kunci_db)
+    hasil = dep.verifikasi(
+        berkas=berkas,
+        kandidat=kandidat,
+        kunci_induk=dep.muat_kunci_induk(),
+        keyring=dep.muat_keyring(),
+        kunci_db=kunci_db,
+    )
     return (berkas, None) if hasil.lolos else (None, hasil.alasan)
 
 
@@ -213,8 +227,14 @@ async def _alur(conn: asyncpg.Connection, dep: Dependensi, job: Pekerjaan) -> st
 
 async def _gagal(conn: asyncpg.Connection, dep: Dependensi, job: Pekerjaan, kode: str) -> str:
     await antrean.tandai_gagal(conn, job.job_id, kode)
-    catat(dep.logger, "pekerjaan_gagal", tingkat=logging.WARNING, kode=kode, job_id=str(job.job_id),
-          version_id=str(job.version_id))
+    catat(
+        dep.logger,
+        "pekerjaan_gagal",
+        tingkat=logging.WARNING,
+        kode=kode,
+        job_id=str(job.job_id),
+        version_id=str(job.version_id),
+    )
     return GAGAL
 
 
@@ -263,8 +283,13 @@ async def proses_pekerjaan(conn: asyncpg.Connection, dep: Dependensi, job: Peker
         return await _dengan_galat_dikenal(conn, dep, job)
     except PekerjaanTidakBerjalan:
         # Sudah dipulihkan sebagai basi atau diambil pihak lain: pemilik barunya yang menentukan nasibnya.
-        catat(dep.logger, "pekerjaan_hilang", tingkat=logging.WARNING, job_id=str(job.job_id),
-              version_id=str(job.version_id))
+        catat(
+            dep.logger,
+            "pekerjaan_hilang",
+            tingkat=logging.WARNING,
+            job_id=str(job.job_id),
+            version_id=str(job.version_id),
+        )
         return HILANG
 
 

@@ -86,7 +86,9 @@ def test_pdf_tanpa_gambar_isi_identik_dan_penyalin_tidak_dipanggil():
     assert ekstrak(pdf, salin) == ekstrak(pdf) and salin.panggilan == []
 
 
-@pytest.mark.parametrize("hasil,kode", [(SalinGagal("salin-tidak-valid"), "salin-tidak-valid"), ("```\n```", "salin-kosong")])
+@pytest.mark.parametrize(
+    "hasil,kode", [(SalinGagal("salin-tidak-valid"), "salin-tidak-valid"), ("```\n```", "salin-kosong")]
+)
 def test_gagal_menyisipkan_penanda_dan_melaporkan_halaman_serta_kode(hasil, kode):
     dok = ekstrak(satu_halaman(["A", "B"], [di_sebelum(1)]), Penyalin(hasil))
     assert teks(dok) == ["A", GAGAL_1, "B"]
@@ -154,8 +156,19 @@ PALSU = "Pasal 99\nBAB II\n3. Baris | tiga\n(2) kolom | dua\nHalaman 1 dari 2"
 
 
 def peraturan(butir_sebelum=("1. Ketentuan beban studi sebagai berikut:",)):
-    halaman = ["Pasal 1", "Beban", *butir_sebelum, "lanjutan kalimat biasa", "2. Butir kedua.",
-               "Pasal 2", "Cuti", "1. Satu.", "Pasal 3", "Sanksi", "1. Satu."]
+    halaman = [
+        "Pasal 1",
+        "Beban",
+        *butir_sebelum,
+        "lanjutan kalimat biasa",
+        "2. Butir kedua.",
+        "Pasal 2",
+        "Cuti",
+        "1. Satu.",
+        "Pasal 3",
+        "Sanksi",
+        "1. Satu.",
+    ]
     return satu_halaman(halaman, [di_sebelum(2 + len(butir_sebelum))])
 
 
@@ -163,8 +176,12 @@ def test_salinan_tidak_membuat_bab_pasal_atau_butir_dan_baris_tetap_terpisah():
     hasil = potong(ekstrak(peraturan(), Penyalin(PALSU)))
     assert [p.heading for p in hasil] == ["Pasal 1 Beban", "Pasal 2 Cuti", "Pasal 3 Sanksi"]
     assert hasil[0].content.split("\n") == [
-        "Pasal 1 Beban", "1. Ketentuan beban studi sebagai berikut:", PENANDA_1, *PALSU.split("\n"),
-        "lanjutan kalimat biasa", "2. Butir kedua.",
+        "Pasal 1 Beban",
+        "1. Ketentuan beban studi sebagai berikut:",
+        PENANDA_1,
+        *PALSU.split("\n"),
+        "lanjutan kalimat biasa",
+        "2. Butir kedua.",
     ]
 
 
@@ -188,7 +205,10 @@ def test_salinan_di_kalender_menjadi_entri_sendiri_per_baris():
     pdf = satu_halaman(halaman, [di_sebelum(2)])
     hasil = potong(ekstrak(pdf, Penyalin("Semester Genap Tahun Akademik 2030/2031\na | b")))
     assert hasil[0].content.split("\n") == [
-        "1 September 2025 Registrasi", PENANDA_1, "Semester Genap Tahun Akademik 2030/2031", "a | b",
+        "1 September 2025 Registrasi",
+        PENANDA_1,
+        "Semester Genap Tahun Akademik 2030/2031",
+        "a | b",
     ]
     assert hasil[0].heading.endswith("Semester Ganjil")
 

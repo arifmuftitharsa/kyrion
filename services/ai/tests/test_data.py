@@ -39,8 +39,16 @@ class KoneksiTiruan:
 
 
 def baris(teks, hash_tersimpan):
-    return {"id": uuid.uuid4(), "version_id": VERSI, "content": teks, "chunk_hash": hash_tersimpan,
-            "heading": None, "page_start": 1, "page_end": 1, "jarak": 0.0}
+    return {
+        "id": uuid.uuid4(),
+        "version_id": VERSI,
+        "content": teks,
+        "chunk_hash": hash_tersimpan,
+        "heading": None,
+        "page_start": 1,
+        "page_end": 1,
+        "jarak": 0.0,
+    }
 
 
 def test_hash_cocok():
@@ -91,13 +99,18 @@ class Basis:
         sufiks = uuid.uuid4().hex[:12]
         self.kat = await self.admin.fetchval(
             "INSERT INTO categories (name, slug) VALUES ($1, $2) RETURNING id",
-            f"Uji data {sufiks}", f"uji-data-{sufiks}")
+            f"Uji data {sufiks}",
+            f"uji-data-{sufiks}",
+        )
         self.reg = await self.buat_regulasi()
 
     async def buat_regulasi(self):
         reg = await self.admin.fetchval(
             "INSERT INTO regulations (slug, name, category_id) VALUES ($1, $2, $3) RETURNING id",
-            f"uji-data-{uuid.uuid4().hex[:12]}", self.nama_regulasi, self.kat)
+            f"uji-data-{uuid.uuid4().hex[:12]}",
+            self.nama_regulasi,
+            self.kat,
+        )
         self.regulasi.append(reg)
         return reg
 
@@ -105,17 +118,30 @@ class Basis:
         """Versi SAH; `indeks` = status index_jobs (None: tanpa baris); `potongan` = [(teks, vektor)]."""
         v = await self.admin.fetchval(
             "INSERT INTO versions (regulation_id, version_number, effective_date, status) "
-            "VALUES ($1, $2, $3, 'SAH') RETURNING id", reg or self.reg, nomor, berlaku)
+            "VALUES ($1, $2, $3, 'SAH') RETURNING id",
+            reg or self.reg,
+            nomor,
+            berlaku,
+        )
         self.versi.append(v)
         if indeks is not None:
             await self.admin.execute(
                 "INSERT INTO index_jobs (version_id, status, finished_at) "
-                "VALUES ($1, $2::text::index_job_status, CASE WHEN $2::text = 'SELESAI' THEN now() END)", v, indeks)
+                "VALUES ($1, $2::text::index_job_status, CASE WHEN $2::text = 'SELESAI' THEN now() END)",
+                v,
+                indeks,
+            )
         for ordinal, (teks, arah) in enumerate(potongan):
             await self.admin.execute(
                 "INSERT INTO document_chunks (version_id, ordinal, content, page_start, page_end, heading, "
                 "chunk_hash, embedding, embedding_model) VALUES ($1, $2, $3, 1, 2, 'Pasal 1', $4, $5::vector, $6)",
-                v, ordinal, teks, chunk_hash(teks), format_vektor(arah), MODEL)
+                v,
+                ordinal,
+                teks,
+                chunk_hash(teks),
+                format_vektor(arah),
+                MODEL,
+            )
         return v
 
     async def bersihkan(self):
@@ -156,7 +182,11 @@ async def test_integrasi_versi_berlaku_sesuai_tanggal(basis, repo):
     baru = await basis.buat_versi("2", dt.date(2025, 8, 1))
     v = await repo.versi_berlaku(basis.reg, dt.date(2025, 7, 31))
     assert (v.version_id, v.version_number, v.effective_date, v.status_indeks) == (
-        lama, "1", dt.date(2024, 8, 1), "SELESAI")
+        lama,
+        "1",
+        dt.date(2024, 8, 1),
+        "SELESAI",
+    )
     v = await repo.versi_berlaku(basis.reg, dt.date(2025, 8, 1))
     assert (v.version_id, v.status_indeks) == (baru, None)
     assert await repo.versi_berlaku(basis.reg, dt.date(2020, 1, 1)) is None
@@ -173,8 +203,12 @@ async def test_integrasi_versi_belum_selesai_diindeks_tanpa_potongan(basis, repo
 
 @dengan_basis
 async def test_integrasi_urut_jarak_naik_hanya_versi_diminta(basis, repo):
-    v = await basis.buat_versi("1", dt.date(2024, 8, 1), indeks="SELESAI", potongan=[
-        ("jauh", vektor(0, 1)), ("dekat", vektor(1)), ("sedang", vektor(1, 1))])
+    v = await basis.buat_versi(
+        "1",
+        dt.date(2024, 8, 1),
+        indeks="SELESAI",
+        potongan=[("jauh", vektor(0, 1)), ("dekat", vektor(1)), ("sedang", vektor(1, 1))],
+    )
     await basis.buat_versi("2", dt.date(2025, 8, 1), indeks="SELESAI", potongan=[("versi lain", vektor(1))])
     hasil = await repo.cari_potongan([v], vektor(1))
     assert [p.teks for p in hasil.potongan] == ["dekat", "sedang", "jauh"]
@@ -199,7 +233,11 @@ async def test_integrasi_basis_data_menolak_hash_salah(basis, repo):
         await basis.admin.execute(
             "INSERT INTO document_chunks (version_id, ordinal, content, page_start, page_end, chunk_hash, "
             "embedding, embedding_model) VALUES ($1, 0, 'isi sintetis', 1, 1, $2, $3::vector, $4)",
-            v, chunk_hash("isi lain"), format_vektor(vektor(1)), MODEL)
+            v,
+            chunk_hash("isi lain"),
+            format_vektor(vektor(1)),
+            MODEL,
+        )
     assert await basis.admin.fetchval("SELECT count(*) FROM document_chunks WHERE version_id = $1", v) == 0
 
 

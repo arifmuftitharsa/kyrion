@@ -15,12 +15,7 @@ import {
   type AdminVersion,
   type DataBerkas,
 } from "@/lib/data/versions";
-import {
-  PDF_MAGIC,
-  ambilBerkasOpsional,
-  sanitasiNamaBerkas,
-  validasiBerkasPdf,
-} from "@/lib/domain/berkas-pdf";
+import { PDF_MAGIC, ambilBerkasOpsional, sanitasiNamaBerkas, validasiBerkasPdf } from "@/lib/domain/berkas-pdf";
 import { RegulationNotFoundError } from "@/lib/domain/regulasi";
 import {
   PESAN_KUNCI_BELUM_SIAP,
@@ -53,8 +48,7 @@ const PESAN_BERKAS_BERUBAH =
   "Berkas versi ini baru saja diubah oleh permintaan lain. Muat ulang halaman, lalu coba lagi.";
 
 type HasilMasukan =
-  | { ok: true; masukan: MasukanVersi; nilai: Record<string, string> }
-  | { ok: false; status: StatusForm };
+  { ok: true; masukan: MasukanVersi; nilai: Record<string, string> } | { ok: false; status: StatusForm };
 
 function periksaMasukan(formData: FormData): HasilMasukan {
   const mentah = Object.fromEntries(formData);
@@ -270,11 +264,7 @@ function namaGalat(e: unknown): string {
 }
 
 // Dipakai lewat useActionState (status sebelumnya tidak dibutuhkan); penanda (updatedAt ISO dari halaman konfirmasi) diikat lewat .bind.
-export async function sahkanVersi(
-  regulationId: string,
-  versionId: string,
-  penanda: string,
-): Promise<StatusForm> {
+export async function sahkanVersi(regulationId: string, versionId: string, penanda: string): Promise<StatusForm> {
   const admin = await wajibAdmin();
 
   const target = await cariTarget(regulationId, versionId);
@@ -316,10 +306,7 @@ export async function sahkanVersi(
   redirect(`/admin/regulasi/${target.regulasi.slug}/versi`);
 }
 
-export async function batalkanVersi(
-  regulationId: string,
-  versionId: string,
-): Promise<StatusForm> {
+export async function batalkanVersi(regulationId: string, versionId: string): Promise<StatusForm> {
   const admin = await wajibAdmin();
 
   const target = await cariTarget(regulationId, versionId);

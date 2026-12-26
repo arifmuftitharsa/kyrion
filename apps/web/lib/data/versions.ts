@@ -8,18 +8,8 @@ import { todayInJakarta } from "@/lib/domain/tanggal";
 import { terapkanStatusTurunan } from "@/lib/domain/versi";
 import { tandatanganiVersi } from "@/lib/integritas-versi";
 import { VersionNotEditableError, VersionNumberTakenError } from "@/lib/domain/versi-admin";
-import {
-  isiTransaksiBatalkan,
-  isiTransaksiSahkan,
-  type ParamBatalkan,
-  type ParamSahkan,
-} from "@/lib/data/pengesahan";
-import {
-  catatUnggahBerkas,
-  isiTransaksiBuat,
-  isiTransaksiHapus,
-  type PelakuAudit,
-} from "@/lib/data/versi-tulis";
+import { isiTransaksiBatalkan, isiTransaksiSahkan, type ParamBatalkan, type ParamSahkan } from "@/lib/data/pengesahan";
+import { catatUnggahBerkas, isiTransaksiBuat, isiTransaksiHapus, type PelakuAudit } from "@/lib/data/versi-tulis";
 import { siapkanPenandatanganDariEnv } from "@/lib/data/penandatangan-env";
 import { getPrisma } from "@/lib/prisma";
 import type { MasukanVersi } from "@/lib/skema";
@@ -161,10 +151,7 @@ export async function getAdminVersions(regulationId: string): Promise<AdminVersi
  * regulasi lain lewat URL yang salah tidak pernah cocok. Tanpa connection()
  * agar bisa dipakai juga oleh Server Action; halaman pemanggil sudah dinamis.
  */
-export async function findVersion(
-  regulationId: string,
-  versionId: string,
-): Promise<AdminVersion | undefined> {
+export async function findVersion(regulationId: string, versionId: string): Promise<AdminVersion | undefined> {
   const row = await getPrisma().version.findFirst({
     select: versionSelect,
     where: { id: versionId, regulationId },
@@ -173,10 +160,7 @@ export async function findVersion(
 }
 
 /** Berkas versi untuk unduhan admin (semua status); undefined bila tidak ada berkas. */
-export async function findVersionFile(
-  regulationId: string,
-  versionId: string,
-): Promise<BerkasTersimpan | undefined> {
+export async function findVersionFile(regulationId: string, versionId: string): Promise<BerkasTersimpan | undefined> {
   const row = await getPrisma().version.findFirst({
     select: berkasSelect,
     where: { id: versionId, regulationId },
@@ -291,9 +275,7 @@ export async function deleteDraftVersion(
   fileKey: string | null,
   audit: PelakuAudit,
 ): Promise<void> {
-  await getPrisma().$transaction((tx) =>
-    isiTransaksiHapus(tx, { regulationId, versionId, fileKey, audit }),
-  );
+  await getPrisma().$transaction((tx) => isiTransaksiHapus(tx, { regulationId, versionId, fileKey, audit }));
 }
 
 /** Pengesahan atomik bersama log audit (F-13, F-15); galat bertipe dari isiTransaksiSahkan. */

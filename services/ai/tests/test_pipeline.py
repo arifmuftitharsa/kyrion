@@ -49,11 +49,20 @@ def kasus(nama):
 
 def baris_versi(kandidat, file_key="0190a1b2-c3d4-7e5f-8a6b-7c8d9e0f1a2d.pdf"):
     return dict(
-        id=kandidat.id, regulation_id=kandidat.regulation_id, version_number=kandidat.version_number,
-        effective_date=date.fromisoformat(kandidat.effective_date), status=kandidat.status, file_key=file_key,
-        file_name=kandidat.file_name, file_size=kandidat.file_size, file_sha256=kandidat.file_sha256,
-        integrity_tag=kandidat.integrity_tag, signature=kandidat.signature, signing_key_id=kandidat.signing_key_id,
-        approved_by_id=kandidat.approved_by_id, approved_at=kandidat.approved_at,
+        id=kandidat.id,
+        regulation_id=kandidat.regulation_id,
+        version_number=kandidat.version_number,
+        effective_date=date.fromisoformat(kandidat.effective_date),
+        status=kandidat.status,
+        file_key=file_key,
+        file_name=kandidat.file_name,
+        file_size=kandidat.file_size,
+        file_sha256=kandidat.file_sha256,
+        integrity_tag=kandidat.integrity_tag,
+        signature=kandidat.signature,
+        signing_key_id=kandidat.signing_key_id,
+        approved_by_id=kandidat.approved_by_id,
+        approved_at=kandidat.approved_at,
     )
 
 
@@ -61,9 +70,15 @@ class Koneksi:
     """Koneksi tiruan: mencatat urutan SQL dan batas transaksi; transaksi yang kena galat tercatat 'rollback'."""
 
     NAMA = {
-        antrean.SQL_AMBIL: "ambil", antrean.SQL_PULIHKAN: "pulihkan", antrean.SQL_GAGAL: "gagal",
-        antrean.SQL_KEMBALI: "kembali", antrean.SQL_SELESAI: "selesai", antrean.SQL_HAPUS_POTONGAN: "hapus",
-        antrean.SQL_SISIPKAN_POTONGAN: "sisip", pipeline.SQL_VERSI: "versi", pipeline.SQL_KUNCI: "kunci",
+        antrean.SQL_AMBIL: "ambil",
+        antrean.SQL_PULIHKAN: "pulihkan",
+        antrean.SQL_GAGAL: "gagal",
+        antrean.SQL_KEMBALI: "kembali",
+        antrean.SQL_SELESAI: "selesai",
+        antrean.SQL_HAPUS_POTONGAN: "hapus",
+        antrean.SQL_SISIPKAN_POTONGAN: "sisip",
+        pipeline.SQL_VERSI: "versi",
+        pipeline.SQL_KUNCI: "kunci",
         pipeline.SQL_AUDIT_GAGAL_VERIFIKASI: "audit",
     }
 
@@ -76,7 +91,9 @@ class Koneksi:
 
     def tulis(self):
         """Kejadian yang mengubah antrean/audit/potongan (tanpa klaim, pemulihan, dan pembacaan)."""
-        return [e for e in self.events if e[0] == "x" and e[1] in ("gagal", "audit", "kembali", "hapus", "sisip", "selesai")]
+        return [
+            e for e in self.events if e[0] == "x" and e[1] in ("gagal", "audit", "kembali", "hapus", "sisip", "selesai")
+        ]
 
     def sql(self, *nama):
         return [e for e in self.events if e[0] in nama or (e[0] == "x" and e[1] in nama)]
@@ -151,8 +168,13 @@ def dep_dari(log, *, berkas=PDF, embed=None, verifikasi=None, kasus_=None, **lai
         verif = {"verifikasi": verifikasi or (lambda **kw: HasilVerifikasi(True))}
         kunci_induk, keyring = bytes(32), None
     return Dependensi(
-        baca_berkas=lambda key: berkas, muat_kunci_induk=lambda: kunci_induk, muat_keyring=lambda: keyring,
-        embed=embed or Embed(), logger=log[1], **verif, **lain,
+        baca_berkas=lambda key: berkas,
+        muat_kunci_induk=lambda: kunci_induk,
+        muat_keyring=lambda: keyring,
+        embed=embed or Embed(),
+        logger=log[1],
+        **verif,
+        **lain,
     )
 
 
@@ -161,8 +183,17 @@ def jalankan(coro):
 
 
 def baris_kunci(kasus_):
-    return [dict(id=k.id, public_key=k.public_key, status=k.status, created_at=k.created_at, rotated_at=k.rotated_at,
-                 revoked_at=k.revoked_at) for k in kasus_["kunci_db"]]
+    return [
+        dict(
+            id=k.id,
+            public_key=k.public_key,
+            status=k.status,
+            created_at=k.created_at,
+            rotated_at=k.rotated_at,
+            revoked_at=k.revoked_at,
+        )
+        for k in kasus_["kunci_db"]
+    ]
 
 
 def koneksi_untuk(kasus_, attempts=1, **kw):
@@ -189,8 +220,11 @@ def test_sukses_urutan_verifikasi_sebelum_ekstraksi_embedding_lalu_selesaikan_at
     asli_ekstrak = pipeline.ekstrak
     monkeypatch.setattr(pipeline, "ekstrak", lambda b, s=None: (urutan.append("ekstrak"), asli_ekstrak(b, s))[1])
     k = koneksi_untuk(kasus("positif: sah"))
-    dep = dep_dari(log, embed=lambda p: (urutan.append("embed"), embed(p))[1],
-                   verifikasi=lambda **kw: (urutan.append("verifikasi"), HasilVerifikasi(True))[1])
+    dep = dep_dari(
+        log,
+        embed=lambda p: (urutan.append("embed"), embed(p))[1],
+        verifikasi=lambda **kw: (urutan.append("verifikasi"), HasilVerifikasi(True))[1],
+    )
     hasil = jalankan(proses_antrean(k, dep))
     assert hasil.diproses == 1 and urutan == ["verifikasi", "ekstrak", "embed"]
     assert [e[1] for e in k.sql("x")] == ["pulihkan", "ambil", "versi", "kunci", "hapus", "sisip", "selesai", "ambil"]
@@ -266,8 +300,18 @@ def test_berkas_bermasalah_gagal_verifikasi_dengan_audit(log, kode):
         raise BerkasBermasalah(kode)
 
     k = koneksi_untuk(kasus("positif: sah"))
-    jalankan(proses_antrean(k, Dependensi(baca_berkas=baca, muat_kunci_induk=lambda: bytes(32), muat_keyring=lambda: None,
-                                          embed=Embed(), logger=log[1])))
+    jalankan(
+        proses_antrean(
+            k,
+            Dependensi(
+                baca_berkas=baca,
+                muat_kunci_induk=lambda: bytes(32),
+                muat_keyring=lambda: None,
+                embed=Embed(),
+                logger=log[1],
+            ),
+        )
+    )
     assert k.tulis()[-1][1:3] == ("audit", (VERSI, kode))
 
 
@@ -297,7 +341,9 @@ def test_embedding_permanen_tandai_gagal_dengan_kode_saja(log):
 
 def test_embedding_sementara_kembali_tanpa_kurangi_percobaan_dan_siklus_berhenti(log):
     k = Koneksi(pekerjaan=[1, 1], versi=baris_versi(kasus("positif: sah")["kandidat"]))
-    hasil = jalankan(proses_antrean(k, dep_dari(log, embed=Embed(EmbeddingGagal("embedding-berulang-gagal", sementara=True)))))
+    hasil = jalankan(
+        proses_antrean(k, dep_dari(log, embed=Embed(EmbeddingGagal("embedding-berulang-gagal", sementara=True))))
+    )
     assert (hasil.diproses, hasil.ditunda) == (1, True)
     assert k.tulis()[-1][1:3] == ("kembali", (JOB, 0))  # 0 = tidak mengurangi percobaan
     assert [e[1] for e in k.sql("x")].count("ambil") == 1  # pekerjaan lain/sama tidak diklaim ulang di siklus ini
@@ -312,19 +358,28 @@ def test_kunci_ditolak_kembalikan_dengan_kurangi_percobaan_lalu_hentikan_proses(
     assert [e[1] for e in k.sql("x")].count("ambil") == 1  # tidak ada pekerjaan lain yang diproses
 
 
-@pytest.mark.parametrize("galat,kode", [(KeyringTidakValid("x"), "keyring-tidak-valid"),
-                                        (KunciIndukTidakValid("x"), "kunci-induk-tidak-valid")])
+@pytest.mark.parametrize(
+    "galat,kode",
+    [(KeyringTidakValid("x"), "keyring-tidak-valid"), (KunciIndukTidakValid("x"), "kunci-induk-tidak-valid")],
+)
 def test_keyring_atau_kunci_induk_rusak_hentikan_proses_dan_kembalikan_pekerjaan(log, galat, kode):
     def rusak():
         raise galat
 
     k = koneksi_untuk(kasus("positif: sah"))
-    dep = Dependensi(baca_berkas=lambda _: PDF, muat_kunci_induk=rusak if kode.startswith("kunci") else (lambda: bytes(32)),
-                     muat_keyring=rusak if kode.startswith("keyring") else (lambda: None), embed=Embed(), logger=log[1])
+    dep = Dependensi(
+        baca_berkas=lambda _: PDF,
+        muat_kunci_induk=rusak if kode.startswith("kunci") else (lambda: bytes(32)),
+        muat_keyring=rusak if kode.startswith("keyring") else (lambda: None),
+        embed=Embed(),
+        logger=log[1],
+    )
     with pytest.raises(KonfigurasiRusak) as g:
         jalankan(proses_antrean(k, dep))
     assert g.value.kode == kode and k.tulis()[-1][1:3] == ("kembali", (JOB, 1))
-    assert "gagal" not in [e[1] for e in k.sql("x")] and "audit" not in [e[1] for e in k.sql("x")]  # fail-closed, bukan GAGAL
+    assert "gagal" not in [e[1] for e in k.sql("x")] and "audit" not in [
+        e[1] for e in k.sql("x")
+    ]  # fail-closed, bukan GAGAL
 
 
 def test_galat_tak_dikenal_tidak_ditelan_kembali_tanpa_kurangi_dan_log_tanpa_rahasia(log):
@@ -369,12 +424,18 @@ def test_pulihkan_basi_dicatat_bila_ada(log, monkeypatch):
 
     monkeypatch.setattr(pipeline.antrean, "pulihkan_basi", pulih)
     jalankan(proses_antrean(Koneksi(), dep_dari(log)))
-    assert [(b["peristiwa"], b["jumlah"]) for b in isi_log(log)] == [("antrean_dipulihkan", 2), ("antrean_basi_gagal", 1)]
+    assert [(b["peristiwa"], b["jumlah"]) for b in isi_log(log)] == [
+        ("antrean_dipulihkan", 2),
+        ("antrean_basi_gagal", 1),
+    ]
 
 
 def test_halaman_bergambar_minim_teks_dicatat_nomor_halamannya_saja(log):
-    pdf = buat_pdf([["Pasal 1", "A", "1. Satu."], ["Pasal 2", "B", "1. Dua."], ["Pasal 3", "C", "1. Tiga."], ["x"]],
-                   tanda=False, gambar_pada=[4])
+    pdf = buat_pdf(
+        [["Pasal 1", "A", "1. Satu."], ["Pasal 2", "B", "1. Dua."], ["Pasal 3", "C", "1. Tiga."], ["x"]],
+        tanda=False,
+        gambar_pada=[4],
+    )
     jalankan(proses_antrean(koneksi_untuk(kasus("positif: sah")), dep_dari(log, berkas=pdf)))
     assert [b["halaman"] for b in isi_log(log) if b["peristiwa"] == "halaman_minim_teks"] == [4]
 
@@ -389,8 +450,19 @@ def test_baca_berkas_storage_membaca_berkas_yang_sah(tmp_path):
     assert BacaBerkasStorage(tmp_path)(KUNCI) == b"%PDF isi"
 
 
-@pytest.mark.parametrize("kunci", ["../x.pdf", "a/b.pdf", "x.pdf", KUNCI.upper(), KUNCI + "x", "", "..\\x.pdf",
-                                   "0190a1b2-c3d4-7e5f-8a6b-7c8d9e0f1a2d.pdf/../../x"])
+@pytest.mark.parametrize(
+    "kunci",
+    [
+        "../x.pdf",
+        "a/b.pdf",
+        "x.pdf",
+        KUNCI.upper(),
+        KUNCI + "x",
+        "",
+        "..\\x.pdf",
+        "0190a1b2-c3d4-7e5f-8a6b-7c8d9e0f1a2d.pdf/../../x",
+    ],
+)
 def test_baca_berkas_storage_menolak_kunci_tidak_sah_atau_traversal(tmp_path, kunci):
     with pytest.raises(BerkasBermasalah) as g:
         BacaBerkasStorage(tmp_path)(kunci)
@@ -472,8 +544,13 @@ def test_root_storage_bermasalah_hentikan_proses_tanpa_gagal_dan_tanpa_audit(log
     (tmp_path / "bukan-folder").write_bytes(b"x")
     embed = Embed()
     k = koneksi_untuk(kasus("positif: sah"))
-    dep = Dependensi(baca_berkas=BacaBerkasStorage(tmp_path / root), muat_kunci_induk=lambda: bytes(32),
-                     muat_keyring=lambda: None, embed=embed, logger=log[1])
+    dep = Dependensi(
+        baca_berkas=BacaBerkasStorage(tmp_path / root),
+        muat_kunci_induk=lambda: bytes(32),
+        muat_keyring=lambda: None,
+        embed=embed,
+        logger=log[1],
+    )
     with pytest.raises(KonfigurasiRusak) as g:
         jalankan(proses_antrean(k, dep))
     assert g.value.kode == "storage-tidak-tersedia"
@@ -493,23 +570,35 @@ def test_cli_root_storage_rusak_keluar_2(monkeypatch, tmp_path):
     monkeypatch.setattr(cli, "jalankan", jalankan_palsu)
     for nama, isi in (("keyring.json", "{}"), ("induk.key", "00" * 32)):
         (tmp_path / nama).write_text(isi, encoding="utf-8")
-    env = {"KYRION_INDEXER_DB_URL": "postgresql://u:p@h/d", "GOOGLE_API_KEY": "k", "KYRION_STORAGE_DIR": str(tmp_path),
-           "KYRION_KEYRING_FILE": str(tmp_path / "keyring.json"), "KYRION_MASTER_KEY_FILE": str(tmp_path / "induk.key")}
+    env = {
+        "KYRION_INDEXER_DB_URL": "postgresql://u:p@h/d",
+        "GOOGLE_API_KEY": "k",
+        "KYRION_STORAGE_DIR": str(tmp_path),
+        "KYRION_KEYRING_FILE": str(tmp_path / "keyring.json"),
+        "KYRION_MASTER_KEY_FILE": str(tmp_path / "induk.key"),
+    }
     assert cli.main(["sekali"], env=env) == 2
     logging.getLogger(NAMA_LOGGER).handlers.clear()
 
 
 @pytest.mark.parametrize(
     ("kode", "siapkan"),
-    [("berkas-tidak-ada", lambda root: None),
-     ("berkas-terlalu-besar", lambda root: (root / KUNCI).write_bytes(bytes(MAX_INPUT_BYTES + 1)))],
+    [
+        ("berkas-tidak-ada", lambda root: None),
+        ("berkas-terlalu-besar", lambda root: (root / KUNCI).write_bytes(bytes(MAX_INPUT_BYTES + 1))),
+    ],
 )
 def test_root_sehat_berkas_versi_bermasalah_tetap_gagal_verifikasi_dengan_audit(log, tmp_path, kode, siapkan):
     siapkan(tmp_path)
     k = koneksi_untuk(kasus("positif: sah"))
     k.versi = baris_versi(kasus("positif: sah")["kandidat"], file_key=KUNCI)
-    dep = Dependensi(baca_berkas=BacaBerkasStorage(tmp_path), muat_kunci_induk=lambda: bytes(32),
-                     muat_keyring=lambda: None, embed=Embed(), logger=log[1])
+    dep = Dependensi(
+        baca_berkas=BacaBerkasStorage(tmp_path),
+        muat_kunci_induk=lambda: bytes(32),
+        muat_keyring=lambda: None,
+        embed=Embed(),
+        logger=log[1],
+    )
     jalankan(proses_antrean(k, dep))
     gagal, audit = k.tulis()
     assert (gagal[1], audit[1]) == ("gagal", "audit") and gagal[2][1] == kode and audit[2] == (VERSI, kode)
@@ -517,10 +606,18 @@ def test_root_sehat_berkas_versi_bermasalah_tetap_gagal_verifikasi_dengan_audit(
 
 
 def test_root_sehat_kunci_berkas_tidak_valid_di_db_tetap_gagal_verifikasi_dengan_audit(log, tmp_path):
-    k = Koneksi(pekerjaan=[1], versi=baris_versi(kasus("positif: sah")["kandidat"], file_key="../../etc/passwd"),
-                kunci=baris_kunci(kasus("positif: sah")))
-    dep = Dependensi(baca_berkas=BacaBerkasStorage(tmp_path), muat_kunci_induk=lambda: bytes(32),
-                     muat_keyring=lambda: None, embed=Embed(), logger=log[1])
+    k = Koneksi(
+        pekerjaan=[1],
+        versi=baris_versi(kasus("positif: sah")["kandidat"], file_key="../../etc/passwd"),
+        kunci=baris_kunci(kasus("positif: sah")),
+    )
+    dep = Dependensi(
+        baca_berkas=BacaBerkasStorage(tmp_path),
+        muat_kunci_induk=lambda: bytes(32),
+        muat_keyring=lambda: None,
+        embed=Embed(),
+        logger=log[1],
+    )
     jalankan(proses_antrean(k, dep))
     assert k.tulis()[-1][1:3] == ("audit", (VERSI, "berkas-tidak-valid"))
 
@@ -531,14 +628,20 @@ def test_root_sehat_kunci_berkas_tidak_valid_di_db_tetap_gagal_verifikasi_dengan
 @dengan_basis
 async def test_integrasi_gagal_verifikasi_menulis_gagal_dan_audit_atomik(basis, indexer):
     j, v = await basis.pekerjaan()  # versi DRAF tanpa berkas -> 'tanpa-berkas'
-    dep = Dependensi(baca_berkas=lambda _: pytest.fail("tidak dibaca"), muat_kunci_induk=lambda: bytes(32),
-                     muat_keyring=lambda: None, embed=Embed(), logger=logging.getLogger(NAMA_LOGGER))
+    dep = Dependensi(
+        baca_berkas=lambda _: pytest.fail("tidak dibaca"),
+        muat_kunci_induk=lambda: bytes(32),
+        muat_keyring=lambda: None,
+        embed=Embed(),
+        logger=logging.getLogger(NAMA_LOGGER),
+    )
     try:
         await proses_antrean(indexer, dep, maks=1)
         b = await basis.baris(j)
         assert (b["status"], b["failure_reason"]) == ("GAGAL", "tanpa-berkas") and b["finished_at"] is not None
         audit = await basis.admin.fetch(
-            "SELECT actor_id, action::text AS action, object_type, keterangan FROM audit_logs WHERE object_id = $1", v)
+            "SELECT actor_id, action::text AS action, object_type, keterangan FROM audit_logs WHERE object_id = $1", v
+        )
         assert [tuple(r.values()) for r in audit] == [(None, "GAGAL_VERIFIKASI", "version", "tanpa-berkas")]
     finally:
         await basis.admin.execute("DELETE FROM audit_logs WHERE object_id = $1", v)

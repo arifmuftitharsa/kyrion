@@ -37,7 +37,9 @@ function MenuAkun({ email, admin }: { email: string; admin: boolean }) {
           <span className="grid size-8 shrink-0 place-items-center rounded-full bg-ink text-white">
             <Ikon nama="user" ukuran={16} />
           </span>
-          <span className="sr-only" lang="en">Account menu</span>
+          <span className="sr-only" lang="en">
+            Account menu
+          </span>
           <span className="grid min-w-0 flex-1 leading-tight">
             <span className="truncate font-medium">{email.split("@")[0]}</span>
             <span className="text-xs text-ink-3">{admin ? "Admin" : "Sivitas"}</span>
@@ -79,9 +81,7 @@ export default function Kerangka({ email, role, percakapan }: KerangkaProps) {
     <>
       <header
         data-kerangka
-        className={
-          "sticky top-0 z-10 flex h-14 items-center gap-1 border-b border-line bg-surface px-1.5 lg:hidden"
-        }
+        className={"sticky top-0 z-10 flex h-14 items-center gap-1 border-b border-line bg-surface px-1.5 lg:hidden"}
       >
         <button type="button" popoverTarget={ID_PANEL} aria-label="Open menu" lang="en" className={KELAS_TOMBOL_IKON}>
           <Ikon nama="menu" ukuran={20} />
@@ -117,9 +117,7 @@ export default function Kerangka({ email, role, percakapan }: KerangkaProps) {
         <nav
           aria-label="Main"
           lang="en"
-          className={
-            "min-h-0 flex-1 overflow-y-auto overscroll-contain px-2.5 pt-1 pb-4 [scrollbar-width:thin]"
-          }
+          className={"min-h-0 flex-1 overflow-y-auto overscroll-contain px-2.5 pt-1 pb-4 [scrollbar-width:thin]"}
         >
           <ul>
             <BarisMenu isi={MENU_UTAMA} />

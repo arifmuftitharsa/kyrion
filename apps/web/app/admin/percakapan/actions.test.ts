@@ -60,16 +60,18 @@ const tx = {
   message: {
     findMany: vi.fn(async (arg: { where: object }) => {
       urutan.push("pesan");
-      return arg && [
-        { id: "m1", role: "PENGGUNA", responseType: null, content: "rahasia isi", citations: [] },
-        {
-          id: "m2",
-          role: "ASISTEN",
-          responseType: "JAWABAN",
-          content: "jawab",
-          citations: [{ regulasi: "R", versi: "1", heading: null, kutipan: "bocor", chunk_id: "c" }],
-        },
-      ];
+      return (
+        arg && [
+          { id: "m1", role: "PENGGUNA", responseType: null, content: "rahasia isi", citations: [] },
+          {
+            id: "m2",
+            role: "ASISTEN",
+            responseType: "JAWABAN",
+            content: "jawab",
+            citations: [{ regulasi: "R", versi: "1", heading: null, kutipan: "bocor", chunk_id: "c" }],
+          },
+        ]
+      );
     }),
   },
   $executeRaw: vi.fn(async (sql: TemplateStringsArray, idBaris: string) => {

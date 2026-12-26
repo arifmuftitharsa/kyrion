@@ -18,10 +18,26 @@ NAMA_LOGGER = "kyrion_indexer"
 
 # Daftar izin medan. Menambah medan = keputusan sadar; "isi", "teks", "url", "kunci" tidak ada di sini.
 MEDAN_DIIZINKAN = frozenset(
-    {"job_id", "version_id", "halaman", "jumlah", "durasi_ms", "percobaan", "status", "kode", "galat", "sqlstate",
-     # kyrion_asisten.layanan
-     "permintaan_id", "alasan", "kejadian", "jumlah_langkah_tool", "panggilan_model", "jumlah_potongan",
-     "alasan_validator"}
+    {
+        "job_id",
+        "version_id",
+        "halaman",
+        "jumlah",
+        "durasi_ms",
+        "percobaan",
+        "status",
+        "kode",
+        "galat",
+        "sqlstate",
+        # kyrion_asisten.layanan
+        "permintaan_id",
+        "alasan",
+        "kejadian",
+        "jumlah_langkah_tool",
+        "panggilan_model",
+        "jumlah_potongan",
+        "alasan_validator",
+    }
 )
 _PERISTIWA = re.compile(r"^[a-z][a-z0-9_]*$")
 _MAKS_PANJANG_TEKS = 100
@@ -32,7 +48,9 @@ MAKS_PANJANG_KHUSUS = {"alasan_validator": 500}
 class _FormatJson(logging.Formatter):
     def format(self, record: logging.LogRecord) -> str:
         baris = {
-            "waktu": datetime.fromtimestamp(record.created, UTC).isoformat(timespec="milliseconds").replace("+00:00", "Z"),
+            "waktu": datetime.fromtimestamp(record.created, UTC)
+            .isoformat(timespec="milliseconds")
+            .replace("+00:00", "Z"),
             "tingkat": record.levelname.lower(),
             "peristiwa": record.getMessage(),
             **getattr(record, "medan", {}),

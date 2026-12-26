@@ -100,14 +100,8 @@ async function denganVersiDraf<T>(
   }
 }
 
-export async function createChange(
-  regulationId: string,
-  versionId: string,
-  masukan: MasukanPerubahan,
-): Promise<void> {
-  await denganVersiDraf(regulationId, versionId, (tx) =>
-    tx.change.create({ data: { ...masukan, versionId } }),
-  );
+export async function createChange(regulationId: string, versionId: string, masukan: MasukanPerubahan): Promise<void> {
+  await denganVersiDraf(regulationId, versionId, (tx) => tx.change.create({ data: { ...masukan, versionId } }));
 }
 
 export async function updateChange(
@@ -122,11 +116,7 @@ export async function updateChange(
   if (count === 0) throw new ChangeNotFoundError("Perubahan tidak ditemukan");
 }
 
-export async function deleteChange(
-  regulationId: string,
-  versionId: string,
-  changeId: string,
-): Promise<void> {
+export async function deleteChange(regulationId: string, versionId: string, changeId: string): Promise<void> {
   const { count } = await denganVersiDraf(regulationId, versionId, (tx) =>
     tx.change.deleteMany({ where: { id: changeId, versionId } }),
   );

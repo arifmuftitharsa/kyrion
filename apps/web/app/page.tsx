@@ -29,12 +29,7 @@ export default async function HalamanDaftar({ searchParams }: PageProps<"/">) {
       <KepalaHalaman judul="Regulations">Aturan kampus dan versi yang berlaku hari ini.</KepalaHalaman>
       {/* Hanya kategori yang punya regulasi yang dibaca, jadi tanpa kategori berarti belum ada regulasi. */}
       {daftarKategori.length > 0 ? (
-        <PencarianRegulasi
-          cari={cari}
-          kategori={kategori ?? ""}
-          daftarKategori={daftarKategori}
-          jumlah={daftar.length}
-        >
+        <PencarianRegulasi cari={cari} kategori={kategori ?? ""} daftarKategori={daftarKategori} jumlah={daftar.length}>
           {daftar.map((regulasi) => (
             <BarisRegulasi
               key={regulasi.slug}

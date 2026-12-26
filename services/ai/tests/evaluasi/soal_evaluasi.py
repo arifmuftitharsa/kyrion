@@ -14,14 +14,26 @@ import yaml
 from kyrion_asisten.router import _MINTA_ISI, _PERTANYAAN_VERSI
 
 BERKAS_TEMPLAT = "TEMPLAT.yaml"
-STATUS_PER_KATEGORI = {"isi": "JAWABAN", "tanggal": "JAWABAN", "antarversi": "TOLAK", "luar_cakupan": "TOLAK",
-                       "ambigu": "TANYA_BALIK"}
+STATUS_PER_KATEGORI = {
+    "isi": "JAWABAN",
+    "tanggal": "JAWABAN",
+    "antarversi": "TOLAK",
+    "luar_cakupan": "TOLAK",
+    "ambigu": "TANYA_BALIK",
+}
 # Jumlah soal dan jumlah held-out per kategori (PROTOKOL bagian 3).
 KOMPOSISI = {"isi": (20, 4), "tanggal": (10, 2), "antarversi": (8, 2), "luar_cakupan": (12, 2), "ambigu": (10, 2)}
 PERTANYAAN_MAKS = 1000  # batas PermintaanTanya.pertanyaan
 _TEKS_WAJIB = ("id", "kategori", "pertanyaan", "status_diharapkan", "ditulis_oleh", "diverifikasi_oleh")
-_BIDANG = frozenset(_TEKS_WAJIB) | {"tanggal_acuan", "regulasi_diharapkan", "versi_diharapkan", "halaman_diharapkan",
-                                    "butir_wajib", "kunci_jawaban", "heldout"}
+_BIDANG = frozenset(_TEKS_WAJIB) | {
+    "tanggal_acuan",
+    "regulasi_diharapkan",
+    "versi_diharapkan",
+    "halaman_diharapkan",
+    "butir_wajib",
+    "kunci_jawaban",
+    "heldout",
+}
 
 
 class SoalTidakValid(Exception):
@@ -92,8 +104,9 @@ def _soal(isi: object, berkas: str) -> Soal:
         halaman = _daftar(isi, "halaman_diharapkan", asal, lambda n: type(n) is int and n >= 1)
         butir = _daftar(isi, "butir_wajib", asal, lambda n: isinstance(n, str) and bool(n.strip()))
         _teks(isi, "kunci_jawaban", asal)  # wajib ada untuk penilai manusia; tidak dipakai runner
-    return Soal(teks["id"], kategori, teks["pertanyaan"], tanggal, status, regulasi, versi, halaman, butir,
-                isi["heldout"])
+    return Soal(
+        teks["id"], kategori, teks["pertanyaan"], tanggal, status, regulasi, versi, halaman, butir, isi["heldout"]
+    )
 
 
 def _baca(berkas: Path) -> tuple[list, str]:
@@ -142,7 +155,10 @@ def pelanggaran(soal: Sequence[Soal]) -> list[str]:
         if s.kategori == "antarversi" and re.search(r"\b20\d\d\b", s.pertanyaan):
             hasil.append(f"{s.id}: soal antarversi tidak menyebut tahun")
         # Asisten boleh menjawabnya dengan sitasi versi saja, dan sitasi itu tidak punya halaman untuk dinilai.
-        if (s.status_diharapkan == "JAWABAN" and _PERTANYAAN_VERSI.search(s.pertanyaan)
-                and not _MINTA_ISI.search(s.pertanyaan)):
+        if (
+            s.status_diharapkan == "JAWABAN"
+            and _PERTANYAAN_VERSI.search(s.pertanyaan)
+            and not _MINTA_ISI.search(s.pertanyaan)
+        ):
             hasil.append(f"{s.id}: hanya menanyakan versi, tidak bisa dinilai halamannya")
     return hasil

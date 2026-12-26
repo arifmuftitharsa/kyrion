@@ -27,8 +27,7 @@ loadEnvConfig(process.cwd());
 // Akar repository: dua tingkat di atas apps/web (skrip dijalankan dari apps/web, seperti seed.ts).
 const AKAR_REPOSITORY = path.resolve(process.cwd(), "..", "..");
 
-const PENGINGAT_ACL =
-  "Di Windows mode 0o600 tidak ditegakkan; simpan berkas privat di folder dengan ACL terbatas.";
+const PENGINGAT_ACL = "Di Windows mode 0o600 tidak ditegakkan; simpan berkas privat di folder dengan ACL terbatas.";
 
 const PEMULIHAN_MANUAL = [
   "Pemulihan manual:",
@@ -83,7 +82,9 @@ async function main(prisma: PrismaClient): Promise<number> {
     const h = await cabutKunciOperator(konteks, { id });
     console.log(`Kunci dicabut: id ${h.id}, status ${h.status}`);
     if (!h.adaKunciAktifTersisa) {
-      console.warn("PERINGATAN: tidak ada kunci aktif tersisa; penandatanganan gagal tertutup sampai kunci baru dibuat (perintah buat).");
+      console.warn(
+        "PERINGATAN: tidak ada kunci aktif tersisa; penandatanganan gagal tertutup sampai kunci baru dibuat (perintah buat).",
+      );
     }
     console.log("Tanda tangan lama dari kunci yang dicabut ditolak selamanya (re-sign ditunda ke v1.0).");
   }

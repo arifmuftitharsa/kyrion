@@ -55,12 +55,8 @@ describe("bangunPayloadPengesahan", () => {
   });
 
   it("menolak approvedById bukan UUID, pesan tanpa nilai", () => {
-    expect(() => bangunPayloadPengesahan({ ...DASAR, approvedById: "rahasia-bukan-uuid" })).toThrow(
-      /approvedById/,
-    );
-    expect(() => bangunPayloadPengesahan({ ...DASAR, approvedById: "rahasia-bukan-uuid" })).not.toThrow(
-      /rahasia/,
-    );
+    expect(() => bangunPayloadPengesahan({ ...DASAR, approvedById: "rahasia-bukan-uuid" })).toThrow(/approvedById/);
+    expect(() => bangunPayloadPengesahan({ ...DASAR, approvedById: "rahasia-bukan-uuid" })).not.toThrow(/rahasia/);
   });
 
   it("menerima approvedById UUIDv4 dan UUIDv7", () => {

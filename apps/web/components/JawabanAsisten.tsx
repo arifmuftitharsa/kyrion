@@ -68,9 +68,7 @@ export default function JawabanAsisten({
       <SimbolKyrion ukuran={26} className="mt-px" />
       <div className="grid grid-cols-1 gap-4 leading-[1.7] wrap-anywhere">
         <p className="whitespace-pre-wrap">{jawaban}</p>
-        {status === "TOLAK" && (
-          <p className="text-sm text-ink-2">Tidak dijawab{alasan && `: ${ALASAN[alasan]}`}.</p>
-        )}
+        {status === "TOLAK" && <p className="text-sm text-ink-2">Tidak dijawab{alasan && `: ${ALASAN[alasan]}`}.</p>}
         {sitasi.length > 0 && <DaftarSumber sitasi={sitasi} />}
         {tanggalAcuan && (
           <p className="text-sm text-ink-2">

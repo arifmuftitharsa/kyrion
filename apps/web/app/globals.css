@@ -282,7 +282,10 @@
         max-width: 20rem;
         margin: 0.375rem 0;
         position-area: block-end span-inline-start;
-        position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+        position-try-fallbacks:
+          flip-block,
+          flip-inline,
+          flip-block flip-inline;
 
         &::backdrop {
           background: none;

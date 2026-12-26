@@ -15,8 +15,7 @@ from kyrion_asisten.agen import HasilAgen
 from kyrion_asisten.kontrak import AlasanTolak, KeluaranModel, Meta, PermintaanTanya, ResponsTanya, RujukanModel, Sitasi
 from kyrion_asisten.router import HasilRouter, Lanjut
 from kyrion_asisten.tanggal import format_tanggal
-from kyrion_asisten.validator import (
-    TEKS_TOLAK, PotonganDiambil, hanya_versi, jawaban_tercetak, kutipan_asli, validasi)
+from kyrion_asisten.validator import TEKS_TOLAK, PotonganDiambil, hanya_versi, jawaban_tercetak, kutipan_asli, validasi
 from kyrion_indexer.log import MAKS_PANJANG_KHUSUS, catat, ringkas_galat
 
 NAMA_LOGGER = "kyrion_asisten"
@@ -44,13 +43,23 @@ def _tolak(alasan: AlasanTolak) -> dict:
 def _sitasi(rujukan: RujukanModel, lanjut: Lanjut, hasil: HasilAgen) -> Sitasi:
     """Nama regulasi, nomor versi, heading, dan halaman dari data server, bukan dari model."""
     versi = next(v for v in lanjut.versi_berlaku if v.version_id == rujukan.version_id)
-    dasar = {"jenis": rujukan.jenis, "version_id": versi.version_id, "regulasi": versi.nama_regulasi,
-             "versi": versi.version_number}
+    dasar = {
+        "jenis": rujukan.jenis,
+        "version_id": versi.version_id,
+        "regulasi": versi.nama_regulasi,
+        "versi": versi.version_number,
+    }
     if rujukan.jenis == "versi":
         return Sitasi(**dasar)
     p = next(p for p in hasil.potongan_diambil if p.chunk_id == rujukan.chunk_id)
-    return Sitasi(**dasar, chunk_id=p.chunk_id, heading=p.heading, page_start=p.page_start, page_end=p.page_end,
-                  kutipan=kutipan_asli(rujukan.kutipan, p.teks))
+    return Sitasi(
+        **dasar,
+        chunk_id=p.chunk_id,
+        heading=p.heading,
+        page_start=p.page_start,
+        page_end=p.page_end,
+        kutipan=kutipan_asli(rujukan.kutipan, p.teks),
+    )
 
 
 def _teks_versi(keluaran: KeluaranModel, lanjut: Lanjut) -> str:
@@ -59,12 +68,16 @@ def _teks_versi(keluaran: KeluaranModel, lanjut: Lanjut) -> str:
     versi = [v for i in unik for v in lanjut.versi_berlaku if v.version_id == i]
     return " ".join(
         f"Versi yang berlaku: {v.nama_regulasi} versi {v.version_number}, berlaku sejak "
-        f"{format_tanggal(v.effective_date)}." for v in versi)
+        f"{format_tanggal(v.effective_date)}."
+        for v in versi
+    )
 
 
 def _dari_keluaran(keluaran: KeluaranModel, lanjut: Lanjut, hasil: HasilAgen, catatan: dict) -> dict:
-    diambil = [PotonganDiambil(chunk_id=p.chunk_id, version_id=p.version_id, teks=p.teks, heading=p.heading)
-               for p in hasil.potongan_diambil]
+    diambil = [
+        PotonganDiambil(chunk_id=p.chunk_id, version_id=p.version_id, teks=p.teks, heading=p.heading)
+        for p in hasil.potongan_diambil
+    ]
     periksa = validasi(keluaran, diambil, lanjut.versi_berlaku_ids, lanjut.boleh_sitasi_versi)
     if not periksa.lulus:
         catatan["alasan_validator"] = "; ".join(periksa.alasan)[: MAKS_PANJANG_KHUSUS["alasan_validator"]]
@@ -79,9 +92,7 @@ def _dari_keluaran(keluaran: KeluaranModel, lanjut: Lanjut, hasil: HasilAgen, ca
 
 
 class LayananTanya:
-    def __init__(
-        self, router: Perute, agen: Penjawab, jam: Callable[[], float], logger: logging.Logger | None = None
-    ):
+    def __init__(self, router: Perute, agen: Penjawab, jam: Callable[[], float], logger: logging.Logger | None = None):
         """`jam` mengembalikan detik monotonik."""
         self._router = router
         self._agen = agen
@@ -117,10 +128,14 @@ class LayananTanya:
 
         def bangun(isi: dict) -> ResponsTanya:
             meta = Meta(
-                model=model, panggilan_model=catatan["panggilan_model"], durasi_ms=self._durasi_ms(mulai, catatan))
+                model=model, panggilan_model=catatan["panggilan_model"], durasi_ms=self._durasi_ms(mulai, catatan)
+            )
             return ResponsTanya(
-                **isi, tanggal_acuan=rute.tanggal_acuan, regulasi_belum_tersedia=sumber.regulasi_belum_tersedia,
-                meta=meta)
+                **isi,
+                tanggal_acuan=rute.tanggal_acuan,
+                regulasi_belum_tersedia=sumber.regulasi_belum_tersedia,
+                meta=meta,
+            )
 
         try:
             return bangun(self._isi(rute, hasil, catatan))
@@ -131,8 +146,14 @@ class LayananTanya:
     def _isi(self, rute: HasilRouter, hasil: HasilAgen | None, catatan: dict) -> dict:
         if hasil is None:
             d = rute.langsung
-            return {"status": d.status, "jawaban": d.jawaban, "pilihan": d.pilihan,
-                    "tanggal_pilihan": d.tanggal_pilihan, "sitasi": [], "alasan": d.alasan}
+            return {
+                "status": d.status,
+                "jawaban": d.jawaban,
+                "pilihan": d.pilihan,
+                "tanggal_pilihan": d.tanggal_pilihan,
+                "sitasi": [],
+                "alasan": d.alasan,
+            }
         if hasil.kejadian != "selesai":
             return _tolak(_ALASAN_KEJADIAN[hasil.kejadian])
         return _dari_keluaran(hasil.keluaran, rute.lanjut, hasil, catatan)

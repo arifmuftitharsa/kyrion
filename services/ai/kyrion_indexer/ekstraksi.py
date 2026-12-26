@@ -83,8 +83,10 @@ def _kotak_gambar_isi(halaman, hiasan: set[int]) -> list[tuple[float, float, flo
         if g["stream"].objid not in hiasan
     ]
     isi = [
-        k for k in kotak
-        if k[2] - k[0] > MIN_LEBAR_GAMBAR and k[3] - k[1] > MIN_TINGGI_GAMBAR
+        k
+        for k in kotak
+        if k[2] - k[0] > MIN_LEBAR_GAMBAR
+        and k[3] - k[1] > MIN_TINGGI_GAMBAR
         and len(halaman.within_bbox(k).chars) <= MAKS_HURUF_DI_ATAS_GAMBAR
     ]
     return sorted(isi, key=lambda k: (k[1], k[0]))
@@ -131,7 +133,11 @@ def ekstrak(berkas: bytes, salin: Callable[[bytes], str] | None = None) -> Dokum
                 if kalender:
                     teks = [(atas, b) for atas, t in kalender.baris(halaman) for b in _bersih(t)]
                 elif kotak:  # textmap yang sama dengan extract_text, ditambah posisi tiap baris
-                    teks = [(l["top"], b) for l in halaman.extract_text_lines(return_chars=False) for b in _bersih(l["text"])]
+                    teks = [
+                        (l["top"], b)
+                        for l in halaman.extract_text_lines(return_chars=False)
+                        for b in _bersih(l["text"])
+                    ]
                 else:
                     teks = [(0.0, b) for b in _bersih(halaman.extract_text() or "")]
                 halaman_terbaca.append((nomor, teks, [(k[1], _render(halaman, k)) for k in kotak]))

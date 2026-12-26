@@ -3,7 +3,12 @@ import { perubahanAntaraVersi, type VersiBanding } from "./banding";
 
 const ubah = (id: string) => ({ id, description: `Perubahan ${id}`, source: "CHANGELOG" as const, page: null });
 
-function versi(id: string, effectiveDate: string, status: VersiBanding["status"], perubahan: string[] = []): VersiBanding {
+function versi(
+  id: string,
+  effectiveDate: string,
+  status: VersiBanding["status"],
+  perubahan: string[] = [],
+): VersiBanding {
   return { id, versionNumber: id, effectiveDate, status, perubahan: perubahan.map(ubah) };
 }
 
@@ -12,8 +17,7 @@ const B = versi("B", "2025-08-01", "DIGANTIKAN", ["b1", "b2"]);
 const C = versi("C", "2026-08-01", "SAH", ["c1"]);
 const semua = [C, A, B]; // sengaja tidak berurutan
 
-const idKelompok = (h: ReturnType<typeof perubahanAntaraVersi>) =>
-  h.ok ? h.kelompok.map((k) => k.versi.id) : h;
+const idKelompok = (h: ReturnType<typeof perubahanAntaraVersi>) => (h.ok ? h.kelompok.map((k) => k.versi.id) : h);
 
 describe("perubahanAntaraVersi", () => {
   it("menolak versi yang sama, juga bila id tidak ada", () => {

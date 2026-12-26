@@ -244,7 +244,9 @@ describe("putarKunciOperator", () => {
   it("menolak tanpa kunci aktif", async () => {
     const awal = await buatKunci(konteks(dbTiruan().db), { out: out1 });
     await cabutKunciOperator(konteks(dbTiruan().db, T1), { id: awal.id });
-    await expect(putarKunciOperator(konteks(dbTiruan().db, T1), { out: out2 })).rejects.toThrow(/tidak ada kunci aktif/);
+    await expect(putarKunciOperator(konteks(dbTiruan().db, T1), { out: out2 })).rejects.toThrow(
+      /tidak ada kunci aktif/,
+    );
     expect(await ada(out2)).toBe(false);
   });
 
@@ -316,9 +318,9 @@ describe("kegagalan di tengah", () => {
     const gagalTulis: typeof tulisKeyring = async () => {
       throw new Error("disk penuh");
     };
-    await expect(
-      putarKunciOperator(konteks(t.db, T1, { tulisKeyring: gagalTulis }), { out: out2 }),
-    ).rejects.toThrow("disk penuh");
+    await expect(putarKunciOperator(konteks(t.db, T1, { tulisKeyring: gagalTulis }), { out: out2 })).rejects.toThrow(
+      "disk penuh",
+    );
     expect(t.log).toEqual(["updateMany", "create"]);
     expect(t.nasib).toEqual({ commit: false, rollback: true });
     expect(await ada(out2)).toBe(false);

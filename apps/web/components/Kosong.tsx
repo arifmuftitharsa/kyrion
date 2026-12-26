@@ -20,9 +20,7 @@ export default function Kosong({ ikon, judul, aksi, halaman = false, children }:
       <span className="mb-1 text-ink-3">
         <Ikon nama={ikon} ukuran={halaman ? 40 : 32} />
       </span>
-      <Judul
-        className={`font-semibold tracking-tight text-balance ${halaman ? "text-2xl/tight" : "text-lg/snug"}`}
-      >
+      <Judul className={`font-semibold tracking-tight text-balance ${halaman ? "text-2xl/tight" : "text-lg/snug"}`}>
         {judul}
       </Judul>
       <p className="max-w-[68ch] text-pretty text-ink-2">{children}</p>

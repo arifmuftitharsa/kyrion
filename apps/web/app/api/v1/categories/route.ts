@@ -5,12 +5,7 @@ import { buatMasalah } from "@/lib/api/masalah";
 import { invalidasiKategori } from "@/lib/cache/kategori";
 import { periksaOrigin } from "@/lib/api/origin";
 import { bacaJson, galatValidasi } from "@/lib/api/validasi";
-import {
-  createCategory,
-  getAdminCategoryBySlug,
-  getCategoryPage,
-  isCategorySlugTaken,
-} from "@/lib/data/categories";
+import { createCategory, getAdminCategoryBySlug, getCategoryPage, isCategorySlugTaken } from "@/lib/data/categories";
 import { CategorySlugTakenError } from "@/lib/domain/kategori";
 import { createSlug } from "@/lib/domain/slug";
 import { skemaKategoriBaru, skemaKueriKategori } from "@/lib/skema";
@@ -30,10 +25,7 @@ export async function GET(request: Request): Promise<Response> {
   try {
     const { page, limit } = query.data;
     const { data, total } = await getCategoryPage(page, limit);
-    return Response.json(
-      { data, meta: { page, limit, total } },
-      { headers: { "Cache-Control": "no-store" } },
-    );
+    return Response.json({ data, meta: { page, limit, total } }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     // Hanya nama galat yang dicatat: pesan atau stack bisa membawa jejak data.
     console.error("Galat daftar kategori:", error instanceof Error ? error.name : "galat tidak dikenal");

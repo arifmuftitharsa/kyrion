@@ -14,7 +14,10 @@ export const skemaEnvEmail = z.object({
   EMAIL_FROM: z.email(),
   MAILTRAP_API_TOKEN: z.string().min(1),
   // Bilangan bulat positif pada string desimal; batas 15 digit menjaga angka tetap aman.
-  MAILTRAP_SANDBOX_ID: z.string().regex(/^[1-9]\d{0,14}$/).transform(Number),
+  MAILTRAP_SANDBOX_ID: z
+    .string()
+    .regex(/^[1-9]\d{0,14}$/)
+    .transform(Number),
   NODE_ENV: z.string(),
 });
 
@@ -44,7 +47,10 @@ export function buatPengirim(env: EnvEmail, deps: DepsPengirim): PengirimEmail {
   if (!adapter.success) throw new GalatKonfigurasiEmail(["EMAIL_ADAPTER"]);
 
   if (adapter.data === "mailtrap") {
-    const cfg = bacaEnv(skemaEnvEmail.pick({ EMAIL_FROM: true, MAILTRAP_API_TOKEN: true, MAILTRAP_SANDBOX_ID: true }), env);
+    const cfg = bacaEnv(
+      skemaEnvEmail.pick({ EMAIL_FROM: true, MAILTRAP_API_TOKEN: true, MAILTRAP_SANDBOX_ID: true }),
+      env,
+    );
     return buatPengirimMailtrap({
       token: cfg.MAILTRAP_API_TOKEN,
       sandboxId: cfg.MAILTRAP_SANDBOX_ID,

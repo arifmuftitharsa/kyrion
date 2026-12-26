@@ -62,10 +62,7 @@ export async function POST(
     }
 
     revalidatePath("/", "layout");
-    return Response.json(
-      { data: { id: versi.id, status: "SAH" } },
-      { headers: { "Cache-Control": "no-store" } },
-    );
+    return Response.json({ data: { id: versi.id, status: "SAH" } }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     // Hanya nama galat yang dicatat: pesan atau stack bisa membawa jejak data.
     console.error("Galat pengesahan versi:", error instanceof Error ? error.name : "galat tidak dikenal");

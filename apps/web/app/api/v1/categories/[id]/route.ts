@@ -24,8 +24,7 @@ import { skemaIdKategori, skemaKategoriUbah } from "@/lib/skema";
 type Konteks = { params: Promise<{ id: string }> };
 
 // ID berformat salah diperlakukan sama dengan ID yang tidak ada.
-const tidakDitemukan = (request: Request) =>
-  buatMasalah("not-found", request, { detail: "Kategori tidak ditemukan." });
+const tidakDitemukan = (request: Request) => buatMasalah("not-found", request, { detail: "Kategori tidak ditemukan." });
 
 const konflik = (request: Request, detail: string) => buatMasalah("state-conflict", request, { detail });
 

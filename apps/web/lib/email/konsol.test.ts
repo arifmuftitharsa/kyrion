@@ -9,7 +9,9 @@ describe("buatPengirimKonsol", () => {
     "menolak TIDAK_DIIZINKAN dan tidak mencetak saat NODE_ENV=%j",
     async (env) => {
       const cetak = vi.fn();
-      const galat = await buatPengirimKonsol(env, cetak).kirim(pesan).catch((e: unknown) => e);
+      const galat = await buatPengirimKonsol(env, cetak)
+        .kirim(pesan)
+        .catch((e: unknown) => e);
       expect(galat).toBeInstanceOf(GalatPengirimEmail);
       expect((galat as GalatPengirimEmail).alasan).toBe("TIDAK_DIIZINKAN");
       expect(cetak).not.toHaveBeenCalled();

@@ -79,13 +79,17 @@ describe("POST approval: Origin", () => {
 
 describe("POST approval: akses", () => {
   it("anonim (Origin benar) -> 401", async () => {
-    jagaMock.mockResolvedValue({ respons: buatMasalah("unauthenticated", new Request(ORIGIN), { detail: "Perlu masuk." }) });
+    jagaMock.mockResolvedValue({
+      respons: buatMasalah("unauthenticated", new Request(ORIGIN), { detail: "Perlu masuk." }),
+    });
     expect((await panggil()).status).toBe(401);
     expect(sahkanMock).not.toHaveBeenCalled();
   });
 
   it("Sivitas -> 403", async () => {
-    jagaMock.mockResolvedValue({ respons: buatMasalah("forbidden", new Request(ORIGIN), { detail: "Tidak diizinkan." }) });
+    jagaMock.mockResolvedValue({
+      respons: buatMasalah("forbidden", new Request(ORIGIN), { detail: "Tidak diizinkan." }),
+    });
     expect((await panggil()).status).toBe(403);
     expect(sahkanMock).not.toHaveBeenCalled();
   });
@@ -147,9 +151,17 @@ describe("POST approval: sukses", () => {
 
 describe("POST approval: galat domain dan lainnya", () => {
   it.each([
-    ["VersionNotEditableError", new VersionNotEditableError("pesan asli rahasia-1"), "Versi bukan Draf atau sudah berubah."],
+    [
+      "VersionNotEditableError",
+      new VersionNotEditableError("pesan asli rahasia-1"),
+      "Versi bukan Draf atau sudah berubah.",
+    ],
     ["VersionWithoutFileError", new VersionWithoutFileError("pesan asli rahasia-2"), PESAN_TANPA_BERKAS],
-    ["VersionEffectiveDateTakenError", new VersionEffectiveDateTakenError("pesan asli rahasia-3"), PESAN_TANGGAL_KEMBAR],
+    [
+      "VersionEffectiveDateTakenError",
+      new VersionEffectiveDateTakenError("pesan asli rahasia-3"),
+      PESAN_TANGGAL_KEMBAR,
+    ],
   ])("%s -> 409 state-conflict, detail tetap", async (_nama, galat, detail) => {
     sahkanMock.mockRejectedValue(galat);
     const r = await status(await panggil());

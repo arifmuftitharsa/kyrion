@@ -43,12 +43,9 @@ describe("skemaKategoriUbah", () => {
     expect(skemaKategoriUbah.safeParse({ name }).success).toBe(false);
   });
 
-  it.each([{ slug: "x" }, { name: "Pajak", nama: "y" }, { nama: "Pajak" }])(
-    "menolak field asing: %o",
-    (masukan) => {
-      expect(skemaKategoriUbah.safeParse(masukan).success).toBe(false);
-    },
-  );
+  it.each([{ slug: "x" }, { name: "Pajak", nama: "y" }, { nama: "Pajak" }])("menolak field asing: %o", (masukan) => {
+    expect(skemaKategoriUbah.safeParse(masukan).success).toBe(false);
+  });
 });
 
 describe("skemaRegulasi", () => {

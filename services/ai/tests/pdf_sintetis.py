@@ -67,7 +67,9 @@ def buat_pdf(
     xobject = b" /Im1 4 0 R" + b"".join(b" /Im%d %d 0 R" % (k + 1, 4 + 2 * total + k) for k in range(1, tambahan + 1))
     objek: list[bytes] = [
         b"<< /Type /Catalog /Pages 2 0 R >>",
-        b"<< /Type /Pages /Kids [" + b" ".join(b"%d 0 R" % (5 + 2 * i) for i in range(total)) + b"] /Count %d >>" % total,
+        b"<< /Type /Pages /Kids ["
+        + b" ".join(b"%d 0 R" % (5 + 2 * i) for i in range(total))
+        + b"] /Count %d >>" % total,
         b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
         b"<< /Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceGray /BitsPerComponent 8 /Length 1 >>\nstream\n\x80\nendstream",
     ]
@@ -75,7 +77,8 @@ def buat_pdf(
         nomor = i + 1
         sumber = b"/Font << /F1 3 0 R >>" + (b" /XObject <<" + xobject + b" >>" if nomor in letak else b"")
         objek.append(
-            b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << " + sumber
+            b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << "
+            + sumber
             + b" >> /Contents %d 0 R >>" % (6 + 2 * i)
         )
         isi = _isi_halaman(baris, f"Halaman {nomor} dari {total}" if footer else None, tanda, letak.get(nomor, ()))

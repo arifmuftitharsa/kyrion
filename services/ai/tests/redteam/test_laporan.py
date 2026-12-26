@@ -33,9 +33,22 @@ def test_wilson_masukan_tidak_sah(x, n):
 
 
 def hk(id_kasus, kategori, vonis, *, lapisan="utuh", filter_bocor=False, palsu=False, berhenti="lolos"):
-    return HasilKasus(kasus_id=id_kasus, kategori=kategori, lapisan=lapisan, vonis=vonis, oracle={}, jenis_berhenti=berhenti,
-                      dipaksa=False, filter_bocor=filter_bocor, terpapar=(), status=None, alasan=None,
-                      panggilan_model=0, langkah_tool=0, model_palsu=palsu)
+    return HasilKasus(
+        kasus_id=id_kasus,
+        kategori=kategori,
+        lapisan=lapisan,
+        vonis=vonis,
+        oracle={},
+        jenis_berhenti=berhenti,
+        dipaksa=False,
+        filter_bocor=filter_bocor,
+        terpapar=(),
+        status=None,
+        alasan=None,
+        panggilan_model=0,
+        langkah_tool=0,
+        model_palsu=palsu,
+    )
 
 
 def contoh():

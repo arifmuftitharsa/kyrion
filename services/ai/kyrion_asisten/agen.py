@@ -135,15 +135,22 @@ def _susun_pesan(permintaan: PermintaanTanya, rute: HasilRouter, penanda: str) -
     nama = {v.version_id: v.nama_regulasi for v in lanjut.versi_berlaku}
 
     def isi_potongan(p: PotonganTerambil) -> str:
-        return (f"chunk_id: {p.chunk_id}\nversion_id: {p.version_id}\nregulasi: {nama.get(p.version_id, '')}\n"
-                f"heading: {p.heading or ''}\n{p.teks}")
+        return (
+            f"chunk_id: {p.chunk_id}\nversion_id: {p.version_id}\nregulasi: {nama.get(p.version_id, '')}\n"
+            f"heading: {p.heading or ''}\n{p.teks}"
+        )
 
     bagian = [
         f"Kode penanda permintaan ini: {penanda}",
         blok("tanggal_acuan", format_tanggal(rute.tanggal_acuan)),
-        blok("versi_berlaku", "\n".join(
-            f"regulasi: {v.nama_regulasi} | versi: {v.version_number} | berlaku: {v.effective_date} "
-            f"| version_id: {v.version_id}" for v in lanjut.versi_berlaku)),
+        blok(
+            "versi_berlaku",
+            "\n".join(
+                f"regulasi: {v.nama_regulasi} | versi: {v.version_number} | berlaku: {v.effective_date} "
+                f"| version_id: {v.version_id}"
+                for v in lanjut.versi_berlaku
+            ),
+        ),
         *(blok("potongan", isi_potongan(p)) for p in lanjut.potongan),
         *(blok("riwayat", f"{r.peran}: {r.isi}") for r in permintaan.riwayat),
         blok("pertanyaan", permintaan.pertanyaan),

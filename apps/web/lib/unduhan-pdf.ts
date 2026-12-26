@@ -28,7 +28,11 @@ export async function responsPdf(berkas: BerkasTersimpan): Promise<Response> {
   try {
     bytes = await bacaBerkas(berkas.key);
   } catch (error) {
-    console.error("Berkas tidak dapat dibaca:", berkas.key, error instanceof Error ? error.name : "galat tidak dikenal");
+    console.error(
+      "Berkas tidak dapat dibaca:",
+      berkas.key,
+      error instanceof Error ? error.name : "galat tidak dikenal",
+    );
     return teks("Berkas tidak ditemukan di penyimpanan.", 500);
   }
 

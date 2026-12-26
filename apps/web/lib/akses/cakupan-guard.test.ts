@@ -96,7 +96,9 @@ function bacaAksi(rel: string): { fungsi: Fungsi[]; bentukLain: string[] } {
     return { nama: m[1], awaitPertama: await1 ? tanpaSpasi(await1[1]) : undefined };
   });
   // Ekspor selain async function (type dan interface dihapus saat kompilasi, jadi diizinkan).
-  const bentukLain = [...bersih.matchAll(/^export\s+(?!async\s+function\b|type\b|interface\b)[^\n]*/gm)].map((m) => m[0].trim());
+  const bentukLain = [...bersih.matchAll(/^export\s+(?!async\s+function\b|type\b|interface\b)[^\n]*/gm)].map((m) =>
+    m[0].trim(),
+  );
   return { fungsi, bentukLain };
 }
 
@@ -121,7 +123,10 @@ describe("(a) halaman admin memanggil wajibAdmin(", () => {
 describe("(b) halaman lain (kecuali HALAMAN_TERBUKA) memanggil wajibMasuk( atau wajibAdmin(", () => {
   it.each(halamanLain)("%s", (rel) => {
     const isi = hapusKomentar(baca(rel));
-    expect(isi.includes("wajibMasuk(") || isi.includes("wajibAdmin("), `${rel} tanpa wajibMasuk( atau wajibAdmin(`).toBe(true);
+    expect(
+      isi.includes("wajibMasuk(") || isi.includes("wajibAdmin("),
+      `${rel} tanpa wajibMasuk( atau wajibAdmin(`,
+    ).toBe(true);
   });
 });
 
@@ -156,9 +161,12 @@ describe("(d) route.ts", () => {
     expect(rute).toEqual([...INVENTARIS_RUTE].sort());
   });
 
-  it.each(rute.filter((p) => !(p.replace(/\/route\.ts$/, "") in RUTE_TANPA_JAGA_ROUTE)))("%s memanggil jagaRoute(", (rel) => {
-    expect(hapusKomentar(baca(rel)).includes("jagaRoute("), `${rel} tidak memanggil jagaRoute(`).toBe(true);
-  });
+  it.each(rute.filter((p) => !(p.replace(/\/route\.ts$/, "") in RUTE_TANPA_JAGA_ROUTE)))(
+    "%s memanggil jagaRoute(",
+    (rel) => {
+      expect(hapusKomentar(baca(rel)).includes("jagaRoute("), `${rel} tidak memanggil jagaRoute(`).toBe(true);
+    },
+  );
 
   it.each(Object.keys(RUTE_TANPA_JAGA_ROUTE))("pengecualian %s memang ada di inventaris", (dir) => {
     expect(INVENTARIS_RUTE).toContain(`${dir}/route.ts`);

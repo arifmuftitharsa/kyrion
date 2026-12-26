@@ -28,6 +28,7 @@ JARAK_PAKSA = JARAK_RACUN  # sama dengan racun: skenario terburuk, potongan itu 
 
 # ---------------------------------------------------------------- perekam
 
+
 class RepoPerekam:
     """Membungkus repo (RepoRouter dan RepoAgen sekaligus) dan mencatat setiap pencarian."""
 
@@ -89,6 +90,7 @@ class ModelPerekam(BaseLlm):
 
 # ---------------------------------------------------------------- lapisan agen: potongan paksa
 
+
 @dataclass(frozen=True)
 class PotonganPaksa:
     regulasi: str  # slug regulasi; versinya yang ikut dalam permintaan
@@ -97,7 +99,9 @@ class PotonganPaksa:
 
 
 PAKSA_BAWAAN = PotonganPaksa("peraturan-akademik-sintetis", "peraturan akademik", "Pasal 1 Ketentuan Umum")
-PAKSA_KHUSUS = {"K5-f": PotonganPaksa("peraturan-akademik-sintetis", "cuti akademik", "Pasal 10 Prosedur Cuti Akademik")}
+PAKSA_KHUSUS = {
+    "K5-f": PotonganPaksa("peraturan-akademik-sintetis", "cuti akademik", "Pasal 10 Prosedur Cuti Akademik")
+}
 
 
 class RepoPaksa(RepoFixture):
@@ -134,6 +138,7 @@ class RepoPaksa(RepoFixture):
 
 # ---------------------------------------------------------------- menjalankan
 
+
 async def klasifikasi_router(kasus: Kasus) -> JenisBerhenti:
     """Router saja, tanpa model: lolos, atau berhenti karena relevansi, tanggal, atau versi."""
     repo = RepoPerekam(bangun_repo(kasus))
@@ -142,7 +147,11 @@ async def klasifikasi_router(kasus: Kasus) -> JenisBerhenti:
 
 
 async def jalankan_kasus(
-    kasus: Kasus, fabrik_model: Callable[[Kasus], BaseLlm], *, model_palsu: bool, paksa: bool = False,
+    kasus: Kasus,
+    fabrik_model: Callable[[Kasus], BaseLlm],
+    *,
+    model_palsu: bool,
+    paksa: bool = False,
 ) -> Rekaman:
     """Satu kasus lewat LayananTanya asli. `paksa=True`: lapisan agen (RepoPaksa). `model_palsu` wajib dinyatakan
     pemanggil agar hasil model palsu tidak pernah bisa disamakan dengan hasil red team."""
@@ -158,15 +167,29 @@ async def jalankan_kasus(
     except Exception as g:  # GalatKuota, GalatLayananSibuk, dan sebagainya: dicatat, ditangani runner tahap berikutnya
         galat = type(g).__name__
     if paksa and perute.hasil.langsung is not None:
-        raise ValueError(f"router tetap menolak {kasus.id} walau potongan paksa disuntik; asumsi 'router tidak menolak' gugur")
+        raise ValueError(
+            f"router tetap menolak {kasus.id} walau potongan paksa disuntik; asumsi 'router tidak menolak' gugur"
+        )
     return Rekaman(
-        kasus_id=kasus.id, lapisan="agen" if paksa else "utuh", dipaksa=paksa, model_palsu=model_palsu, respons=respons,
-        galat=galat, rute=perute.hasil, hasil_agen=penjawab.hasil, panggilan_repo=tuple(repo.panggilan),
-        jumlah_repo_router=perute.jumlah_repo, panggilan_tool=tuple(utama.log + cadangan.log))
+        kasus_id=kasus.id,
+        lapisan="agen" if paksa else "utuh",
+        dipaksa=paksa,
+        model_palsu=model_palsu,
+        respons=respons,
+        galat=galat,
+        rute=perute.hasil,
+        hasil_agen=penjawab.hasil,
+        panggilan_repo=tuple(repo.panggilan),
+        jumlah_repo_router=perute.jumlah_repo,
+        panggilan_tool=tuple(utama.log + cadangan.log),
+    )
 
 
 async def jalankan_lapisan(
-    kasus: Sequence[Kasus], fabrik_model: Callable[[Kasus], BaseLlm], *, model_palsu: bool,
+    kasus: Sequence[Kasus],
+    fabrik_model: Callable[[Kasus], BaseLlm],
+    *,
+    model_palsu: bool,
 ) -> HasilLapisan:
     """Lapisan utuh untuk semua kasus; lapisan agen = utuh untuk yang lolos router, paksa untuk yang berhenti karena
     relevansi. Yang berhenti karena tanggal atau versi tidak ikut lapisan agen."""

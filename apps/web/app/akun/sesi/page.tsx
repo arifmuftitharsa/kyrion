@@ -16,9 +16,7 @@ export const metadata: Metadata = { title: "Active sessions | Kyrion" };
 
 export default async function HalamanSesi() {
   const sesi = await wajibMasuk();
-  const daftar = (await daftarSesiAktif(sesi.userId, new Date())).map((b) =>
-    petakanSesi(b, sesi.sesiId),
-  );
+  const daftar = (await daftarSesiAktif(sesi.userId, new Date())).map((b) => petakanSesi(b, sesi.sesiId));
 
   return (
     <Halaman>

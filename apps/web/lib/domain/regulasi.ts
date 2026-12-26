@@ -15,7 +15,10 @@ export function pesanTolakHapus(jumlahVersi: number): string {
 /** Semua kata di `cari` ada di nama regulasi, tanpa membedakan urutan dan huruf besar-kecil. */
 export function namaCocok(nama: string, cari: string): boolean {
   const isi = nama.toLowerCase();
-  return cari.toLowerCase().split(/\s+/).every((kata) => isi.includes(kata));
+  return cari
+    .toLowerCase()
+    .split(/\s+/)
+    .every((kata) => isi.includes(kata));
 }
 
 /** Slug sudah dipakai regulasi lain (pelanggaran unik). */

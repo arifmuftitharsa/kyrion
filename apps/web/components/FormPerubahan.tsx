@@ -11,13 +11,7 @@ export default function FormPerubahan(props: FormulirProps) {
         <>
           <Kolom id="description" label="Deskripsi perubahan" galat={galat?.description?.[0]}>
             {(atribut) => (
-              <textarea
-                {...atribut}
-                name="description"
-                rows={4}
-                maxLength={500}
-                defaultValue={nilai?.description}
-              />
+              <textarea {...atribut} name="description" rows={4} maxLength={500} defaultValue={nilai?.description} />
             )}
           </Kolom>
 

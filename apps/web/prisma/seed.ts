@@ -31,8 +31,7 @@ interface SeedRegulation {
 const regulations: SeedRegulation[] = [
   {
     name: "Pedoman Akademik",
-    description:
-      "[DATA SINTETIS] Aturan beban studi, penilaian, dan masa studi mahasiswa program sarjana.",
+    description: "[DATA SINTETIS] Aturan beban studi, penilaian, dan masa studi mahasiswa program sarjana.",
     category: "Akademik",
     versions: [
       {
@@ -47,8 +46,16 @@ const regulations: SeedRegulation[] = [
         status: "SAH",
         changeSummary: "Penyesuaian batas maksimal SKS per semester.",
         changes: [
-          { description: "[DATA SINTETIS] Batas maksimal SKS per semester dinaikkan dari 22 menjadi 24 SKS.", source: "CHANGELOG", page: 4 },
-          { description: "[DATA SINTETIS] Syarat IPK untuk mengambil SKS maksimal diperjelas.", source: "PERBANDINGAN", page: 12 },
+          {
+            description: "[DATA SINTETIS] Batas maksimal SKS per semester dinaikkan dari 22 menjadi 24 SKS.",
+            source: "CHANGELOG",
+            page: 4,
+          },
+          {
+            description: "[DATA SINTETIS] Syarat IPK untuk mengambil SKS maksimal diperjelas.",
+            source: "PERBANDINGAN",
+            page: 12,
+          },
         ],
       },
       // Sah tetapi belum berlaku; versi 2025/2026 tetap Sah sampai tanggal ini.
@@ -58,16 +65,23 @@ const regulations: SeedRegulation[] = [
         status: "SAH",
         changeSummary: "Penambahan ketentuan rekognisi pembelajaran lampau.",
         changes: [
-          { description: "[DATA SINTETIS] Bab baru tentang rekognisi pembelajaran lampau.", source: "CHANGELOG", page: 18 },
-          { description: "[DATA SINTETIS] Definisi masa studi maksimal disesuaikan dengan ketentuan rekognisi.", source: "PERBANDINGAN", page: 7 },
+          {
+            description: "[DATA SINTETIS] Bab baru tentang rekognisi pembelajaran lampau.",
+            source: "CHANGELOG",
+            page: 18,
+          },
+          {
+            description: "[DATA SINTETIS] Definisi masa studi maksimal disesuaikan dengan ketentuan rekognisi.",
+            source: "PERBANDINGAN",
+            page: 7,
+          },
         ],
       },
     ],
   },
   {
     name: "Tata Tertib Mahasiswa",
-    description:
-      "[DATA SINTETIS] Hak, kewajiban, dan sanksi bagi mahasiswa di lingkungan kampus.",
+    description: "[DATA SINTETIS] Hak, kewajiban, dan sanksi bagi mahasiswa di lingkungan kampus.",
     category: "Kemahasiswaan",
     versions: [
       {
@@ -82,16 +96,23 @@ const regulations: SeedRegulation[] = [
         status: "SAH",
         changeSummary: "Pembaruan ketentuan penggunaan fasilitas kampus.",
         changes: [
-          { description: "[DATA SINTETIS] Jam operasional laboratorium diperpanjang sampai pukul 21.00.", source: "CHANGELOG", page: 9 },
-          { description: "[DATA SINTETIS] Sanksi keterlambatan pengembalian peralatan dirinci ulang.", source: "PERBANDINGAN", page: null },
+          {
+            description: "[DATA SINTETIS] Jam operasional laboratorium diperpanjang sampai pukul 21.00.",
+            source: "CHANGELOG",
+            page: 9,
+          },
+          {
+            description: "[DATA SINTETIS] Sanksi keterlambatan pengembalian peralatan dirinci ulang.",
+            source: "PERBANDINGAN",
+            page: null,
+          },
         ],
       },
     ],
   },
   {
     name: "Pedoman Tugas Akhir",
-    description:
-      "[DATA SINTETIS] Format penulisan, alur bimbingan, dan syarat sidang tugas akhir.",
+    description: "[DATA SINTETIS] Format penulisan, alur bimbingan, dan syarat sidang tugas akhir.",
     category: "Akademik",
     versions: [
       {
@@ -152,10 +173,7 @@ async function seedCategories(names: string[]): Promise<Map<string, string>> {
 }
 
 /** Upsert berdasarkan kunci unik agar seed aman dijalankan berulang. */
-async function seedRegulation(
-  { name, description, versions }: SeedRegulation,
-  categoryId: string,
-) {
+async function seedRegulation({ name, description, versions }: SeedRegulation, categoryId: string) {
   const regulation = { name, description, slug: createSlug(name), categoryId };
   const { id: regulationId } = await prisma.regulation.upsert({
     where: { slug: regulation.slug },

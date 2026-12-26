@@ -35,7 +35,15 @@ def waktu(teks: str | None) -> datetime | None:
 
 
 def data_dari(m: dict) -> DataVersi:
-    return DataVersi(m["id"], m["regulationId"], m["versionNumber"], m["effectiveDate"], m["fileSha256"], m["fileName"], m["fileSize"])
+    return DataVersi(
+        m["id"],
+        m["regulationId"],
+        m["versionNumber"],
+        m["effectiveDate"],
+        m["fileSha256"],
+        m["fileName"],
+        m["fileSize"],
+    )
 
 
 def test_jumlah_kasus_sesuai_vektor():
@@ -54,8 +62,6 @@ def test_id_kunci_dan_publik_dari_seed_sama(nama):
     spki = privat.public_key().public_bytes(Encoding.DER, PublicFormat.SubjectPublicKeyInfo)
     assert spki.hex() == base64.b64decode(k["kunci_publik_spki_base64"]).hex()
     assert id_kunci(spki) == k["id"]
-
-
 
 
 @pytest.mark.parametrize("k", VEKTOR["kanonis"], ids=lambda k: k["nama"])
@@ -85,7 +91,10 @@ def test_pengesahan_sama_dengan_ts(k):
     publik = load_der_public_key(base64.b64decode(VEKTOR["kunci"]["ed25519_1"]["kunci_publik_spki_base64"]))
     assert isinstance(publik, Ed25519PublicKey)
     publik.verify(bytes.fromhex(k["signature_hex"]), payload)
-    for sig, pesan in ((k["signature_diubah_1_bita_hex"], payload), (k["signature_hex"], bytes.fromhex(k["payload_diubah_1_bita_hex"]))):
+    for sig, pesan in (
+        (k["signature_diubah_1_bita_hex"], payload),
+        (k["signature_hex"], bytes.fromhex(k["payload_diubah_1_bita_hex"])),
+    ):
         with pytest.raises(InvalidSignature):
             publik.verify(bytes.fromhex(sig), pesan)
 

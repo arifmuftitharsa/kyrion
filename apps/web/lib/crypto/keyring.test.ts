@@ -57,7 +57,14 @@ describe("parseKeyring", () => {
   it.each([
     ["id tidak cocok dengan kunci", (a: Buffer) => teks([entriMentah(a, { id: "0".repeat(32) })])],
     ["dua aktif", (a: Buffer) => teks([entriMentah(a), entriMentah(baru())])],
-    ["id ganda", (a: Buffer) => teks([entriMentah(a, { status: "dicabut", dicabutPada: T1.toISOString() }), entriMentah(a, { status: "dicabut", dicabutPada: T1.toISOString() })])],
+    [
+      "id ganda",
+      (a: Buffer) =>
+        teks([
+          entriMentah(a, { status: "dicabut", dicabutPada: T1.toISOString() }),
+          entriMentah(a, { status: "dicabut", dicabutPada: T1.toISOString() }),
+        ]),
+    ],
     ["status tidak dikenal", (a: Buffer) => teks([entriMentah(a, { status: "kedaluwarsa" })])],
     ["aktif dengan dirotasiPada", (a: Buffer) => teks([entriMentah(a, { dirotasiPada: T1.toISOString() })])],
     ["aktif dengan dicabutPada", (a: Buffer) => teks([entriMentah(a, { dicabutPada: T1.toISOString() })])],
@@ -77,12 +84,16 @@ describe("parseKeyring", () => {
     const sampah = Buffer.from("bukan kunci");
     expect(() => parseKeyring(teks([entriMentah(sampah)]))).toThrow(KeyringTidakValid);
     const a = baru();
-    expect(() => parseKeyring(teks([entriMentah(a, { kunciPublik: `${a.toString("base64")}!!` })]))).toThrow(KeyringTidakValid);
+    expect(() => parseKeyring(teks([entriMentah(a, { kunciPublik: `${a.toString("base64")}!!` })]))).toThrow(
+      KeyringTidakValid,
+    );
   });
 
   it("menolak JSON rusak tanpa membocorkan isinya", () => {
     expect(() => parseKeyring("{RAHASIA")).toThrow(KeyringTidakValid);
-    expect(() => parseKeyring("{RAHASIA")).toThrow(expect.objectContaining({ message: expect.not.stringContaining("RAHASIA") }));
+    expect(() => parseKeyring("{RAHASIA")).toThrow(
+      expect.objectContaining({ message: expect.not.stringContaining("RAHASIA") }),
+    );
   });
 });
 
@@ -100,7 +111,11 @@ describe("siklus kunci", () => {
     const k3 = cabutKunci(k2, idKunci(b), T2);
     expect(cariKunci(k3, idKunci(b))).toMatchObject({ status: "dicabut", dicabutPada: T2.toISOString() });
     const k4 = cabutKunci(k2, idKunci(a), T2);
-    expect(cariKunci(k4, idKunci(a))).toMatchObject({ status: "dicabut", dirotasiPada: T1.toISOString(), dicabutPada: T2.toISOString() });
+    expect(cariKunci(k4, idKunci(a))).toMatchObject({
+      status: "dicabut",
+      dirotasiPada: T1.toISOString(),
+      dicabutPada: T2.toISOString(),
+    });
   });
 
   it("menolak: cabut dua kali, cabut id tak dikenal, putar tanpa aktif, tambah saat sudah ada aktif", () => {

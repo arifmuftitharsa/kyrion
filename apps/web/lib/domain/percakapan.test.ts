@@ -5,7 +5,10 @@ import { kelompokWaktu } from "./percakapan";
 const SEKARANG = new Date("2026-12-23T17:30:00Z");
 
 const kelompok = (...waktu: string[]) =>
-  kelompokWaktu(waktu.map((w) => ({ updatedAt: new Date(w) })), SEKARANG).map(([label, isi]) => [label, isi.length]);
+  kelompokWaktu(
+    waktu.map((w) => ({ updatedAt: new Date(w) })),
+    SEKARANG,
+  ).map(([label, isi]) => [label, isi.length]);
 
 describe("kelompokWaktu", () => {
   it("hari dihitung menurut WIB, bukan UTC dan bukan selisih 24 jam", () => {
@@ -29,7 +32,9 @@ describe("kelompokWaktu", () => {
   });
 
   it("urutan daftar dipertahankan, dan kelompok tanpa isi tidak dibuat", () => {
-    expect(kelompok("2026-12-23T17:10:00Z", "2026-12-23T17:05:00Z", "2026-12-20T05:00:00Z", "2026-01-01T05:00:00Z")).toEqual([
+    expect(
+      kelompok("2026-12-23T17:10:00Z", "2026-12-23T17:05:00Z", "2026-12-20T05:00:00Z", "2026-01-01T05:00:00Z"),
+    ).toEqual([
       ["Today", 2],
       ["Previous 7 days", 1],
       ["Older", 1],

@@ -89,7 +89,9 @@ def test_tiap_potongan_dibungkus_content_sendiri_dengan_model_dan_dimensi():
     kw = tiruan.panggilan[0]
     assert kw["model"] == MODEL == "gemini-embedding-2"
     assert len(kw["contents"]) == 3 and all(isinstance(c, types.Content) and len(c.parts) == 1 for c in kw["contents"])
-    assert [c.parts[0].text for c in kw["contents"]] == [teks_dokumen("BAB I JUDUL > Pasal 1 Isi", f"Pasal {i} isi sintetis") for i in range(3)]
+    assert [c.parts[0].text for c in kw["contents"]] == [
+        teks_dokumen("BAB I JUDUL > Pasal 1 Isi", f"Pasal {i} isi sintetis") for i in range(3)
+    ]
     assert kw["config"].output_dimensionality == 768
     assert len(hasil) == 3 and all(len(v) == 768 for v in hasil)
 
@@ -214,7 +216,10 @@ def test_kunci_api_tidak_muncul_di_log_pesan_atau_traceback():
         logging.getLogger(NAMA_LOGGER).handlers.clear()
     keluaran = aliran.getvalue()
     assert keluaran and KUNCI_UJI not in keluaran
-    assert all(set(json.loads(b)) <= {"waktu", "tingkat", "peristiwa", "kode", "percobaan", "galat"} for b in keluaran.splitlines())
+    assert all(
+        set(json.loads(b)) <= {"waktu", "tingkat", "peristiwa", "kode", "percobaan", "galat"}
+        for b in keluaran.splitlines()
+    )
     assert KUNCI_UJI not in str(g.value) and KUNCI_UJI not in repr(g.value)
     assert KUNCI_UJI not in "".join(traceback.format_exception(g.value))
     assert g.value.__cause__ is None and g.value.__suppress_context__
@@ -273,7 +278,8 @@ def test_embed_kueri_memasang_awalan_sekali_tanpa_awalan_dokumen_dengan_batas_wa
 
 
 @pytest.mark.parametrize(
-    ("kode", "kelas"), [(429, KuotaEmbeddingHabis), (401, KunciDitolak), (503, EmbeddingGagal), (400, EmbeddingGagal)])
+    ("kode", "kelas"), [(429, KuotaEmbeddingHabis), (401, KunciDitolak), (503, EmbeddingGagal), (400, EmbeddingGagal)]
+)
 def test_embed_kueri_satu_percobaan_tanpa_tidur(kode, kelas):
     tiruan = KlienTiruan(galat_api(kode, "1s"), None)
     k, tidur = klien(tiruan, rpm=1)

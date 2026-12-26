@@ -27,10 +27,7 @@ export default async function HalamanHapusPerubahan({ params }: Props) {
 
   return (
     <Halaman>
-      <KepalaHalaman
-        judul={boleh ? "Delete change?" : "Delete change"}
-        kembali={{ href: daftar, label: "Changes" }}
-      />
+      <KepalaHalaman judul={boleh ? "Delete change?" : "Delete change"} kembali={{ href: daftar, label: "Changes" }} />
       {boleh ? (
         <KartuKonfirmasi
           data={data}

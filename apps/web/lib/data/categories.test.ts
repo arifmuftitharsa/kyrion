@@ -16,9 +16,9 @@ const $transaction = vi.fn((operasi: Promise<unknown>[]) => Promise.all(operasi)
 
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.mocked(getPrisma).mockReturnValue(
-    { category: { findMany, count }, $transaction } as unknown as ReturnType<typeof getPrisma>,
-  );
+  vi.mocked(getPrisma).mockReturnValue({ category: { findMany, count }, $transaction } as unknown as ReturnType<
+    typeof getPrisma
+  >);
 });
 
 describe("getCategoryPage", () => {
@@ -44,7 +44,8 @@ describe("getCategoryPage", () => {
 
 describe("deleteEmptyCategory (perilaku galat tetap setelah ditambah audit)", () => {
   const audit = { actorId: "u1", keterangan: "Akademik" };
-  const galatPrisma = (code: string) => Object.assign(new (Prisma.PrismaClientKnownRequestError as unknown as new () => Error)(), { code });
+  const galatPrisma = (code: string) =>
+    Object.assign(new (Prisma.PrismaClientKnownRequestError as unknown as new () => Error)(), { code });
   // Isi transaksi (isiTransaksiHapusKategoriKosong) diuji di penghapusan.test.ts; di sini hanya hasil/galatnya.
   const pakaiTransaksi = (hasil: () => unknown, findUnique = vi.fn()) =>
     vi.mocked(getPrisma).mockReturnValue({
@@ -63,7 +64,10 @@ describe("deleteEmptyCategory (perilaku galat tetap setelah ditambah audit)", ()
   });
 
   it("tidak terhapus dan kategori masih ada: CategoryHasRegulationsError", async () => {
-    pakaiTransaksi(() => Promise.resolve(false), vi.fn().mockResolvedValue({ id: "k1", slug: "a", name: "A", _count: { regulations: 2 } }));
+    pakaiTransaksi(
+      () => Promise.resolve(false),
+      vi.fn().mockResolvedValue({ id: "k1", slug: "a", name: "A", _count: { regulations: 2 } }),
+    );
     await expect(deleteEmptyCategory("k1", audit)).rejects.toBeInstanceOf(CategoryHasRegulationsError);
   });
 

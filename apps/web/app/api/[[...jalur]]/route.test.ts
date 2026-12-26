@@ -3,8 +3,7 @@ import { DELETE, GET, PATCH, POST, PUT } from "./route";
 
 const METODE = { GET, POST, PUT, PATCH, DELETE };
 
-const panggil = (metode: keyof typeof METODE, url: string) =>
-  METODE[metode](new Request(url, { method: metode }));
+const panggil = (metode: keyof typeof METODE, url: string) => METODE[metode](new Request(url, { method: metode }));
 
 describe("jalur /api tak dikenal", () => {
   it.each(Object.keys(METODE) as (keyof typeof METODE)[])("%s -> 404 problem+json", async (metode) => {

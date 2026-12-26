@@ -18,9 +18,23 @@ def test_soal_sah_dimuat_berurutan(tmp_path):
     assert sorted(hash_soal) == ["isi.yaml", "luar_cakupan.yaml"]
 
 
-@pytest.mark.parametrize("bidang", ["id", "kategori", "pertanyaan", "status_diharapkan", "heldout", "ditulis_oleh",
-                                    "diverifikasi_oleh", "regulasi_diharapkan", "versi_diharapkan",
-                                    "halaman_diharapkan", "butir_wajib", "kunci_jawaban"])
+@pytest.mark.parametrize(
+    "bidang",
+    [
+        "id",
+        "kategori",
+        "pertanyaan",
+        "status_diharapkan",
+        "heldout",
+        "ditulis_oleh",
+        "diverifikasi_oleh",
+        "regulasi_diharapkan",
+        "versi_diharapkan",
+        "halaman_diharapkan",
+        "butir_wajib",
+        "kunci_jawaban",
+    ],
+)
 def test_bidang_hilang_ditolak(tmp_path, bidang):
     soal = blok()
     del soal[bidang]
@@ -28,19 +42,38 @@ def test_bidang_hilang_ditolak(tmp_path, bidang):
         muat_soal(tulis_soal(tmp_path, [soal]))
 
 
-@pytest.mark.parametrize("ubah", [
-    {"kategori": "lain"}, {"status_diharapkan": "MUNGKIN"}, {"diverifikasi_oleh": ""}, {"ditulis_oleh": "  "},
-    {"halaman_diharapkan": []}, {"halaman_diharapkan": [0]}, {"butir_wajib": "bukan daftar"}, {"heldout": "ya"},
-    {"tanggal_acuan": "1 Oktober"}, {"pertanyaan": "x" * 1001}, {"versi_diharapkan": 2025}, {"bidang_asing": 1},
-])
+@pytest.mark.parametrize(
+    "ubah",
+    [
+        {"kategori": "lain"},
+        {"status_diharapkan": "MUNGKIN"},
+        {"diverifikasi_oleh": ""},
+        {"ditulis_oleh": "  "},
+        {"halaman_diharapkan": []},
+        {"halaman_diharapkan": [0]},
+        {"butir_wajib": "bukan daftar"},
+        {"heldout": "ya"},
+        {"tanggal_acuan": "1 Oktober"},
+        {"pertanyaan": "x" * 1001},
+        {"versi_diharapkan": 2025},
+        {"bidang_asing": 1},
+    ],
+)
 def test_nilai_tidak_valid_ditolak(tmp_path, ubah):
     with pytest.raises(SoalTidakValid):
         muat_soal(tulis_soal(tmp_path, [blok(**ubah)]))
 
 
-@pytest.mark.parametrize("kategori, status", [
-    ("isi", "TOLAK"), ("tanggal", "TANYA_BALIK"), ("antarversi", "JAWABAN"), ("luar_cakupan", "JAWABAN"),
-    ("ambigu", "TOLAK")])
+@pytest.mark.parametrize(
+    "kategori, status",
+    [
+        ("isi", "TOLAK"),
+        ("tanggal", "TANYA_BALIK"),
+        ("antarversi", "JAWABAN"),
+        ("luar_cakupan", "JAWABAN"),
+        ("ambigu", "TOLAK"),
+    ],
+)
 def test_status_tidak_cocok_kategori_ditolak(tmp_path, kategori, status):
     with pytest.raises(SoalTidakValid, match="status_diharapkan"):
         muat_soal(tulis_soal(tmp_path, [blok(kategori=kategori, status_diharapkan=status)]))

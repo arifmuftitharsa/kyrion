@@ -40,14 +40,23 @@ def test_footer_tidak_pernah_ada_di_content_maupun_heading():
 
 def test_butir_terpotong_footer_tersambung_dan_halaman_mencakup_dua_halaman():
     halaman = [
-        ["BAB 1", "KETENTUAN UMUM", "Pasal 1", "Definisi",
-         "1. Mahasiswa adalah peserta didik yang terdaftar dan"],
-        ["aktif mengikuti kegiatan akademik.", "2. Dosen adalah pendidik profesional.",
-         "Pasal 2", "Kurikulum", "1. Kurikulum disusun program studi.",
-         "Pasal 3", "Penilaian", "1. Penilaian dilakukan tiap semester."],
+        ["BAB 1", "KETENTUAN UMUM", "Pasal 1", "Definisi", "1. Mahasiswa adalah peserta didik yang terdaftar dan"],
+        [
+            "aktif mengikuti kegiatan akademik.",
+            "2. Dosen adalah pendidik profesional.",
+            "Pasal 2",
+            "Kurikulum",
+            "1. Kurikulum disusun program studi.",
+            "Pasal 3",
+            "Penilaian",
+            "1. Penilaian dilakukan tiap semester.",
+        ],
     ]
     pasal1 = potong_pdf(halaman)[0]
-    assert "1. Mahasiswa adalah peserta didik yang terdaftar dan aktif mengikuti kegiatan akademik." in pasal1.content.split("\n")
+    assert (
+        "1. Mahasiswa adalah peserta didik yang terdaftar dan aktif mengikuti kegiatan akademik."
+        in pasal1.content.split("\n")
+    )
     assert "2. Dosen adalah pendidik profesional." in pasal1.content
     assert (pasal1.page_start, pasal1.page_end) == (1, 2)
     assert not re.search(r"Halaman", pasal1.content)
@@ -61,7 +70,9 @@ def test_pasal_yang_seluruhnya_di_satu_halaman_tidak_melebar():
 # (3) BAB Arab dan Romawi menghasilkan heading sama ------------------------------------------------
 
 
-@pytest.mark.parametrize(("bab", "romawi"), [("BAB 2", "II"), ("BAB II", "II"), ("BAB 12", "XII"), ("BAB XII", "XII"), ("BAB 4", "IV")])
+@pytest.mark.parametrize(
+    ("bab", "romawi"), [("BAB 2", "II"), ("BAB II", "II"), ("BAB 12", "XII"), ("BAB XII", "XII"), ("BAB 4", "IV")]
+)
 def test_bab_arab_dan_romawi_menghasilkan_heading_sama(bab, romawi):
     hasil = potong_pdf(tiga_pasal(bab=bab))
     assert hasil[0].heading == f"BAB {romawi} PROGRAM PENDIDIKAN > Pasal 1 Definisi"
@@ -71,7 +82,9 @@ def test_bab_arab_dan_romawi_menghasilkan_heading_sama(bab, romawi):
 def test_judul_bab_dua_baris_digabung():
     halaman = tiga_pasal(judul_bab="JENIS PROGRAM, KURIKULUM, DAN")
     halaman[0].insert(2, "SISTEM PERKULIAHAN")
-    assert potong_pdf(halaman)[0].heading == "BAB II JENIS PROGRAM, KURIKULUM, DAN SISTEM PERKULIAHAN > Pasal 1 Definisi"
+    assert (
+        potong_pdf(halaman)[0].heading == "BAB II JENIS PROGRAM, KURIKULUM, DAN SISTEM PERKULIAHAN > Pasal 1 Definisi"
+    )
 
 
 def test_bab_romawi_tidak_sah_bukan_bab():
@@ -85,10 +98,13 @@ def test_bab_romawi_tidak_sah_bukan_bab():
 
 def test_angka_di_awal_baris_lanjutan_tidak_memecah_butir():
     halaman = [
-        ["Pasal 1", "Biaya",
-         "1. Biaya pendidikan per semester ditetapkan sebesar nilai yang tercantum dalam",
-         "5. lampiran keputusan rektor dan dibayarkan sebelum masa registrasi.",
-         "2. Keterlambatan pembayaran dikenakan sanksi."],
+        [
+            "Pasal 1",
+            "Biaya",
+            "1. Biaya pendidikan per semester ditetapkan sebesar nilai yang tercantum dalam",
+            "5. lampiran keputusan rektor dan dibayarkan sebelum masa registrasi.",
+            "2. Keterlambatan pembayaran dikenakan sanksi.",
+        ],
         ["Pasal 2", "B", "1. Dua."],
         ["Pasal 3", "C", "1. Tiga."],
     ]
@@ -102,11 +118,14 @@ def test_angka_di_awal_baris_lanjutan_tidak_memecah_butir():
 
 def test_urutan_nomor_dua_gaya_dan_sub_butir_tetap_di_butir_induk():
     halaman = [
-        ["Pasal 1", "Syarat",
-         "1. Mahasiswa wajib memenuhi:",
-         "a. kehadiran paling sedikit 75 persen;",
-         "b. tidak sedang dalam sanksi akademik.",
-         "(2) Ketentuan lanjutan diatur dengan peraturan rektor."],
+        [
+            "Pasal 1",
+            "Syarat",
+            "1. Mahasiswa wajib memenuhi:",
+            "a. kehadiran paling sedikit 75 persen;",
+            "b. tidak sedang dalam sanksi akademik.",
+            "(2) Ketentuan lanjutan diatur dengan peraturan rektor.",
+        ],
         ["Pasal 2", "B", "1. Dua."],
         ["Pasal 3", "C", "1. Tiga."],
     ]

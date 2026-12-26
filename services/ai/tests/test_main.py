@@ -49,7 +49,9 @@ def test_argumen_sekali_dan_polling():
     assert p.parse_args(["polling"]).selang is None and p.parse_args(["polling", "--selang", "30"]).selang == 30
 
 
-@pytest.mark.parametrize("argv", [[], ["lain"], ["sekali", "--maks", "0"], ["sekali", "--maks", "x"], ["polling", "--selang", "-1"]])
+@pytest.mark.parametrize(
+    "argv", [[], ["lain"], ["sekali", "--maks", "0"], ["sekali", "--maks", "x"], ["polling", "--selang", "-1"]]
+)
 def test_argumen_tidak_sah_keluar_dengan_kode_2(argv):
     with pytest.raises(SystemExit) as g:
         cli.buat_parser().parse_args(argv)
@@ -65,7 +67,12 @@ def test_konfigurasi_kurang_keluar_2_dan_pesan_hanya_nama_variabel(capsys, env):
 
 @pytest.mark.parametrize(
     ("galat", "kode"),
-    [(None, 0), (KunciDitolak(), 3), (KonfigurasiRusak("keyring-tidak-valid"), 2), (RuntimeError(f"{SANDI_DB} {KUNCI_API}"), 1)],
+    [
+        (None, 0),
+        (KunciDitolak(), 3),
+        (KonfigurasiRusak("keyring-tidak-valid"), 2),
+        (RuntimeError(f"{SANDI_DB} {KUNCI_API}"), 1),
+    ],
 )
 def test_kode_keluar_dan_keluaran_tanpa_rahasia(monkeypatch, capsys, env, galat, kode):
     async def coba(k, a, logger):
@@ -175,7 +182,9 @@ def test_polling_selang_punya_batas_bawah_dan_menutup_koneksi_saat_dihentikan(
     monkeypatch.setattr(cli.asyncio, "sleep", tidur_palsu)
     argv = ["polling"] + (["--selang", str(selang_cli)] if selang_cli else [])
     with pytest.raises(KeyboardInterrupt):
-        asyncio.run(cli.jalankan(konfigurasi_dari(env), cli.buat_parser().parse_args(argv), cli.buat_logger(io.StringIO())))
+        asyncio.run(
+            cli.jalankan(konfigurasi_dari(env), cli.buat_parser().parse_args(argv), cli.buat_logger(io.StringIO()))
+        )
     assert tidur == [dipakai, dipakai] and len(siklus) == 2 and kon.tertutup
 
 
@@ -187,5 +196,9 @@ def test_galat_di_tengah_proses_tetap_menutup_koneksi(monkeypatch, env, tiruan):
 
     monkeypatch.setattr(cli, "proses_antrean", proses)
     with pytest.raises(KunciDitolak):
-        asyncio.run(cli.jalankan(konfigurasi_dari(env), cli.buat_parser().parse_args(["sekali"]), cli.buat_logger(io.StringIO())))
+        asyncio.run(
+            cli.jalankan(
+                konfigurasi_dari(env), cli.buat_parser().parse_args(["sekali"]), cli.buat_logger(io.StringIO())
+            )
+        )
     assert kon.tertutup

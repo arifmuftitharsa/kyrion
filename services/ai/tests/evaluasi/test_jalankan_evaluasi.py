@@ -37,18 +37,29 @@ class Lari:
         self.jeda: list[float] = []
 
     def __call__(self, *argv, env=ENV, **palsu) -> int:
-        return main(["jalan", "--keluaran", str(self.keluaran), "--soal", str(self.soal), *argv], env,
-                    buka=pembuka(**palsu), tidur=self.jeda.append)
+        return main(
+            ["jalan", "--keluaran", str(self.keluaran), "--soal", str(self.soal), *argv],
+            env,
+            buka=pembuka(**palsu),
+            tidur=self.jeda.append,
+        )
 
     def baris(self, berkas=None) -> list[dict]:
         teks = (berkas or self.keluaran).read_text(encoding="utf-8")
         return [json.loads(b) for b in teks.splitlines()]
 
 
-@pytest.mark.parametrize("env", [{}, {"KYRION_AGENT_DB_URL": DSN}, {"GOOGLE_API_KEY": "  "},
-                                 {"GOOGLE_API_KEY_FILE": "x", "KYRION_AGENT_DB_URL": DSN},
-                                 {"GOOGLE_API_KEY": KUNCI},
-                                 {"GOOGLE_API_KEY": KUNCI, "KYRION_AGENT_DB_URL": "mysql://x"}])
+@pytest.mark.parametrize(
+    "env",
+    [
+        {},
+        {"KYRION_AGENT_DB_URL": DSN},
+        {"GOOGLE_API_KEY": "  "},
+        {"GOOGLE_API_KEY_FILE": "x", "KYRION_AGENT_DB_URL": DSN},
+        {"GOOGLE_API_KEY": KUNCI},
+        {"GOOGLE_API_KEY": KUNCI, "KYRION_AGENT_DB_URL": "mysql://x"},
+    ],
+)
 def test_konfigurasi_kurang_keluar_2_tanpa_berkas(tmp_path, env):
     lari = Lari(tmp_path)
     assert lari(env=env) == 2
@@ -96,16 +107,45 @@ def test_header_dan_baris_soal(tmp_path):
     lari = Lari(tmp_path)
     assert lari("--hari-ini", "2026-12-21", "--seed", "7") == 0
     header, *baris = lari.baris()
-    assert set(header) == {"jenis", "skema", "waktu_mulai", "commit", "hash_soal", "jumlah_soal", "model_utama",
-                           "model_cadangan", "ambang_jarak", "k_potongan", "hari_ini", "seed_buta"}
+    assert set(header) == {
+        "jenis",
+        "skema",
+        "waktu_mulai",
+        "commit",
+        "hash_soal",
+        "jumlah_soal",
+        "model_utama",
+        "model_cadangan",
+        "ambang_jarak",
+        "k_potongan",
+        "hari_ini",
+        "seed_buta",
+    }
     assert header["jumlah_soal"] == 2 and header["seed_buta"] == 7 and header["hari_ini"] == "2026-12-21"
     assert header["ambang_jarak"] == AMBANG_JARAK and header["k_potongan"] == 5 and len(header["commit"]) == 40
     assert header["model_utama"] == "gemini-3.5-flash-lite"
     assert [b["id"] for b in baris] == ["ISI-01", "ISI-02"]
     b = baris[0]
-    assert set(b) == {"jenis", "id", "kategori", "heldout", "selesai_pada", "jawaban", "status", "alasan",
-                      "alasan_validator", "sitasi", "model_dipakai", "panggilan_model", "token", "latensi_ms", "langkah_alat", "panggilan_alat",
-                      "penilaian", "galat"}
+    assert set(b) == {
+        "jenis",
+        "id",
+        "kategori",
+        "heldout",
+        "selesai_pada",
+        "jawaban",
+        "status",
+        "alasan",
+        "alasan_validator",
+        "sitasi",
+        "model_dipakai",
+        "panggilan_model",
+        "token",
+        "latensi_ms",
+        "langkah_alat",
+        "panggilan_alat",
+        "penilaian",
+        "galat",
+    }
     assert b["status"] == "JAWABAN" and b["galat"] is None and b["model_dipakai"] == "utama-palsu"
     assert b["alasan_validator"] is None
     assert b["sitasi"][0]["versi"] == "2025" and b["sitasi"][0]["page_start"] == 9
@@ -205,7 +245,9 @@ def test_503_memblokir_cadangan_hanya_untuk_soal_yang_kena(tmp_path):
     assert lari(utama=utama, cadangan=cadangan) == 1
     assert len(utama.panggilan) == 2 and cadangan.panggilan == []
     assert [(b["id"], b["galat"], b["model_dipakai"]) for b in lari.baris()[1:]] == [
-        ("ISI-01", "GalatLayananSibuk", None), ("ISI-02", None, "utama-palsu")]
+        ("ISI-01", "GalatLayananSibuk", None),
+        ("ISI-02", None, "utama-palsu"),
+    ]
 
 
 def test_429_embedding_keluar_3(tmp_path):
@@ -221,8 +263,9 @@ def test_429_embedding_keluar_3(tmp_path):
     assert [b["jenis"] for b in lari.baris()] == ["header"]
 
 
-@pytest.mark.parametrize("argv, skrip, jeda", [((), "jawab", [4.0]), ((), "cari", [8.0]),
-                                               (("--jeda-detik", "1.5"), "cari", [1.5])])
+@pytest.mark.parametrize(
+    "argv, skrip, jeda", [((), "jawab", [4.0]), ((), "cari", [8.0]), (("--jeda-detik", "1.5"), "cari", [1.5])]
+)
 def test_jeda_antarsoal(tmp_path, argv, skrip, jeda):
     lari = Lari(tmp_path)
     assert lari(*argv, utama=ModelSkrip(skrip=skrip)) == 0
@@ -257,6 +300,7 @@ def test_berkas_buta_hanya_empat_kunci_dan_urutan_tetap(tmp_path):
 
 # ---------------------------------------------------------------- label manual
 
+
 def _label(tmp_path, jawaban, monkeypatch):
     masukan = iter(jawaban)
     monkeypatch.setattr("builtins.input", lambda _="": next(masukan))
@@ -283,10 +327,14 @@ def test_label_tanpa_berkas_buta_ditolak(tmp_path, monkeypatch):
 
 # ---------------------------------------------------------------- periksa soal sebelum dibekukan
 
+
 def _set_lengkap():
     """60 soal dengan komposisi dan held-out sesuai PROTOKOL bagian 3."""
-    return [blok(f"{k[:3].upper()}-{n:02}", k, heldout=n <= KOMPOSISI[k][1]) for k in KOMPOSISI
-            for n in range(1, KOMPOSISI[k][0] + 1)]
+    return [
+        blok(f"{k[:3].upper()}-{n:02}", k, heldout=n <= KOMPOSISI[k][1])
+        for k in KOMPOSISI
+        for n in range(1, KOMPOSISI[k][0] + 1)
+    ]
 
 
 def _ubah(id_, **isi):
@@ -312,14 +360,18 @@ def test_periksa_menolak_pertanyaan_yang_sudah_dipakai_menyetel(tmp_path, capsys
     assert "ISI-02" in galat and "ISI-01" not in galat
 
 
-@pytest.mark.parametrize("soal, pesan", [
-    (_set_lengkap()[:-1], "ambigu 9, seharusnya 10"),
-    (_ubah("ISI-01", heldout=False), "held-out isi 3, seharusnya 4"),
-    (_ubah("TAN-03", pertanyaan="Kalau IPS 3,10, dulu boleh ambil berapa SKS?"), "TAN-03"),
-    (_ubah("TAN-03", pertanyaan="Per Oktober 2025, berapa beban studi maksimal?"), "TAN-03"),
-    (_ubah("ANT-03", pertanyaan="Apa beda aturan 2022 dan 2025?"), "ANT-03"),
-    (_ubah("ISI-03", pertanyaan="Versi mana yang berlaku sekarang?"), "ISI-03"),
-], ids=["jumlah", "held-out", "tanpa-tanggal", "tanpa-hari", "antarversi-bertahun", "hanya-versi"])
+@pytest.mark.parametrize(
+    "soal, pesan",
+    [
+        (_set_lengkap()[:-1], "ambigu 9, seharusnya 10"),
+        (_ubah("ISI-01", heldout=False), "held-out isi 3, seharusnya 4"),
+        (_ubah("TAN-03", pertanyaan="Kalau IPS 3,10, dulu boleh ambil berapa SKS?"), "TAN-03"),
+        (_ubah("TAN-03", pertanyaan="Per Oktober 2025, berapa beban studi maksimal?"), "TAN-03"),
+        (_ubah("ANT-03", pertanyaan="Apa beda aturan 2022 dan 2025?"), "ANT-03"),
+        (_ubah("ISI-03", pertanyaan="Versi mana yang berlaku sekarang?"), "ISI-03"),
+    ],
+    ids=["jumlah", "held-out", "tanpa-tanggal", "tanpa-hari", "antarversi-bertahun", "hanya-versi"],
+)
 def test_periksa_menolak_set_yang_melanggar_protokol(tmp_path, capsys, soal, pesan):
     assert _periksa(tmp_path, soal) == 2
     assert pesan in capsys.readouterr().err

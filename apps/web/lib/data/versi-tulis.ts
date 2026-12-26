@@ -13,7 +13,12 @@ export interface PelakuAudit {
 /** id wajib ada: dipakai sebagai objectId log (di tipe Prisma ia opsional). */
 export type DataBuatVersi = Prisma.VersionUncheckedCreateInput & { id: string };
 
-function catat(tx: Prisma.TransactionClient, action: "UNGGAH_BERKAS" | "PENGHAPUSAN", versionId: string, a: PelakuAudit) {
+function catat(
+  tx: Prisma.TransactionClient,
+  action: "UNGGAH_BERKAS" | "PENGHAPUSAN",
+  versionId: string,
+  a: PelakuAudit,
+) {
   return catatAudit(tx, {
     actorId: a.actorId,
     action,

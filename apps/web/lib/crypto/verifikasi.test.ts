@@ -24,7 +24,9 @@ const DATA: DataVersiTerlindung = {
 };
 const TAG = buatTagVersi(KUNCI, DATA);
 
-function periksa(ubah: { data?: DataVersiTerlindung; tag?: string | null; bytes?: Uint8Array; kunci?: Uint8Array } = {}) {
+function periksa(
+  ubah: { data?: DataVersiTerlindung; tag?: string | null; bytes?: Uint8Array; kunci?: Uint8Array } = {},
+) {
   periksaIntegritasVersi({
     kunciInduk: ubah.kunci ?? KUNCI,
     data: ubah.data ?? DATA,

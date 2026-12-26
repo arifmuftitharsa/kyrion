@@ -10,9 +10,7 @@ const SHA256_HEX_PATTERN = /^[0-9a-f]{64}$/;
 
 export class InputTooLargeError extends Error {
   constructor(actualBytes: number) {
-    super(
-      `Ukuran input ${actualBytes} byte melebihi batas maksimum ${MAX_INPUT_BYTES} byte.`,
-    );
+    super(`Ukuran input ${actualBytes} byte melebihi batas maksimum ${MAX_INPUT_BYTES} byte.`);
     this.name = "InputTooLargeError";
   }
 }

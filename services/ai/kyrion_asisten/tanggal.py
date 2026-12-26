@@ -23,8 +23,20 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict
 
 # Nama lengkap di urutan pertama tiap entri.
-_DAFTAR_BULAN = ("januari jan", "februari feb", "maret mar", "april apr", "mei", "juni jun", "juli jul",
-                 "agustus agu agt", "september sep", "oktober okt", "november nov", "desember des")
+_DAFTAR_BULAN = (
+    "januari jan",
+    "februari feb",
+    "maret mar",
+    "april apr",
+    "mei",
+    "juni jun",
+    "juli jul",
+    "agustus agu agt",
+    "september sep",
+    "oktober okt",
+    "november nov",
+    "desember des",
+)
 _BULAN = {nama: nomor for nomor, daftar in enumerate(_DAFTAR_BULAN, start=1) for nama in daftar.split()}
 # Nama terpanjang dulu agar "januari" tidak terpotong menjadi "jan".
 _NAMA_BULAN = "|".join(sorted(_BULAN, key=len, reverse=True))
@@ -47,11 +59,15 @@ _BUKAN_WAKTU = (
     _pola(r"\b(?:berapa|\d{1,2}|satu|dua|tiga)\s+(?:tahun|semester|bulan)\s+sebelumnya\b"),
 )
 _LAMPAU = (
-    _pola(r"\b(?:tahun|semester|bulan)(?:\s+(?:ajaran|akademik|ganjil|genap))?"
-          r"\s+(?:(?:yang|yg)\s+)?(?:lalu|kemarin|sebelumnya)\b"),
+    _pola(
+        r"\b(?:tahun|semester|bulan)(?:\s+(?:ajaran|akademik|ganjil|genap))?"
+        r"\s+(?:(?:yang|yg)\s+)?(?:lalu|kemarin|sebelumnya)\b"
+    ),
     # Masa masuk kuliah penanya: tahunnya hanya dia yang tahu.
-    _pola(r"\b(?:waktu|saat|ketika|pas)\s+(?:saya|aku|gue|gua|gw|kami|kita)\s+(?:(?:dulu|masih|baru|jadi)\s+)*"
-          r"(?:masuk(?!\s+(?:semester|tahun))|maba|mahasiswa\s+baru)\b"),
+    _pola(
+        r"\b(?:waktu|saat|ketika|pas)\s+(?:saya|aku|gue|gua|gw|kami|kita)\s+(?:(?:dulu|masih|baru|jadi)\s+)*"
+        r"(?:masuk(?!\s+(?:semester|tahun))|maba|mahasiswa\s+baru)\b"
+    ),
 )
 _AKHIR_TAHUN_AKADEMIK = (7, 31)
 _THN = r"20(?:1[5-9]|[2-9]\d)"

@@ -179,9 +179,7 @@ export default function Obrolan({ tersimpan, riwayat }: ObrolanProps) {
         ref={pesan}
         aria-live="polite"
         className={
-          judul
-            ? "mx-auto grid w-full max-w-188 flex-1 grid-cols-1 content-start gap-7 px-4 pt-7 pb-8"
-            : "sr-only"
+          judul ? "mx-auto grid w-full max-w-188 flex-1 grid-cols-1 content-start gap-7 px-4 pt-7 pb-8" : "sr-only"
         }
       >
         {riwayatAwal}
@@ -217,9 +215,7 @@ export default function Obrolan({ tersimpan, riwayat }: ObrolanProps) {
 
       <div
         className={`mx-auto w-full max-w-188 px-4 ${
-          judul
-            ? "sticky bottom-0 z-5 bg-linear-to-t from-surface from-82% to-surface/0 pb-3"
-            : "max-md:order-2"
+          judul ? "sticky bottom-0 z-5 bg-linear-to-t from-surface from-82% to-surface/0 pb-3" : "max-md:order-2"
         }`}
       >
         {gagal && (

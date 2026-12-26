@@ -35,13 +35,16 @@ describe("buatPengirim: EMAIL_ADAPTER", () => {
 });
 
 describe("buatPengirim: memori dan konsol", () => {
-  it.each(["memori", "konsol"])("%s ditolak bila NODE_ENV production, kosong, undefined, atau tak dikenal", (EMAIL_ADAPTER) => {
-    for (const NODE_ENV of ["production", "", undefined, "staging"]) {
-      const galat = galatDari({ EMAIL_ADAPTER, NODE_ENV });
-      expect(galat.variabel).toEqual(["EMAIL_ADAPTER", "NODE_ENV"]);
-      expect(galat.message).not.toContain("staging");
-    }
-  });
+  it.each(["memori", "konsol"])(
+    "%s ditolak bila NODE_ENV production, kosong, undefined, atau tak dikenal",
+    (EMAIL_ADAPTER) => {
+      for (const NODE_ENV of ["production", "", undefined, "staging"]) {
+        const galat = galatDari({ EMAIL_ADAPTER, NODE_ENV });
+        expect(galat.variabel).toEqual(["EMAIL_ADAPTER", "NODE_ENV"]);
+        expect(galat.message).not.toContain("staging");
+      }
+    },
+  );
 
   it("memori lolos saat NODE_ENV test dan development", async () => {
     for (const NODE_ENV of ["test", "development"]) {
@@ -82,9 +85,9 @@ describe("buatPengirim: mailtrap", () => {
   });
 
   it("konfigurasi lengkap lolos di production dan memanggil fetch dengan from dari konfigurasi", async () => {
-    const fetchTiruan = vi.fn().mockResolvedValue(
-      new Response(JSON.stringify({ success: true, message_ids: ["m"] }), { status: 200 }),
-    );
+    const fetchTiruan = vi
+      .fn()
+      .mockResolvedValue(new Response(JSON.stringify({ success: true, message_ids: ["m"] }), { status: 200 }));
     const pengirim = buatPengirim(mailtrapLengkap, { fetch: fetchTiruan });
     await pengirim.kirim(pesan);
     const [url, init] = fetchTiruan.mock.calls[0] as [string, RequestInit];
@@ -102,9 +105,9 @@ describe("buatPengirim: mailtrap-sending", () => {
   };
 
   it("lolos di production tanpa MAILTRAP_SANDBOX_ID dan mengirim ke host Sending", async () => {
-    const fetchTiruan = vi.fn().mockResolvedValue(
-      new Response(JSON.stringify({ success: true, message_ids: ["m"] }), { status: 200 }),
-    );
+    const fetchTiruan = vi
+      .fn()
+      .mockResolvedValue(new Response(JSON.stringify({ success: true, message_ids: ["m"] }), { status: 200 }));
     await buatPengirim(sendingLengkap, { fetch: fetchTiruan }).kirim(pesan);
     const [url, init] = fetchTiruan.mock.calls[0] as [string, RequestInit];
     expect(url).toBe("https://send.api.mailtrap.io/api/send");

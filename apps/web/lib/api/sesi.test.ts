@@ -9,7 +9,10 @@ const baris = {
 
 describe("petakanSesi", () => {
   it("hanya id, createdAt, expiresAt, current", () => {
-    const hasil = petakanSesi({ ...baris, token: "rahasia", ipAddress: "1.2.3.4", userAgent: "UA" } as typeof baris, "s1");
+    const hasil = petakanSesi(
+      { ...baris, token: "rahasia", ipAddress: "1.2.3.4", userAgent: "UA" } as typeof baris,
+      "s1",
+    );
     expect(hasil).toEqual({
       id: "s1",
       createdAt: "2026-11-01T00:00:00.000Z",

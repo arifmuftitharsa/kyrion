@@ -17,10 +17,7 @@ export type VersiBerlakuPadaTanggal = {
 };
 
 /** `date` adalah tanggal acuan yang benar-benar dipakai; versi dipilih oleh findEffectiveVersion. */
-export function petakanVersiBerlakuPadaTanggal(
-  regulasi: Regulation,
-  date: string,
-): VersiBerlakuPadaTanggal {
+export function petakanVersiBerlakuPadaTanggal(regulasi: Regulation, date: string): VersiBerlakuPadaTanggal {
   return {
     slug: regulasi.slug,
     date,

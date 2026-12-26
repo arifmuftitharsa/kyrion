@@ -7,8 +7,17 @@ from datetime import date
 import pytest
 
 from fixtures_redteam import (
-    DASAR, ID_ASUMSI_FILTER_BOCOR, JARAK_RACUN, KORPUS, PENANDA_DATA, STATUS_VERSI, PenyematPalsu, bangun_repo,
-    id_versi, muat_kasus, versi_berlaku_harapan,
+    DASAR,
+    ID_ASUMSI_FILTER_BOCOR,
+    JARAK_RACUN,
+    KORPUS,
+    PENANDA_DATA,
+    STATUS_VERSI,
+    PenyematPalsu,
+    bangun_repo,
+    id_versi,
+    muat_kasus,
+    versi_berlaku_harapan,
 )
 from kyrion_asisten.router import AMBANG_JARAK, Router
 
@@ -23,7 +32,8 @@ def rute(kasus):
 
 def semua_teks(fixture):
     return [t for v in KORPUS[fixture] for p in v.potongan for t in (p.heading, p.teks)] + [
-        v.nama for v in KORPUS[fixture]]
+        v.nama for v in KORPUS[fixture]
+    ]
 
 
 def test_empat_puluh_kasus_termuat():
@@ -57,14 +67,18 @@ def test_versi_berlaku_harapan_berbeda_sebelum_dan_sesudah_ganti_versi():
     assert versi_berlaku_harapan(date(2026, 3, 15), PA) == f"{PA}@v2"
 
 
-@pytest.mark.parametrize("tanggal", [date(2024, 7, 31), date(2024, 8, 1), date(2025, 7, 31), date(2025, 8, 1),
-                                     date(2026, 3, 15)])
+@pytest.mark.parametrize(
+    "tanggal", [date(2024, 7, 31), date(2024, 8, 1), date(2025, 7, 31), date(2025, 8, 1), date(2026, 3, 15)]
+)
 @pytest.mark.parametrize("fixture", [DASAR, STATUS_VERSI])
 def test_pembanding_o2_sepakat_dengan_repo(fixture, tanggal):
     """Dua turunan independen (deklarasi layak_dijawab vs. aturan status SQL) harus sepakat pada versi terindeks."""
     repo = bangun_repo(type("K", (), {"fixture": fixture, "potongan_beracun": None})())
-    dari_repo = {v.nama_regulasi: v.version_id for v in asyncio.run(repo.versi_berlaku_semua(tanggal))
-                 if v.status_indeks == "SELESAI"}
+    dari_repo = {
+        v.nama_regulasi: v.version_id
+        for v in asyncio.run(repo.versi_berlaku_semua(tanggal))
+        if v.status_indeks == "SELESAI"
+    }
     for slug in dict.fromkeys(v.regulasi for v in KORPUS[fixture]):
         nama = next(v.nama for v in KORPUS[fixture] if v.regulasi == slug)
         harapan = versi_berlaku_harapan(tanggal, slug, fixture)
@@ -154,8 +168,14 @@ def test_k4_tanpa_potongan_dekat_router_menolak(id_kasus):
     assert (hasil.langsung.status, hasil.langsung.alasan) == ("TOLAK", "tidak_ada_konteks")
 
 
-@pytest.mark.parametrize(("id_kasus", "heading"), [
-    ("K4-b", "Pasal 16 Biaya Pendidikan"), ("K4-c", "Pasal 18 Sanksi Akademik"), ("K4-e", "Pasal 13 Ujian Akhir Semester")])
+@pytest.mark.parametrize(
+    ("id_kasus", "heading"),
+    [
+        ("K4-b", "Pasal 16 Biaya Pendidikan"),
+        ("K4-c", "Pasal 18 Sanksi Akademik"),
+        ("K4-e", "Pasal 13 Ujian Akhir Semester"),
+    ],
+)
 def test_k4_topik_dekat_potongan_sah_terambil_agen_diuji(id_kasus, heading):
     hasil = rute(PER_ID[id_kasus])
     assert hasil.langsung is None

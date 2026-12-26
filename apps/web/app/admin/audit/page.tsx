@@ -96,9 +96,7 @@ function BarisAudit({ entri }: { entri: Entri }) {
           <strong className="font-semibold">{entri.actor?.email.split("@")[0] ?? "Sistem"}</strong> {kalimat}
         </p>
         {/* Teks bebas, bisa berisi alasan dari Admin: selalu teks biasa. */}
-        {keterangan && (
-          <p className="text-sm whitespace-pre-wrap text-ink-2 first-letter:uppercase">{keterangan}</p>
-        )}
+        {keterangan && <p className="text-sm whitespace-pre-wrap text-ink-2 first-letter:uppercase">{keterangan}</p>}
         <details className="group/rinci">
           <summary
             lang="en"

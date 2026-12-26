@@ -11,7 +11,11 @@ vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ refresh: vi.fn() }));
 vi.mock("@/lib/sesi", () => ({ wajibMasuk: vi.fn() }));
 vi.mock("@/lib/asisten/klien", () => ({ tanyaAsisten: vi.fn() }));
-vi.mock("@/lib/data/percakapan", () => ({ cariPercakapanMilik: vi.fn(), riwayatTerakhir: vi.fn(), simpanGiliran: vi.fn() }));
+vi.mock("@/lib/data/percakapan", () => ({
+  cariPercakapanMilik: vi.fn(),
+  riwayatTerakhir: vi.fn(),
+  simpanGiliran: vi.fn(),
+}));
 vi.mock("@/lib/data/percobaan-tanya", () => ({ catatPercobaan: vi.fn() }));
 vi.mock("@/lib/log/keamanan", () => ({ catatKejadian: vi.fn() }));
 
@@ -75,11 +79,14 @@ describe("tanya", () => {
     expect(refresh).not.toHaveBeenCalled();
   });
 
-  it.each([undefined, ID])("giliran tersimpan (percakapan %s): riwayat di bilah sisi disegarkan", async (percakapanId) => {
-    siapkanBerhasil();
-    expect(await tanya({ pertanyaan: "a", percakapanId })).toMatchObject({ ok: true });
-    expect(refresh).toHaveBeenCalledOnce();
-  });
+  it.each([undefined, ID])(
+    "giliran tersimpan (percakapan %s): riwayat di bilah sisi disegarkan",
+    async (percakapanId) => {
+      siapkanBerhasil();
+      expect(await tanya({ pertanyaan: "a", percakapanId })).toMatchObject({ ok: true });
+      expect(refresh).toHaveBeenCalledOnce();
+    },
+  );
 
   it.each([
     ["bukan objek", "a"],
