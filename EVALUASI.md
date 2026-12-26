@@ -111,7 +111,7 @@ Satu PDF sintetis 39 bita, tag-nya, dan tanda tangannya disapu bit demi bit (KR-
 | Tanda tangan | 512 | Verify file |
 
 - Data aslinya diperiksa lebih dulu dan harus diterima. Tanpa itu, pemeriksaan yang menolak semua masukan juga akan lulus.
-- Yang dihitung sebagai penolakan hanya galat atau alasan yang tepat. Galat lain membuat ujinya gagal.
+- Yang dihitung sebagai penolakan berbeda per jalur. Verify file harus memberi alasan yang tepat, yaitu `tanda-tangan-tidak-valid`. Pemeriksaan unduhan membungkus semua galat menjadi `IntegritasGagal`, jadi penyebabnya tidak bisa dibedakan. Karena itu data asli diperiksa lebih dulu lewat jalur yang sama.
 - **Batasnya:** hanya perubahan satu bit pada satu contoh data. Ini memeriksa cara Kyrion memakai algoritmanya, bukan membuktikan algoritmanya tahan pemalsuan.
 
 ## 6. Temuan, perbaikan, dan uji ulang

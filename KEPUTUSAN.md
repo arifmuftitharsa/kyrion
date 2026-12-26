@@ -481,10 +481,12 @@ konfigurasi tidak memuatnya. Verifikasi gagal berarti pekerjaan `GAGAL` dan satu
 | Verifikasi sebelum diindeks (F-44) | SHA-256, HMAC-SHA256, dan Ed25519 yang sama | Sama dengan di atas | Sama dengan di atas | `hashlib`, `hmac`, `cryptography` | K-12 |
 | Potongan dokumen, `chunk_hash` (F-44) | SHA-256 tanpa kunci | Keluaran 256 bit, atas teks UTF-8 | FIPS 180-4 | `hashlib`; CHECK di PostgreSQL | Bagian 12.2 |
 | Kode masuk (F-20) | HMAC-SHA256 | Kunci 32 byte, keluaran 256 bit | RFC 2104 | `node:crypto` | K-13 |
+| Cookie sesi (F-20) | HMAC-SHA256 atas token sesi | Kunci `BETTER_AUTH_SECRET`, keluaran 256 bit | RFC 2104 | Better Auth | Bawaan pustaka |
 | Email kode masuk ke Mailtrap (F-50) | HTTPS | Pengaturan TLS bawaan Node, pengalihan ditolak | RFC 8446 (TLS 1.3), RFC 5246 (TLS 1.2) | `fetch` bawaan Node | Tidak ada pilihan khusus |
 | Peramban ke server (N-13) | HTTPS | TLS 1.2 dan 1.3, ECDHE dengan AES-GCM atau ChaCha20-Poly1305 | RFC 8446, RFC 5246 | Nginx | `deploy/nginx/kyrion.app.conf` |
+| Cadangan harian: basis data, PDF, dan kunci | Enkripsi age ke penerima X25519, isinya ChaCha20-Poly1305 | Kunci publik penerima di `deploy/backup/age-recipient.txt`; kunci privatnya tidak disimpan di server | Spesifikasi age v1 (age-encryption.org/v1) | age | `deploy/backup/backup.sh` |
 
-Tidak ada enkripsi isi dokumen, karena dokumennya umum bagi sivitas (bagian 1.3).
+Di aplikasi, isi dokumen tidak dienkripsi karena umum bagi sivitas (bagian 1.3). Yang terenkripsi adalah salinannya di cadangan.
 
 ### 12.2 `chunk_hash`: SHA-256 tanpa kunci
 
