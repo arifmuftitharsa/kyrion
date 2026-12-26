@@ -1,7 +1,7 @@
 import { jagaRoute } from "@/lib/akses/jaga-route";
-import { susunGalatField } from "@/lib/api/daftar-regulasi";
 import { bacaQueryKosong, petakanDetailRegulasi } from "@/lib/api/detail-regulasi";
-import { buatMasalah } from "@/lib/api/masalah";
+import { buatMasalah, galatInternal } from "@/lib/api/masalah";
+import { galatQuery } from "@/lib/api/validasi";
 import { getRegulationBySlug } from "@/lib/data/regulations";
 import { todayInJakarta } from "@/lib/domain/tanggal";
 import { skemaSlugRegulasi } from "@/lib/skema";
@@ -17,12 +17,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
   if (!skemaSlugRegulasi.safeParse(slug).success) return tidakDitemukan();
 
   const query = bacaQueryKosong(new URL(request.url).searchParams);
-  if (!query.success) {
-    return buatMasalah("validation-error", request, {
-      detail: "Parameter query tidak valid.",
-      errors: susunGalatField(query.error),
-    });
-  }
+  if (!query.success) return galatQuery(query.error, request);
 
   try {
     const regulasi = await getRegulationBySlug(slug);
@@ -32,8 +27,6 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch (error) {
-    // Hanya nama galat yang dicatat: pesan atau stack bisa membawa jejak data.
-    console.error("Galat detail regulasi:", error instanceof Error ? error.name : "galat tidak dikenal");
-    return buatMasalah("internal-error", request);
+    return galatInternal(request, "Galat detail regulasi", error);
   }
 }

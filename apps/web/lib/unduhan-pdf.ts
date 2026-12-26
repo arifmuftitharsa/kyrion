@@ -1,5 +1,6 @@
 import "server-only";
 import { periksaBerkasVersi } from "@/lib/integritas-versi";
+import { catatGalat } from "@/lib/log/galat";
 import { bacaBerkas } from "@/lib/penyimpanan";
 import type { BerkasTersimpan } from "@/lib/types";
 
@@ -28,24 +29,15 @@ export async function responsPdf(berkas: BerkasTersimpan): Promise<Response> {
   try {
     bytes = await bacaBerkas(berkas.key);
   } catch (error) {
-    console.error(
-      "Berkas tidak dapat dibaca:",
-      berkas.key,
-      error instanceof Error ? error.name : "galat tidak dikenal",
-    );
+    catatGalat(`Berkas tidak dapat dibaca: ${berkas.key}`, error);
     return teks("Berkas tidak ditemukan di penyimpanan.", 500);
   }
 
   try {
     await periksaBerkasVersi(berkas, bytes);
   } catch (error) {
-    // Gagal tertutup untuk galat apa pun (IntegritasGagal, kunci tidak valid, dsb.). Hanya
-    // nama galat yang dicatat: pesan atau stack bisa membawa jejak data.
-    console.error(
-      "Integritas berkas gagal diverifikasi:",
-      berkas.key,
-      error instanceof Error ? error.name : "galat tidak dikenal",
-    );
+    // Gagal tertutup untuk galat apa pun (IntegritasGagal, kunci tidak valid, dsb.).
+    catatGalat(`Integritas berkas gagal diverifikasi: ${berkas.key}`, error);
     return teks("Berkas gagal diverifikasi: isinya tidak sama dengan yang tercatat.", 500);
   }
 

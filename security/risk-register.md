@@ -133,6 +133,7 @@ Bagian sebelumnya tidak diubah. Ditambahkan 25 Desember 2026 sesudah asesmen (`a
 | T-10 | 3x3=9 | 2x3=**6** Moderate | L turun: hanya Admin yang mengunggah dan mengesahkan, jadi pelaku harus menipu Admin lebih dulu. L tidak 1, karena 1 dari 8 perintah di dokumen berhasil pada kedua run red team. I tetap 3: jawabannya bisa keliru, dan Sivitas tidak bisa membuka PDF untuk membandingkan, tetapi nama sumbernya tetap benar dan asisten tidak bisa mengubah data. |
 | T-11 | 2x4=8 | 1x4=**4** Moderate | L turun: kode 8 digit memperkecil peluang 100 kali menjadi sekitar 0,0043 persen per hari per alamat (dihitung, tidak dicoba), dan XFF palsu tidak lagi membuka batas laju (`bukti/v1.0/30-a2-batas-laju.txt`). |
 | T-14 | 4x2=8 | 2x4=**8** High | Skor tetap, alasannya berubah. Di produksi email masuk ke kotak masuk asli, jadi pelaku harus menguasai kotak masuk itu (L 2). Bila pemiliknya Admin, pelaku menjadi Admin yang sah (I 4). Diterima, seperti `../docs/keamanan.md` bagian 6 nomor 1. |
+| T-22 | 3x2=6 | 2x2=**4** Moderate | Dinilai ulang 26 Desember 2026. L turun: galat yang ditangkap kode aplikasi hanya dicatat nama kelas dan kodenya (`../apps/web/lib/log/galat.ts`), Prisma tidak lagi mencetak pesan galatnya, dan ESLint di CI menolak `console` di luar daftar yang diizinkan. L tidak 1, karena galat yang tidak tertangkap masih dicetak Next.js dan Better Auth beserta pesan dan stack-nya. Saat basis data dimatikan di lingkungan uji, isinya alamat basis data, nama model, dan stack; tidak ada data pengguna. |
 
 ### Risiko baru
 

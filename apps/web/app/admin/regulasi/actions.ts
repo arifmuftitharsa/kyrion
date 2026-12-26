@@ -19,6 +19,7 @@ import {
   pesanTolakHapus,
   regulasiBolehDihapus,
 } from "@/lib/domain/regulasi";
+import { catatGalat } from "@/lib/log/galat";
 import { createSlug } from "@/lib/domain/slug";
 import { skemaIdRegulasi, skemaRegulasi, type MasukanRegulasi } from "@/lib/skema";
 import { wajibAdmin } from "@/lib/sesi";
@@ -85,7 +86,7 @@ export async function simpanRegulasi(_sebelumnya: StatusForm, formData: FormData
     if (e instanceof SlugTakenError) return { galat: GALAT_SLUG_TERPAKAI, nilai: hasil.nilai };
     // Kategori bisa dihapus request lain setelah pra-cek (FK menolak).
     if (e instanceof CategoryNotFoundError) return { galat: GALAT_KATEGORI_HILANG, nilai: hasil.nilai };
-    console.error("simpanRegulasi gagal:", e);
+    catatGalat("simpanRegulasi gagal", e);
     return { pesan: "Regulasi gagal disimpan. Coba lagi.", nilai: hasil.nilai };
   }
 
@@ -110,7 +111,7 @@ export async function ubahRegulasi(id: string, _sebelumnya: StatusForm, formData
     if (e instanceof SlugTakenError) return { galat: GALAT_SLUG_TERPAKAI, nilai: hasil.nilai };
     if (e instanceof RegulationNotFoundError) return { pesan: PESAN_TIDAK_DITEMUKAN, nilai: hasil.nilai };
     if (e instanceof CategoryNotFoundError) return { galat: GALAT_KATEGORI_HILANG, nilai: hasil.nilai };
-    console.error("ubahRegulasi gagal:", e);
+    catatGalat("ubahRegulasi gagal", e);
     return { pesan: "Regulasi gagal disimpan. Coba lagi.", nilai: hasil.nilai };
   }
 
@@ -141,7 +142,7 @@ export async function hapusRegulasi(id: string): Promise<StatusForm> {
       return { pesan: pesanTolakHapus(terbaru?.versionCount ?? 1) };
     }
     if (e instanceof RegulationNotFoundError) return { pesan: PESAN_TIDAK_DITEMUKAN };
-    console.error("hapusRegulasi gagal:", e);
+    catatGalat("hapusRegulasi gagal", e);
     return { pesan: "Regulasi gagal dihapus. Coba lagi." };
   }
 

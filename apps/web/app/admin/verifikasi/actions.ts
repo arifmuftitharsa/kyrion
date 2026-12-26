@@ -3,6 +3,7 @@
 import { fingerprint } from "@/lib/crypto/fingerprint";
 import { verifikasiBerkasDenganDb } from "@/lib/data/verifikasi-berkas";
 import { PDF_MAGIC, ambilBerkasOpsional, validasiBerkasPdf } from "@/lib/domain/berkas-pdf";
+import { catatGalat } from "@/lib/log/galat";
 import { wajibAdmin } from "@/lib/sesi";
 import type { StatusPeriksa } from "./status";
 
@@ -27,8 +28,7 @@ export async function periksaBerkas(_sebelumnya: StatusPeriksa, formData: FormDa
     const bytes = new Uint8Array(await entri.arrayBuffer());
     return { hasil: await verifikasiBerkasDenganDb(bytes, fingerprint(bytes)) };
   } catch (e) {
-    // Hanya nama galat: pesan atau stack bisa membawa jejak data.
-    console.error("periksaBerkas gagal:", e instanceof Error ? e.name : "galat tidak dikenal");
+    catatGalat("periksaBerkas gagal", e);
     return { pesan: PESAN_GALAT_UMUM };
   }
 }

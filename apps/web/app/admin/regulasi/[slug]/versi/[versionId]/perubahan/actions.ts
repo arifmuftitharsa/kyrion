@@ -7,6 +7,7 @@ import { createChange, deleteChange, findChange, updateChange } from "@/lib/data
 import { getAdminRegulationById, type AdminRegulation } from "@/lib/data/regulations";
 import { findVersion, type AdminVersion } from "@/lib/data/versions";
 import { ChangeNotFoundError, pesanTolakHapusPerubahan, pesanTolakUbahPerubahan } from "@/lib/domain/perubahan";
+import { catatGalat } from "@/lib/log/galat";
 import { VersionNotEditableError, versiBolehDiubah } from "@/lib/domain/versi-admin";
 import { skemaIdPerubahan, skemaIdRegulasi, skemaIdVersi, skemaPerubahan, type MasukanPerubahan } from "@/lib/skema";
 import { wajibAdmin } from "@/lib/sesi";
@@ -95,7 +96,7 @@ export async function simpanPerubahan(
     if (e instanceof VersionNotEditableError) {
       return { pesan: await pesanSetelahGagal(regulationId, versionId, pesanTolakUbahPerubahan) };
     }
-    console.error("simpanPerubahan gagal:", e);
+    catatGalat("simpanPerubahan gagal", e);
     return { pesan: "Perubahan gagal disimpan. Coba lagi.", nilai: hasil.nilai };
   }
 
@@ -130,7 +131,7 @@ export async function ubahPerubahan(
     if (e instanceof VersionNotEditableError) {
       return { pesan: await pesanSetelahGagal(regulationId, versionId, pesanTolakUbahPerubahan) };
     }
-    console.error("ubahPerubahan gagal:", e);
+    catatGalat("ubahPerubahan gagal", e);
     return { pesan: "Perubahan gagal disimpan. Coba lagi.", nilai: hasil.nilai };
   }
 
@@ -156,7 +157,7 @@ export async function hapusPerubahan(regulationId: string, versionId: string, ch
     if (e instanceof VersionNotEditableError) {
       return { pesan: await pesanSetelahGagal(regulationId, versionId, pesanTolakHapusPerubahan) };
     }
-    console.error("hapusPerubahan gagal:", e);
+    catatGalat("hapusPerubahan gagal", e);
     return { pesan: "Perubahan gagal dihapus. Coba lagi." };
   }
 

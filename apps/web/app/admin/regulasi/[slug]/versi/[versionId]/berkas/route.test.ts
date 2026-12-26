@@ -115,3 +115,26 @@ describe("GET unduh berkas admin: ADMIN", () => {
     expect(Buffer.from(await respons.arrayBuffer()).equals(ISI_PDF)).toBe(true);
   });
 });
+
+describe("GET unduh berkas admin: gagal tertutup", () => {
+  class IntegritasGagalUji extends Error {
+    override name = "IntegritasGagal";
+  }
+
+  it.each([
+    ["berkas tidak ada di disk", "Berkas tidak ditemukan di penyimpanan.", "Berkas tidak dapat dibaca", bacaMock],
+    [
+      "sidik atau tag tidak cocok",
+      "Berkas gagal diverifikasi: isinya tidak sama dengan yang tercatat.",
+      "Integritas berkas gagal diverifikasi",
+      periksaMock,
+    ],
+  ])("%s: 500 tanpa isi berkas, dan log hanya memuat nama galat", async (_label, pesan, konteks, tahap) => {
+    vi.mocked(tahap as typeof bacaMock).mockRejectedValue(new IntegritasGagalUji("/srv/kyrion/rahasia"));
+    const respons = await panggil();
+    expect(respons.status).toBe(500);
+    expect(respons.headers.get("Content-Disposition")).toBeNull();
+    expect(await respons.text()).toBe(pesan);
+    expect(console.error).toHaveBeenCalledExactlyOnceWith(`${konteks}: ${berkas.key}:`, "IntegritasGagal");
+  });
+});

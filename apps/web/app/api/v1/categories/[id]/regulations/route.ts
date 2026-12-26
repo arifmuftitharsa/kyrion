@@ -1,7 +1,8 @@
 import { jagaRoute } from "@/lib/akses/jaga-route";
-import { petakanRegulasi, susunGalatField } from "@/lib/api/daftar-regulasi";
+import { petakanRegulasi } from "@/lib/api/daftar-regulasi";
 import { bacaQueryKosong } from "@/lib/api/detail-regulasi";
-import { buatMasalah } from "@/lib/api/masalah";
+import { buatMasalah, galatInternal } from "@/lib/api/masalah";
+import { galatQuery } from "@/lib/api/validasi";
 import { findCategoryById } from "@/lib/data/categories";
 import { getRegulationsByCategory } from "@/lib/data/regulations";
 import { todayInJakarta } from "@/lib/domain/tanggal";
@@ -20,12 +21,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     if (!id.success) return tidakDitemukan();
 
     const query = bacaQueryKosong(new URL(request.url).searchParams);
-    if (!query.success) {
-      return buatMasalah("validation-error", request, {
-        detail: "Parameter query tidak valid.",
-        errors: susunGalatField(query.error),
-      });
-    }
+    if (!query.success) return galatQuery(query.error, request);
 
     const kategori = await findCategoryById(id.data);
     if (!kategori) return tidakDitemukan();
@@ -36,8 +32,6 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch (error) {
-    // Hanya nama galat yang dicatat: pesan atau stack bisa membawa jejak data.
-    console.error("Galat daftar regulasi per kategori:", error instanceof Error ? error.name : "galat tidak dikenal");
-    return buatMasalah("internal-error", request);
+    return galatInternal(request, "Galat daftar regulasi per kategori", error);
   }
 }

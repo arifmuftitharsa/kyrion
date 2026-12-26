@@ -1,6 +1,6 @@
 import { revalidatePath } from "next/cache";
 import { jagaRoute } from "@/lib/akses/jaga-route";
-import { buatMasalah } from "@/lib/api/masalah";
+import { buatMasalah, galatInternal } from "@/lib/api/masalah";
 import { periksaOrigin } from "@/lib/api/origin";
 import { invalidasiKategori } from "@/lib/cache/kategori";
 import { bacaJson, galatValidasi } from "@/lib/api/validasi";
@@ -37,12 +37,6 @@ const galatIsi = (request: Request, field: string, message: string) =>
 /** Bentuk publik: field lain milik AdminCategory tidak ikut dikirim. */
 const kirimKategori = ({ id, name, slug }: AdminCategory) =>
   Response.json({ data: { id, name, slug } }, { headers: { "Cache-Control": "no-store" } });
-
-function galatInternal(request: Request, label: string, error: unknown): Response {
-  // Hanya nama galat yang dicatat: pesan atau stack bisa membawa jejak data.
-  console.error(`${label}:`, error instanceof Error ? error.name : "galat tidak dikenal");
-  return buatMasalah("internal-error", request);
-}
 
 export async function GET(request: Request, { params }: Konteks): Promise<Response> {
   const jaga = await jagaRoute("admin", request, "problem");

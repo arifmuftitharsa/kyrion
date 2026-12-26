@@ -15,6 +15,7 @@ import { dataTerlindungDariBaris } from "../lib/crypto/data-terlindung";
 import { verifyFingerprint } from "../lib/crypto/fingerprint";
 import { KunciTidakValid, bacaKunciInduk } from "../lib/crypto/kunci";
 import { buatTagVersi } from "../lib/crypto/mac";
+import { catatGalat } from "../lib/log/galat";
 
 loadEnvConfig(process.cwd());
 
@@ -106,11 +107,9 @@ main()
     process.exitCode = kode;
   })
   .catch((error: unknown) => {
-    // Tanpa stack. Pesan hanya dicetak untuk KunciTidakValid (alasan tetap, bukan isi kunci);
-    // galat lain (mis. Prisma) hanya namanya, karena pesannya bisa memuat detail koneksi atau query.
-    const ringkas =
-      error instanceof KunciTidakValid ? error.message : error instanceof Error ? error.name : "galat tidak dikenal";
-    console.error("Backfill gagal:", ringkas);
+    // Pesan hanya dicetak untuk KunciTidakValid: alasannya tetap, bukan isi kunci.
+    if (error instanceof KunciTidakValid) console.error("Backfill gagal:", error.message);
+    else catatGalat("Backfill gagal", error);
     process.exitCode = 1;
   })
   .finally(() => prisma.$disconnect());

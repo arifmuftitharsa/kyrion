@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { sitasiTersimpan } from "@/lib/asisten/sitasi";
 import type { SitasiUi } from "@/lib/asisten/tanya";
 import { bacaPercakapanAdmin, hapusPercakapanSisiAdmin } from "@/lib/data/percakapan";
+import { catatGalat } from "@/lib/log/galat";
 import { catatKejadian } from "@/lib/log/keamanan";
 import { wajibAdmin } from "@/lib/sesi";
 import { MAKS_ALASAN, skemaBacaPercakapan, skemaIdPercakapan } from "@/lib/skema";
@@ -34,8 +35,8 @@ export async function bacaPercakapan(masukan: unknown): Promise<HasilBacaPercaka
       ok: true,
       daftar: pesan.map(({ citations, ...p }) => ({ ...p, sitasi: sitasiTersimpan(citations) })),
     };
-  } catch {
-    // Galat asli tidak dicatat: bisa memuat alasan, isi percakapan, atau DSN.
+  } catch (e) {
+    catatGalat("bacaPercakapan gagal", e);
     catatKejadian("baca_percakapan_gagal", { userId: admin.id, kode: "galat_internal" });
     return gagalBaca("Percakapan tidak dapat dibuka. Coba lagi.");
   }

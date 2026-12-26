@@ -1,3 +1,5 @@
+import { catatGalat } from "@/lib/log/galat";
+
 export type JenisMasalah =
   | "validation-error"
   | "unauthenticated"
@@ -60,4 +62,10 @@ export function buatMasalah(
       "Cache-Control": "no-store",
     },
   });
+}
+
+/** Galat tak terduga di Route Handler: dicatat tanpa isinya, lalu dibalas 500 dengan kalimat tetap. */
+export function galatInternal(request: Request, konteks: string, galat: unknown): Response {
+  catatGalat(konteks, galat);
+  return buatMasalah("internal-error", request);
 }

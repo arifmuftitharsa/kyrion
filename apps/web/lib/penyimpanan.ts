@@ -2,6 +2,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { catatGalat } from "@/lib/log/galat";
 
 // Penyimpanan berkas PDF versi (F-12) di disk, di luar folder publik. Nama berkas
 // selalu dibuat server; nama kiriman pengguna tidak pernah dipakai sebagai path.
@@ -54,6 +55,6 @@ export async function hapusBerkas(key: string): Promise<void> {
     await unlink(pathBerkas(key));
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return;
-    console.error("hapusBerkas gagal (berkas yatim):", key, error);
+    catatGalat(`hapusBerkas gagal (berkas yatim): ${key}`, error);
   }
 }

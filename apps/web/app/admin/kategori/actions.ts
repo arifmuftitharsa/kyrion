@@ -18,6 +18,7 @@ import {
   kategoriBolehDihapus,
   pesanTolakHapusKategori,
 } from "@/lib/domain/kategori";
+import { catatGalat } from "@/lib/log/galat";
 import { createSlug } from "@/lib/domain/slug";
 import { skemaIdKategori, skemaKategori } from "@/lib/skema";
 import { wajibAdmin } from "@/lib/sesi";
@@ -72,7 +73,7 @@ export async function simpanKategori(_sebelumnya: StatusForm, formData: FormData
   } catch (e) {
     // Slug bisa direbut request lain setelah pra-cek; tetap jadi galat field.
     if (e instanceof CategorySlugTakenError) return { galat: GALAT_NAMA_SERUPA, nilai: hasil.nilai };
-    console.error("simpanKategori gagal:", e);
+    catatGalat("simpanKategori gagal", e);
     return { pesan: "Kategori gagal disimpan. Coba lagi.", nilai: hasil.nilai };
   }
 
@@ -97,7 +98,7 @@ export async function gantiNamaKategori(id: string, _sebelumnya: StatusForm, for
   } catch (e) {
     if (e instanceof CategorySlugTakenError) return { galat: GALAT_NAMA_SERUPA, nilai: hasil.nilai };
     if (e instanceof CategoryNotFoundError) return { pesan: PESAN_TIDAK_DITEMUKAN, nilai: hasil.nilai };
-    console.error("gantiNamaKategori gagal:", e);
+    catatGalat("gantiNamaKategori gagal", e);
     return { pesan: "Kategori gagal disimpan. Coba lagi.", nilai: hasil.nilai };
   }
 
@@ -129,7 +130,7 @@ export async function hapusKategori(id: string): Promise<StatusForm> {
       return { pesan: pesanTolakHapusKategori(terbaru?.regulationCount ?? 1) };
     }
     if (e instanceof CategoryNotFoundError) return { pesan: PESAN_TIDAK_DITEMUKAN };
-    console.error("hapusKategori gagal:", e);
+    catatGalat("hapusKategori gagal", e);
     return { pesan: "Kategori gagal dihapus. Coba lagi." };
   }
 
