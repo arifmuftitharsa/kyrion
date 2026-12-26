@@ -1,5 +1,7 @@
 # Inventaris Aset
 
+> Keadaan terbaru ada di [Pembaruan v1.0](#pembaruan-v10). Bagian sebelumnya adalah catatan pada tanggal penulisannya.
+
 Daftar aset sistem beserta klasifikasi C/I/A, status, dan penggunaan kriptografi.
 
 Skala C/I/A: Rendah / Sedang / Tinggi

@@ -1,5 +1,7 @@
 # Rencana kelangsungan layanan (BCP) Kyrion staging
 
+> Keadaan terbaru ada di [Pembaruan v1.0](#pembaruan-v10). Bagian sebelumnya adalah catatan pada tanggal penulisannya.
+
 Versi 1, 2026-11-25 (sec-0.3). Sumber: `backup-restore.md`, `risk-register.md`, `monitoring/README.md`, `playbooks/PB-01-tebakan-otp-dan-rute-sensitif.md`, `../compose.vm.yaml`. Rencana ini dilatih sekali sebagai tabletop diskusi 2026-11-25 (tanpa pengukuran waktu).
 
 ## 1. Layanan kritis dan urutan pemulihan
@@ -18,13 +20,13 @@ Layanan: `db`, `app`, `nginx` (project `kyrion-vm`); Alloy, Loki, Grafana (proje
 
 | Layanan | RPO | RTO | Dasar | Status bukti |
 |---|---|---|---|---|
-| Data (db, PDF, kunci Ed25519 dan keyring, kunci induk HMAC) | Target 24 jam, **hanya bila VM selamat** | Target 2 jam (**usulan Arif, asumsi awal**) | RPO: timer harian 02:00 UTC, turunan ≤ 24 jam + sekitar 1 detik (`backup-restore.md` 7) | **Timer memicu pada 2026-11-23 dan 2026-11-25 tetapi gagal (`bukti/11-timer-backup-gagal.txt`); cadangan terbaru 2026-11-22T10:07:58Z.** Sesudah perbaikan 2026-11-25, cadangan oleh timer berhasil pada uji boot (`bukti/13-timer-backup-diperbaiki.txt`), tetapi RPO 24 jam belum terbukti dari jadwal 02:00 UTC sungguhan. RTO belum terukur; tabletop tidak mengukur waktu; pengukuran adalah perbaikan no. 4 di `tabletop-report.md` |
-| `app`, `nginx` | Tidak ada RPO tersendiri di dokumen | Masuk target 2 jam di atas (usulan Arif, asumsi awal) | Data yang dipakai `app` ada di baris data | Belum terukur |
+| Data (db, PDF, kunci Ed25519 dan keyring, kunci induk HMAC) | Target 24 jam, **hanya bila VM selamat** | Target 2 jam (**usulan, asumsi awal**) | RPO: timer harian 02:00 UTC, turunan ≤ 24 jam + sekitar 1 detik (`backup-restore.md` 7) | **Timer memicu pada 2026-11-23 dan 2026-11-25 tetapi gagal (`bukti/11-timer-backup-gagal.txt`); cadangan terbaru 2026-11-22T10:07:58Z.** Sesudah perbaikan 2026-11-25, cadangan oleh timer berhasil pada uji boot (`bukti/13-timer-backup-diperbaiki.txt`), tetapi RPO 24 jam belum terbukti dari jadwal 02:00 UTC sungguhan. RTO belum terukur; tabletop tidak mengukur waktu; pengukuran adalah perbaikan no. 4 di `tabletop-report.md` |
+| `app`, `nginx` | Tidak ada RPO tersendiri di dokumen | Masuk target 2 jam di atas (usulan, asumsi awal) | Data yang dipakai `app` ada di baris data | Belum terukur |
 | Bila VM atau laptop hilang | **Tidak dapat diturunkan** | Target 2 jam tidak didukung bukti untuk kejadian ini | Salinan ke laptop manual, tanpa jadwal | Tidak terukur |
 | Monitoring dan log (Loki, Grafana) | Tidak ada di dokumen. **Usulan:** tanpa jaminan; log boleh hilang seluruhnya | Tidak ada di dokumen. **Usulan:** 4 jam | Log tidak masuk cadangan (`backup-restore.md` 2); retensi 30 hari bukan RPO (`monitoring/README.md`) | Belum terukur; retensi juga belum diukur |
 
 - Uji pulih terisolasi (61 KB, 2 detik, container sementara) **bukan RTO**. Pulih produksi (`backup-restore.md` 5 langkah 6-9) teruji satu kali pada 2026-11-26 (`bukti/15-rto-latihan-pulih.txt`): perintah aktif sekitar 14 detik; dari T0, nginx mulai pada 184 detik, `https /masuk` 200 pada 262 detik, dan verifikasi fungsional selesai pada 37 menit 27 detik. Satu percobaan, data sintetis (arsip cadangan 61.640 byte), ada jeda manusia, verifikasi sekitar 32 menit karena salah halaman dan akun: **bukan RTO realistis**. Celah yang belum terukur: waktu deteksi, keputusan, pengambilan kunci age dari laptop, dan latihan oleh operator baru. Pengambilan cadangan dari offsite dan rebuild image atau VM juga tidak terukur.
-- `backup-restore.md` 7 menyebut target ditetapkan di Tugas 10 dari ukuran terukur. Angka RTO di sini hanya asumsi awal sebelum pengukuran itu.
+- Angka RTO di sini adalah asumsi awal. Latihan pemulihan belum menggambarkan RTO yang realistis (`backup-restore.md` 7).
 
 ## 3. Ketergantungan dan batas
 

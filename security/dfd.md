@@ -1,5 +1,7 @@
 # Data Flow Diagram
 
+> Keadaan terbaru ada di [Pembaruan v1.0](#pembaruan-v10). Bagian sebelumnya adalah catatan pada tanggal penulisannya.
+
 Pemetaan elemen aliran data sistem, trust boundary, dan diagramnya.
 
 ## Elemen
@@ -24,7 +26,7 @@ Pemetaan elemen aliran data sistem, trust boundary, dan diagramnya.
 - TB-01 Browser klien vs Zona Aplikasi Server. Luar (untrusted): E-01, E-02, P-01. Dalam: P-02, P-03, P-04, D-01. Alasan: sisi browser di bawah kendali penuh pengguna (skrip, DOM, memori lokal bisa dimanipulasi), sedangkan server berjalan di lingkungan milik Kyrion.
 - TB-02 Zona Aplikasi Server vs Zona Penyimpanan Persisten. Zona aplikasi: P-03, P-04. Zona penyimpanan: D-02, D-03, D-04, D-05. Alasan: aplikasi menangani input publik yang rawan celah logika, sedangkan penyimpanan dilindungi kredensial koneksi dan prinsip hak akses minimal.
 - TB-03 Zona Aplikasi Server vs Pihak Ketiga. Dalam: P-03. Luar: E-03. Alasan: layanan AI di luar kendali Kyrion, dihubungkan lewat internet publik, ketersediaan tidak dijamin dan responsnya tidak boleh dipercaya begitu saja.
-- Asumsi (bukan fakta dokumen): PRD tidak menetapkan lokasi perhitungan hash. Asumsi Arif: di server, karena fingerprint.ts memakai node:crypto. Berkas unggahan diproses transient di memori server tanpa data store; konsekuensinya (DoS akibat berkas besar) dirujuk ke threat model.
+- Asumsi (bukan fakta dokumen): PRD tidak menetapkan lokasi perhitungan hash. Asumsi: di server, karena fingerprint.ts memakai node:crypto. Berkas unggahan diproses transient di memori server tanpa data store; konsekuensinya (DoS akibat berkas besar) dirujuk ke threat model.
 
 ## Aliran Data
 
@@ -157,7 +159,7 @@ flowchart LR
 
 ## Pembaruan sec-0.3
 
-Bagian sebelumnya tidak diubah. Kondisi per 21 Nov 2026 (rilis v0.3, merge main 16acfdb). Status "Rancangan" untuk elemen baru berlaku sampai kontrolnya terpasang pada tahap Tugas 3 dan diperbarui lagi di akhir sec-0.3. Elemen dan aliran yang tidak disebut di bagian "Status terkini" belum diverifikasi ulang di tahap ini; status lamanya tetap berlaku.
+Bagian sebelumnya tidak diubah. Kondisi per 21 Nov 2026 (rilis v0.3, merge main 16acfdb). Status "Rancangan" untuk elemen baru berlaku sampai kontrolnya terpasang dan diperbarui lagi di akhir sec-0.3. Elemen dan aliran yang tidak disebut di bagian "Status terkini" belum diverifikasi ulang di tahap ini; status lamanya tetap berlaku.
 
 ### Status terkini elemen lama
 

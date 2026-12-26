@@ -1,6 +1,6 @@
-# Aturan deteksi Kyrion (sec-0.3, Tugas 7)
+# Aturan deteksi Kyrion
 
-Status ketiga rule: **test**. Query bentuk [15m] sudah dijawab Loki di VM (`security/bukti/08-deteksi-uji.txt`). Berkas alert Grafana (query [5m]) termuat di VM (`security/bukti/09-deteksi-pasang.txt`; D-3 belum dievaluasi saat itu). Status Firing ketiga rule teramati pada simulasi serangan (`security/bukti/10-simulasi-*-serangan.txt`).
+Status ketiga rule: **test**. Query bentuk [15m] sudah dijawab Loki di VM (`security/bukti/08-deteksi-uji.txt`). Berkas alert Grafana (query [5m]) termuat di VM (`security/bukti/09-deteksi-pasang.txt`). Ketiga rule mencapai Firing pada simulasi serangan 25 November 2026, dan sekali lagi pada rilis v1.0, 25 Desember 2026 (`security/bukti/10-simulasi-*-serangan*.txt`).
 
 | Berkas | Isi |
 |---|---|
@@ -19,14 +19,12 @@ Query penuh ada di tiap berkas rule; harus sama dengan `expr` di rules.yaml.
 
 ID ATT&CK dicocokkan dengan attack.mitre.org (Enterprise v20.2) pada 25 Desember 2026. Pemetaan per langkah serangan ada di `../attack-scenarios.md`.
 
-Sebelum dikoreksi 2026-11-26, teks R-09 di `security/risk-register.md` menyebut D-3 sebagai deteksi percobaan SSH. Itu bertentangan dengan D-3 di sini (pemindaian port).
-
 ## Alert Grafana
 
 - Tiap rule: query instant (A), reduce `last` per seri (B), threshold (C); satu instance alert per `ip` atau `src`.
 - Evaluasi tiap 1 menit, pending 1 menit, `noDataState: OK`, `execErrState: Error`. Label: `rule`, `severity`, `risk`.
 - Karena pending 1 menit, kondisi harus bertahan pada evaluasi berikutnya sebelum Firing.
-- **Notifikasi tidak ada.** Keputusan Arif: tanpa saluran eksternal. Berkas ini tidak membuat contact point maupun notification policy. Bukti alert adalah status **Firing** dan **riwayat alert** di Grafana (ketersediaan riwayat di VM belum terbukti). Perilaku pengiriman bawaan Grafana tidak dikonfigurasi dan belum diperiksa.
+- **Notifikasi tidak ada.** Alert sengaja tidak dikirim ke saluran luar. Berkas ini tidak membuat contact point maupun notification policy. Bukti alert adalah status **Firing** dan **riwayat alert** di Grafana (ketersediaan riwayat di VM belum terbukti). Perilaku pengiriman bawaan Grafana tidak dikonfigurasi dan belum diperiksa.
 - Playbook: D-1 dan D-2 menuju `../playbooks/PB-01-tebakan-otp-dan-rute-sensitif.md`; D-3 menuju `../playbooks/PB-02-pemindaian-port.md`. Rencana induk: `../ir-plan.md`.
 
 ### Memuat rule
@@ -59,8 +57,7 @@ Skrip simulasi untuk memicu tiap rule: `security/detection/simulasi.ps1` (pemban
 | Limit log UFW 3/menit, burst 10 | `08-deteksi-uji.txt` baris 27-30 |
 | Pindai 30 port: 10 baris, 5 DPT (satu pengukuran) | `08-deteksi-uji.txt` baris 11-19 dan 32-34 |
 | Nilai label job stream kernel | `08-deteksi-uji.txt` baris 38 |
-| Ambang D-1 > 10 dan D-2 > 10 | keputusan Arif; tidak ada pengukuran pendukung (**belum terbukti**) |
-| Ambang 20 pada slide | slide tidak ada di repo (**belum terbukti**) |
+| Ambang D-1 > 10 dan D-2 > 10 | ditetapkan dari pertimbangan; lalu lintas normal belum diukur |
 
 Berkas bukti ada di `security/bukti/`.
 

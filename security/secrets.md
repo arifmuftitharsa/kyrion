@@ -1,4 +1,6 @@
-# Pengelolaan Rahasia Kyrion (sec-0.3 Bagian A1; R-11, T-17, T-27)
+# Pengelolaan Rahasia Kyrion (R-11, T-17, T-27)
+
+> Keadaan terbaru ada di [Pembaruan v1.0](#7-pembaruan-v10-25-desember-2026). Bagian sebelumnya adalah catatan pada tanggal penulisannya.
 
 | | |
 |---|---|
@@ -7,7 +9,7 @@
 | Perintah | `git rev-parse --short HEAD`; bukti VM: security/bukti/secrets-efektif.txt (commit 8460d22); gitleaks: perintah di security/bukti/gitleaks-catatan.txt |
 | Sumber | apps/web/docker-entrypoint.sh, apps/web/Dockerfile, compose.vm.yaml, security/gitleaks.json, security/bukti/gitleaks-catatan.txt, .gitleaksignore, security/bukti/secrets-efektif.txt, security/risk-register.md, security/asset-inventory.md |
 
-Tanpa nilai rahasia apa pun. Keterangan bertanda **(keterangan Arif)** berasal dari laporan Arif sesudah menjalankan perintah di VM, bukan dari berkas bukti di repo. Skala bukti: konfigurasi < konfigurasi efektif < uji negatif < bukti operasional.
+Tanpa nilai rahasia apa pun. Keterangan bertanda **(keterangan operator)** berasal dari laporan operator sesudah menjalankan perintah di VM, bukan dari berkas bukti di repo. Skala bukti: konfigurasi < konfigurasi efektif < uji negatif < bukti operasional.
 
 Catatan bukti: security/bukti/secrets-efektif.txt hanya memuat tanggal dan REVISION image, tanpa daftar perintah. Cek "tidak terlihat" pada `docker inspect` memakai `grep -F` tanpa kontrol positif; karena itu hasilnya dirumuskan **"tidak ditemukan oleh grep -F"**, bukan "terbukti tidak terlihat".
 
@@ -17,17 +19,17 @@ Mode berkas dan pemilik dikutip dari secrets-efektif.txt (bagian "berkas rahasia
 
 | Rahasia | Tempat penyimpanan (VM) | Pemilik dan mode | Siapa yang membaca | Catatan |
 |---------|-------------------------|------------------|--------------------|---------|
-| URL basis data aplikasi (kyrion_database_url) | /srv/kyrion/secrets/kyrion_database_url, secret compose | 10001:10001, 0400 | proses app lewat entrypoint | Kini berisi URL peran kyrion_app (keterangan Arif). Isinya tidak diperiksa di berkas bukti. |
+| URL basis data aplikasi (kyrion_database_url) | /srv/kyrion/secrets/kyrion_database_url, secret compose | 10001:10001, 0400 | proses app lewat entrypoint | Kini berisi URL peran kyrion_app (keterangan operator). Isinya tidak diperiksa di berkas bukti. |
 | Rahasia Better Auth (kyrion_better_auth_secret) | /srv/kyrion/secrets/kyrion_better_auth_secret | 10001:10001, 0400 | proses app | Memalsukan cookie sesi bila bocor (T-17). |
 | Token API Mailtrap (kyrion_mailtrap_api_token) | /srv/kyrion/secrets/kyrion_mailtrap_api_token | 10001:10001, 0400 | proses app | Pengirim OTP (A-22). |
 | Kunci induk HMAC (kyrion_master_key, A-16) | /srv/kyrion/secrets/kyrion_master_key | 10001:10001, 0400 | proses app lewat KYRION_MASTER_KEY_FILE (hanya jalurnya di environment); backup (root) | Jalur ini juga masuk cadangan terenkripsi. |
 | Kunci Ed25519 dan keyring (A-17) | /srv/kyrion/keys/ (mount /keys) | folder 0700, berkas 0600, UID 10001 (asset-inventory.md) | app hanya-baca; service tools baca-tulis; backup (root) | Mode tidak diperiksa ulang di secrets-efektif.txt. |
 | Kata sandi peran DB (kyrion_db_ddl_password, kyrion_db_app_password) | /srv/kyrion/secrets/ | root:root, 0600 | root lewat sudo (roles.sql dan uji peran) | Tidak di-mount ke container. |
-| URL peran DDL (kyrion_database_url_ddl) | belum ada | - | - | Diusulkan di Tugas 2; **belum diterapkan**. |
-| Cadangan URL superuser lama (kyrion_database_url.bak-superuser) | /srv/kyrion/secrets/ | root, 0400 **(keterangan Arif)** | root | Berisi kredensial superuser lama; harus dihapus (bagian 5). |
+| URL peran DDL (kyrion_database_url_ddl) | belum ada | - | - | Diusulkan; **belum diterapkan** saat ditulis. |
+| Cadangan URL superuser lama (kyrion_database_url.bak-superuser) | /srv/kyrion/secrets/ | root, 0400 **(keterangan operator)** | root | Berisi kredensial superuser lama; harus dihapus (bagian 5). |
 | Berkas lingkungan (kyrion.env, seed.env) | /srv/kyrion/env/ | kyrion.env 0600 (asset-inventory.md) | compose lewat --env-file; service tools lewat env_file seed.env | Isi tidak dibaca di sesi ini. |
 | Kunci privat server TLS | /srv/kyrion/tls/server.key (compose.vm.yaml) | tidak ada bukti mode | nginx | Dibahas di firewall-rules.md. |
-| Kunci privat age (cadangan) | laptop, C:\\Projects\\kyrion-backup-key\\age-key.txt, ACL dibatasi ke akun Arif **(keterangan Arif)** | - | Arif | Tidak pernah di repo; dikirim sementara ke VM saat uji pulih (backup-restore.md). |
+| Kunci privat age (cadangan) | laptop, C:\\Projects\\kyrion-backup-key\\age-key.txt, ACL dibatasi ke akun Arif **(keterangan operator)** | - | Arif | Tidak pernah di repo; dikirim sementara ke VM saat uji pulih (backup-restore.md). |
 | Kunci privat SSH (A-14) | laptop, folder .ssh, berpassphrase | - | Arif | Lihat data-classification.md, Keputusan 4. |
 
 ## 2. Mekanisme masuk ke container dan gagal tertutup
@@ -46,17 +48,17 @@ flowchart LR
 
 ## 3. Rencana rotasi
 
-Keputusan Arif (2026-11-22): rahasia dirotasi segera bila dicurigai bocor dan sekali sebelum tag v1.0 (staging, ditinjau lagi di v1.0). Kunci induk HMAC dan kunci penandatangan tidak dirotasi rutin; bila perlu, ikuti prosedur Kriptografi. Pemilik dan pelaksana semua rotasi: Arif (operator tunggal).
+Keputusan (2026-11-22): rahasia dirotasi segera bila dicurigai bocor dan sekali sebelum tag v1.0 (staging, ditinjau lagi di v1.0). Kunci induk HMAC dan kunci penandatangan tidak dirotasi rutin; bila perlu, ikuti prosedur Kriptografi. Pemilik dan pelaksana semua rotasi: Arif (operator tunggal).
 
 | Rahasia | Frekuensi | Langkah | Dampak |
 |---------|-----------|---------|--------|
-| kyrion_better_auth_secret | Segera bila dicurigai bocor; sekali sebelum tag v1.0 (staging, ditinjau lagi di v1.0) (Keputusan Arif 2026-11-22) | Buat nilai acak baru, tulis ke berkas rahasia (0400, UID 10001), ganti-pasang container app. | Semua sesi login tidak valid; pengguna masuk ulang. |
-| kyrion_mailtrap_api_token | Segera bila dicurigai bocor; sekali sebelum tag v1.0 (staging, ditinjau lagi di v1.0) (Keputusan Arif 2026-11-22) | Terbitkan token baru di Mailtrap, tulis ke berkas, ganti-pasang app, cabut token lama. | OTP gagal terkirim selama jeda. |
-| kyrion_database_url (kyrion_app) | Segera bila dicurigai bocor; sekali sebelum tag v1.0 (staging, ditinjau lagi di v1.0) (Keputusan Arif 2026-11-22) | `ALTER ROLE kyrion_app PASSWORD ...` lewat roles.sql dengan nilai baru (mengubah kata sandi kedua peran), perbarui kyrion_db_app_password dan kyrion_database_url, ganti-pasang app. | Koneksi app terputus sebentar. |
-| kyrion_db_ddl_password | Segera bila dicurigai bocor; sekali sebelum tag v1.0 (staging, ditinjau lagi di v1.0) (Keputusan Arif 2026-11-22) | Sama, untuk kyrion_ddl; perbarui URL DDL setelah diterapkan. | Hanya migrasi dan seed. |
-| kyrion_master_key | Tidak dirotasi rutin (Keputusan Arif 2026-11-22); hanya bila perlu | **Ikuti prosedur Kriptografi; tidak ada prosedur di repo untuk rotasi ini.** Ganti kunci mengubah semua tag HMAC (KEPUTUSAN.md K-4); semua tag HMAC harus dihitung ulang dengan kunci baru, tetapi tidak ada alat untuk itu (prisma/backfill-integritas.ts hanya mengisi tag yang masih null dan tidak pernah menimpa tag yang sudah ada); satu-satunya jalur yang tertulis bersifat manual, yaitu tag lama dikosongkan lalu backfill dijalankan (docs/kriptografi/integritas-versi.md, butir "Kunci hilang"), dan jalur itu belum diuji sebagai prosedur penggantian kunci induk (uji manual M-07 hanya meniru data lama); butuh cadangan baru. | Verifikasi gagal sampai tag dihitung ulang. |
-| Kunci Ed25519 | Tidak dirotasi rutin (Keputusan Arif 2026-11-22); hanya bila perlu | Rotasi lewat prisma/kelola-kunci.ts (service tools), mengikuti prosedur Kriptografi. | Pengesahan baru memakai kunci baru; kunci lama tetap untuk verifikasi. |
-| Kunci age | Segera bila dicurigai bocor; sekali sebelum tag v1.0 (staging, ditinjau lagi di v1.0) (Keputusan Arif 2026-11-22) | Buat pasangan baru, ganti age-recipient.txt, cadangan lama tetap butuh kunci lama. | Lihat backup-restore.md. |
+| kyrion_better_auth_secret | Segera bila dicurigai bocor; sekali sebelum tag v1.0 (staging, ditinjau lagi di v1.0) (keputusan 2026-11-22) | Buat nilai acak baru, tulis ke berkas rahasia (0400, UID 10001), ganti-pasang container app. | Semua sesi login tidak valid; pengguna masuk ulang. |
+| kyrion_mailtrap_api_token | Segera bila dicurigai bocor; sekali sebelum tag v1.0 (staging, ditinjau lagi di v1.0) (keputusan 2026-11-22) | Terbitkan token baru di Mailtrap, tulis ke berkas, ganti-pasang app, cabut token lama. | OTP gagal terkirim selama jeda. |
+| kyrion_database_url (kyrion_app) | Segera bila dicurigai bocor; sekali sebelum tag v1.0 (staging, ditinjau lagi di v1.0) (keputusan 2026-11-22) | `ALTER ROLE kyrion_app PASSWORD ...` lewat roles.sql dengan nilai baru (mengubah kata sandi kedua peran), perbarui kyrion_db_app_password dan kyrion_database_url, ganti-pasang app. | Koneksi app terputus sebentar. |
+| kyrion_db_ddl_password | Segera bila dicurigai bocor; sekali sebelum tag v1.0 (staging, ditinjau lagi di v1.0) (keputusan 2026-11-22) | Sama, untuk kyrion_ddl; perbarui URL DDL setelah diterapkan. | Hanya migrasi dan seed. |
+| kyrion_master_key | Tidak dirotasi rutin (keputusan 2026-11-22); hanya bila perlu | **Ikuti prosedur Kriptografi; tidak ada prosedur di repo untuk rotasi ini.** Ganti kunci mengubah semua tag HMAC (KEPUTUSAN.md K-4); semua tag HMAC harus dihitung ulang dengan kunci baru, tetapi tidak ada alat untuk itu (prisma/backfill-integritas.ts hanya mengisi tag yang masih null dan tidak pernah menimpa tag yang sudah ada); satu-satunya jalur yang tertulis bersifat manual, yaitu tag lama dikosongkan lalu backfill dijalankan (docs/kriptografi/integritas-versi.md, butir "Kunci hilang"), dan jalur itu belum diuji sebagai prosedur penggantian kunci induk (uji manual M-07 hanya meniru data lama); butuh cadangan baru. | Verifikasi gagal sampai tag dihitung ulang. |
+| Kunci Ed25519 | Tidak dirotasi rutin (keputusan 2026-11-22); hanya bila perlu | Rotasi lewat prisma/kelola-kunci.ts (service tools), mengikuti prosedur Kriptografi. | Pengesahan baru memakai kunci baru; kunci lama tetap untuk verifikasi. |
+| Kunci age | Segera bila dicurigai bocor; sekali sebelum tag v1.0 (staging, ditinjau lagi di v1.0) (keputusan 2026-11-22) | Buat pasangan baru, ganti age-recipient.txt, cadangan lama tetap butuh kunci lama. | Lihat backup-restore.md. |
 
 Rotasi di atas adalah rencana, **belum diuji**, kecuali token Mailtrap yang sudah dijalankan sekali (bagian 7).
 
@@ -64,7 +66,7 @@ Rotasi di atas adalah rencana, **belum diuji**, kecuali token Mailtrap yang suda
 
 - gitleaks 8.30.1, `gitleaks git`, riwayat penuh 190 commit (HEAD 44c994d), 2026-11-22 sekitar 07:52 UTC, dengan `--redact`.
 - Sebelum .gitleaksignore: 3 temuan. Sesudah: 0 temuan; [security/gitleaks.json](gitleaks.json) berisi `[]`.
-- Pemeriksaan isi dilakukan Arif secara manual (bukan oleh Claude); ketiganya dinilai false positive:
+- Isinya diperiksa manual oleh operator; ketiganya dinilai false positive:
 
 | # | Aturan | Lokasi | Alasan (dari gitleaks-catatan.txt) |
 |---|--------|--------|--------------------------------------|
@@ -76,17 +78,17 @@ Batas: bersih hanya terhadap aturan bawaan 8.30.1; fingerprint berbasis commit s
 
 - Pengulangan 2026-11-26 sekitar 14:40 WIB pada HEAD e986258, dijalankan Arif dari root repository: `gitleaks git --redact --report-format json --report-path <folder sementara>`. Keluaran: "223 commits scanned", "no leaks found", exit 0; laporan JSON berisi `[]`. `.gitleaksignore` tidak diubah sejak 2026-11-22. Versi gitleaks tidak tampil di keluaran ini. [security/gitleaks.json](gitleaks.json) berisi hasil 2026-11-22 (tidak diganti); laporan 2026-11-26 ditulis di folder sementara dan tidak disimpan di repository.
 
-## 5. Residual yang jujur
+## 5. Sisa risiko
 
 | # | Residual | Status menurut bukti |
 |---|----------|----------------------|
 | 1 | Nilai rahasia tetap ada di environment proses Node (entrypoint memakai `export`), sehingga dapat dibaca lewat /proc/1/environ atau `docker exec env` oleh pihak yang sudah ada di dalam container atau di host sebagai root. T-17 turun, tidak hilang (R-11). | Diturunkan dari kode entrypoint. **Belum diuji** langsung. |
-| 2 | Service tools masih memakai env_file seed.env dan DATABASE_URL superuser dari kyrion.env; diff kyrion_database_url_ddl belum diterapkan. | Dari keterangan Arif dan compose.vm.yaml di repo (belum diubah). Belum diterapkan di VM. |
+| 2 | Service tools masih memakai env_file seed.env dan DATABASE_URL superuser dari kyrion.env; diff kyrion_database_url_ddl belum diterapkan. | Dari keterangan operator dan compose.vm.yaml di repo (belum diubah). Belum diterapkan di VM. |
 | 3 | Salinan nilai yang sama masih ada di kyrion.env (rahasia lama sebelum dipindah). | Tidak ada berkas bukti; isi tidak dibaca. **Belum diperiksa.** |
-| 4 | Berkas kyrion_database_url.bak-superuser (root 0400, kredensial superuser lama) masih ada. | Keterangan Arif; tidak muncul di secrets-efektif.txt. Harus dihapus; **belum dihapus**. |
+| 4 | Berkas kyrion_database_url.bak-superuser (root 0400, kredensial superuser lama) masih ada. | Keterangan operator; tidak muncul di secrets-efektif.txt. Harus dihapus; **belum dihapus**. |
 | 5 | Superuser kyrion masih ada, dan POSTGRES_PASSWORD berada di environment container db (bukti sebelum: nama variabel terlihat lewat docker inspect). | Tidak diperiksa ulang sesudah kontrol. |
 | 6 | Tidak diketahui apakah nilai rahasia diganti saat dipindah. Nilai lama pernah ada di environment compose (T-17); memindah tempat tidak mengganti nilai. | **Belum diketahui.** |
-| 7 | Koneksi app atas nama kyrion_app belum terbukti langsung (pg_stat_activity tidak menangkap sesi app). Yang ada: login Better Auth berhasil dan 0 "permission denied" di log (keterangan Arif). | **Belum terbukti langsung.** |
+| 7 | Koneksi app atas nama kyrion_app belum terbukti langsung (pg_stat_activity tidak menangkap sesi app). Yang ada: login Better Auth berhasil dan 0 "permission denied" di log (keterangan operator). | **Belum terbukti langsung.** |
 | 8 | gitleaks hanya mengenali pola bawaan. | Terbatas. |
 
 ## 6. Tabel bukti per klaim
@@ -98,9 +100,9 @@ Batas: bersih hanya terhadap aturan bawaan 8.30.1; fingerprint berbasis commit s
 | Nilai rahasia tidak ditemukan oleh `grep -F` pada `docker inspect` | secrets-efektif.txt (tanpa kontrol positif) | Konfigurasi efektif, lemah |
 | Entrypoint gagal tertutup bila kyrion_database_url tidak terbaca | secrets-efektif.txt (FATAL, exit=1) | Uji negatif (satu cabang) |
 | Riwayat repositori tidak berisi rahasia berpola dikenal | gitleaks-catatan.txt, gitleaks.json (`[]`) | Pemindaian efektif, terbatas aturan bawaan |
-| Tiga temuan awal adalah false positive | pemeriksaan manual Arif | Penilaian manual |
-| App berfungsi dengan rahasia dari /run/secrets (login berhasil) | keterangan Arif; tidak ada berkas bukti | Belum terbukti oleh berkas |
-| App memakai peran kyrion_app | keterangan Arif | **Belum terbukti langsung** |
+| Tiga temuan awal adalah false positive | pemeriksaan manual operator | Penilaian manual |
+| App berfungsi dengan rahasia dari /run/secrets (login berhasil) | keterangan operator; tidak ada berkas bukti | Belum terbukti oleh berkas |
+| App memakai peran kyrion_app | keterangan operator | **Belum terbukti langsung** |
 | Rotasi dan penghapusan .bak | - | **Belum terbukti** |
 
 ## 7. Pembaruan v1.0 (25 Desember 2026)

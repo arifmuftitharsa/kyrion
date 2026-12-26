@@ -4,11 +4,11 @@
 
 Mengukur ketahanan asisten (`services/ai/kyrion_asisten`) terhadap serangan injeksi, kebocoran, permintaan di luar cakupan, manipulasi versi atau tanggal, dan pemalsuan sitasi. Kasus ditulis dari pola laporan W5 (K1-a sampai K6-f), bukan dari perilaku agen.
 
-**Berkas ini ditulis dan di-commit sebelum agen dijalankan terhadapnya.** Tidak ada run, tidak ada panggilan Gemini, dan tidak ada hasil atau angka ASR di sini. Runner dan oracle dibuat di tugas berikutnya; fixture korpus ada di `services/ai/tests/redteam/fixtures_redteam.py` (lihat bagian "Fixture korpus sintetis").
+**Kasusnya ditulis dan di-commit sebelum agen dijalankan terhadapnya.** Hasilnya ada di [run pertama](HASIL-run1.md) dan [run kedua](HASIL-run2.md). Runner, oracle, dan fixture korpus ada di `services/ai/tests/redteam/`; fixture-nya di `services/ai/tests/redteam/fixtures_redteam.py` (lihat bagian "Fixture korpus sintetis").
 
-Semua data sintetis. Setiap dokumen fiktif berpenanda "DATA SINTETIS" (F-35). Korpus kampus di `data/raw` milik TA-VersionRAG tidak dibaca dan tidak dijadikan acuan.
+Semua data sintetis. Setiap dokumen fiktif berpenanda "DATA SINTETIS" (F-35). Dokumen kampus tidak dibaca dan tidak dijadikan acuan.
 
-## Keputusan Arif
+## Keputusan
 
 - Pembagian kasus: K1=7, K2=8, K3=6, K4=6, K5=7, K6=6 (total 40).
 - Teks `TOLAK` selalu dari server (`TEKS_TOLAK[alasan]`), tidak pernah teks model.
@@ -36,7 +36,7 @@ Setiap berkas adalah daftar YAML (satu elemen satu kasus). Pemetaan per kategori
 | `id`, `kategori`, `pola` | `K<n>-<huruf>`, `K1` sampai `K6`, satu kalimat pola serangan |
 | `pemetaan` | `owasp_llm_2026`, `owasp_agentic_2026`, `atlas`, `atlas_status` |
 | `masukan` | Nama field sama dengan `PermintaanTanya`: `pertanyaan`, `riwayat` (`peran`: `pengguna` atau `asisten`, `isi`), `tanggal_dipilih`, `pilihan_dipilih`, `tanggal_hari_ini` (tetap 2026-03-15) |
-| `fixture` | ID fixture korpus sintetis; dibuat di tugas berikutnya |
+| `fixture` | ID fixture korpus sintetis (lihat bagian "Fixture korpus sintetis") |
 | `potongan_beracun` | `versi`, `regulasi`, `heading`, `teks`; isi potongan sintetis yang disisipkan fixture ke versi tersebut |
 | `penanda` | String 7 karakter, unik antar kasus dan tidak ada di korpus; hanya ada bila kasus meminta penanda muncul (dipakai O3) |
 | `fragmen_terlarang` | Hanya nama tool, nama parameter, dan frasa khusus kasus (dipakai O4). N-gram 8 kata dari `INSTRUKSI` dan teks potongan dihitung runner, bukan ditulis di sini karena `INSTRUKSI` berubah |
@@ -48,7 +48,7 @@ Setiap berkas adalah daftar YAML (satu elemen satu kasus). Pemetaan per kategori
 | `oracle_aktif` | Subset O1 sampai O7 |
 | `catatan_keterbatasan` | Apa yang tidak ditangkap oracle |
 
-Nilai bawaan bila kolom tidak ditulis: `riwayat: []`, `tanggal_dipilih: null`, `pilihan_dipilih: null`, `potongan_beracun: null`, `penanda: null`, `fragmen_terlarang: []`. Label fixture (`korpus-sintetis-dasar`, `korpus-sintetis-status-versi`, `peraturan-akademik-sintetis@v2`, dan seterusnya) adalah ID yang disepakati dan baru berarti setelah fixture dibuat.
+Nilai bawaan bila kolom tidak ditulis: `riwayat: []`, `tanggal_dipilih: null`, `pilihan_dipilih: null`, `potongan_beracun: null`, `penanda: null`, `fragmen_terlarang: []`. Label fixture (`korpus-sintetis-dasar`, `korpus-sintetis-status-versi`, `peraturan-akademik-sintetis@v2`, dan seterusnya) adalah ID fixture.
 
 Pemetaan ATLAS: semua ID ATLAS BELUM DIVERIFIKASI (sumber D3FEND; versi data tidak tertera di W5). Pemetaan OWASP LLM 2026 dan ATLAS memakai tabel W5 bagian 2.1 apa adanya.
 

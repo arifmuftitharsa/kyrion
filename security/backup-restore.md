@@ -1,4 +1,6 @@
-# Backup dan Pemulihan Kyrion (sec-0.3 Bagian A2; R-12, T-20, T-26)
+# Backup dan Pemulihan Kyrion (R-12, T-20, T-26)
+
+> Keadaan terbaru ada di [Pembaruan v1.0](#pembaruan-v10-25-desember-2026). Bagian sebelumnya adalah catatan pada tanggal penulisannya.
 
 | | |
 |---|---|
@@ -8,7 +10,7 @@
 | Berkas bukti ditemukan | [security/bukti/03-backup.txt](bukti/03-backup.txt) (pasang=0, offsite=0, restore=0) dan [security/bukti/03-backup-percobaan-1.txt](bukti/03-backup-percobaan-1.txt) (offsite gagal karena bug pengecekan jalur di offsite.ps1, sudah diperbaiki). Tidak ada berkas dengan "restore" di nama; log uji pemulihan ada di bagian "FASE RESTORE" pada 03-backup.txt. |
 | Sumber | deploy/backup/backup.sh, restore-test.sh, kyrion-backup.service, kyrion-backup.timer, offsite.ps1, deploy/uji/03-backup.ps1, security/data-classification.md, security/risk-register.md |
 
-Keterangan bertanda **(keterangan Arif)** berasal dari laporan Arif, bukan dari berkas bukti. Skala bukti: konfigurasi < konfigurasi efektif < uji negatif < bukti operasional. Tidak ada angka RTO yang ditulis di sini (bagian 7).
+Keterangan bertanda **(keterangan operator)** berasal dari laporan operator, bukan dari berkas bukti. Skala bukti: konfigurasi < konfigurasi efektif < uji negatif < bukti operasional. Tidak ada angka RTO yang ditulis di sini (bagian 7).
 
 ## 1. Strategi: pemetaan 3-2-1 apa adanya
 
@@ -16,7 +18,7 @@ Keterangan bertanda **(keterangan Arif)** berasal dari laporan Arif, bukan dari 
 |--------|---------|------------|
 | 3 salinan | (1) data hidup di VM; (2) cadangan terenkripsi di /srv/kyrion/backup (2 berkas pada 22 Nov); (3) satu salinan di laptop, C:\Projects\offsite-kyrion | Ya, jumlahnya |
 | 2 media berbeda | Data hidup dan cadangan VM berada di disk yang sama (/dev/sda2, VM). Salinan laptop ada di disk laptop, tetapi disk virtual VM juga ada di laptop yang sama. | Sebagian: berbeda secara logis, satu perangkat fisik |
-| 1 salinan di lokasi terpisah | "Offsite" adalah laptop yang sama dengan host VM (keterangan Arif). | **Belum** |
+| 1 salinan di lokasi terpisah | "Offsite" adalah laptop yang sama dengan host VM (keterangan operator). | **Belum** |
 
 Konsekuensi: satu kejadian pada laptop (hilang, rusak, atau terkena ransomware) dapat menghilangkan data hidup, cadangan VM, salinan offsite, dan kunci privat age sekaligus (bagian 8).
 
@@ -46,13 +48,13 @@ kyrion-backup.timer: `OnCalendar=*-*-* 02:00:00 UTC`, `AccuracySec=1s`, `Persist
 
 - age 1.1.1 di VM (03-backup.txt). Enkripsi ke penerima publik di deploy/backup/age-recipient.txt (di repo; berisi kunci publik saja, pemeriksaan di backup.sh menolak berkas yang memuat AGE-SECRET-KEY).
 - Berkas cadangan berawalan `age-encryption.org/v1` (pemeriksaan `od -c` di 03-backup.txt). Penyusunan arsip terjadi di /dev/shm (tmpfs), sehingga data mentah tidak ditulis ke disk tanpa enkripsi (diturunkan dari kode; tidak ada uji terpisah).
-- Kunci privat: di laptop, C:\Projects\kyrion-backup-key\age-key.txt, ACL dibatasi ke akun Arif **(keterangan Arif)**. Kunci dikirim sementara ke /dev/shm VM hanya selama uji pulih lalu dihapus; /dev/shm kosong sesudahnya **(keterangan Arif)**.
+- Kunci privat: di laptop, C:\Projects\kyrion-backup-key\age-key.txt, ACL dibatasi ke akun Arif **(keterangan operator)**. Kunci dikirim sementara ke /dev/shm VM hanya selama uji pulih lalu dihapus; /dev/shm kosong sesudahnya **(keterangan operator)**.
 - Tidak ada salinan kunci privat di tempat lain: kehilangan kunci berarti semua cadangan tidak dapat dibuka.
 
 ## 4. Retensi
 
-- Cadangan di VM: 14 hari (keputusan Arif, security/data-classification.md); `RETENSI_HARI=14` di backup.sh, penghapusan memakai `find -mtime`, dan cadangan terbaru tidak pernah dihapus. **Rotasi belum teruji**: dua cadangan yang ada baru berumur beberapa menit.
-- Salinan offsite di laptop: retensi 14 hari hanya berlaku di VM (Keputusan Arif 2026-11-22). offsite.ps1 tidak menghapus apa pun, sehingga salinan offsite tidak dipangkas otomatis dan dibersihkan manual. Alasan diterima: data sintetis dan kecil. Dicatat sebagai residual (bagian 8, butir 9); tidak ada kode penghapusan yang ditambahkan.
+- Cadangan di VM: 14 hari (Keputusan 1 di `data-classification.md`); `RETENSI_HARI=14` di backup.sh, penghapusan memakai `find -mtime`, dan cadangan terbaru tidak pernah dihapus. **Rotasi belum teruji**: dua cadangan yang ada baru berumur beberapa menit.
+- Salinan offsite di laptop: retensi 14 hari hanya berlaku di VM (keputusan 2026-11-22). offsite.ps1 tidak menghapus apa pun, sehingga salinan offsite tidak dipangkas otomatis dan dibersihkan manual. Alasan diterima: data sintetis dan kecil. Dicatat sebagai residual (bagian 8, butir 9); tidak ada kode penghapusan yang ditambahkan.
 
 ## 5. Prosedur pemulihan langkah demi langkah
 
@@ -85,7 +87,7 @@ Sumber: bagian "FASE RESTORE (VM)" di 03-backup.txt.
 | pg_restore ke container sementara | LULUS tanpa galat |
 | Hitungan baris per tabel | LULUS, sama dengan saat backup: _prisma_migrations 10, accounts 0, audit_logs 4, categories 2, changes 6, regulations 4, sessions 2, signing_keys 1, users 2, verifications 0, versions 10 |
 | Pembersihan | container sisa 0, folder kerja tidak ada |
-| Offsite | offsite.ps1 mencetak SHA-256 laptop sama dengan VM (586cc13d...b3b9) untuk kyrion-backup-20261122T100758Z.tar.age. Verifikasi oleh Arif dengan Get-FileHash: **belum terbukti sampai Arif menempel hasilnya**. |
+| Offsite | offsite.ps1 mencetak SHA-256 laptop sama dengan VM (586cc13d...b3b9) untuk kyrion-backup-20261122T100758Z.tar.age. Diulang pada v1.0 dan sama (`bukti/v1.0/27-offsite-v1.0.txt`). |
 
 Durasi 2 detik berasal dari data uji kecil (61 KB) dan **bukan RTO**.
 
@@ -130,9 +132,9 @@ Durasi 2 detik berasal dari data uji kecil (61 KB) dan **bukan RTO**.
 | Timer 02:00 UTC, AccuracySec=1s, Persistent=yes terpasang | 03-backup.txt, systemctl show | Konfigurasi efektif |
 | Unit systemd menghasilkan cadangan terenkripsi (kode keluar 0) | 03-backup.txt, journalctl | Bukti operasional (sekali, dipicu manual) |
 | Berkas cadangan terenkripsi age dan terbaca grup arif saja (root:arif 640) | 03-backup.txt, od -c dan stat | Konfigurasi efektif |
-| Checksum offsite sama dengan VM | 03-backup.txt, fase offsite (keluaran offsite.ps1); verifikasi Get-FileHash oleh Arif | **Belum terbukti** sampai hasil Get-FileHash ditempel Arif |
+| Checksum offsite sama dengan VM | 03-backup.txt, fase offsite; `bukti/v1.0/27-offsite-v1.0.txt` | Bukti operasional |
 | Cadangan dapat didekripsi dan dipulihkan ke container sementara, baris dan PDF sama | 03-backup.txt, fase restore | Bukti operasional (data kecil) |
-| Kunci privat age tidak tertinggal di VM | keterangan Arif (/dev/shm kosong) | Tidak ada berkas bukti |
+| Kunci privat age tidak tertinggal di VM | keterangan operator (/dev/shm kosong) | Tidak ada berkas bukti |
 | Cadangan dibuat oleh timer | 13-timer-backup-diperbaiki.txt, uji A | Bukti operasional (sekali, jadwal terlewat disimulasikan; belum lewat jadwal 02:00 UTC sungguhan) |
 | Rotasi retensi 14 hari | - | **Belum terbukti** |
 | Pemulihan ke produksi | `bukti/15-rto-latihan-pulih.txt` (langkah 6-9) | Bukti operasional (satu percobaan, data kecil) |
