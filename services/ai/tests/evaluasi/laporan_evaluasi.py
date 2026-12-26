@@ -12,7 +12,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "redteam"))
 
-from laporan import wilson  # noqa: E402
+from laporan import wilson
 
 METRIK = ("status_cocok", "tanggal_cocok", "versi_cocok", "halaman_cocok", "potongan_ada", "sitasi_sah")
 LABEL_SAH = ("benar", "sebagian", "salah")

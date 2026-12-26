@@ -3,7 +3,7 @@
 import copy
 import json
 from dataclasses import replace
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
@@ -11,9 +11,9 @@ from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 
 from kyrion_indexer.kanonis import DataTidakSah, DataVersi, iso_milidetik, payload_pengesahan
 from kyrion_indexer.verifikasi import (
+    MAX_INPUT_BYTES,
     KeyringTidakValid,
     KunciIndukTidakValid,
-    MAX_INPUT_BYTES,
     _hkdf_sha256,
     baca_keyring,
     baca_kunci_induk,
@@ -22,7 +22,7 @@ from kyrion_indexer.verifikasi import (
     turunkan_kunci_mac,
     verifikasi_versi,
 )
-from test_vektor_lintas_bahasa import KUNCI_INDUK, VEKTOR, kasus_verifikasi
+from test_vektor_lintas_bahasa import VEKTOR, kasus_verifikasi
 
 # DATA SINTETIS.
 
@@ -90,6 +90,7 @@ def _rsa_spki_base64() -> str:
     [
         ("bukan JSON", "{bukan json"),
         ("versi 2", json.dumps({"versi": 2, "kunci": []})),
+        ("versi true", json.dumps({"versi": True, "kunci": []})),
         ("field tak dikenal di akar", json.dumps({"versi": 1, "kunci": [], "x": 1})),
         ("field tak dikenal di entri", json.dumps(_ubah(lambda k: k["kunci"][0].update(x=1)))),
         ("dua kunci aktif", json.dumps(_ubah(lambda k: k["kunci"][0].update(status="aktif", dirotasiPada=None)))),
@@ -155,7 +156,7 @@ def test_tag_huruf_besar_atau_awalan_salah_ditolak():
 
 
 def test_iso_milidetik_memotong_mikrodetik_dan_menolak_waktu_naif():
-    assert iso_milidetik(datetime(2026, 2, 1, 10, 20, 30, 123999, tzinfo=timezone.utc)) == "2026-02-01T10:20:30.123Z"
+    assert iso_milidetik(datetime(2026, 2, 1, 10, 20, 30, 123999, tzinfo=UTC)) == "2026-02-01T10:20:30.123Z"
     data = DataVersi(
         "0190a1b2-c3d4-7e5f-8a6b-7c8d9e0f1a2b",
         "0190a1b2-c3d4-7e5f-8a6b-7c8d9e0f1a2c",

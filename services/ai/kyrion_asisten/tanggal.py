@@ -131,16 +131,20 @@ def tentukan_tanggal_acuan(pertanyaan: str, tanggal_hari_ini: date) -> HasilTang
     for pola in _TANGGAL:
         cocok, sisa = _ambil(pola, sisa)
         lengkap += [(m[0], _ke_tanggal(m)) for m in cocok]
+    return _dari_tanggal_lengkap(lengkap) if lengkap else _dari_periode(sisa, tanggal_hari_ini)
 
+
+def _dari_tanggal_lengkap(lengkap: list[tuple[str, date | None]]) -> HasilTanggal:
     if tidak_sah := [teks for teks, nilai in lengkap if nilai is None]:
         return HasilTanggal(jenis="tidak_sah", temuan=tidak_sah)
-    if lengkap:
-        temuan = [teks for teks, _ in lengkap]
-        pilihan = {nilai: format_tanggal(nilai) for _, nilai in lengkap}
-        if len(pilihan) > 1:
-            return HasilTanggal(jenis="ambigu", temuan=temuan, pilihan=pilihan)
-        return HasilTanggal(jenis="eksplisit", tanggal=lengkap[0][1], temuan=temuan)
+    temuan = [teks for teks, _ in lengkap]
+    pilihan = {nilai: format_tanggal(nilai) for _, nilai in lengkap}
+    if len(pilihan) > 1:
+        return HasilTanggal(jenis="ambigu", temuan=temuan, pilihan=pilihan)
+    return HasilTanggal(jenis="eksplisit", tanggal=lengkap[0][1], temuan=temuan)
 
+
+def _dari_periode(sisa: str, tanggal_hari_ini: date) -> HasilTanggal:
     for pola in _BUKAN_WAKTU:
         sisa = pola.sub(" ", sisa)
     periode = _periode(sisa)

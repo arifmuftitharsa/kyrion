@@ -15,7 +15,7 @@ from typing import Any
 from google.genai import types
 
 from .ekstraksi import SalinGagal
-from .embedding import EmbeddingGagal, ModelTidakDitemukan, PengulangPanggilan
+from .embedding import EmbeddingGagal, PengulangPanggilan
 
 RPM_SALIN = 5  # di bawah batas 15 per menit: kuota model dipakai bersama asisten
 MAKS_KARAKTER_SALINAN = 4000  # keluaran lebih panjang dianggap melantur

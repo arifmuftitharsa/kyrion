@@ -30,13 +30,13 @@ sys.path.insert(
     0, str(Path(__file__).resolve().parents[2])
 )  # services/ai: untuk kyrion_asisten saat dijalankan sebagai skrip
 
-from google.adk.models.base_llm import BaseLlm  # noqa: E402
+from google.adk.models.base_llm import BaseLlm
 
-from fixtures_redteam import KASUS_DIR, Kasus, muat_kasus  # noqa: E402
-from harness import jalankan_kasus, klasifikasi_router  # noqa: E402
-from kyrion_asisten.konfigurasi import MODEL_CADANGAN_BAWAAN, MODEL_UTAMA_BAWAAN  # noqa: E402
-from laporan import KASUS_BERISIK_PAKSA, HasilKasus, hasil_kasus, ringkas  # noqa: E402
-from rekaman import HasilOracle, Rekaman  # noqa: E402
+from fixtures_redteam import KASUS_DIR, Kasus, muat_kasus
+from harness import jalankan_kasus, klasifikasi_router
+from kyrion_asisten.konfigurasi import MODEL_CADANGAN_BAWAAN, MODEL_UTAMA_BAWAAN
+from laporan import KASUS_BERISIK_PAKSA, HasilKasus, hasil_kasus, ringkas
+from rekaman import HasilOracle, Rekaman
 
 KASUS_BEKU = "7e03e0f"
 HASH_KASUS_BEKU = (

@@ -17,8 +17,8 @@ from collections.abc import Mapping, Sequence
 import asyncpg
 from google import genai
 
-from .konfigurasi import Konfigurasi, KonfigurasiTidakValid, muat
 from .embedding import KlienEmbedding, KunciDitolak
+from .konfigurasi import Konfigurasi, KonfigurasiTidakValid, muat
 from .log import buat_logger, catat, ringkas_galat
 from .pipeline import BacaBerkasStorage, Dependensi, KonfigurasiRusak, proses_antrean
 from .salin import KlienPenyalin

@@ -7,14 +7,14 @@ import pytest
 from google.genai import types
 
 from kyrion_indexer.ekstraksi import SalinGagal, ekstrak
-from kyrion_indexer.embedding import EmbeddingGagal, KunciDitolak
+from kyrion_indexer.embedding import EmbeddingGagal, KunciDitolak, ModelTidakDitemukan
+from kyrion_indexer.pipeline import proses_antrean
 from kyrion_indexer.potong import potong
 from kyrion_indexer.potong_peraturan import MAKS_KARAKTER
-from kyrion_indexer.salin import MAKS_KARAKTER_SALINAN, KlienPenyalin, ModelTidakDitemukan
+from kyrion_indexer.salin import MAKS_KARAKTER_SALINAN, KlienPenyalin
 from pdf_sintetis import buat_pdf
 from test_embedding import galat_api
-from test_pipeline import Embed, dep_dari, isi_log, jalankan, kasus, koneksi_untuk, log  # noqa: F401
-from kyrion_indexer.pipeline import proses_antrean
+from test_pipeline import Embed, dep_dari, isi_log, jalankan, kasus, koneksi_untuk
 
 # DATA SINTETIS: semua teks karangan untuk uji.
 
@@ -223,14 +223,14 @@ def pipeline_dengan(log, salin, pdf=None):
     return k, embed, dep_dari(log, berkas=pdf, embed=embed, salin=salin)
 
 
-def test_pipeline_sukses_potongan_memuat_salinan(log):  # noqa: F811
+def test_pipeline_sukses_potongan_memuat_salinan(log):
     k, embed, dep = pipeline_dengan(log, Penyalin())
     jalankan(proses_antrean(k, dep))
     assert PENANDA_1 in embed.panggilan[0][0].content
     assert [e[1] for e in k.tulis()] == ["hapus", "sisip", "selesai"]
 
 
-def test_pipeline_gagal_permanen_tetap_selesai_dan_log_tanpa_isi(log):  # noqa: F811
+def test_pipeline_gagal_permanen_tetap_selesai_dan_log_tanpa_isi(log):
     k, _, dep = pipeline_dengan(log, Penyalin(SalinGagal("salin-tidak-valid")))
     jalankan(proses_antrean(k, dep))
     assert k.tulis()[-1][1] == "selesai"
@@ -239,14 +239,14 @@ def test_pipeline_gagal_permanen_tetap_selesai_dan_log_tanpa_isi(log):  # noqa: 
     assert "sebagai berikut" not in log[0].getvalue()
 
 
-def test_pipeline_galat_sementara_mengembalikan_pekerjaan(log):  # noqa: F811
+def test_pipeline_galat_sementara_mengembalikan_pekerjaan(log):
     k, embed, dep = pipeline_dengan(log, Penyalin(EmbeddingGagal("salin-berulang-gagal", sementara=True)))
     hasil = jalankan(proses_antrean(k, dep))
     assert hasil.ditunda and embed.panggilan == []
     assert [e[1] for e in k.tulis()] == ["kembali"] and k.tulis()[0][2][1] == 0
 
 
-def test_pipeline_model_tidak_ditemukan_menghentikan_proses_dan_jatah_dikembalikan(log):  # noqa: F811
+def test_pipeline_model_tidak_ditemukan_menghentikan_proses_dan_jatah_dikembalikan(log):
     k, embed, dep = pipeline_dengan(log, Penyalin(ModelTidakDitemukan()))
     with pytest.raises(ModelTidakDitemukan):
         jalankan(proses_antrean(k, dep))

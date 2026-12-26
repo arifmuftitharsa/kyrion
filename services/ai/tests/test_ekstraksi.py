@@ -30,10 +30,10 @@ def test_baris_berurut_dari_atas_ke_bawah_dengan_nomor_halaman_fisik():
 def test_footer_di_akhir_halaman_dan_penanda_sintetis_ada_di_setiap_halaman():
     h = per_halaman(ekstrak(buat_pdf([["Isi satu"], ["Isi dua"]])))
     for nomor in (1, 2):
-        assert "Halaman %d dari 2" % nomor in h[nomor]
+        assert f"Halaman {nomor} dari 2" in h[nomor]
         assert PENANDA in h[nomor]
         # urutan geometri: isi dulu, footer sesudahnya
-        assert h[nomor].index("Halaman %d dari 2" % nomor) > 0
+        assert h[nomor].index(f"Halaman {nomor} dari 2") > 0
 
 
 def test_tanpa_footer_dan_tanpa_penanda_bila_diminta():

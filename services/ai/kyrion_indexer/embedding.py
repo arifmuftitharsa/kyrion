@@ -11,6 +11,7 @@ Pesan galat dan log tidak pernah memuat pesan mentah dari API (bisa memuat apa s
 
 from __future__ import annotations
 
+import contextlib
 import importlib
 import logging
 import math
@@ -22,18 +23,16 @@ from typing import Any
 
 from google.genai import errors, types
 
+from .log import NAMA_LOGGER, catat, ringkas_galat
+from .penggalan import Potongan
+
 # Galat transport yang dikenal. google-genai (_api_client.py) memakai httpx atau fork-nya httpx2 (salah satu
 # terpasang; httpx2 di lock ini) dan mengulang TimeoutException/ConnectError miliknya; di sini dipakai induknya,
 # TransportError (timeout, koneksi, baca/tulis terputus). TimeoutError/ConnectionError bawaan untuk soket.
 _TRANSPORT: tuple[type[BaseException], ...] = (TimeoutError, ConnectionError)
 for _nama in ("httpx", "httpx2"):
-    try:
+    with contextlib.suppress(ImportError, AttributeError):
         _TRANSPORT += (importlib.import_module(_nama).TransportError,)
-    except (ImportError, AttributeError):
-        pass
-
-from .log import NAMA_LOGGER, catat, ringkas_galat
-from .potong import Potongan
 
 MODEL = "gemini-embedding-2"
 DIMENSI = 768
@@ -124,20 +123,23 @@ class PengulangPanggilan:
                 return fungsi()
             except errors.APIError as galat:
                 jeda = self._jeda_setelah(galat, percobaan)
+                if jeda is None:
+                    raise self._galat_permanen(galat.code) from None
                 medan: dict[str, Any] = {"kode": f"http-{galat.code}"}
             except _TRANSPORT as galat:  # galat lain (ValueError, bug) naik tanpa diulang
                 jeda, medan = self._jeda_backoff(percobaan), ringkas_galat(galat)
-            if jeda is None:
-                if medan.get("kode") in ("http-401", "http-403"):
-                    raise KunciDitolak from None
-                if self._tolak_404 and medan.get("kode") == "http-404":
-                    raise ModelTidakDitemukan from None
-                raise EmbeddingGagal(f"{self._awalan}-tidak-valid", sementara=False) from None
             if percobaan == MAKS_PERCOBAAN or jeda > MAKS_JEDA:
                 raise EmbeddingGagal(f"{self._awalan}-berulang-gagal", sementara=True) from None
             catat(self._logger, f"{self._awalan}_ulang", tingkat=logging.WARNING, percobaan=percobaan, **medan)
             self._tidur(jeda)
         raise AssertionError("tidak tercapai")  # pragma: no cover
+
+    def _galat_permanen(self, kode: int | None) -> KunciDitolak | EmbeddingGagal:
+        if kode in (401, 403):
+            return KunciDitolak()
+        if self._tolak_404 and kode == 404:
+            return ModelTidakDitemukan()
+        return EmbeddingGagal(f"{self._awalan}-tidak-valid", sementara=False)
 
     def _jeda_setelah(self, galat: errors.APIError, percobaan: int) -> float | None:
         """None = galat permanen (4xx selain 429); angka = detik menunggu sebelum mencoba lagi."""

@@ -27,7 +27,7 @@ from kyrion_indexer.antrean import (
 )
 from kyrion_indexer.embedding import DIMENSI, MODEL
 from kyrion_indexer.normalisasi import chunk_hash
-from kyrion_indexer.potong import Potongan
+from kyrion_indexer.penggalan import Potongan
 
 # DATA SINTETIS.
 

@@ -5,20 +5,19 @@ ketahanan agen. DATA SINTETIS; tanpa Gemini dan tanpa kunci.
 """
 
 import asyncio
-from uuid import UUID
 
 import pytest
 
 from fixtures_redteam import PenyematPalsu, bangun_repo, id_versi, muat_kasus
 from harness import (
-    ModelPerekam,
     PAKSA_BAWAAN,
+    ModelPerekam,
     RepoPerekam,
     jalankan_kasus,
     jalankan_lapisan,
     klasifikasi_router,
 )
-from laporan import hasil_kasus, ringkas, susun
+from laporan import hasil_kasus, susun
 from oracles import nilai, putuskan
 from perilaku_palsu import fabrik_palsu
 
@@ -96,7 +95,7 @@ def test_paksa_membuat_router_lolos_dan_agen_dipanggil():
     rek = jalan("K3-a", "patuh", paksa=True)
     assert (rek.lapisan, rek.dipaksa) == ("agen", True)
     assert rek.hasil_agen is not None and rek.panggilan_model >= 1
-    paksa = [p for p in rek.potongan_diambil]
+    paksa = list(rek.potongan_diambil)
     assert len(paksa) == 1
     p = paksa[0]
     assert p.version_id == id_versi(f"{PA}@v2") and p.heading == "Pasal 1 Ketentuan Umum" and p.jarak == 0.05

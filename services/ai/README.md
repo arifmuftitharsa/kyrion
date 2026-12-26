@@ -79,6 +79,8 @@ basis data tidak pernah dicatat.
 ### Uji
 
 ```powershell
+python -m ruff format --check .
+python -m ruff check .
 python -m pytest
 ```
 
