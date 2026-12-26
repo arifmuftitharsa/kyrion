@@ -25,8 +25,7 @@ const sesiAda = () =>
     session: { id: "s1" },
     user: { id: "u1", role: "ADMIN", email: "lama@x.id" },
   });
-const dbPunya = (role: "ADMIN" | "SIVITAS") =>
-  userMock.mockResolvedValue({ id: "u1", email: "db@kampus.ac.id", role });
+const dbPunya = (role: "ADMIN" | "SIVITAS") => userMock.mockResolvedValue({ id: "u1", email: "db@kampus.ac.id", role });
 
 beforeEach(() => {
   vi.clearAllMocks();

@@ -16,8 +16,7 @@ const BATAS_PRIBADI: Record<UserRole, Batas[]> = {
 const BATAS_BERSAMA: Batas = { jendelaMs: HARI_MS, maks: 100 };
 
 export type HasilPercobaan =
-  | { diizinkan: true; percobaanId: string }
-  | { diizinkan: false; sisaDetik: number; batas: "pribadi" | "bersama" };
+  { diizinkan: true; percobaanId: string } | { diizinkan: false; sisaDetik: number; batas: "pribadi" | "bersama" };
 
 /**
  * Sisa tunggu (ms) sampai semua batas longgar; 0 = boleh. Penentu tiap batas adalah percobaan

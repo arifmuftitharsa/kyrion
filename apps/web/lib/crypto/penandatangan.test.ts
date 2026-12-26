@@ -77,7 +77,9 @@ describe("siapkanPenandatangan", () => {
   it("galat bila kunci tidak ada di keyring", async () => {
     await simpanPem(bangkitkanPasanganKunci().kunciPrivatPem);
     await tulisKeyring(berkasKeyring, tambahKunciAktif(KOSONG, bangkitkanPasanganKunci().kunciPublikDer, T0));
-    await expect(siapkanPenandatangan({ berkasKunciPrivat: berkasPrivat, berkasKeyring })).rejects.toThrow(PenandatanganTidakValid);
+    await expect(siapkanPenandatangan({ berkasKunciPrivat: berkasPrivat, berkasKeyring })).rejects.toThrow(
+      PenandatanganTidakValid,
+    );
   });
 
   it("galat bila kunci ada tetapi dirotasi atau dicabut", async () => {
@@ -94,16 +96,22 @@ describe("siapkanPenandatangan", () => {
   it("galat bila keyring tidak ada atau lokasinya belum diatur", async () => {
     await simpanPem(bangkitkanPasanganKunci().kunciPrivatPem);
     await expect(siapkanPenandatangan({ berkasKunciPrivat: berkasPrivat, berkasKeyring })).rejects.toThrow();
-    await expect(siapkanPenandatangan({ berkasKunciPrivat: berkasPrivat, berkasKeyring: undefined })).rejects.toThrow(PenandatanganTidakValid);
+    await expect(siapkanPenandatangan({ berkasKunciPrivat: berkasPrivat, berkasKeyring: undefined })).rejects.toThrow(
+      PenandatanganTidakValid,
+    );
   });
 
   it("PEM bukan Ed25519 atau rusak = galat", async () => {
     await tulisKeyring(berkasKeyring, tambahKunciAktif(KOSONG, bangkitkanPasanganKunci().kunciPublikDer, T0));
     const rsa = generateKeyPairSync("rsa", { modulusLength: 2048 }).privateKey.export({ type: "pkcs8", format: "pem" });
     await simpanPem(rsa.toString());
-    await expect(siapkanPenandatangan({ berkasKunciPrivat: berkasPrivat, berkasKeyring })).rejects.toThrow(PenandatanganTidakValid);
+    await expect(siapkanPenandatangan({ berkasKunciPrivat: berkasPrivat, berkasKeyring })).rejects.toThrow(
+      PenandatanganTidakValid,
+    );
     await simpanPem("-----BEGIN PRIVATE KEY-----\nRAHASIAPEM\n-----END PRIVATE KEY-----\n");
-    const galat = await siapkanPenandatangan({ berkasKunciPrivat: berkasPrivat, berkasKeyring }).catch((e: unknown) => e);
+    const galat = await siapkanPenandatangan({ berkasKunciPrivat: berkasPrivat, berkasKeyring }).catch(
+      (e: unknown) => e,
+    );
     expect(galat).toBeInstanceOf(PenandatanganTidakValid);
     expect((galat as Error).message).not.toMatch(/RAHASIAPEM|BEGIN/);
   });

@@ -112,8 +112,7 @@ class Router:
             case "kabur":
                 return _tanya_balik(
                     "Untuk menentukan versi yang berlaku, sebutkan tanggal lengkapnya.",
-                    [f"Pakai versi yang berlaku hari ini ({format_tanggal(hari_ini)})",
-                     "Saya tulis tanggal lengkap"],
+                    [f"Pakai versi yang berlaku hari ini ({format_tanggal(hari_ini)})", "Saya tulis tanggal lengkap"],
                 )
         return await self._cari(permintaan, hasil.tanggal)
 

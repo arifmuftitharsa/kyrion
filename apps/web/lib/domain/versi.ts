@@ -31,14 +31,9 @@ export function findEffectiveVersion<T extends StatusDanTanggal>(
   onDate: string,
 ): T | undefined {
   return versions
-    .filter(
-      (version) =>
-        PERNAH_DISAHKAN.includes(version.status) &&
-        version.effectiveDate <= onDate,
-    )
+    .filter((version) => PERNAH_DISAHKAN.includes(version.status) && version.effectiveDate <= onDate)
     .reduce<T | undefined>(
-      (latest, version) =>
-        !latest || version.effectiveDate > latest.effectiveDate ? version : latest,
+      (latest, version) => (!latest || version.effectiveDate > latest.effectiveDate ? version : latest),
       undefined,
     );
 }
@@ -50,15 +45,11 @@ export function findEffectiveVersion<T extends StatusDanTanggal>(
  * yang tanggal berlakunya <= `today` berlabel DIGANTIKAN, yang di masa depan SAH.
  * DRAF dan DIBATALKAN tidak diubah. Mengembalikan salinan; urutan dipertahankan.
  */
-export function terapkanStatusTurunan<T extends StatusDanTanggal>(
-  versions: readonly T[],
-  today: string,
-): T[] {
+export function terapkanStatusTurunan<T extends StatusDanTanggal>(versions: readonly T[], today: string): T[] {
   const berlaku = findEffectiveVersion(versions, today);
   return versions.map((version) => {
     if (!PERNAH_DISAHKAN.includes(version.status)) return { ...version };
-    const status: VersionStatus =
-      version === berlaku || version.effectiveDate > today ? "SAH" : "DIGANTIKAN";
+    const status: VersionStatus = version === berlaku || version.effectiveDate > today ? "SAH" : "DIGANTIKAN";
     return { ...version, status };
   });
 }
@@ -75,10 +66,7 @@ export interface MasaBerlaku<T> {
  * sehari sebelum versi sah berikutnya mulai, sejalan dengan findEffectiveVersion. Bila dua versi bertanggal
  * sama, yang kalah tidak pernah berlaku, jadi `sampai`-nya null.
  */
-export function hitungMasaBerlaku<T extends StatusDanTanggal>(
-  versions: readonly T[],
-  today: string,
-): MasaBerlaku<T>[] {
+export function hitungMasaBerlaku<T extends StatusDanTanggal>(versions: readonly T[], today: string): MasaBerlaku<T>[] {
   const berlaku = findEffectiveVersion(versions, today);
   return versions
     .filter((versi) => PERNAH_DISAHKAN.includes(versi.status))
@@ -99,7 +87,5 @@ export function hitungMasaBerlaku<T extends StatusDanTanggal>(
  * lib/data tetap terjaga.
  */
 export function sortVersionsNewestFirst(versions: readonly Version[]): Version[] {
-  return [...versions].sort((a, b) =>
-    b.effectiveDate.localeCompare(a.effectiveDate),
-  );
+  return [...versions].sort((a, b) => b.effectiveDate.localeCompare(a.effectiveDate));
 }

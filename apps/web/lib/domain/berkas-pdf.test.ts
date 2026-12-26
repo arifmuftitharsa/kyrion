@@ -20,9 +20,7 @@ describe("validasiBerkasPdf", () => {
   });
 
   it("menolak berkas satu byte di atas batas", () => {
-    expect(validasiBerkasPdf({ size: MAX_INPUT_BYTES + 1, awal: awalPdf })).toBe(
-      "Ukuran berkas maksimal 10 MB.",
-    );
+    expect(validasiBerkasPdf({ size: MAX_INPUT_BYTES + 1, awal: awalPdf })).toBe("Ukuran berkas maksimal 10 MB.");
   });
 
   it.each([

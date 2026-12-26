@@ -1,5 +1,5 @@
 > **Snapshot sec-0.2, tidak diperbarui.** Untuk v0.3 lihat `security/access-tests-v0.3.md` dan bukti di `security/bukti/`.
-> Butir di berkas ini yang tidak berlaku lagi di v0.3 (8 dari 8 butir yang dipetakan terverifikasi dari kode saat ini; jalur relatif ke `apps/web/`):
+> Butir di berkas ini yang tidak berlaku lagi di v0.3 (8 dari 8 butir yang dipetakan terverifikasi dari kode; jalur relatif ke `apps/web/`, nomor baris pada tag `v0.3`):
 >
 > 1. "Login dengan email dan kata sandi" (D-P1, D-N1, hash scrypt): kini login hanya OTP email, kolom `password` tidak dipakai. Bukti: `lib/auth/index.ts:70-81`, `prisma/schema.prisma:209`.
 > 2. "Halaman publik `/`, `/verifikasi`, `/regulasi/<slug>`" boleh anonim: kini anonim dialihkan ke `/masuk`, dan `/verifikasi` menjadi `/admin/verifikasi` khusus Admin. Bukti: `proxy.ts:8-13`, `app/page.tsx:26`, `app/regulasi/layout.tsx:11`, `app/admin/verifikasi/page.tsx:8`.

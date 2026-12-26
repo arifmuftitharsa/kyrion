@@ -85,8 +85,14 @@ def buat_app(layanan: Penjawab, token: str, *, batas_waktu_detik: float = BATAS_
             kode, sebab = "layanan_sibuk", galat
         except Exception as galat:  # noqa: BLE001 - pesan galat bisa memuat DSN atau teks: hanya nama kelas
             kode, sebab = "waktu_habis" if batas.expired() else "asisten_tidak_tersedia", galat
-        catat(logger, "permintaan_gagal", tingkat=logging.ERROR, permintaan_id=str(permintaan.permintaan_id),
-              kode=kode, **ringkas_galat(sebab))
+        catat(
+            logger,
+            "permintaan_gagal",
+            tingkat=logging.ERROR,
+            permintaan_id=str(permintaan.permintaan_id),
+            kode=kode,
+            **ringkas_galat(sebab),
+        )
         return _galat(kode)
 
     return app

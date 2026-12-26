@@ -36,13 +36,19 @@ def _bulat_positif(teks: str) -> int:
 
 
 def buat_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="python -m kyrion_indexer", description="Indexer F-44 (verifikasi, potong, embedding)")
+    parser = argparse.ArgumentParser(
+        prog="python -m kyrion_indexer", description="Indexer F-44 (verifikasi, potong, embedding)"
+    )
     sub = parser.add_subparsers(dest="perintah", required=True)
     sekali = sub.add_parser("sekali", help="proses sampai antrean kosong lalu keluar")
     sekali.add_argument("--maks", type=_bulat_positif, default=None, help="batas jumlah pekerjaan")
     polling = sub.add_parser("polling", help="ulangi terus; berhenti dengan Ctrl+C")
-    polling.add_argument("--selang", type=_bulat_positif, default=None,
-                         help=f"detik antar siklus (bawaan KYRION_POLLING_DETIK; minimum {MIN_SELANG})")
+    polling.add_argument(
+        "--selang",
+        type=_bulat_positif,
+        default=None,
+        help=f"detik antar siklus (bawaan KYRION_POLLING_DETIK; minimum {MIN_SELANG})",
+    )
     return parser
 
 
@@ -60,7 +66,12 @@ async def jalankan(konfigurasi: Konfigurasi, args: argparse.Namespace, logger: l
     try:
         if args.perintah == "sekali":
             ringkasan = await proses_antrean(conn, dep, maks=args.maks)
-            catat(logger, "antrean_selesai", jumlah=ringkasan.diproses, status="ditunda" if ringkasan.ditunda else "kosong")
+            catat(
+                logger,
+                "antrean_selesai",
+                jumlah=ringkasan.diproses,
+                status="ditunda" if ringkasan.ditunda else "kosong",
+            )
         else:
             selang = max(MIN_SELANG, args.selang or konfigurasi.polling_detik)
             while True:

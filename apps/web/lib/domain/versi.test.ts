@@ -1,17 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { Version, VersionStatus } from "../types";
-import {
-  findEffectiveVersion,
-  hitungMasaBerlaku,
-  sortVersionsNewestFirst,
-  terapkanStatusTurunan,
-} from "./versi";
+import { findEffectiveVersion, hitungMasaBerlaku, sortVersionsNewestFirst, terapkanStatusTurunan } from "./versi";
 
-const version = (
-  versionNumber: string,
-  effectiveDate: string,
-  status: VersionStatus,
-): Version => ({
+const version = (versionNumber: string, effectiveDate: string, status: VersionStatus): Version => ({
   id: `id-${versionNumber}`,
   versionNumber,
   effectiveDate,
@@ -78,7 +69,11 @@ describe("terapkanStatusTurunan", () => {
 
   it("(4) DRAF dan DIBATALKAN tidak diubah", () => {
     expect(statusDari([A, B, C, D, E], "2028-01-01")).toEqual([
-      "DIGANTIKAN", "DIGANTIKAN", "SAH", "DRAF", "DIBATALKAN",
+      "DIGANTIKAN",
+      "DIGANTIKAN",
+      "SAH",
+      "DRAF",
+      "DIBATALKAN",
     ]);
   });
 
@@ -90,9 +85,7 @@ describe("terapkanStatusTurunan", () => {
   it("SAH dan DIGANTIKAN tersimpan memberi hasil sama", () => {
     const semuaSah = [A, B, C].map((v) => ({ ...v, status: "SAH" as const }));
     const semuaGanti = [A, B, C].map((v) => ({ ...v, status: "DIGANTIKAN" as const }));
-    expect(terapkanStatusTurunan(semuaSah, "2026-02-15")).toEqual(
-      terapkanStatusTurunan(semuaGanti, "2026-02-15"),
-    );
+    expect(terapkanStatusTurunan(semuaSah, "2026-02-15")).toEqual(terapkanStatusTurunan(semuaGanti, "2026-02-15"));
   });
 
   it("tanggal sama: yang dipilih findEffectiveVersion SAH, satunya DIGANTIKAN", () => {

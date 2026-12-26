@@ -103,7 +103,9 @@ describe.each(PABRIK)("pengirim Mailtrap %s: pemetaan hasil", (_jenis, buat) => 
     [400, "STATUS_GAGAL"],
     [403, "STATUS_GAGAL"],
   ])("status %i menjadi %s dengan status terbawa", async (status, alasan) => {
-    const galat = await galatDari(buat(vi.fn().mockResolvedValue(json({ success: false, errors: ["x"] }, status))).kirim(pesan));
+    const galat = await galatDari(
+      buat(vi.fn().mockResolvedValue(json({ success: false, errors: ["x"] }, status))).kirim(pesan),
+    );
     expect(galat.alasan).toBe(alasan);
     expect(galat.status).toBe(status);
   });

@@ -3,8 +3,7 @@
 import Formulir, { type FormulirProps } from "@/components/Formulir";
 import Kolom from "@/components/Kolom";
 
-const AKIBAT_GANTI_NAMA =
-  "Kalau nama diubah, alamat halamannya ikut berubah dan tautan lama tidak berlaku lagi.";
+const AKIBAT_GANTI_NAMA = "Kalau nama diubah, alamat halamannya ikut berubah dan tautan lama tidak berlaku lagi.";
 
 interface FormRegulasiProps extends FormulirProps {
   /** Pilihan kategori dari basis data; tidak pernah kosong. */
@@ -42,13 +41,7 @@ export default function FormRegulasi({ kategori, ...formulir }: FormRegulasiProp
 
           <Kolom id="description" label="Deskripsi" opsional galat={galat?.description?.[0]}>
             {(atribut) => (
-              <textarea
-                {...atribut}
-                name="description"
-                rows={3}
-                maxLength={300}
-                defaultValue={nilai?.description}
-              />
+              <textarea {...atribut} name="description" rows={3} maxLength={300} defaultValue={nilai?.description} />
             )}
           </Kolom>
         </>

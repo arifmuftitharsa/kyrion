@@ -20,8 +20,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Kyrion",
-  description:
-    "Daftar regulasi kampus dan riwayat versinya untuk sivitas akademika Universitas Pertamina.",
+  description: "Daftar regulasi kampus dan riwayat versinya untuk sivitas akademika Universitas Pertamina.",
 };
 
 /**

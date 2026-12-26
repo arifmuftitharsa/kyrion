@@ -14,8 +14,18 @@ export function todayInJakarta(now: Date): string {
 
 /** Nama bulan untuk masukan tanggal; indeks 0 = Januari (nilai bulan 1). */
 export const NAMA_BULAN = [
-  "Januari", "Februari", "Maret", "April", "Mei", "Juni",
-  "Juli", "Agustus", "September", "Oktober", "November", "Desember",
+  "Januari",
+  "Februari",
+  "Maret",
+  "April",
+  "Mei",
+  "Juni",
+  "Juli",
+  "Agustus",
+  "September",
+  "Oktober",
+  "November",
+  "Desember",
 ] as const;
 
 const duaDigit = (angka: number) => String(angka).padStart(2, "0");

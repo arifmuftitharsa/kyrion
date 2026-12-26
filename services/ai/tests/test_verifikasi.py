@@ -29,10 +29,7 @@ from test_vektor_lintas_bahasa import KUNCI_INDUK, VEKTOR, kasus_verifikasi
 
 def test_hkdf_sha256_rfc5869_kasus_3_salt_dan_info_kosong():
     okm = _hkdf_sha256(bytes([0x0B] * 22), b"", b"", 42)
-    assert okm.hex() == (
-        "8da4e775a563c18f715f802a063c5a31b8a11f5c5ee1879ec3454e5f3c738d2d"
-        "9d201395faa4b61a96c8"
-    )
+    assert okm.hex() == ("8da4e775a563c18f715f802a063c5a31b8a11f5c5ee1879ec3454e5f3c738d2d9d201395faa4b61a96c8")
 
 
 def test_kunci_mac_menolak_kunci_induk_bukan_32_byte():
@@ -80,8 +77,10 @@ def _ubah(fn):
 def _rsa_spki_base64() -> str:
     import base64
 
-    der = rsa.generate_private_key(public_exponent=65537, key_size=2048).public_key().public_bytes(
-        Encoding.DER, PublicFormat.SubjectPublicKeyInfo
+    der = (
+        rsa.generate_private_key(public_exponent=65537, key_size=2048)
+        .public_key()
+        .public_bytes(Encoding.DER, PublicFormat.SubjectPublicKeyInfo)
     )
     return base64.b64encode(der).decode()
 
@@ -96,9 +95,15 @@ def _rsa_spki_base64() -> str:
         ("dua kunci aktif", json.dumps(_ubah(lambda k: k["kunci"][0].update(status="aktif", dirotasiPada=None)))),
         ("id tidak cocok dengan kunci publik", json.dumps(_ubah(lambda k: k["kunci"][0].update(id="0" * 32)))),
         ("id ganda", json.dumps(_ubah(lambda k: k["kunci"].append(copy.deepcopy(k["kunci"][0]))))),
-        ("stempel tidak sesuai status", json.dumps(_ubah(lambda k: k["kunci"][1].update(dicabutPada="2026-03-01T00:00:00.000Z")))),
+        (
+            "stempel tidak sesuai status",
+            json.dumps(_ubah(lambda k: k["kunci"][1].update(dicabutPada="2026-03-01T00:00:00.000Z"))),
+        ),
         ("waktu bukan ISO UTC", json.dumps(_ubah(lambda k: k["kunci"][0].update(dibuatPada="2026-01-01")))),
-        ("base64 longgar (ada newline)", json.dumps(_ubah(lambda k: k["kunci"][0].update(kunciPublik=k["kunci"][0]["kunciPublik"] + "\n")))),
+        (
+            "base64 longgar (ada newline)",
+            json.dumps(_ubah(lambda k: k["kunci"][0].update(kunciPublik=k["kunci"][0]["kunciPublik"] + "\n"))),
+        ),
         ("kunci publik RSA", json.dumps(_ubah(lambda k: k["kunci"][0].update(kunciPublik=_rsa_spki_base64())))),
     ],
 )
@@ -151,7 +156,15 @@ def test_tag_huruf_besar_atau_awalan_salah_ditolak():
 
 def test_iso_milidetik_memotong_mikrodetik_dan_menolak_waktu_naif():
     assert iso_milidetik(datetime(2026, 2, 1, 10, 20, 30, 123999, tzinfo=timezone.utc)) == "2026-02-01T10:20:30.123Z"
-    data = DataVersi("0190a1b2-c3d4-7e5f-8a6b-7c8d9e0f1a2b", "0190a1b2-c3d4-7e5f-8a6b-7c8d9e0f1a2c", "1.0", "2026-01-15", "a" * 64, "a.pdf", 1)
+    data = DataVersi(
+        "0190a1b2-c3d4-7e5f-8a6b-7c8d9e0f1a2b",
+        "0190a1b2-c3d4-7e5f-8a6b-7c8d9e0f1a2c",
+        "1.0",
+        "2026-01-15",
+        "a" * 64,
+        "a.pdf",
+        1,
+    )
     with pytest.raises(DataTidakSah) as galat:
         payload_pengesahan(data, "0190a1b2-c3d4-7e5f-8a6b-7c8d9e0f1a2d", datetime(2026, 2, 1), "b" * 32)
     assert galat.value.field == "approvedAt"

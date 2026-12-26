@@ -24,7 +24,12 @@ describe("halaman /tanya", () => {
   // F-43, F-47, dan ketentuan Gemini tidak berbayar (ADR-0002): diketahui sebelum pertanyaan pertama dikirim.
   it("sebelum bertanya: ke mana pertanyaan dikirim, siapa yang bisa membaca, dan akibat menghapus", async () => {
     const html = await render();
-    for (const isi of ["Gemini versi gratis", "dapat dibaca Admin", "juga setelah percakapan dihapus", "data pribadi"]) {
+    for (const isi of [
+      "Gemini versi gratis",
+      "dapat dibaca Admin",
+      "juga setelah percakapan dihapus",
+      "data pribadi",
+    ]) {
       expect(html).toContain(isi);
     }
   });

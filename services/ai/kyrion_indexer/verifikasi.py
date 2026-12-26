@@ -196,7 +196,12 @@ def parse_keyring(teks: str) -> Keyring:
         nilai = json.loads(teks)
     except ValueError:
         raise KeyringTidakValid("bukan JSON") from None
-    if not isinstance(nilai, dict) or set(nilai) != {"versi", "kunci"} or nilai["versi"] != 1 or isinstance(nilai["versi"], bool):
+    if (
+        not isinstance(nilai, dict)
+        or set(nilai) != {"versi", "kunci"}
+        or nilai["versi"] != 1
+        or isinstance(nilai["versi"], bool)
+    ):
         raise KeyringTidakValid("struktur tidak sah di (akar)")
     if not isinstance(nilai["kunci"], list):
         raise KeyringTidakValid("struktur tidak sah di kunci")
@@ -328,8 +333,14 @@ def _status_sinkron(entri: EntriKunci, baris: BarisKunciDb | None) -> bool:
         return False
 
 
-def _tanda_tangan_valid(k: KandidatVersi, entri: EntriKunci, signature: bytes, signing_key_id: str,
-                        approved_by_id: str, approved_at: datetime) -> bool:
+def _tanda_tangan_valid(
+    k: KandidatVersi,
+    entri: EntriKunci,
+    signature: bytes,
+    signing_key_id: str,
+    approved_by_id: str,
+    approved_at: datetime,
+) -> bool:
     try:
         data = data_terlindung(k)
         if data is None or len(signature) != _PANJANG_TANDA_TANGAN:
@@ -344,9 +355,11 @@ def _tanda_tangan_valid(k: KandidatVersi, entri: EntriKunci, signature: bytes, s
         return False
 
 
-def verifikasi_versi(*, berkas: bytes, kandidat: KandidatVersi, kunci_induk: bytes, keyring: Keyring,
-                     kunci_db: list[BarisKunciDb]) -> HasilVerifikasi:
+def verifikasi_versi(
+    *, berkas: bytes, kandidat: KandidatVersi, kunci_induk: bytes, keyring: Keyring, kunci_db: list[BarisKunciDb]
+) -> HasilVerifikasi:
     """Urutan sama dengan `periksaKandidat` di verifikasi-pengesahan.ts; yang pertama gagal menentukan alasan."""
+
     def tolak(alasan: str) -> HasilVerifikasi:
         return HasilVerifikasi(False, alasan)
 
@@ -355,7 +368,12 @@ def verifikasi_versi(*, berkas: bytes, kandidat: KandidatVersi, kunci_induk: byt
     if not _integritas_lolos(kunci_induk, kandidat, berkas):
         return tolak("integritas-gagal")
 
-    signature, key_id, by_id, at = kandidat.signature, kandidat.signing_key_id, kandidat.approved_by_id, kandidat.approved_at
+    signature, key_id, by_id, at = (
+        kandidat.signature,
+        kandidat.signing_key_id,
+        kandidat.approved_by_id,
+        kandidat.approved_at,
+    )
     if not signature or not key_id or not by_id or not at:
         return tolak("tanpa-tanda-tangan")
 

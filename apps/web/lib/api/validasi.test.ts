@@ -46,9 +46,7 @@ describe("galatValidasi", () => {
 
   it('masalah tanpa path (refine) berlabel "body", bukan "query"', async () => {
     const res = galatValidasi(skemaKategoriUbah.safeParse({}).error!, request);
-    expect((await res.json()).errors).toEqual([
-      { field: "body", message: "Kirim minimal satu field untuk diubah" },
-    ]);
+    expect((await res.json()).errors).toEqual([{ field: "body", message: "Kirim minimal satu field untuk diubah" }]);
   });
 
   it("kunci asing menjadi field tersendiri", async () => {

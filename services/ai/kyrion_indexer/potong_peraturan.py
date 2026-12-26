@@ -24,8 +24,21 @@ _SUB = re.compile(r"[a-z]\.\s.*")
 _ROMAWI = re.compile(r"M{0,3}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3})")
 _KALIMAT = re.compile(r"(?<=[.;])\s+")
 _MAKS_JUDUL_PASAL = 80
-_ANGKA_ROMAWI = ((1000, "M"), (900, "CM"), (500, "D"), (400, "CD"), (100, "C"), (90, "XC"),
-                 (50, "L"), (40, "XL"), (10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I"))
+_ANGKA_ROMAWI = (
+    (1000, "M"),
+    (900, "CM"),
+    (500, "D"),
+    (400, "CD"),
+    (100, "C"),
+    (90, "XC"),
+    (50, "L"),
+    (40, "XL"),
+    (10, "X"),
+    (9, "IX"),
+    (5, "V"),
+    (4, "IV"),
+    (1, "I"),
+)
 
 
 def _romawi(n: int) -> str:
@@ -103,7 +116,12 @@ def _urai(baris: list[Baris]) -> list[_Satuan]:
         if nomor:
             judul = []
             i += 1
-            while i < len(baris) and not baris[i].salinan and _huruf_besar(baris[i].teks) and not _BAB.fullmatch(baris[i].teks):
+            while (
+                i < len(baris)
+                and not baris[i].salinan
+                and _huruf_besar(baris[i].teks)
+                and not _BAB.fullmatch(baris[i].teks)
+            ):
                 judul.append(baris[i].teks)
                 i += 1
             daftar.append(saat_ini)

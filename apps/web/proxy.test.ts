@@ -13,14 +13,24 @@ const cocok = (path: string) => new RegExp(`^${config.matcher[0]}$`).test(path);
 
 describe("config.matcher", () => {
   it.each([
-    "/", "/regulasi/x", "/admin/regulasi", "/masukan", "/apiary",
-    "/akun/sesi", "/admin/verifikasi", "/admin/regulasi/x/versi/y/berkas",
-  ])("cocok %s", (p) =>
-    expect(cocok(p)).toBe(true),
-  );
+    "/",
+    "/regulasi/x",
+    "/admin/regulasi",
+    "/masukan",
+    "/apiary",
+    "/akun/sesi",
+    "/admin/verifikasi",
+    "/admin/regulasi/x/versi/y/berkas",
+  ])("cocok %s", (p) => expect(cocok(p)).toBe(true));
 
   it.each([
-    "/masuk", "/masuk/x", "/api/auth/x", "/api/v1/regulations", "/_next/static/a.js", "/favicon.ico", "/icon.svg",
+    "/masuk",
+    "/masuk/x",
+    "/api/auth/x",
+    "/api/v1/regulations",
+    "/_next/static/a.js",
+    "/favicon.ico",
+    "/icon.svg",
   ])("tidak cocok %s", (p) => expect(cocok(p)).toBe(false));
 });
 

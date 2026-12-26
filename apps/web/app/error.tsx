@@ -8,9 +8,7 @@ import Tombol from "@/components/Tombol";
 
 /** Kode pencocok log server; nilai lempar dari Client Component belum tentu Error. */
 function kodeGalat(error: unknown): string | undefined {
-  return error instanceof Error && "digest" in error && typeof error.digest === "string"
-    ? error.digest
-    : undefined;
+  return error instanceof Error && "digest" in error && typeof error.digest === "string" ? error.digest : undefined;
 }
 
 // Menangkap galat semua halaman (mis. basis data tidak terjangkau).

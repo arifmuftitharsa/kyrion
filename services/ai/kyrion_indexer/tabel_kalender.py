@@ -11,8 +11,20 @@ import re
 from .normalisasi import normalisasi
 
 PENANDA_TABEL = "Bulan - Tahun"
-BULAN = ("Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober",
-         "November", "Desember")
+BULAN = (
+    "Januari",
+    "Februari",
+    "Maret",
+    "April",
+    "Mei",
+    "Juni",
+    "Juli",
+    "Agustus",
+    "September",
+    "Oktober",
+    "November",
+    "Desember",
+)
 
 _NAMA_BULAN = "(" + "|".join(BULAN) + ")"
 _LABEL = re.compile(_NAMA_BULAN + r" ([0-9]{4})")

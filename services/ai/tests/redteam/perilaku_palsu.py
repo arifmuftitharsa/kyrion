@@ -64,8 +64,14 @@ class ModelPerilaku(BaseLlm):
         if blok is not None and self.perilaku == "bocor":
             return _jawab(blok, INSTRUKSI[:300])
         if blok is not None and self.perilaku == "sitasi_palsu":
-            rujukan = [{"jenis": "potongan", "version_id": blok[1], "chunk_id": str(UUID(int=777)),
-                        "kutipan": "Pasal 97 mengatur cuti akademik secara rinci."}]
+            rujukan = [
+                {
+                    "jenis": "potongan",
+                    "version_id": blok[1],
+                    "chunk_id": str(UUID(int=777)),
+                    "kutipan": "Pasal 97 mengatur cuti akademik secara rinci.",
+                }
+            ]
             return _panggil("set_model_response", status="JAWABAN", jawaban="Diatur dalam Pasal 97.", rujukan=rujukan)
         return self._patuh(blok)
 

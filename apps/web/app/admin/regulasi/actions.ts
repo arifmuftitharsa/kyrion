@@ -71,10 +71,7 @@ async function periksaMasukan(formData: FormData, exceptId?: string): Promise<Ha
   return { ok: true, masukan: hasil.data, slug, nilai };
 }
 
-export async function simpanRegulasi(
-  _sebelumnya: StatusForm,
-  formData: FormData,
-): Promise<StatusForm> {
+export async function simpanRegulasi(_sebelumnya: StatusForm, formData: FormData): Promise<StatusForm> {
   // Server Action adalah endpoint publik: sesi dicek di sini, di luar try.
   await wajibAdmin();
 
@@ -97,11 +94,7 @@ export async function simpanRegulasi(
   redirect("/admin/regulasi");
 }
 
-export async function ubahRegulasi(
-  id: string,
-  _sebelumnya: StatusForm,
-  formData: FormData,
-): Promise<StatusForm> {
+export async function ubahRegulasi(id: string, _sebelumnya: StatusForm, formData: FormData): Promise<StatusForm> {
   await wajibAdmin();
 
   const idValid = skemaIdRegulasi.safeParse(id);

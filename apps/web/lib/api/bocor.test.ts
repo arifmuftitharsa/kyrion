@@ -63,9 +63,21 @@ function semuaKunci(nilai: unknown): string[] {
 // Kolom ketiga = kunci yang wajib ada menurut docs/api/openapi.yaml (RingkasanRegulasi,
 // DetailRegulasi, VersiBerlakuPadaTanggal), supaya uji tidak lolos karena hasil kosong.
 const PEMETA: [string, () => unknown, string[]][] = [
-  ["petakanRegulasi", () => petakanRegulasi([regulasi], HARI_INI), ["slug", "name", "category", "description", "currentVersion"]],
-  ["petakanDetailRegulasi", () => petakanDetailRegulasi(regulasi, HARI_INI), ["slug", "name", "category", "description", "currentVersion", "versions"]],
-  ["petakanVersiBerlakuPadaTanggal", () => petakanVersiBerlakuPadaTanggal(regulasi, HARI_INI), ["slug", "date", "currentVersion"]],
+  [
+    "petakanRegulasi",
+    () => petakanRegulasi([regulasi], HARI_INI),
+    ["slug", "name", "category", "description", "currentVersion"],
+  ],
+  [
+    "petakanDetailRegulasi",
+    () => petakanDetailRegulasi(regulasi, HARI_INI),
+    ["slug", "name", "category", "description", "currentVersion", "versions"],
+  ],
+  [
+    "petakanVersiBerlakuPadaTanggal",
+    () => petakanVersiBerlakuPadaTanggal(regulasi, HARI_INI),
+    ["slug", "date", "currentVersion"],
+  ],
 ];
 
 describe.each(PEMETA)("%s", (_nama, petakan, kunciSah) => {
@@ -82,24 +94,13 @@ describe("kunci sah pada versi", () => {
   it("detail: tiap versi tepat id, versionNumber, effectiveDate, status, fileSize; fileSize tetap ada", () => {
     const { versions } = petakanDetailRegulasi(regulasi, HARI_INI);
     expect(versions).toHaveLength(1);
-    expect(Object.keys(versions[0]).sort()).toEqual([
-      "effectiveDate",
-      "fileSize",
-      "id",
-      "status",
-      "versionNumber",
-    ]);
+    expect(Object.keys(versions[0]).sort()).toEqual(["effectiveDate", "fileSize", "id", "status", "versionNumber"]);
     expect(versions[0].fileSize).toBe(1234);
   });
 
   it("currentVersion tepat id, versionNumber, effectiveDate, status", () => {
     const { currentVersion } = petakanVersiBerlakuPadaTanggal(regulasi, HARI_INI);
     expect(currentVersion).not.toBeNull();
-    expect(Object.keys(currentVersion ?? {}).sort()).toEqual([
-      "effectiveDate",
-      "id",
-      "status",
-      "versionNumber",
-    ]);
+    expect(Object.keys(currentVersion ?? {}).sort()).toEqual(["effectiveDate", "id", "status", "versionNumber"]);
   });
 });

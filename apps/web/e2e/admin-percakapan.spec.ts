@@ -52,12 +52,16 @@ test("Hide from Admins menghilangkannya dari daftar Admin, tetapi tidak dari pem
 }) => {
   await page.goto("/admin/percakapan");
   const alamat = await baris(page).getByRole("link", { name: PERTANYAAN }).getAttribute("href");
-  await baris(page).getByRole("button", { name: `Options for ${PERTANYAAN}` }).click();
+  await baris(page)
+    .getByRole("button", { name: `Options for ${PERTANYAAN}` })
+    .click();
   await page.getByRole("button", { name: "Hide from Admins" }).click();
   const sembunyikan = page.getByRole("dialog").getByRole("button", { name: "Hide chat" });
 
   // Koneksi putus: dialognya tetap terbuka supaya bisa dicoba lagi.
-  await page.route("/admin/percakapan", (rute) => (rute.request().method() === "POST" ? rute.abort() : rute.continue()));
+  await page.route("/admin/percakapan", (rute) =>
+    rute.request().method() === "POST" ? rute.abort() : rute.continue(),
+  );
   await sembunyikan.click();
   await expect(page.getByRole("dialog").getByRole("alert")).toContainText("Server tidak menjawab.");
   await page.unroute("/admin/percakapan");

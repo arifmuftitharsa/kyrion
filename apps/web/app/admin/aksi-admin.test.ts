@@ -41,9 +41,28 @@ const { data } = vi.hoisted(() => {
   const modul = (...nama: string[]) => Object.fromEntries(nama.map((n) => [n, sentuh(n)]));
   return {
     data: {
-      categories: modul("createCategory", "deleteEmptyCategory", "findCategoryById", "isCategorySlugTaken", "renameCategory"),
-      regulations: modul("createRegulation", "deleteRegulation", "getAdminRegulationById", "isSlugTaken", "updateRegulation"),
-      versions: modul("batalkanVersiDraf", "createVersion", "deleteDraftVersion", "sahkanVersiDenganAudit", "findVersion", "updateDraftVersion"),
+      categories: modul(
+        "createCategory",
+        "deleteEmptyCategory",
+        "findCategoryById",
+        "isCategorySlugTaken",
+        "renameCategory",
+      ),
+      regulations: modul(
+        "createRegulation",
+        "deleteRegulation",
+        "getAdminRegulationById",
+        "isSlugTaken",
+        "updateRegulation",
+      ),
+      versions: modul(
+        "batalkanVersiDraf",
+        "createVersion",
+        "deleteDraftVersion",
+        "sahkanVersiDenganAudit",
+        "findVersion",
+        "updateDraftVersion",
+      ),
       changes: modul("createChange", "deleteChange", "findChange", "updateChange"),
       verifikasiBerkas: modul("verifikasiBerkasDenganDb"),
       percakapan: modul("bacaPercakapanAdmin", "hapusPercakapanSisiAdmin"),
@@ -73,8 +92,7 @@ const form = (isi: Record<string, string>) => {
 };
 const formNama = () => form({ name: "Kategori Uji" });
 const formRegulasi = () => form({ name: "Regulasi Uji", categoryId: ID });
-const formVersi = () =>
-  form({ versionNumber: "1.0", effectiveDay: "1", effectiveMonth: "1", effectiveYear: "2026" });
+const formVersi = () => form({ versionNumber: "1.0", effectiveDay: "1", effectiveMonth: "1", effectiveYear: "2026" });
 const formPerubahan = () => form({ description: "Perubahan uji", source: "CHANGELOG" });
 const formBerkas = () => {
   const f = new FormData();
@@ -111,13 +129,16 @@ const GALAT_DITELAN = new Set(["periksaBerkas", "bacaPercakapan"]);
 // Nama aksi DIAMBIL dari ekspor tiap berkas aksi (bukan ditulis tangan).
 const MODUL = { kategori, regulasi, versi, perubahan, verifikasi, percakapan };
 const AKSI: [string, string, (() => Promise<unknown>) | undefined, boolean][] = Object.entries(MODUL).flatMap(
-  ([modul, ns]) => Object.keys(ns).map((nama): [string, string, (() => Promise<unknown>) | undefined, boolean] => [
-    modul, nama, ARGUMEN[nama], GALAT_DITELAN.has(nama),
-  ]),
+  ([modul, ns]) =>
+    Object.keys(ns).map((nama): [string, string, (() => Promise<unknown>) | undefined, boolean] => [
+      modul,
+      nama,
+      ARGUMEN[nama],
+      GALAT_DITELAN.has(nama),
+    ]),
 );
 
-const sesiAda = () =>
-  getSession.mockResolvedValue({ session: { id: "s1" }, user: { id: "u1", role: "ADMIN" } });
+const sesiAda = () => getSession.mockResolvedValue({ session: { id: "s1" }, user: { id: "u1", role: "ADMIN" } });
 
 // Keadaan penolak: nama, galat yang diharapkan dari penjaga asli, dan cara menyiapkannya.
 const KEADAAN_DITOLAK: [string, string, () => void][] = [

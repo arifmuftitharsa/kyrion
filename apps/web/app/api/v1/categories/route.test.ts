@@ -3,12 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { jagaRoute } from "@/lib/akses/jaga-route";
 import { buatMasalah } from "@/lib/api/masalah";
 import { invalidasiKategori } from "@/lib/cache/kategori";
-import {
-  createCategory,
-  getAdminCategoryBySlug,
-  getCategoryPage,
-  isCategorySlugTaken,
-} from "@/lib/data/categories";
+import { createCategory, getAdminCategoryBySlug, getCategoryPage, isCategorySlugTaken } from "@/lib/data/categories";
 import { CategorySlugTakenError } from "@/lib/domain/kategori";
 import { GET, POST } from "./route";
 
@@ -151,7 +146,7 @@ describe("GET /api/v1/categories: galat tak terduga", () => {
 
 // Rute berbasis cookie: Origin diperiksa lebih dulu, lalu peran, sebelum ada penulisan.
 describe("POST /api/v1/categories: penjaga", () => {
-  it("Origin salah, kosong, atau \"null\" -> 403 dan tidak lanjut", async () => {
+  it('Origin salah, kosong, atau "null" -> 403 dan tidak lanjut', async () => {
     for (const origin of ["https://evil.example", null, "null"]) {
       await harapMasalah(await panggilPost({ origin }), 403, { detail: "Origin tidak diizinkan." });
     }

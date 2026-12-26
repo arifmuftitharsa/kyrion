@@ -81,7 +81,14 @@ function kunciSinkron(entri: EntriKunci, baris: BarisKunciDb | undefined): boole
   }
 }
 
-function tandaTanganValid(k: KandidatVersi, entri: EntriKunci, signature: Uint8Array, signingKeyId: string, approvedById: string, approvedAt: Date): boolean {
+function tandaTanganValid(
+  k: KandidatVersi,
+  entri: EntriKunci,
+  signature: Uint8Array,
+  signingKeyId: string,
+  approvedById: string,
+  approvedAt: Date,
+): boolean {
   try {
     const data = dataTerlindungDariBaris({
       id: k.id,
@@ -133,7 +140,13 @@ function periksaKandidat(m: MasukanVerifikasi, k: KandidatVersi): HasilVerifikas
   if (!signature || !signingKeyId || !approvedById || !approvedAt) return tolak("tanpa-tanda-tangan");
 
   const entri = cariKunci(m.keyring, signingKeyId);
-  if (!entri || !kunciSinkron(entri, m.kunciDb.find((b) => b.id === signingKeyId))) {
+  if (
+    !entri ||
+    !kunciSinkron(
+      entri,
+      m.kunciDb.find((b) => b.id === signingKeyId),
+    )
+  ) {
     return tolak("kunci-tidak-sinkron");
   }
 

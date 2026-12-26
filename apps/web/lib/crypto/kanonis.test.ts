@@ -75,8 +75,6 @@ describe("kanonisasiVersi", () => {
   });
 
   it("pesan galat hanya menyebut nama field, bukan nilainya", () => {
-    expect(() => kanonisasiVersi({ ...DATA, fileSha256: "RAHASIA" })).toThrow(
-      "Field tidak sah: fileSha256",
-    );
+    expect(() => kanonisasiVersi({ ...DATA, fileSha256: "RAHASIA" })).toThrow("Field tidak sah: fileSha256");
   });
 });

@@ -5,7 +5,10 @@ describe("kelompokHari", () => {
   // 24 Desember 2026 pukul 00.30 WIB; di UTC masih 23 Desember.
   const SEKARANG = new Date("2026-12-23T17:30:00Z");
   const kelompok = (...waktu: string[]) =>
-    kelompokHari(waktu.map((w) => ({ createdAt: new Date(w) })), SEKARANG).map(([judul, isi]) => [judul, isi.length]);
+    kelompokHari(
+      waktu.map((w) => ({ createdAt: new Date(w) })),
+      SEKARANG,
+    ).map(([judul, isi]) => [judul, isi.length]);
 
   it("hari dihitung menurut WIB; hari ini dan kemarin diberi sebutan", () => {
     expect(
@@ -23,8 +26,11 @@ describe("kelompokHari", () => {
 });
 
 describe("uraikanAudit", () => {
-  const uraikan = (action: Parameters<typeof uraikanAudit>[0]["action"], objectType: string, keterangan: string | null) =>
-    uraikanAudit({ action, objectType, keterangan });
+  const uraikan = (
+    action: Parameters<typeof uraikanAudit>[0]["action"],
+    objectType: string,
+    keterangan: string | null,
+  ) => uraikanAudit({ action, objectType, keterangan });
 
   it.each([
     ["UNGGAH_BERKAS", "version", "mengunggah berkas PDF"],
@@ -51,10 +57,14 @@ describe("uraikanAudit", () => {
   });
 
   it("alasan Admin membuka percakapan diberi label", () => {
-    expect(uraikan("BUKA_PERCAKAPAN", "conversation", "Memeriksa laporan").keterangan).toBe("Alasan: Memeriksa laporan");
+    expect(uraikan("BUKA_PERCAKAPAN", "conversation", "Memeriksa laporan").keterangan).toBe(
+      "Alasan: Memeriksa laporan",
+    );
   });
 
   it("kode dari pengindeks dibaca sebagai kata", () => {
-    expect(uraikan("GAGAL_VERIFIKASI", "version", "tanda-tangan-tidak-valid").keterangan).toBe("tanda tangan tidak valid");
+    expect(uraikan("GAGAL_VERIFIKASI", "version", "tanda-tangan-tidak-valid").keterangan).toBe(
+      "tanda tangan tidak valid",
+    );
   });
 });

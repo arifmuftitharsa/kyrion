@@ -105,7 +105,9 @@ test("asisten mati: pertanyaan tidak hilang, laju tetap dibatasi, halaman lain t
   for (let i = 0; i < 3; i += 1) {
     await tombolKirim(page).click();
     await expect(kotak(page)).toHaveValue(pertanyaan);
-    await expect(page.getByRole("main").getByRole("alert")).toHaveText("Asisten sedang tidak tersedia. Coba lagi nanti.");
+    await expect(page.getByRole("main").getByRole("alert")).toHaveText(
+      "Asisten sedang tidak tersedia. Coba lagi nanti.",
+    );
   }
   await tombolKirim(page).click();
   await expect(page.getByRole("main").getByRole("alert")).toContainText("Batas pertanyaan tercapai. Coba lagi dalam");
@@ -123,7 +125,9 @@ test("gagal: yang diketik sambil menunggu tetap ada di bawah pertanyaannya", asy
   await expect(kotak(page)).toHaveValue("Kalau asisten mati bagaimana?\nLalu untuk magang?");
 });
 
-test("setelah dijawab, pertanyaan terakhir berada di atas layar supaya jawabannya dibaca dari awal", async ({ page }) => {
+test("setelah dijawab, pertanyaan terakhir berada di atas layar supaya jawabannya dibaca dari awal", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1280, height: 500 });
   await page.goto("/tanya");
   await kirim(page, CUTI);

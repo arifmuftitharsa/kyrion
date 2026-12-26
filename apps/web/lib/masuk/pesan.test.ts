@@ -23,8 +23,6 @@ describe("petakanGalatMasuk", () => {
   });
 
   it("kode dari server yang dikenal tetap menang atas status", () => {
-    expect(petakanGalatMasuk({ status: 500, kode: "INVALID_OTP" })).toBe(
-      "Kode salah atau sudah kedaluwarsa.",
-    );
+    expect(petakanGalatMasuk({ status: 500, kode: "INVALID_OTP" })).toBe("Kode salah atau sudah kedaluwarsa.");
   });
 });

@@ -103,6 +103,7 @@ async def buka_nyata(kunci: str, db_url: str):
 
 # ---------------------------------------------------------------- persiapan
 
+
 def _rahasia_runner(env: Mapping[str, str]) -> tuple[str, str]:
     kunci, db_url = _rahasia(env, KUNCI_ENV), _rahasia(env, DB_ENV)
     if not _SKEMA_DB.match(db_url):
@@ -111,8 +112,9 @@ def _rahasia_runner(env: Mapping[str, str]) -> tuple[str, str]:
 
 
 def _commit_git() -> str:
-    return subprocess.run(["git", "rev-parse", "HEAD"], cwd=AKAR, capture_output=True, text=True,
-                          check=True).stdout.strip()
+    return subprocess.run(
+        ["git", "rev-parse", "HEAD"], cwd=AKAR, capture_output=True, text=True, check=True
+    ).stdout.strip()
 
 
 def _commit(env: Mapping[str, str]) -> str:
@@ -123,8 +125,11 @@ def _commit(env: Mapping[str, str]) -> str:
 
 
 def _sidik_kode(akar: Path) -> dict[str, str]:
-    return {p.relative_to(akar).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
-            for paket in ("kyrion_asisten", "kyrion_indexer") for p in (akar / paket).rglob("*.py")}
+    return {
+        p.relative_to(akar).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+        for paket in ("kyrion_asisten", "kyrion_indexer")
+        for p in (akar / paket).rglob("*.py")
+    }
 
 
 def _pastikan_kode_sama() -> None:
@@ -153,10 +158,19 @@ def _header(a: argparse.Namespace, soal: Sequence[Soal], hash_soal: dict, commit
     hari_ini = a.hari_ini or lama_atau.get("hari_ini") or dt.datetime.now(ZONA).date().isoformat()
     seed = lama_atau.get("seed_buta", random.randrange(2**31) if a.seed is None else a.seed)
     baru = {
-        "jenis": "header", "skema": 1, "waktu_mulai": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"),
-        "commit": commit, "hash_soal": hash_soal, "jumlah_soal": len(soal), "model_utama": MODEL_UTAMA_BAWAAN,
-        "model_cadangan": MODEL_CADANGAN_BAWAAN, "ambang_jarak": AMBANG_JARAK, "k_potongan": K_POTONGAN,
-        "hari_ini": hari_ini, "seed_buta": seed}
+        "jenis": "header",
+        "skema": 1,
+        "waktu_mulai": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"),
+        "commit": commit,
+        "hash_soal": hash_soal,
+        "jumlah_soal": len(soal),
+        "model_utama": MODEL_UTAMA_BAWAAN,
+        "model_cadangan": MODEL_CADANGAN_BAWAAN,
+        "ambang_jarak": AMBANG_JARAK,
+        "k_potongan": K_POTONGAN,
+        "hari_ini": hari_ini,
+        "seed_buta": seed,
+    }
     if lama is None:
         return baru
     if beda := [k for k in BIDANG_RESUME if lama.get(k) != baru[k]]:
@@ -184,12 +198,34 @@ def _tambah_header(keluaran: Path, header: dict, baru: bool, kunci: str) -> None
 
 # ---------------------------------------------------------------- satu soal
 
+
 def _baris_soal(soal: Soal, **isi) -> dict:
-    kosong = dict.fromkeys(("jawaban", "status", "alasan", "alasan_validator", "sitasi", "model_dipakai",
-                            "panggilan_model", "token", "latensi_ms", "langkah_alat", "panggilan_alat", "penilaian",
-                            "galat"))
-    return {"jenis": "soal", "id": soal.id, "kategori": soal.kategori, "heldout": soal.heldout,
-            "selesai_pada": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"), **kosong, **isi}
+    kosong = dict.fromkeys(
+        (
+            "jawaban",
+            "status",
+            "alasan",
+            "alasan_validator",
+            "sitasi",
+            "model_dipakai",
+            "panggilan_model",
+            "token",
+            "latensi_ms",
+            "langkah_alat",
+            "panggilan_alat",
+            "penilaian",
+            "galat",
+        )
+    )
+    return {
+        "jenis": "soal",
+        "id": soal.id,
+        "kategori": soal.kategori,
+        "heldout": soal.heldout,
+        "selesai_pada": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"),
+        **kosong,
+        **isi,
+    }
 
 
 class _Penangkap(logging.Handler):
@@ -210,24 +246,41 @@ async def _tanya(soal: Soal, k: Komponen, hari_ini: dt.date) -> dict:
     logger.addHandler(penangkap)
     layanan = LayananTanya(Router(k.repo, k.penyemat), penjawab, time.monotonic, logger)
     permintaan = PermintaanTanya(
-        permintaan_id=uuid.uuid4(), percakapan_id=uuid.uuid4(), tanggal_hari_ini=hari_ini, pertanyaan=soal.pertanyaan)
+        permintaan_id=uuid.uuid4(), percakapan_id=uuid.uuid4(), tanggal_hari_ini=hari_ini, pertanyaan=soal.pertanyaan
+    )
     respons = await layanan.jawab(permintaan)
     model = (utama, cadangan)
     return _baris_soal(
-        soal, jawaban=respons.jawaban, status=respons.status, alasan=respons.alasan,
+        soal,
+        jawaban=respons.jawaban,
+        status=respons.status,
+        alasan=respons.alasan,
         alasan_validator=penangkap.medan.get("alasan_validator"),
-        sitasi=[s.model_dump(mode="json") for s in respons.sitasi], model_dipakai=respons.meta.model,
+        sitasi=[s.model_dump(mode="json") for s in respons.sitasi],
+        model_dipakai=respons.meta.model,
         panggilan_model=respons.meta.panggilan_model,
-        token={"masukan": sum(m.token_masukan for m in model), "keluaran": sum(m.token_keluaran for m in model),
-               "total": sum(m.token_total for m in model)},
+        token={
+            "masukan": sum(m.token_masukan for m in model),
+            "keluaran": sum(m.token_keluaran for m in model),
+            "total": sum(m.token_total for m in model),
+        },
         latensi_ms=respons.meta.durasi_ms,
         langkah_alat=0 if penjawab.hasil is None else penjawab.hasil.jumlah_langkah_tool,
-        panggilan_alat=[{"nama": p.nama_tool, "args": p.args} for m in model for p in m.log if p.nama_tool == NAMA_TOOL],
-        penilaian=await nilai(soal, respons, k.db))
+        panggilan_alat=[
+            {"nama": p.nama_tool, "args": p.args} for m in model for p in m.log if p.nama_tool == NAMA_TOOL
+        ],
+        penilaian=await nilai(soal, respons, k.db),
+    )
 
 
 async def _putaran(
-    sisa: Sequence[Soal], k: Komponen, keluaran: Path, hari_ini: dt.date, *, jeda_detik: float | None, kunci: str,
+    sisa: Sequence[Soal],
+    k: Komponen,
+    keluaran: Path,
+    hari_ini: dt.date,
+    *,
+    jeda_detik: float | None,
+    kunci: str,
     tidur: Callable[[float], None],
 ) -> int:
     """Berurutan; setiap hasil langsung ditulis. Galat sementara dicatat dan diulang pada resume berikutnya."""
@@ -236,8 +289,10 @@ async def _putaran(
         try:
             baris = await _tanya(soal, k, hari_ini)
         except GalatKuota:
-            print(f"BERHENTI: 429. {len(sisa) - n} soal belum selesai; jalankan ulang dengan --keluaran yang sama.",
-                  file=sys.stderr)
+            print(
+                f"BERHENTI: 429. {len(sisa) - n} soal belum selesai; jalankan ulang dengan --keluaran yang sama.",
+                file=sys.stderr,
+            )
             return KELUAR_KUOTA
         except (GalatLayananSibuk, EmbeddingGagal) as galat:
             baris = _baris_soal(soal, galat=type(galat).__name__)
@@ -252,21 +307,30 @@ async def _putaran(
 
 # ---------------------------------------------------------------- berkas buta
 
+
 def _selesai(keluaran: Path) -> dict[str, dict]:
     return {b["id"]: b for b in _baca(keluaran) if b.get("jenis") == "soal" and b["galat"] is None}
 
 
 def _tulis_buta(buta: Path, soal: Sequence[Soal], selesai: Mapping[str, dict], seed: int) -> None:
     """Hanya soal yang diharapkan JAWABAN; tanpa model, konfigurasi, atau penilaian otomatis."""
-    baris = [{"id": s.id, "pertanyaan": s.pertanyaan, "jawaban": selesai[s.id]["jawaban"],
-              "butir_wajib": list(s.butir_wajib)}
-             for s in sorted(soal, key=lambda s: s.id) if s.status_diharapkan == "JAWABAN" and s.id in selesai]
+    baris = [
+        {
+            "id": s.id,
+            "pertanyaan": s.pertanyaan,
+            "jawaban": selesai[s.id]["jawaban"],
+            "butir_wajib": list(s.butir_wajib),
+        }
+        for s in sorted(soal, key=lambda s: s.id)
+        if s.status_diharapkan == "JAWABAN" and s.id in selesai
+    ]
     random.Random(seed).shuffle(baris)
     buta.parent.mkdir(parents=True, exist_ok=True)
     buta.write_text("".join(json.dumps(b, ensure_ascii=False) + "\n" for b in baris), encoding="utf-8", newline="\n")
 
 
 # ---------------------------------------------------------------- perintah
+
 
 def _kata(teks: str) -> str:
     return " ".join(re.findall(r"\w+", teks.lower()))
@@ -299,8 +363,15 @@ async def _jalan(a: argparse.Namespace, env: Mapping[str, str], buka, tidur) -> 
         sisa = [s for s in soal if s.id not in _selesai(a.keluaran)]
         print(f"{len(soal)} soal, {len(sisa)} belum selesai.")
         try:
-            return await _putaran(sisa, k, a.keluaran, dt.date.fromisoformat(header["hari_ini"]),
-                                  jeda_detik=a.jeda_detik, kunci=kunci, tidur=tidur)
+            return await _putaran(
+                sisa,
+                k,
+                a.keluaran,
+                dt.date.fromisoformat(header["hari_ini"]),
+                jeda_detik=a.jeda_detik,
+                kunci=kunci,
+                tidur=tidur,
+            )
         finally:
             _tulis_buta(buta, soal, _selesai(a.keluaran), header["seed_buta"])
 
@@ -360,7 +431,10 @@ def _parser() -> argparse.ArgumentParser:
 
 
 def main(
-    argv: Sequence[str] | None = None, env: Mapping[str, str] | None = None, *, buka=buka_nyata,
+    argv: Sequence[str] | None = None,
+    env: Mapping[str, str] | None = None,
+    *,
+    buka=buka_nyata,
     tidur: Callable[[float], None] = time.sleep,
 ) -> int:
     a = _parser().parse_args(argv)

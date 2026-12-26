@@ -222,7 +222,11 @@ class KlienEmbedding:
         hasil: list[list[float]] = []
         for e in embeddings:
             nilai = getattr(e, "values", None)
-            if not isinstance(nilai, list) or len(nilai) != DIMENSI or not all(isinstance(x, float) and math.isfinite(x) for x in nilai):
+            if (
+                not isinstance(nilai, list)
+                or len(nilai) != DIMENSI
+                or not all(isinstance(x, float) and math.isfinite(x) for x in nilai)
+            ):
                 raise EmbeddingGagal("embedding-tidak-valid", sementara=False)
             if abs(math.sqrt(sum(x * x for x in nilai)) - 1.0) > TOLERANSI_NORMA:
                 raise EmbeddingGagal("embedding-tidak-valid", sementara=False)

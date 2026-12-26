@@ -75,7 +75,13 @@ describe("halaman /admin/audit", () => {
 
   it("rinciannya memuat catatan asli: email pelaku, kode aksi, objek, dan waktu UTC", async () => {
     const html = await render();
-    for (const isi of ["admin@contoh.invalid", "BUKA_PERCAKAPAN", "conversation", "objek-2", "2026-12-20 03:00:02 UTC"]) {
+    for (const isi of [
+      "admin@contoh.invalid",
+      "BUKA_PERCAKAPAN",
+      "conversation",
+      "objek-2",
+      "2026-12-20 03:00:02 UTC",
+    ]) {
       expect(html).toMatch(new RegExp(`<dd[^>]*>${isi}</dd>`));
     }
   });

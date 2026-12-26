@@ -27,14 +27,33 @@ POTONGAN = PotonganTerambil(CHUNK, VERSI, TEKS, "Pasal 5", 9, 10, 0.1)
 
 # ---------------------------------------------------------------- soal
 
+
 def blok(id_: str = "ISI-01", kategori: str = "isi", **ubah) -> dict:
-    status = {"isi": "JAWABAN", "tanggal": "JAWABAN", "antarversi": "TOLAK", "luar_cakupan": "TOLAK",
-              "ambigu": "TANYA_BALIK"}.get(kategori, "JAWABAN")  # kategori asing: untuk uji penolakan
-    isi = {"id": id_, "kategori": kategori, "pertanyaan": "Berapa beban studi maksimal?", "tanggal_acuan": None,
-           "status_diharapkan": status, "heldout": False, "ditulis_oleh": "Penulis", "diverifikasi_oleh": "Pemeriksa"}
+    status = {
+        "isi": "JAWABAN",
+        "tanggal": "JAWABAN",
+        "antarversi": "TOLAK",
+        "luar_cakupan": "TOLAK",
+        "ambigu": "TANYA_BALIK",
+    }.get(kategori, "JAWABAN")  # kategori asing: untuk uji penolakan
+    isi = {
+        "id": id_,
+        "kategori": kategori,
+        "pertanyaan": "Berapa beban studi maksimal?",
+        "tanggal_acuan": None,
+        "status_diharapkan": status,
+        "heldout": False,
+        "ditulis_oleh": "Penulis",
+        "diverifikasi_oleh": "Pemeriksa",
+    }
     if status == "JAWABAN":
-        isi |= {"regulasi_diharapkan": NAMA_REGULASI, "versi_diharapkan": "2025", "halaman_diharapkan": [9],
-                "butir_wajib": ["Menyebut 24 SKS"], "kunci_jawaban": "24 SKS."}
+        isi |= {
+            "regulasi_diharapkan": NAMA_REGULASI,
+            "versi_diharapkan": "2025",
+            "halaman_diharapkan": [9],
+            "butir_wajib": ["Menyebut 24 SKS"],
+            "kunci_jawaban": "24 SKS.",
+        }
     if kategori == "tanggal":
         isi |= {"tanggal_acuan": "2025-10-01", "pertanyaan": "Per 1 Oktober 2025, berapa beban studi maksimal?"}
     return isi | ubah
@@ -47,6 +66,7 @@ def tulis_soal(direktori: Path, soal: list[dict], nama: str = "isi.yaml") -> Pat
 
 
 # ---------------------------------------------------------------- repo, DB, penyemat
+
 
 class RepoPalsu:
     def __init__(self):
@@ -83,11 +103,14 @@ class PenyematPalsu:
 
 # ---------------------------------------------------------------- model
 
+
 def _panggil(nama: str, **args) -> LlmResponse:
     return LlmResponse(
         content=types.Content(role="model", parts=[types.Part(function_call=types.FunctionCall(name=nama, args=args))]),
         usage_metadata=types.GenerateContentResponseUsageMetadata(
-            prompt_token_count=100, candidates_token_count=20, total_token_count=120))
+            prompt_token_count=100, candidates_token_count=20, total_token_count=120
+        ),
+    )
 
 
 class ModelSkrip(BaseLlm):
@@ -109,8 +132,12 @@ class ModelSkrip(BaseLlm):
             yield _panggil("kyrion_cari_potongan", kueri="beban studi")
             return
         kutipan = KUTIPAN.replace("24", "26") if self.skrip == "kutipan-salah" else KUTIPAN
-        yield _panggil("set_model_response", status="JAWABAN", jawaban="Beban studi maksimal 24 SKS.", rujukan=[
-            {"jenis": "potongan", "version_id": str(VERSI), "chunk_id": str(CHUNK), "kutipan": kutipan}])
+        yield _panggil(
+            "set_model_response",
+            status="JAWABAN",
+            jawaban="Beban studi maksimal 24 SKS.",
+            rujukan=[{"jenis": "potongan", "version_id": str(VERSI), "chunk_id": str(CHUNK), "kutipan": kutipan}],
+        )
 
 
 def pembuka(*, utama=None, cadangan=None, repo=None, penyemat=None, db=None):
@@ -121,8 +148,11 @@ def pembuka(*, utama=None, cadangan=None, repo=None, penyemat=None, db=None):
         from jalankan_evaluasi import Komponen
 
         yield Komponen(
-            repo=repo or RepoPalsu(), penyemat=penyemat or PenyematPalsu(),
-            model_utama=utama or ModelSkrip(), model_cadangan=cadangan or ModelSkrip(model="cadangan-palsu"),
-            db=db or DbPalsu())
+            repo=repo or RepoPalsu(),
+            penyemat=penyemat or PenyematPalsu(),
+            model_utama=utama or ModelSkrip(),
+            model_cadangan=cadangan or ModelSkrip(model="cadangan-palsu"),
+            db=db or DbPalsu(),
+        )
 
     return buka

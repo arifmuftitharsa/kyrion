@@ -45,9 +45,7 @@ afterEach(() => {
 
 describe("GET /api/v1/regulations: sukses", () => {
   it("200 tanpa filter: header, bentuk data, tanpa daftar versi", async () => {
-    dataMock.mockResolvedValue([
-      regulasi("pph", [versi("a", "2020-01-01", "DIGANTIKAN"), versi("b", "2026-01-01")]),
-    ]);
+    dataMock.mockResolvedValue([regulasi("pph", [versi("a", "2020-01-01", "DIGANTIKAN"), versi("b", "2026-01-01")])]);
 
     const res = await panggil();
 
@@ -78,10 +76,7 @@ describe("GET /api/v1/regulations: sukses", () => {
   });
 
   it("currentVersion null bila belum ada versi berlaku", async () => {
-    dataMock.mockResolvedValue([
-      regulasi("kosong", []),
-      regulasi("mendatang", [versi("x", "2027-01-01")]),
-    ]);
+    dataMock.mockResolvedValue([regulasi("kosong", []), regulasi("mendatang", [versi("x", "2027-01-01")])]);
 
     const { data } = await (await panggil()).json();
 

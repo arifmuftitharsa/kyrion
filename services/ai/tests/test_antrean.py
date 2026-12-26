@@ -56,8 +56,14 @@ def test_format_vektor_literal_pgvector():
 
 @pytest.mark.parametrize(
     "buruk",
-    [vektor()[:-1], vektor() + [0.0], [float("nan")] + [0.0] * (DIMENSI - 1), [float("inf")] + [0.0] * (DIMENSI - 1),
-     [1] + [0.0] * (DIMENSI - 1), []],
+    [
+        vektor()[:-1],
+        vektor() + [0.0],
+        [float("nan")] + [0.0] * (DIMENSI - 1),
+        [float("inf")] + [0.0] * (DIMENSI - 1),
+        [1] + [0.0] * (DIMENSI - 1),
+        [],
+    ],
 )
 def test_format_vektor_menolak_dimensi_atau_nilai_tidak_sah(buruk):
     with pytest.raises(ValueError):
@@ -71,8 +77,20 @@ def test_kode_sah(kode):
 
 @pytest.mark.parametrize(
     "kode",
-    ["", "Pesan Mentah: koneksi gagal", "ada spasi", "HURUF-BESAR", "-awal", "akhir-", "ganda--hubung", "a\nb", "x" * 101,
-     "teks dokumen: Pasal 1 isi", None, 5],
+    [
+        "",
+        "Pesan Mentah: koneksi gagal",
+        "ada spasi",
+        "HURUF-BESAR",
+        "-awal",
+        "akhir-",
+        "ganda--hubung",
+        "a\nb",
+        "x" * 101,
+        "teks dokumen: Pasal 1 isi",
+        None,
+        5,
+    ],
 )
 def test_kode_tidak_sah_ditolak_tanpa_menggemakan_isi(kode):
     with pytest.raises(ValueError) as g:
@@ -108,8 +126,15 @@ def test_update_antrean_hanya_menyentuh_kolom_yang_boleh_menurut_roles_sql():
 
 
 def test_sql_tidak_menyisipkan_nilai_lewat_teks_dan_hanya_menyentuh_tabel_yang_diizinkan():
-    for sql in (antrean.SQL_AMBIL, antrean.SQL_PULIHKAN, antrean.SQL_GAGAL, antrean.SQL_KEMBALI, antrean.SQL_HAPUS_POTONGAN,
-                antrean.SQL_SISIPKAN_POTONGAN, antrean.SQL_SELESAI):
+    for sql in (
+        antrean.SQL_AMBIL,
+        antrean.SQL_PULIHKAN,
+        antrean.SQL_GAGAL,
+        antrean.SQL_KEMBALI,
+        antrean.SQL_HAPUS_POTONGAN,
+        antrean.SQL_SISIPKAN_POTONGAN,
+        antrean.SQL_SELESAI,
+    ):
         assert "{" not in sql and "%s" not in sql
         assert set(re.findall(r"\b(?:FROM|(?<!FOR )UPDATE|INTO)\s+(\w+)", sql)) <= {"index_jobs", "document_chunks"}
     assert "FOR UPDATE SKIP LOCKED" in antrean.SQL_AMBIL and "ORDER BY created_at" in antrean.SQL_AMBIL
@@ -215,7 +240,7 @@ URL_UJI = os.environ.get("KYRION_UJI_DB_URL")
 integrasi = pytest.mark.skipif(
     not (URL_INDEXER and URL_UJI),
     reason="uji integrasi DB dilewati: set KYRION_INDEXER_DB_URL (peran kyrion_indexer) dan "
-           "KYRION_UJI_DB_URL (peran pemilik, untuk data sintetis) pada basis uji; bukan basis dev berisi data nyata",
+    "KYRION_UJI_DB_URL (peran pemilik, untuk data sintetis) pada basis uji; bukan basis dev berisi data nyata",
 )
 
 
@@ -229,30 +254,45 @@ class Basis:
     async def siapkan(self):
         sufiks = uuid.uuid4().hex[:12]
         self.kat = await self.admin.fetchval(
-            "INSERT INTO categories (name, slug) VALUES ($1, $2) RETURNING id", f"Uji antrean {sufiks}", f"uji-antrean-{sufiks}")
+            "INSERT INTO categories (name, slug) VALUES ($1, $2) RETURNING id",
+            f"Uji antrean {sufiks}",
+            f"uji-antrean-{sufiks}",
+        )
         self.reg = await self.admin.fetchval(
             "INSERT INTO regulations (slug, name, category_id) VALUES ($1, $2, $3) RETURNING id",
-            f"uji-antrean-{sufiks}", "Regulasi uji antrean", self.kat)
+            f"uji-antrean-{sufiks}",
+            "Regulasi uji antrean",
+            self.kat,
+        )
 
     async def pekerjaan(self, *, status="MENUNGGU", attempts=0, menit_lalu=None) -> tuple[uuid.UUID, uuid.UUID]:
         nomor = f"{len(self.versi) + 1}.0"
         v = await self.admin.fetchval(
             "INSERT INTO versions (regulation_id, version_number, effective_date) VALUES ($1, $2, DATE '2026-01-01') RETURNING id",
-            self.reg, nomor)
+            self.reg,
+            nomor,
+        )
         self.versi.append(v)
         if status == "BERJALAN":
             j = await self.admin.fetchval(
                 "INSERT INTO index_jobs (version_id, status, attempts, started_at) VALUES ($1, 'BERJALAN', $2, "
-                "now() - make_interval(mins => $3)) RETURNING id", v, attempts, menit_lalu or 0)
+                "now() - make_interval(mins => $3)) RETURNING id",
+                v,
+                attempts,
+                menit_lalu or 0,
+            )
         else:
             j = await self.admin.fetchval(
-                "INSERT INTO index_jobs (version_id, attempts) VALUES ($1, $2) RETURNING id", v, attempts)
+                "INSERT INTO index_jobs (version_id, attempts) VALUES ($1, $2) RETURNING id", v, attempts
+            )
         self.job.append(j)
         return j, v
 
     async def baris(self, j):
         return await self.admin.fetchrow(
-            "SELECT status::text AS status, attempts, failure_reason, started_at, finished_at FROM index_jobs WHERE id = $1", j)
+            "SELECT status::text AS status, attempts, failure_reason, started_at, finished_at FROM index_jobs WHERE id = $1",
+            j,
+        )
 
     async def bersihkan(self):
         if self.versi:
@@ -357,7 +397,9 @@ async def test_integrasi_kembalikan_ke_menunggu_attempts_tidak_negatif(basis, in
     await antrean.kembalikan_ke_menunggu(indexer, j)
     b = await basis.baris(j)
     assert (b["status"], b["attempts"], b["started_at"]) == ("MENUNGGU", 0, None)
-    j2, _ = await basis.pekerjaan(status="BERJALAN", attempts=0, menit_lalu=1)  # sudah 0: tetap 0, CHECK tidak dilanggar
+    j2, _ = await basis.pekerjaan(
+        status="BERJALAN", attempts=0, menit_lalu=1
+    )  # sudah 0: tetap 0, CHECK tidak dilanggar
     await antrean.kembalikan_ke_menunggu(indexer, j2)
     assert (await basis.baris(j2))["attempts"] == 0
     j3, _ = await basis.pekerjaan(status="BERJALAN", attempts=2, menit_lalu=1)
@@ -375,7 +417,9 @@ async def test_integrasi_selesaikan_mengganti_potongan_dan_menandai_selesai(basi
     assert b["status"] == "SELESAI" and b["failure_reason"] is None and b["finished_at"] is not None
     baris = await basis.admin.fetch(
         "SELECT ordinal, chunk_hash, embedding_model, vector_dims(embedding) AS dim FROM document_chunks "
-        "WHERE version_id = $1 ORDER BY ordinal", v)
+        "WHERE version_id = $1 ORDER BY ordinal",
+        v,
+    )
     assert [r["ordinal"] for r in baris] == [0, 1, 2] and {r["dim"] for r in baris} == {768}
     assert {r["embedding_model"] for r in baris} == {MODEL}
     assert baris[0]["chunk_hash"] == chunk_hash(potongan(3)[0][0].content)
@@ -387,7 +431,8 @@ async def test_integrasi_selesaikan_ulang_mengganti_bukan_menambah(basis, indexe
     await antrean.ambil_pekerjaan(indexer)
     await antrean.selesaikan(indexer, j, v, potongan(5))
     await basis.admin.execute(
-        "UPDATE index_jobs SET status = 'BERJALAN', finished_at = NULL WHERE id = $1", j)  # simulasi pemulihan manual
+        "UPDATE index_jobs SET status = 'BERJALAN', finished_at = NULL WHERE id = $1", j
+    )  # simulasi pemulihan manual
     await antrean.selesaikan(indexer, j, v, potongan(2))
     assert await basis.admin.fetchval("SELECT count(*) FROM document_chunks WHERE version_id = $1", v) == 2
 
@@ -398,11 +443,19 @@ async def test_integrasi_selesaikan_gagal_di_tengah_rollback_penuh(basis, indexe
     await antrean.ambil_pekerjaan(indexer)
     await antrean.selesaikan(indexer, j, v, potongan(2))  # potongan lama
     await basis.admin.execute("UPDATE index_jobs SET status = 'BERJALAN', finished_at = NULL WHERE id = $1", j)
-    ganda = [potongan(3)[0], potongan(3)[1], (Potongan(1, "duplikat ordinal", None, 1, 1), vektor(5))]  # ordinal 1 dua kali
+    ganda = [
+        potongan(3)[0],
+        potongan(3)[1],
+        (Potongan(1, "duplikat ordinal", None, 1, 1), vektor(5)),
+    ]  # ordinal 1 dua kali
     with pytest.raises(asyncpg.UniqueViolationError):
         await antrean.selesaikan(indexer, j, v, ganda)
-    ada = await basis.admin.fetch("SELECT ordinal, content FROM document_chunks WHERE version_id = $1 ORDER BY ordinal", v)
-    assert [(r["ordinal"], r["content"]) for r in ada] == [(i, potongan(2)[i][0].content) for i in range(2)]  # potongan lama utuh
+    ada = await basis.admin.fetch(
+        "SELECT ordinal, content FROM document_chunks WHERE version_id = $1 ORDER BY ordinal", v
+    )
+    assert [(r["ordinal"], r["content"]) for r in ada] == [
+        (i, potongan(2)[i][0].content) for i in range(2)
+    ]  # potongan lama utuh
     assert (await basis.baris(j))["status"] == "BERJALAN"  # tidak SELESAI setengah jalan
 
 

@@ -18,7 +18,9 @@ from kyrion_indexer.embedding import EmbeddingGagal, KuotaEmbeddingHabis
 TOKEN = "token-sintetis-" + "x" * 32
 UNIK = "ISI-UNIK-JANGAN-DIPANTULKAN"
 BADAN = {
-    "permintaan_id": str(UUID(int=7)), "percakapan_id": str(UUID(int=8)), "tanggal_hari_ini": "2026-12-17",
+    "permintaan_id": str(UUID(int=7)),
+    "percakapan_id": str(UUID(int=8)),
+    "tanggal_hari_ini": "2026-12-17",
     "pertanyaan": "Berapa SKS?",
 }
 
@@ -33,9 +35,15 @@ class LayananPalsu:
         if self.galat:
             raise self.galat
         return ResponsTanya(
-            status="TOLAK", jawaban="x", pilihan=[], sitasi=[], alasan="tidak_ada_konteks",
-            tanggal_acuan=date(2026, 12, 17), regulasi_belum_tersedia=[],
-            meta=Meta(model="tanpa_model", panggilan_model=0, durasi_ms=1))
+            status="TOLAK",
+            jawaban="x",
+            pilihan=[],
+            sitasi=[],
+            alasan="tidak_ada_konteks",
+            tanggal_acuan=date(2026, 12, 17),
+            regulasi_belum_tersedia=[],
+            meta=Meta(model="tanpa_model", panggilan_model=0, durasi_ms=1),
+        )
 
 
 def kirim(layanan=None, *, badan=None, token=TOKEN, batas=40.0):
@@ -86,7 +94,10 @@ def test_400_tanpa_memantulkan_masukan(badan):
     layanan = LayananPalsu()
     r = kirim(layanan, badan=badan)
     assert (r.status_code, r.json(), layanan.dipanggil) == (
-        400, {"kode": "permintaan_tidak_valid", "pesan": "permintaan tidak sesuai kontrak"}, 0)
+        400,
+        {"kode": "permintaan_tidak_valid", "pesan": "permintaan tidak sesuai kontrak"},
+        0,
+    )
 
 
 @pytest.mark.parametrize("terpotong", [False, True], ids=["content-length", "chunked"])

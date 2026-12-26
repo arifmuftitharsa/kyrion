@@ -118,7 +118,8 @@ describe("getRegulationsByCategory", () => {
 
 describe("deleteRegulation (perilaku galat tetap setelah ditambah audit)", () => {
   const audit = { actorId: "u1", keterangan: "Pedoman Akademik" };
-  const galatPrisma = (code: string) => Object.assign(new (Prisma.PrismaClientKnownRequestError as unknown as new () => Error)(), { code });
+  const galatPrisma = (code: string) =>
+    Object.assign(new (Prisma.PrismaClientKnownRequestError as unknown as new () => Error)(), { code });
   const pakaiTransaksi = (hasil: () => Promise<unknown>) =>
     vi.mocked(getPrisma).mockReturnValue({ $transaction: vi.fn(hasil) } as unknown as ReturnType<typeof getPrisma>);
 

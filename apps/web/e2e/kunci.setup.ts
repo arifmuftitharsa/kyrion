@@ -12,10 +12,7 @@ setup("membuat kunci uji sekali pakai", () => {
   const folder = path.dirname(berkasPrivat);
   rmSync(folder, { recursive: true, force: true });
   mkdirSync(folder, { mode: 0o700 });
-  for (const perintah of [
-    ["prisma/buat-kunci.ts"],
-    ["prisma/kelola-kunci.ts", "buat", "--out", berkasPrivat],
-  ]) {
+  for (const perintah of [["prisma/buat-kunci.ts"], ["prisma/kelola-kunci.ts", "buat", "--out", berkasPrivat]]) {
     execFileSync(process.execPath, [require.resolve("tsx/cli"), ...perintah], {
       cwd: path.join(__dirname, ".."),
       stdio: "inherit",

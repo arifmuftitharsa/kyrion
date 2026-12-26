@@ -1,11 +1,4 @@
-import {
-  createHash,
-  createPublicKey,
-  generateKeyPairSync,
-  sign,
-  verify,
-  type KeyObject,
-} from "node:crypto";
+import { createHash, createPublicKey, generateKeyPairSync, sign, verify, type KeyObject } from "node:crypto";
 
 // Tanda tangan Ed25519 (RFC 8032) untuk pengesahan versi (F-32). Modul ini tidak
 // membaca atau menulis berkas; penyimpanan kunci menjadi urusan pemanggil.
@@ -39,11 +32,7 @@ export function tandatangani(pesan: Uint8Array, kunciPrivat: string | Buffer | K
 }
 
 /** Gagal tertutup: panjang salah atau galat apa pun menghasilkan false, tidak pernah melempar. */
-export function verifikasiTandaTangan(
-  pesan: Uint8Array,
-  tandaTangan: Uint8Array,
-  kunciPublikDer: Uint8Array,
-): boolean {
+export function verifikasiTandaTangan(pesan: Uint8Array, tandaTangan: Uint8Array, kunciPublikDer: Uint8Array): boolean {
   if (tandaTangan.byteLength !== PANJANG_TANDA_TANGAN) return false;
   try {
     const kunci = createPublicKey({ key: Buffer.from(kunciPublikDer), format: "der", type: "spki" });

@@ -30,9 +30,7 @@ export default function RiwayatPercakapan({ daftar }: { daftar: PercakapanRingka
           <li
             key={id}
             lang="id"
-            className={
-              "group relative hover:[&>a]:pr-9 focus-within:[&>a]:pr-9 [@media(hover:none)]:[&>a]:pr-12"
-            }
+            className={"group relative hover:[&>a]:pr-9 focus-within:[&>a]:pr-9 [@media(hover:none)]:[&>a]:pr-12"}
           >
             <TautanPanel href={`/tanya/${id}`}>
               <span className="truncate">{judul}</span>

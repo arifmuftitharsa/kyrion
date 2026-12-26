@@ -27,8 +27,7 @@ const GALAT_NAMA_SERUPA = { name: ["Kategori dengan nama serupa sudah ada"] };
 const PESAN_TIDAK_DITEMUKAN = "Kategori tidak ditemukan atau sudah dihapus.";
 
 type HasilMasukan =
-  | { ok: true; name: string; slug: string; nilai: Record<string, string> }
-  | { ok: false; status: StatusForm };
+  { ok: true; name: string; slug: string; nilai: Record<string, string> } | { ok: false; status: StatusForm };
 
 /**
  * Validasi bentuk (Zod) lalu semantik (slug) yang sama untuk tambah dan ganti nama.
@@ -61,10 +60,7 @@ async function periksaMasukan(formData: FormData, exceptId?: string): Promise<Ha
   return { ok: true, name: hasil.data.name, slug, nilai };
 }
 
-export async function simpanKategori(
-  _sebelumnya: StatusForm,
-  formData: FormData,
-): Promise<StatusForm> {
+export async function simpanKategori(_sebelumnya: StatusForm, formData: FormData): Promise<StatusForm> {
   // Server Action adalah endpoint publik: sesi dicek di sini, di luar try.
   await wajibAdmin();
 
@@ -86,11 +82,7 @@ export async function simpanKategori(
   redirect("/admin/kategori");
 }
 
-export async function gantiNamaKategori(
-  id: string,
-  _sebelumnya: StatusForm,
-  formData: FormData,
-): Promise<StatusForm> {
+export async function gantiNamaKategori(id: string, _sebelumnya: StatusForm, formData: FormData): Promise<StatusForm> {
   await wajibAdmin();
 
   const idValid = skemaIdKategori.safeParse(id);

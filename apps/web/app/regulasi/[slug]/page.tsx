@@ -75,9 +75,7 @@ export default async function HalamanRegulasi({ params, searchParams }: Props) {
             </h2>
             <VersionTimeline masa={masa} tautanBerkas={tautanBerkas} />
             {!admin && (
-              <p className="pt-3.5 text-sm text-ink-2">
-                Menemukan PDF yang mencurigakan? Tanyakan ke Admin Akademik.
-              </p>
+              <p className="pt-3.5 text-sm text-ink-2">Menemukan PDF yang mencurigakan? Tanyakan ke Admin Akademik.</p>
             )}
           </section>
         </>

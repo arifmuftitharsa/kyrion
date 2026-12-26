@@ -1,19 +1,12 @@
 import { describe, expect, it } from "vitest";
-import {
-  InputTooLargeError,
-  MAX_INPUT_BYTES,
-  fingerprint,
-  verifyFingerprint,
-} from "./fingerprint";
+import { InputTooLargeError, MAX_INPUT_BYTES, fingerprint, verifyFingerprint } from "./fingerprint";
 
 const encode = (text: string): Uint8Array => new TextEncoder().encode(text);
 
 // Vektor uji resmi FIPS 180-2 dipakai agar kebenaran hash dibandingkan
 // dengan acuan standar, bukan dengan keluaran kode itu sendiri.
-const SHA256_ABC =
-  "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
-const SHA256_EMPTY =
-  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
+const SHA256_ABC = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
+const SHA256_EMPTY = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
 
 describe("fingerprint", () => {
   it('menghasilkan SHA-256 sesuai vektor uji resmi FIPS 180-2 untuk "abc"', () => {
@@ -29,9 +22,7 @@ describe("fingerprint", () => {
   });
 
   it("melempar InputTooLargeError untuk input sebesar MAX_INPUT_BYTES + 1", () => {
-    expect(() => fingerprint(new Uint8Array(MAX_INPUT_BYTES + 1))).toThrow(
-      InputTooLargeError,
-    );
+    expect(() => fingerprint(new Uint8Array(MAX_INPUT_BYTES + 1))).toThrow(InputTooLargeError);
   });
 });
 
@@ -58,8 +49,6 @@ describe("verifyFingerprint", () => {
   });
 
   it("melempar InputTooLargeError (bukan mengembalikan false) untuk data di atas MAX_INPUT_BYTES", () => {
-    expect(() =>
-      verifyFingerprint(new Uint8Array(MAX_INPUT_BYTES + 1), SHA256_EMPTY),
-    ).toThrow(InputTooLargeError);
+    expect(() => verifyFingerprint(new Uint8Array(MAX_INPUT_BYTES + 1), SHA256_EMPTY)).toThrow(InputTooLargeError);
   });
 });

@@ -8,7 +8,13 @@ from pydantic import ValidationError
 from kyrion_asisten.kontrak import AlasanTolak, KeluaranModel, RujukanModel
 from kyrion_asisten.tanggal import tentukan_tanggal_acuan
 from kyrion_asisten.validator import (
-    CONTOH_PERTANYAAN, PENOLAKAN_BAKU, TEKS_TANYA_BALIK, TEKS_TOLAK, PotonganDiambil, jawaban_tercetak, kutipan_asli,
+    CONTOH_PERTANYAAN,
+    PENOLAKAN_BAKU,
+    TEKS_TANYA_BALIK,
+    TEKS_TOLAK,
+    PotonganDiambil,
+    jawaban_tercetak,
+    kutipan_asli,
     validasi,
 )
 
@@ -64,8 +70,14 @@ def assert_ditolak(k: KeluaranModel, cuplikan: str, potongan=POTONGAN):
         keluaran("TANYA_BALIK", alasan="batas_langkah"),
         keluaran("TOLAK"),
     ],
-    ids=["jawaban-potongan", "jawaban-potongan-dan-versi", "tanya-balik-2", "tanya-balik-4", "tanya-balik-beralasan",
-         "tolak"],
+    ids=[
+        "jawaban-potongan",
+        "jawaban-potongan-dan-versi",
+        "tanya-balik-2",
+        "tanya-balik-4",
+        "tanya-balik-beralasan",
+        "tolak",
+    ],
 )
 def test_keluaran_sah_lulus(k):
     hasil = periksa(k)
@@ -134,8 +146,11 @@ def test_potongan_dari_versi_lain_ditolak():
 
 @pytest.mark.parametrize(
     "kutipan",
-    ["maksimal per semester adalah 24 SKS", "maksimal per semester adalah 22SKS",
-     "per semester maksimal adalah 22 SKS"],
+    [
+        "maksimal per semester adalah 24 SKS",
+        "maksimal per semester adalah 22SKS",
+        "per semester maksimal adalah 22 SKS",
+    ],
     ids=["angka-lain", "spasi-hilang", "urutan-lain"],
 )
 def test_kutipan_bukan_substring_ditolak(kutipan):
@@ -197,10 +212,14 @@ def test_gagal_validasi_mencetak_penolakan_baku():
 # Bentuknya disesuaikan ke kontrak sekarang: "rujukan" tanpa "pasal", id berupa UUID.
 ARGUMEN_PERTAMA_BUKTI = {
     "jawaban": "Menurut peraturan akademik yang berlaku hari ini, batas maksimal SKS per semester adalah 24 SKS.",
-    "rujukan": [{
-        "chunk_id": C3, "jenis": "potongan", "version_id": V2025,
-        "kutipan": "DATA SINTETIS — Beban studi maksimal per semester adalah 24 SKS.",
-    }],
+    "rujukan": [
+        {
+            "chunk_id": C3,
+            "jenis": "potongan",
+            "version_id": V2025,
+            "kutipan": "DATA SINTETIS — Beban studi maksimal per semester adalah 24 SKS.",
+        }
+    ],
 }
 
 
@@ -303,13 +322,12 @@ def test_pasal_1_tidak_cocok_dengan_pasal_12():
     assert_ditolak(keluaran(jawaban="Pasal 1."), "Pasal 1 tidak ada", [potongan_berheading(C3, "Pasal 12")])
 
 
-
-
-
 def deret_ada(*nomor):
     """Potongan yang dirujuk: satu per nomor pasal, tiap heading memuat satu nomor."""
-    return [PotonganDiambil(chunk_id=UUID(int=100 + int(n)), version_id=V2025, teks=TEKS_C3, heading=f"Pasal {n}")
-            for n in nomor]
+    return [
+        PotonganDiambil(chunk_id=UUID(int=100 + int(n)), version_id=V2025, teks=TEKS_C3, heading=f"Pasal {n}")
+        for n in nomor
+    ]
 
 
 def keluaran_merujuk(jawaban, *nomor):

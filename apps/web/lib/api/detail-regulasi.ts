@@ -30,14 +30,12 @@ export function petakanDetailRegulasi(regulasi: Regulation, hariIni: string): De
     category,
     description,
     currentVersion: petakanVersiBerlaku(versions, hariIni),
-    versions: sortVersionsNewestFirst(versions).map(
-      ({ id, versionNumber, effectiveDate, status, fileSize }) => ({
-        id,
-        versionNumber,
-        effectiveDate,
-        status,
-        fileSize,
-      }),
-    ),
+    versions: sortVersionsNewestFirst(versions).map(({ id, versionNumber, effectiveDate, status, fileSize }) => ({
+      id,
+      versionNumber,
+      effectiveDate,
+      status,
+      fileSize,
+    })),
   };
 }

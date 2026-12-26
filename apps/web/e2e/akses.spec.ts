@@ -95,9 +95,7 @@ test("Sivitas A tidak bisa mencabut sesi Sivitas B", async ({ playwright, baseUR
   const jalur = `/api/v1/sessions/${idB}`;
   const respons = await a.delete(jalur, { headers: { origin: baseURL! } });
   expect(respons.status()).toBe(404);
-  expect(await respons.json()).toEqual(
-    masalah("not-found", 404, "Tidak ditemukan", "Sesi tidak ditemukan.", jalur),
-  );
+  expect(await respons.json()).toEqual(masalah("not-found", 404, "Tidak ditemukan", "Sesi tidak ditemukan.", jalur));
 
   // Sesi B masih ada dan cookie-nya masih berlaku.
   expect(await idSesiSaatIni(b)).toBe(idB);

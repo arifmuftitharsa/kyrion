@@ -32,9 +32,13 @@ describe("catatAudit", () => {
   it("tidak meneruskan properti lain dari objek pemanggil", async () => {
     const { tx, create } = buatTx();
     await catatAudit(tx, { ...entri, rahasia: "x", id: "y" } as EntriAudit);
-    expect(Object.keys(create.mock.calls[0][0].data).sort()).toEqual(
-      ["action", "actorId", "keterangan", "objectId", "objectType"],
-    );
+    expect(Object.keys(create.mock.calls[0][0].data).sort()).toEqual([
+      "action",
+      "actorId",
+      "keterangan",
+      "objectId",
+      "objectType",
+    ]);
   });
 
   it("galat dari create merambat ke pemanggil", async () => {

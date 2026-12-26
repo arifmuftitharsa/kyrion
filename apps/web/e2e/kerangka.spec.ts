@@ -113,7 +113,10 @@ test.describe("panel di laptop", () => {
 });
 
 test.describe("halaman lain tidak ikut diminta hanya karena tautannya terlihat", () => {
-  for (const [akun, jalur] of [["sivitasA", "/"], ["admin", "/admin/regulasi"]] as const) {
+  for (const [akun, jalur] of [
+    ["sivitasA", "/"],
+    ["admin", "/admin/regulasi"],
+  ] as const) {
     test.describe(akun, () => {
       test.use({ ...LAPTOP, storageState: berkasSesi(akun) });
 

@@ -6,10 +6,7 @@ import { responsPdf, tidakDitemukan } from "@/lib/unduhan-pdf";
 
 // Unduhan admin: semua status, termasuk Draf. Anonim 401, Sivitas 403 (tanpa redirect),
 // dan versi harus milik regulasi pada URL.
-export async function GET(
-  request: Request,
-  { params }: { params: Promise<{ slug: string; versionId: string }> },
-) {
+export async function GET(request: Request, { params }: { params: Promise<{ slug: string; versionId: string }> }) {
   const jaga = await jagaRoute("admin", request, "teks");
   if ("respons" in jaga) return jaga.respons;
 

@@ -50,8 +50,8 @@ class PenyematPalsu:
 def rute(pertanyaan, repo=None, penyemat=None, **isi):
     repo = repo or RepoPalsu([versi(VA, "Akademik")], [potongan(0.1)])
     permintaan = PermintaanTanya(
-        permintaan_id=UUID(int=7), percakapan_id=UUID(int=8), tanggal_hari_ini=HARI_INI, pertanyaan=pertanyaan,
-        **isi)
+        permintaan_id=UUID(int=7), percakapan_id=UUID(int=8), tanggal_hari_ini=HARI_INI, pertanyaan=pertanyaan, **isi
+    )
     return asyncio.run(Router(repo, penyemat or PenyematPalsu()).rute(permintaan))
 
 
@@ -66,7 +66,11 @@ def rute_tanpa_io(pertanyaan):
 def assert_tolak(hasil, alasan):
     assert hasil.lanjut is None
     assert (hasil.langsung.status, hasil.langsung.alasan, hasil.langsung.jawaban, hasil.langsung.pilihan) == (
-        "TOLAK", alasan, TEKS_TOLAK[alasan], [])
+        "TOLAK",
+        alasan,
+        TEKS_TOLAK[alasan],
+        [],
+    )
 
 
 def test_sapaan_ditolak_tanpa_io():
@@ -108,8 +112,7 @@ def test_tanggal_kabur_tanya_balik_tanpa_io():
     langsung = rute_tanpa_io("aturan semester lalu")
     assert (langsung.status, langsung.alasan) == ("TANYA_BALIK", None)
     assert langsung.jawaban == "Untuk menentukan versi yang berlaku, sebutkan tanggal lengkapnya."
-    assert langsung.pilihan == [
-        "Pakai versi yang berlaku hari ini (17 Desember 2026)", "Saya tulis tanggal lengkap"]
+    assert langsung.pilihan == ["Pakai versi yang berlaku hari ini (17 Desember 2026)", "Saya tulis tanggal lengkap"]
     assert langsung.tanggal_pilihan == []
 
 
@@ -165,7 +168,8 @@ def test_tanpa_potongan_relevan(daftar, belum, alasan):
 
 def test_lanjut_membawa_versi_terindeks_dan_regulasi_belum_tersedia_terurut():
     repo = RepoPalsu(
-        [versi(VB, "Wisuda", "MENUNGGU"), versi(VA, "Akademik"), versi(VC, "Keuangan", None)], [potongan(0.1)])
+        [versi(VB, "Wisuda", "MENUNGGU"), versi(VA, "Akademik"), versi(VC, "Keuangan", None)], [potongan(0.1)]
+    )
     hasil = rute("Berapa SKS?", repo)
     assert hasil.langsung is None
     assert hasil.lanjut.versi_berlaku == [versi(VA, "Akademik")]
@@ -207,11 +211,19 @@ def test_pertanyaan_biasa_tidak_boleh_sitasi_versi():
 
 
 def test_respons_menerima_regulasi_belum_tersedia_dan_tanggal_tidak_sah():
-    dasar = {"status": "TOLAK", "jawaban": "teks", "pilihan": [], "sitasi": [], "tanggal_acuan": HARI_INI,
-             "alasan": "tanggal_tidak_sah", "meta": {"model": "m", "panggilan_model": 0, "durasi_ms": 0}}
+    dasar = {
+        "status": "TOLAK",
+        "jawaban": "teks",
+        "pilihan": [],
+        "sitasi": [],
+        "tanggal_acuan": HARI_INI,
+        "alasan": "tanggal_tidak_sah",
+        "meta": {"model": "m", "panggilan_model": 0, "durasi_ms": 0},
+    }
     assert ResponsTanya.model_validate(dasar).regulasi_belum_tersedia == []
     assert ResponsTanya.model_validate(dasar | {"regulasi_belum_tersedia": ["Keuangan"]}).regulasi_belum_tersedia == [
-        "Keuangan"]
+        "Keuangan"
+    ]
 
 
 # Alur tombol tanya balik ----------------------------------------------------------------------------
@@ -236,9 +248,7 @@ def test_tanggal_pilihan_sejajar_dengan_pilihan_ambigu():
     assert langsung.tanggal_pilihan == [date(2026, 3, 1), date(2026, 1, 1)]
 
 
-@pytest.mark.parametrize(
-    "belum_status", ["MENUNGGU", None], ids=["menunggu", "tanpa-job"]
-)
+@pytest.mark.parametrize("belum_status", ["MENUNGGU", None], ids=["menunggu", "tanpa-job"])
 def test_tolak_tanpa_versi_terindeks_membawa_nama_regulasi(belum_status):
     repo = RepoPalsu([versi(VB, "Wisuda", belum_status), versi(VA, "Akademik", belum_status)])
     assert rute("Berapa SKS?", repo).langsung.regulasi_belum_tersedia == ["Akademik", "Wisuda"]
@@ -250,22 +260,31 @@ def test_tolak_tanpa_potongan_relevan_membawa_nama_regulasi():
 
 
 def respons(status, **ubah):
-    dasar = {"status": status, "jawaban": "teks", "pilihan": [], "sitasi": [],
-             "meta": {"model": "m", "panggilan_model": 0, "durasi_ms": 0}}
+    dasar = {
+        "status": status,
+        "jawaban": "teks",
+        "pilihan": [],
+        "sitasi": [],
+        "meta": {"model": "m", "panggilan_model": 0, "durasi_ms": 0},
+    }
     return dasar | ubah
 
 
 def test_respons_tanya_balik_bertanggal_lolos_dan_tanggal_acuan_boleh_kosong():
     hasil = ResponsTanya.model_validate(
-        respons("TANYA_BALIK", pilihan=["a", "b"], tanggal_pilihan=[HARI_INI, date(2026, 3, 1)]))
+        respons("TANYA_BALIK", pilihan=["a", "b"], tanggal_pilihan=[HARI_INI, date(2026, 3, 1)])
+    )
     assert hasil.tanggal_acuan is None
 
 
 @pytest.mark.parametrize(
     "isi",
     [
-        respons("JAWABAN", sitasi=[{"jenis": "versi", "regulasi": "r", "version_id": VA, "versi": "1"}],
-                tanggal_pilihan=[HARI_INI]),
+        respons(
+            "JAWABAN",
+            sitasi=[{"jenis": "versi", "regulasi": "r", "version_id": VA, "versi": "1"}],
+            tanggal_pilihan=[HARI_INI],
+        ),
         respons("TOLAK", alasan="tidak_ada_konteks", tanggal_pilihan=[HARI_INI]),
         respons("TANYA_BALIK", pilihan=["a", "b"], tanggal_pilihan=[HARI_INI]),
     ],

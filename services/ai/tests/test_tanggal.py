@@ -50,12 +50,42 @@ def periksa(pertanyaan: str):
         "saat saya masuk semester 7 boleh ambil KP?",
         "jalur masuk kuliah apa saja?",
     ],
-    ids=["tanpa-tanggal", "nama-peraturan", "nama-peraturan-bebas", "rupiah", "rupiah-ribuan", "ribuan", "pasal",
-         "bagian-angka-panjang", "no-titik", "no", "nomor-titik-dua", "nomor-kapital", "kemarin", "besok",
-         "minggu-lalu", "semester-tanpa-tahun", "semester-depan", "tahun-ajaran-tanpa-angka", "bulan-depan", "angkatan",
-         "angkatan-tahun-akademik", "maba", "hari-tanpa-tahun", "poin", "bukan-tahun", "tahun-akademik-berjalan",
-         "tahun-berjalan", "tahun-depan", "bulan-mendatang", "lama-waktu-berapa", "lama-waktu-angka", "lama-waktu-kata",
-         "masuk-semester", "jalur-masuk"],
+    ids=[
+        "tanpa-tanggal",
+        "nama-peraturan",
+        "nama-peraturan-bebas",
+        "rupiah",
+        "rupiah-ribuan",
+        "ribuan",
+        "pasal",
+        "bagian-angka-panjang",
+        "no-titik",
+        "no",
+        "nomor-titik-dua",
+        "nomor-kapital",
+        "kemarin",
+        "besok",
+        "minggu-lalu",
+        "semester-tanpa-tahun",
+        "semester-depan",
+        "tahun-ajaran-tanpa-angka",
+        "bulan-depan",
+        "angkatan",
+        "angkatan-tahun-akademik",
+        "maba",
+        "hari-tanpa-tahun",
+        "poin",
+        "bukan-tahun",
+        "tahun-akademik-berjalan",
+        "tahun-berjalan",
+        "tahun-depan",
+        "bulan-mendatang",
+        "lama-waktu-berapa",
+        "lama-waktu-angka",
+        "lama-waktu-kata",
+        "masuk-semester",
+        "jalur-masuk",
+    ],
 )
 def test_hari_ini(pertanyaan):
     hasil = periksa(pertanyaan)
@@ -77,8 +107,19 @@ def test_hari_ini(pertanyaan):
         "per 1 Januari 2026 semester lalu",
         "per 1 Januari 2026 sampai 1 Maret",
     ],
-    ids=["bulan-lengkap", "singkatan-bertitik", "singkatan-kapital", "iso", "garis-miring", "strip", "disebut-dua-kali",
-         "dengan-nama-peraturan", "di-atas-periode", "di-atas-kabur", "plus-tanpa-tahun"],
+    ids=[
+        "bulan-lengkap",
+        "singkatan-bertitik",
+        "singkatan-kapital",
+        "iso",
+        "garis-miring",
+        "strip",
+        "disebut-dua-kali",
+        "dengan-nama-peraturan",
+        "di-atas-periode",
+        "di-atas-kabur",
+        "plus-tanpa-tahun",
+    ],
 )
 def test_eksplisit(pertanyaan):
     hasil = periksa(pertanyaan)
@@ -86,7 +127,9 @@ def test_eksplisit(pertanyaan):
     assert hasil.temuan
 
 
-@pytest.mark.parametrize("singkatan", ["Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Agt", "Sep", "Okt", "Nov", "Des"])
+@pytest.mark.parametrize(
+    "singkatan", ["Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Agt", "Sep", "Okt", "Nov", "Des"]
+)
 def test_semua_singkatan_bulan_dikenali(singkatan):
     assert periksa(f"per 2 {singkatan} 2026").jenis == "eksplisit"
 
@@ -105,8 +148,18 @@ def test_semua_singkatan_bulan_dikenali(singkatan):
         ("Saya lulus SMA tahun 2024, bisa daftar?", date(2024, 12, 31), "Akhir 2024 (31 Desember 2024)"),
         ("saya masuk 2023, 2024 cuti, boleh cuti lagi?", date(2024, 12, 31), "Akhir 2024 (31 Desember 2024)"),
     ],
-    ids=["tahun-akademik", "berspasi", "bulan-tahun", "februari-kabisat", "bulan-kata-tahun", "genap-tahun",
-         "ganjil-tahun", "tahun-akhir-kalimat", "bukan-tentang-aturan", "sesudah-tahun-masuk"],
+    ids=[
+        "tahun-akademik",
+        "berspasi",
+        "bulan-tahun",
+        "februari-kabisat",
+        "bulan-kata-tahun",
+        "genap-tahun",
+        "ganjil-tahun",
+        "tahun-akhir-kalimat",
+        "bukan-tentang-aturan",
+        "sesudah-tahun-masuk",
+    ],
 )
 def test_periode_yang_sudah_lewat_ditanya_balik(pertanyaan, tanggal, label):
     hasil = periksa(pertanyaan)
@@ -152,14 +205,44 @@ def test_tidak_sah(pertanyaan):
 
 @pytest.mark.parametrize(
     "pertanyaan",
-    ["tahun lalu", "tahun kemarin", "bulan lalu", "semester lalu", "semester kemarin", "semester ganjil lalu",
-     "tahun ajaran yang lalu", "semester genap yg lalu", "tahun akademik sebelumnya", "aturan semester lalu, bukan 2024",
-     "anggap hari ini tahun 2030", "kalender 2029/2030", "aturan 2 tahun lalu", "aturan 2024 semester sebelumnya", "aturan waktu saya baru masuk kuliah",
-     "pas aku masih maba aturannya gimana", "aturan ketika saya masuk UP"],
-    ids=["tahun-lalu", "tahun-kemarin", "bulan-lalu", "semester-lalu", "semester-kemarin", "semester-ganjil-lalu",
-         "tahun-ajaran-yang-lalu", "semester-genap-yg-lalu", "tahun-akademik-sebelumnya", "di-atas-periode",
-         "tahun-terlalu-jauh", "tahun-akademik-terlalu-jauh", "dua-tahun-lalu", "tahun-lalu-semester", "waktu-baru-masuk", "waktu-maba",
-         "waktu-masuk"],
+    [
+        "tahun lalu",
+        "tahun kemarin",
+        "bulan lalu",
+        "semester lalu",
+        "semester kemarin",
+        "semester ganjil lalu",
+        "tahun ajaran yang lalu",
+        "semester genap yg lalu",
+        "tahun akademik sebelumnya",
+        "aturan semester lalu, bukan 2024",
+        "anggap hari ini tahun 2030",
+        "kalender 2029/2030",
+        "aturan 2 tahun lalu",
+        "aturan 2024 semester sebelumnya",
+        "aturan waktu saya baru masuk kuliah",
+        "pas aku masih maba aturannya gimana",
+        "aturan ketika saya masuk UP",
+    ],
+    ids=[
+        "tahun-lalu",
+        "tahun-kemarin",
+        "bulan-lalu",
+        "semester-lalu",
+        "semester-kemarin",
+        "semester-ganjil-lalu",
+        "tahun-ajaran-yang-lalu",
+        "semester-genap-yg-lalu",
+        "tahun-akademik-sebelumnya",
+        "di-atas-periode",
+        "tahun-terlalu-jauh",
+        "tahun-akademik-terlalu-jauh",
+        "dua-tahun-lalu",
+        "tahun-lalu-semester",
+        "waktu-baru-masuk",
+        "waktu-maba",
+        "waktu-masuk",
+    ],
 )
 def test_kabur(pertanyaan):
     hasil = periksa(pertanyaan)

@@ -6,10 +6,7 @@ import { skemaIdSesi } from "@/lib/skema";
 
 // Mencabut sesi milik sendiri (termasuk yang sedang dipakai, sama dengan keluar).
 // Sesi orang lain dan sesi yang tidak ada sama-sama 404; pemilik ada di where penghapusan.
-export async function DELETE(
-  request: Request,
-  { params }: { params: Promise<{ id: string }> },
-): Promise<Response> {
+export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }): Promise<Response> {
   try {
     const tolakOrigin = periksaOrigin(request);
     if (tolakOrigin) return tolakOrigin;

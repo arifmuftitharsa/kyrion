@@ -6,11 +6,7 @@ export type JedaOtp = {
   cobaCatat(email: string): boolean;
 };
 
-export function buatJedaOtp(opsi: {
-  jam: () => number;
-  jedaMs?: number;
-  maksEntri?: number;
-}): JedaOtp {
+export function buatJedaOtp(opsi: { jam: () => number; jedaMs?: number; maksEntri?: number }): JedaOtp {
   const { jam, jedaMs = 60_000, maksEntri = 1000 } = opsi;
   const terakhir = new Map<string, number>();
 

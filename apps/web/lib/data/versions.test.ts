@@ -90,9 +90,11 @@ describe("sahkanVersiDenganAudit", () => {
 describe("getAdminVersions", () => {
   it("status indeks ikut dibaca dan diteruskan (F-44 butir 1)", async () => {
     const indexJob = { status: "GAGAL", failureReason: "tag-integritas-tidak-cocok" };
-    const findMany = vi.fn().mockResolvedValue([
-      { id: "v1", status: "SAH", effectiveDate: new Date("2026-01-01"), indexJob, _count: { changes: 0 } },
-    ]);
+    const findMany = vi
+      .fn()
+      .mockResolvedValue([
+        { id: "v1", status: "SAH", effectiveDate: new Date("2026-01-01"), indexJob, _count: { changes: 0 } },
+      ]);
     vi.mocked(getPrisma).mockReturnValue({ version: { findMany } } as unknown as ReturnType<typeof getPrisma>);
 
     const [versi] = await getAdminVersions("r1");

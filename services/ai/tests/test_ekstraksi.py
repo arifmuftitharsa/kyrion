@@ -47,7 +47,9 @@ def test_teks_dinormalisasi_nfc_dan_spasi_dirapatkan():
 
 
 def test_halaman_bergambar_tanpa_teks_dilaporkan_tetapi_tidak_gagal():
-    dok = ekstrak(buat_pdf([["Halaman isi " + "kata " * 20], ["tabel"], ["Halaman isi lagi " + "kata " * 20]], gambar_pada=[2]))
+    dok = ekstrak(
+        buat_pdf([["Halaman isi " + "kata " * 20], ["tabel"], ["Halaman isi lagi " + "kata " * 20]], gambar_pada=[2])
+    )
     assert dok.halaman_minim_teks == (2,)
     assert dok.jumlah_halaman == 3
 
@@ -109,7 +111,7 @@ def test_normalisasi_idempoten():
 
 def test_chunk_hash_adalah_sha256_byte_utf8():
     assert chunk_hash("abc") == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
-    teks = normalisasi("Pasal 1 café – \U0001F4C4")
+    teks = normalisasi("Pasal 1 café – \U0001f4c4")
     assert chunk_hash(teks) == hashlib.sha256(teks.encode("utf-8")).hexdigest()
     assert len(chunk_hash(teks)) == 64
 

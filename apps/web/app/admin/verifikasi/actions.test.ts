@@ -65,9 +65,7 @@ describe("periksaBerkas", () => {
     layanan.mockRejectedValue(new Error("rahasia: /jalur/keyring.json"));
     const hasil = await periksaBerkas({}, pdf());
     expect(hasil.hasil).toBeUndefined();
-    expect(hasil.pesan).toBe(
-      "Pemeriksaan tidak dapat dilakukan saat ini. Coba lagi, atau hubungi pengelola sistem.",
-    );
+    expect(hasil.pesan).toBe("Pemeriksaan tidak dapat dilakukan saat ini. Coba lagi, atau hubungi pengelola sistem.");
     expect(JSON.stringify(hasil)).not.toContain("rahasia");
     expect(JSON.stringify(vi.mocked(console.error).mock.calls)).not.toContain("rahasia");
   });

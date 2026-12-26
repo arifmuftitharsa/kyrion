@@ -1,6 +1,6 @@
 # Laporan Uji Akses v0.3 (B3)
 
-Laporan ini melengkapi `security/access-tests.md` (snapshot sec-0.2, tidak diubah). Semua angka dan nama uji diambil dari `security/bukti/vitest-akses-v0.3.txt` dan `security/bukti/akses-v0.3-*.txt`.
+Laporan ini melengkapi `security/access-tests.md` (snapshot sec-0.2, tidak diubah). Semua angka dan nama uji diambil dari `security/bukti/vitest-akses-v0.3.txt` dan `security/bukti/akses-v0.3-*.txt`. Nomor baris kode merujuk tag `v0.3`.
 
 ## 1. Ringkasan
 

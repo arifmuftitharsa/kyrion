@@ -86,8 +86,7 @@ export const skemaResponsTanya = z
   }, "pilihan, sitasi, atau alasan tidak sesuai status")
   .refine(
     (r) =>
-      r.tanggal_pilihan.length === 0 ||
-      (r.status === "TANYA_BALIK" && r.tanggal_pilihan.length === r.pilihan.length),
+      r.tanggal_pilihan.length === 0 || (r.status === "TANYA_BALIK" && r.tanggal_pilihan.length === r.pilihan.length),
     "tanggal_pilihan hanya untuk TANYA_BALIK dan harus sepanjang pilihan",
   );
 

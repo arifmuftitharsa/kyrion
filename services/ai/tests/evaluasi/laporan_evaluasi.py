@@ -76,10 +76,12 @@ def _pemakaian(baris: Sequence[dict]) -> list[str]:
     if not latensi:
         return []
     p95 = latensi[math.ceil(0.95 * len(latensi)) - 1]  # nearest rank
-    return ["=== Pemakaian ===",
-            f"latensi: median {_detik(statistics.median(latensi))}, p95 {_detik(p95)}, terlama {_detik(latensi[-1])}",
-            f"panggilan model: {sum(b['panggilan_model'] for b in baris)}, "
-            f"token: {sum(b['token']['total'] for b in baris)}"]
+    return [
+        "=== Pemakaian ===",
+        f"latensi: median {_detik(statistics.median(latensi))}, p95 {_detik(p95)}, terlama {_detik(latensi[-1])}",
+        f"panggilan model: {sum(b['panggilan_model'] for b in baris)}, "
+        f"token: {sum(b['token']['total'] for b in baris)}",
+    ]
 
 
 def ringkas(baris: Sequence[dict], label: Mapping[str, str]) -> str:
@@ -93,8 +95,9 @@ def ringkas(baris: Sequence[dict], label: Mapping[str, str]) -> str:
 
     teks = [f"Putaran: commit {baris[0]['commit'][:7]}, mulai {baris[0]['waktu_mulai']}"]
     if len(selesai) < jumlah_soal:
-        teks.append(f"BELUM LENGKAP: {len(selesai)} dari {jumlah_soal} soal selesai "
-                    f"(galat: {len(akhir) - len(selesai)})")
+        teks.append(
+            f"BELUM LENGKAP: {len(selesai)} dari {jumlah_soal} soal selesai (galat: {len(akhir) - len(selesai)})"
+        )
     teks += _bagian("Semua soal", selesai, label)
     for kategori in sorted({b["kategori"] for b in selesai}):
         milik = [b for b in selesai if b["kategori"] == kategori]

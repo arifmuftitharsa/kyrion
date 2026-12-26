@@ -5,12 +5,24 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { fingerprint } from "./fingerprint";
 import { kanonisasiVersi, type DataVersiTerlindung } from "./kanonis";
-import { cabutKunci, putarKunci, tambahKunciAktif, kunciBolehMemverifikasi, type EntriKunci, type Keyring } from "./keyring";
+import {
+  cabutKunci,
+  putarKunci,
+  tambahKunciAktif,
+  kunciBolehMemverifikasi,
+  type EntriKunci,
+  type Keyring,
+} from "./keyring";
 import { buatTagVersi, turunkanKunciMac } from "./mac";
 import { statusKeyringKePrisma } from "./operasi-kunci";
 import { bangunPayloadPengesahan } from "./payload-pengesahan";
 import { idKunci, tandatangani, verifikasiTandaTangan } from "./tanda-tangan";
-import { verifikasiBerkas, type BarisKunciDb, type KandidatVersi, type MasukanVerifikasi } from "./verifikasi-pengesahan";
+import {
+  verifikasiBerkas,
+  type BarisKunciDb,
+  type KandidatVersi,
+  type MasukanVerifikasi,
+} from "./verifikasi-pengesahan";
 
 // Vektor uji lintas bahasa untuk services/ai (indexer Python). Sumber kebenaran: kode TS.
 // Berkas JSON di repo harus sama persis dengan keluaran uji ini; ubah dengan
@@ -28,8 +40,7 @@ const KUNCI_INDUK = Buffer.from(Array.from({ length: 32 }, (_, i) => i)); // 00 
 
 const kunciPrivat = (seed: string): KeyObject =>
   createPrivateKey({ key: Buffer.from(PREFIX_PKCS8 + seed, "hex"), format: "der", type: "pkcs8" });
-const publikDer = (k: KeyObject): Buffer =>
-  createPublicKey(k).export({ type: "spki", format: "der" });
+const publikDer = (k: KeyObject): Buffer => createPublicKey(k).export({ type: "spki", format: "der" });
 
 const PRIV_1 = kunciPrivat(SEED_1);
 const PRIV_2 = kunciPrivat(SEED_2);
@@ -165,7 +176,9 @@ interface Kasus {
   kunciDb: BarisKunciDb[];
 }
 
-function kasusDasar(opsi: { approvedAt?: Date; keyring?: Keyring; penanda?: KeyObject; idPenanda?: string } = {}): Kasus {
+function kasusDasar(
+  opsi: { approvedAt?: Date; keyring?: Keyring; penanda?: KeyObject; idPenanda?: string } = {},
+): Kasus {
   const approvedAt = opsi.approvedAt ?? APPROVED_AT;
   const keyring = opsi.keyring ?? KEYRING_AKTIF;
   const idPenanda = opsi.idPenanda ?? ID_1;
@@ -201,7 +214,11 @@ const ubahDb = (k: Kasus, id: string, ubah: Partial<BarisKunciDb>): Kasus => ({
 
 const KASUS_VERIFIKASI: { nama: string; kasus: Kasus; alasan: string | null }[] = [
   { nama: "positif: sah", kasus: kasusDasar(), alasan: null },
-  { nama: "positif: kunci dirotasi, approvedAt tepat di dirotasiPada", kasus: kasusDasar({ keyring: KEYRING_ROTASI, approvedAt: T1 }), alasan: null },
+  {
+    nama: "positif: kunci dirotasi, approvedAt tepat di dirotasiPada",
+    kasus: kasusDasar({ keyring: KEYRING_ROTASI, approvedAt: T1 }),
+    alasan: null,
+  },
   (() => {
     const k = kasusDasar();
     k.bytes[0] ^= 1;
@@ -209,47 +226,120 @@ const KASUS_VERIFIKASI: { nama: string; kasus: Kasus; alasan: string | null }[] 
   })(),
   (() => {
     const k = kasusDasar();
-    return { nama: "tag integritas kosong", kasus: { ...k, kandidat: { ...k.kandidat, integrityTag: null } }, alasan: "integritas-gagal" };
+    return {
+      nama: "tag integritas kosong",
+      kasus: { ...k, kandidat: { ...k.kandidat, integrityTag: null } },
+      alasan: "integritas-gagal",
+    };
   })(),
   (() => {
     const k = kasusDasar();
     const tagLain = buatTagVersi(Buffer.alloc(32, 7), dasarData());
-    return { nama: "tag dari kunci induk lain", kasus: { ...k, kandidat: { ...k.kandidat, integrityTag: tagLain } }, alasan: "integritas-gagal" };
+    return {
+      nama: "tag dari kunci induk lain",
+      kasus: { ...k, kandidat: { ...k.kandidat, integrityTag: tagLain } },
+      alasan: "integritas-gagal",
+    };
   })(),
   (() => {
     const k = kasusDasar();
-    return { nama: "versi seed: tanpa berkas (sidik, nama, ukuran null)", kasus: { ...k, kandidat: { ...k.kandidat, fileSha256: null, fileName: null, fileSize: null, integrityTag: null, signature: null, signingKeyId: null, approvedById: null, approvedAt: null } }, alasan: "integritas-gagal" };
+    return {
+      nama: "versi seed: tanpa berkas (sidik, nama, ukuran null)",
+      kasus: {
+        ...k,
+        kandidat: {
+          ...k.kandidat,
+          fileSha256: null,
+          fileName: null,
+          fileSize: null,
+          integrityTag: null,
+          signature: null,
+          signingKeyId: null,
+          approvedById: null,
+          approvedAt: null,
+        },
+      },
+      alasan: "integritas-gagal",
+    };
   })(),
   (() => {
     const k = kasusDasar();
-    return { nama: "tanpa tanda tangan", kasus: { ...k, kandidat: { ...k.kandidat, signature: null } }, alasan: "tanpa-tanda-tangan" };
+    return {
+      nama: "tanpa tanda tangan",
+      kasus: { ...k, kandidat: { ...k.kandidat, signature: null } },
+      alasan: "tanpa-tanda-tangan",
+    };
   })(),
-  { nama: "kunci tidak ada di keyring", kasus: { ...kasusDasar(), keyring: { versi: 1, kunci: [] } }, alasan: "kunci-tidak-sinkron" },
+  {
+    nama: "kunci tidak ada di keyring",
+    kasus: { ...kasusDasar(), keyring: { versi: 1, kunci: [] } },
+    alasan: "kunci-tidak-sinkron",
+  },
   { nama: "kunci tidak ada di tabel", kasus: { ...kasusDasar(), kunciDb: [] }, alasan: "kunci-tidak-sinkron" },
-  { nama: "kunci publik tabel beda", kasus: ubahDb(kasusDasar(), ID_1, { publicKey: PUB_2 }), alasan: "kunci-tidak-sinkron" },
-  { nama: "status tabel beda", kasus: ubahDb(kasusDasar(), ID_1, { status: "DIROTASI" }), alasan: "kunci-tidak-sinkron" },
-  { nama: "createdAt tabel beda 1 ms", kasus: ubahDb(kasusDasar(), ID_1, { createdAt: ms(T0, 1) }), alasan: "kunci-tidak-sinkron" },
-  { nama: "rotatedAt tabel beda 1 ms", kasus: ubahDb(kasusDasar({ keyring: KEYRING_ROTASI, approvedAt: T0 }), ID_1, { rotatedAt: ms(T1, 1) }), alasan: "kunci-tidak-sinkron" },
+  {
+    nama: "kunci publik tabel beda",
+    kasus: ubahDb(kasusDasar(), ID_1, { publicKey: PUB_2 }),
+    alasan: "kunci-tidak-sinkron",
+  },
+  {
+    nama: "status tabel beda",
+    kasus: ubahDb(kasusDasar(), ID_1, { status: "DIROTASI" }),
+    alasan: "kunci-tidak-sinkron",
+  },
+  {
+    nama: "createdAt tabel beda 1 ms",
+    kasus: ubahDb(kasusDasar(), ID_1, { createdAt: ms(T0, 1) }),
+    alasan: "kunci-tidak-sinkron",
+  },
+  {
+    nama: "rotatedAt tabel beda 1 ms",
+    kasus: ubahDb(kasusDasar({ keyring: KEYRING_ROTASI, approvedAt: T0 }), ID_1, { rotatedAt: ms(T1, 1) }),
+    alasan: "kunci-tidak-sinkron",
+  },
   { nama: "kunci dicabut", kasus: kasusDasar({ keyring: KEYRING_CABUT, approvedAt: T1 }), alasan: "kunci-dicabut" },
-  { nama: "approvedAt 1 ms setelah dirotasiPada", kasus: kasusDasar({ keyring: KEYRING_ROTASI, approvedAt: ms(T1, 1) }), alasan: "kunci-dirotasi-sebelum-penandatanganan" },
-  { nama: "approvedAt 1 ms sebelum dibuatPada", kasus: kasusDasar({ approvedAt: ms(T0, -1) }), alasan: "kunci-sebelum-dibuat" },
+  {
+    nama: "approvedAt 1 ms setelah dirotasiPada",
+    kasus: kasusDasar({ keyring: KEYRING_ROTASI, approvedAt: ms(T1, 1) }),
+    alasan: "kunci-dirotasi-sebelum-penandatanganan",
+  },
+  {
+    nama: "approvedAt 1 ms sebelum dibuatPada",
+    kasus: kasusDasar({ approvedAt: ms(T0, -1) }),
+    alasan: "kunci-sebelum-dibuat",
+  },
   (() => {
     const k = kasusDasar();
     const tanda = Buffer.from(k.kandidat.signature!);
     tanda[63] ^= 1;
-    return { nama: "tanda tangan diubah 1 bita", kasus: { ...k, kandidat: { ...k.kandidat, signature: tanda } }, alasan: "tanda-tangan-tidak-valid" };
+    return {
+      nama: "tanda tangan diubah 1 bita",
+      kasus: { ...k, kandidat: { ...k.kandidat, signature: tanda } },
+      alasan: "tanda-tangan-tidak-valid",
+    };
   })(),
   (() => {
     const k = kasusDasar();
-    return { nama: "tanda tangan dari kunci lain dengan ID kunci pertama", kasus: { ...k, kandidat: { ...k.kandidat, signature: kasusDasar({ penanda: PRIV_2 }).kandidat.signature } }, alasan: "tanda-tangan-tidak-valid" };
+    return {
+      nama: "tanda tangan dari kunci lain dengan ID kunci pertama",
+      kasus: { ...k, kandidat: { ...k.kandidat, signature: kasusDasar({ penanda: PRIV_2 }).kandidat.signature } },
+      alasan: "tanda-tangan-tidak-valid",
+    };
   })(),
   (() => {
     const k = kasusDasar();
-    return { nama: "pengesah di baris beda dari yang ditandatangani", kasus: { ...k, kandidat: { ...k.kandidat, approvedById: "0190a1b2-c3d4-7e5f-8a6b-7c8d9e0f1a99" } }, alasan: "tanda-tangan-tidak-valid" };
+    return {
+      nama: "pengesah di baris beda dari yang ditandatangani",
+      kasus: { ...k, kandidat: { ...k.kandidat, approvedById: "0190a1b2-c3d4-7e5f-8a6b-7c8d9e0f1a99" } },
+      alasan: "tanda-tangan-tidak-valid",
+    };
   })(),
   (() => {
     const k = kasusDasar();
-    return { nama: "approvedAt di baris beda 1 ms dari yang ditandatangani", kasus: { ...k, kandidat: { ...k.kandidat, approvedAt: ms(APPROVED_AT, 1) } }, alasan: "tanda-tangan-tidak-valid" };
+    return {
+      nama: "approvedAt di baris beda 1 ms dari yang ditandatangani",
+      kasus: { ...k, kandidat: { ...k.kandidat, approvedAt: ms(APPROVED_AT, 1) } },
+      alasan: "tanda-tangan-tidak-valid",
+    };
   })(),
 ];
 
@@ -315,12 +405,22 @@ function bangunVektor() {
       kunci_mac_hex: hex(turunkanKunciMac(KUNCI_INDUK)),
     },
     keyring: { aktif: KEYRING_AKTIF, rotasi: KEYRING_ROTASI, cabut: KEYRING_CABUT },
-    kanonis: KASUS_KANONIS.map((k) => ({ nama: k.nama, masukan: k.masukan, hasil_hex: hex(kanonisasiVersi(k.masukan)) })),
+    kanonis: KASUS_KANONIS.map((k) => ({
+      nama: k.nama,
+      masukan: k.masukan,
+      hasil_hex: hex(kanonisasiVersi(k.masukan)),
+    })),
     kanonis_tolak: KASUS_KANONIS_TOLAK.map((k) => ({ nama: k.nama, masukan: k.masukan, field: fieldGalat(k.masukan) })),
     pengesahan: KASUS_PENGESAHAN.map(vektorPengesahan),
     kunci_boleh: KASUS_KUNCI_BOLEH.map((k) => {
       const h = kunciBolehMemverifikasi(k.entri, k.approvedAt);
-      return { nama: k.nama, entri: k.entri, approvedAt: iso(k.approvedAt), boleh: h.boleh, alasan: h.boleh ? null : h.alasan };
+      return {
+        nama: k.nama,
+        entri: k.entri,
+        approvedAt: iso(k.approvedAt),
+        boleh: h.boleh,
+        alasan: h.boleh ? null : h.alasan,
+      };
     }),
     verifikasi: KASUS_VERIFIKASI.map((k) => serialKasus(k.nama, k.kasus, k.alasan)),
   };

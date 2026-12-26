@@ -24,10 +24,7 @@ export async function GET(request: Request): Promise<Response> {
     );
   } catch (error) {
     // Hanya nama galat yang dicatat: pesan atau stack bisa membawa jejak data.
-    console.error(
-      "Galat daftar regulasi:",
-      error instanceof Error ? error.name : "galat tidak dikenal",
-    );
+    console.error("Galat daftar regulasi:", error instanceof Error ? error.name : "galat tidak dikenal");
     return buatMasalah("internal-error", request);
   }
 }

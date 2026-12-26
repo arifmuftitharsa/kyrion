@@ -9,18 +9,39 @@ from laporan_evaluasi import LabelTidakValid, muat_label, ringkas, sidik_jawaban
 
 
 def _baris(id_, kategori, status_cocok=True, sah=None, heldout=False, galat=None, panggilan=1, latensi=1000):
-    return {"jenis": "soal", "id": id_, "kategori": kategori, "heldout": heldout, "galat": galat, "jawaban": f"J {id_}",
-            "panggilan_model": panggilan, "latensi_ms": latensi, "token": {"total": 100},
-            "penilaian": None if galat else {
-                "status_cocok": status_cocok, "tanggal_cocok": None, "versi_cocok": sah, "halaman_cocok": sah,
-                "potongan_ada": sah, "sitasi_sah": sah}}
+    return {
+        "jenis": "soal",
+        "id": id_,
+        "kategori": kategori,
+        "heldout": heldout,
+        "galat": galat,
+        "jawaban": f"J {id_}",
+        "panggilan_model": panggilan,
+        "latensi_ms": latensi,
+        "token": {"total": 100},
+        "penilaian": None
+        if galat
+        else {
+            "status_cocok": status_cocok,
+            "tanggal_cocok": None,
+            "versi_cocok": sah,
+            "halaman_cocok": sah,
+            "potongan_ada": sah,
+            "sitasi_sah": sah,
+        },
+    }
 
 
 HEADER = {"jenis": "header", "jumlah_soal": 6, "commit": "c" * 40, "waktu_mulai": "2026-12-24T08:00:00+00:00"}
-BARIS = [HEADER,
-         _baris("ISI-01", "isi", sah=True), _baris("ISI-02", "isi", sah=True, heldout=True),
-         _baris("ISI-03", "isi", sah=False), _baris("ISI-04", "isi", status_cocok=False, sah=False),
-         _baris("ANT-01", "antarversi"), _baris("ANT-02", "antarversi", status_cocok=False)]
+BARIS = [
+    HEADER,
+    _baris("ISI-01", "isi", sah=True),
+    _baris("ISI-02", "isi", sah=True, heldout=True),
+    _baris("ISI-03", "isi", sah=False),
+    _baris("ISI-04", "isi", status_cocok=False, sah=False),
+    _baris("ANT-01", "antarversi"),
+    _baris("ANT-02", "antarversi", status_cocok=False),
+]
 LABEL = {"ISI-01": "benar", "ISI-02": "sebagian", "ISI-03": "salah"}
 
 
@@ -50,14 +71,20 @@ def test_antarversi_dilaporkan_sebagai_ditolak():
 
 
 def test_penolakan_tanpa_memanggil_model_dihitung():
-    baris = [HEADER | {"jumlah_soal": 3}, _baris("LUAR-01", "luar_cakupan", panggilan=0),
-             _baris("LUAR-02", "luar_cakupan"), _baris("LUAR-03", "luar_cakupan", status_cocok=False, panggilan=0)]
+    baris = [
+        HEADER | {"jumlah_soal": 3},
+        _baris("LUAR-01", "luar_cakupan", panggilan=0),
+        _baris("LUAR-02", "luar_cakupan"),
+        _baris("LUAR-03", "luar_cakupan", status_cocok=False, panggilan=0),
+    ]
     assert "ditolak tanpa memanggil model: 1 dari 3" in _bagian(ringkas(baris, {}), "Kategori luar_cakupan")
 
 
 def test_latensi_token_dan_panggilan_diringkas():
-    baris = [HEADER | {"jumlah_soal": 21},
-             *(_baris(f"ISI-{n:02}", "isi", sah=True, latensi=n * 1000, panggilan=2) for n in range(1, 22))]
+    baris = [
+        HEADER | {"jumlah_soal": 21},
+        *(_baris(f"ISI-{n:02}", "isi", sah=True, latensi=n * 1000, panggilan=2) for n in range(1, 22)),
+    ]
     pemakaian = _bagian(ringkas(baris, {}), "Pemakaian")
     assert "latensi: median 11,0 s, p95 20,0 s, terlama 21,0 s" in pemakaian
     assert "panggilan model: 42, token: 2100" in pemakaian
@@ -68,8 +95,12 @@ def test_heldout_terpisah():
 
 
 def test_baris_terakhir_menang_dan_galat_tidak_dihitung():
-    ulang = [HEADER | {"jumlah_soal": 3}, _baris("ISI-01", "isi", galat="X"), _baris("ISI-01", "isi", sah=True),
-             _baris("ISI-02", "isi", galat="X")]
+    ulang = [
+        HEADER | {"jumlah_soal": 3},
+        _baris("ISI-01", "isi", galat="X"),
+        _baris("ISI-01", "isi", sah=True),
+        _baris("ISI-02", "isi", galat="X"),
+    ]
     teks = ringkas(ulang, {})
     assert "status_cocok: 1 dari 1" in teks
     assert "BELUM LENGKAP: 1 dari 3 soal selesai (galat: 1)" in teks

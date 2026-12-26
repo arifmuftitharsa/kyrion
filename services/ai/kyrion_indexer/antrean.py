@@ -66,8 +66,17 @@ def baris_potongan(
     if not potongan_dengan_vektor:
         raise ValueError("tidak ada potongan untuk ditulis")
     return [
-        (version_id, p.ordinal, p.content, p.page_start, p.page_end, p.heading, chunk_hash(p.content),
-         format_vektor(v), model)
+        (
+            version_id,
+            p.ordinal,
+            p.content,
+            p.page_start,
+            p.page_end,
+            p.heading,
+            chunk_hash(p.content),
+            format_vektor(v),
+            model,
+        )
         for p, v in potongan_dengan_vektor
     ]
 

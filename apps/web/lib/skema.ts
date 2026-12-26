@@ -5,12 +5,16 @@ import { susunTanggalIso } from "@/lib/domain/tanggal";
 // Dipakai untuk tambah dan ubah regulasi (field yang bisa diisi sama).
 // Keberadaan kategori dicek terpisah di Server Action (butuh data tersimpan).
 export const skemaRegulasi = z.object({
-  name: z.string({ error: "Nama regulasi wajib diisi" }).trim()
+  name: z
+    .string({ error: "Nama regulasi wajib diisi" })
+    .trim()
     .min(5, "Nama regulasi minimal 5 karakter")
     .max(120, "Nama regulasi maksimal 120 karakter"),
   categoryId: z.uuid({ error: "Pilih salah satu kategori" }),
   // Opsional: textarea kosong dikirim sebagai "" lalu disimpan null.
-  description: z.string().trim()
+  description: z
+    .string()
+    .trim()
     .max(300, "Deskripsi maksimal 300 karakter")
     .optional()
     .transform((nilai) => (nilai ? nilai : null)),
@@ -23,7 +27,9 @@ export const skemaIdRegulasi = z.uuid({ error: "ID regulasi tidak valid" });
 
 // Dipakai untuk tambah dan ganti nama kategori (F-10).
 export const skemaKategori = z.object({
-  name: z.string({ error: "Nama kategori wajib diisi" }).trim()
+  name: z
+    .string({ error: "Nama kategori wajib diisi" })
+    .trim()
     .min(3, "Nama kategori minimal 3 karakter")
     .max(50, "Nama kategori maksimal 50 karakter"),
 });
@@ -54,13 +60,17 @@ const angkaDalamRentang = (min: number, max: number, pesan: string) =>
 // terhadap urutan bahasa browser, lalu disusun menjadi effectiveDate ISO.
 export const skemaVersi = z
   .object({
-    versionNumber: z.string({ error: "Nomor versi wajib diisi" }).trim()
+    versionNumber: z
+      .string({ error: "Nomor versi wajib diisi" })
+      .trim()
       .min(1, "Nomor versi wajib diisi")
       .max(30, "Nomor versi maksimal 30 karakter"),
     effectiveDay: angkaDalamRentang(1, 31, PESAN_HARI),
     effectiveMonth: angkaDalamRentang(1, 12, PESAN_BULAN),
     effectiveYear: angkaDalamRentang(2000, 2100, PESAN_TAHUN),
-    changeSummary: z.string().trim()
+    changeSummary: z
+      .string()
+      .trim()
       .max(500, "Ringkasan perubahan maksimal 500 karakter")
       .optional()
       .transform((nilai) => (nilai ? nilai : null)),
@@ -95,20 +105,26 @@ const PESAN_HALAMAN = "Halaman harus bilangan bulat 1 sampai 10000";
 // Dipakai untuk tambah dan ubah Change (F-04). Versi induk tidak ada di sini:
 // ID-nya datang dari argumen terikat dan dicek terhadap data tersimpan.
 export const skemaPerubahan = z.object({
-  description: z.string({ error: "Deskripsi perubahan wajib diisi" }).trim()
+  description: z
+    .string({ error: "Deskripsi perubahan wajib diisi" })
+    .trim()
     .min(1, "Deskripsi perubahan wajib diisi")
     .max(500, "Deskripsi perubahan maksimal 500 karakter"),
   source: z.enum(["CHANGELOG", "PERBANDINGAN"], { error: "Pilih sumber perubahan" }),
   // Opsional: input kosong dikirim sebagai "" lalu disimpan null.
-  page: z.string().trim().optional().transform((nilai, ctx) => {
-    if (!nilai) return null;
-    const halaman = /^\d{1,5}$/.test(nilai) ? Number(nilai) : 0;
-    if (halaman < 1 || halaman > 10000) {
-      ctx.issues.push({ code: "custom", message: PESAN_HALAMAN, input: nilai });
-      return z.NEVER;
-    }
-    return halaman;
-  }),
+  page: z
+    .string()
+    .trim()
+    .optional()
+    .transform((nilai, ctx) => {
+      if (!nilai) return null;
+      const halaman = /^\d{1,5}$/.test(nilai) ? Number(nilai) : 0;
+      if (halaman < 1 || halaman > 10000) {
+        ctx.issues.push({ code: "custom", message: PESAN_HALAMAN, input: nilai });
+        return z.NEVER;
+      }
+      return halaman;
+    }),
 });
 
 export type MasukanPerubahan = z.infer<typeof skemaPerubahan>;
@@ -116,7 +132,9 @@ export type MasukanPerubahan = z.infer<typeof skemaPerubahan>;
 export const skemaIdPerubahan = z.uuid({ error: "ID perubahan tidak valid" });
 
 const PESAN_PILIH_VERSI = "Pilih versi lama dan versi baru.";
-const pilihanVersi = z.string({ error: PESAN_PILIH_VERSI }).min(1, PESAN_PILIH_VERSI)
+const pilihanVersi = z
+  .string({ error: PESAN_PILIH_VERSI })
+  .min(1, PESAN_PILIH_VERSI)
   .pipe(z.uuid("Pilihan versi tidak valid."));
 
 // Query string perbandingan versi (F-04): dari = versi lama, ke = versi baru.
@@ -133,7 +151,8 @@ export const skemaParamBerkas = z.object({
 // Query GET /api/v1/regulations (F-01). strictObject menolak parameter tak dikenal;
 // parameter ganda tiba sebagai array sehingga ditolak oleh z.string.
 export const skemaQueryRegulasi = z.strictObject({
-  category: z.string({ error: "Kategori harus berupa satu nilai" })
+  category: z
+    .string({ error: "Kategori harus berupa satu nilai" })
     .regex(POLA_SLUG, "Format slug kategori tidak valid")
     .optional(),
 });

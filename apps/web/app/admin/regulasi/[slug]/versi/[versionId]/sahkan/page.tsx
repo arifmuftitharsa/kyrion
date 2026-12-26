@@ -34,10 +34,7 @@ export default async function HalamanSahkanVersi({ params }: Props) {
     status: version.status,
     berkasLengkap: Boolean(version.fileKey && version.fileName && version.fileSize !== null),
     tanggalKembar: saudara.some(
-      (v) =>
-        v.id !== version.id &&
-        PERNAH_DISAHKAN.includes(v.status) &&
-        v.effectiveDate === version.effectiveDate,
+      (v) => v.id !== version.id && PERNAH_DISAHKAN.includes(v.status) && v.effectiveDate === version.effectiveDate,
     ),
   });
   const daftar = `/admin/regulasi/${regulation.slug}/versi`;
