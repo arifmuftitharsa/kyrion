@@ -237,7 +237,7 @@ Urut dari yang terpenting:
 | Dokumentasi parameter, kunci, dan hasil uji manual M-01 sampai M-08 | `docs/kriptografi/integritas-versi.md` |
 | Tabel skenario uji otomatis (U-01 sampai U-13) | `docs/kriptografi/tabel-skenario.md` |
 | Keluaran uji otomatis (7 berkas, 112 lulus, 2 dilewati) | `docs/kriptografi/bukti/vitest.txt` |
-| Bagian README dan tabel sambungan Tugas 1 ke Tugas 2 | `README.md`, bagian "Kriptografi: krip-0.2 (F-31)" |
+| Bagian README dan tabel sambungan Tugas 1 ke Tugas 2 | `docs/kriptografi/riwayat.md`, bagian "krip-0.2" |
 | Catatan penggunaan AI | `AI_LOG.md` (penanda `[KRIP]`) |
 
 ### Pemetaan ke rubrik R2
