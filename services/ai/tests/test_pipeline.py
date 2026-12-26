@@ -5,7 +5,6 @@ Satu uji integrasi DB di akhir (dilewati tanpa env) memakai pola test_antrean.py
 """
 
 import asyncio
-import io
 import json
 import logging
 from contextlib import asynccontextmanager
@@ -14,9 +13,8 @@ from datetime import date
 import pytest
 
 from kyrion_indexer import antrean, pipeline
-from kyrion_indexer.antrean import PekerjaanTidakBerjalan
 from kyrion_indexer.embedding import DIMENSI, EmbeddingGagal, KunciDitolak
-from kyrion_indexer.log import NAMA_LOGGER, buat_logger
+from kyrion_indexer.log import NAMA_LOGGER
 from kyrion_indexer.pipeline import (
     BacaBerkasStorage,
     BerkasBermasalah,
@@ -25,7 +23,7 @@ from kyrion_indexer.pipeline import (
     StorageTidakTersedia,
     proses_antrean,
 )
-from kyrion_indexer.verifikasi import HasilVerifikasi, KeyringTidakValid, KunciIndukTidakValid, MAX_INPUT_BYTES
+from kyrion_indexer.verifikasi import MAX_INPUT_BYTES, HasilVerifikasi, KeyringTidakValid, KunciIndukTidakValid
 from pdf_sintetis import buat_pdf
 from test_antrean import dengan_basis
 from test_vektor_lintas_bahasa import VEKTOR, kasus_verifikasi
@@ -151,14 +149,6 @@ class Embed:
         return [vektor(i) for i, _ in enumerate(potongan)]
 
 
-@pytest.fixture
-def log():
-    aliran = io.StringIO()
-    logger = buat_logger(aliran)
-    yield aliran, logger
-    logging.getLogger(NAMA_LOGGER).handlers.clear()
-
-
 def dep_dari(log, *, berkas=PDF, embed=None, verifikasi=None, kasus_=None, **lain):
     """Dependensi tiruan. `kasus_` memberi kunci induk, keyring dan berkas sungguhan dari vektor TS."""
     if kasus_ is not None:
@@ -228,7 +218,7 @@ def test_sukses_urutan_verifikasi_sebelum_ekstraksi_embedding_lalu_selesaikan_at
     hasil = jalankan(proses_antrean(k, dep))
     assert hasil.diproses == 1 and urutan == ["verifikasi", "ekstrak", "embed"]
     assert [e[1] for e in k.sql("x")] == ["pulihkan", "ambil", "versi", "kunci", "hapus", "sisip", "selesai", "ambil"]
-    tulis = [e for e in k.tulis()]
+    tulis = list(k.tulis())
     assert [e[1] for e in tulis] == ["hapus", "sisip", "selesai"]
     assert len({e[3] for e in tulis}) == 1 and None not in {e[3] for e in tulis}  # satu transaksi penulisan
     assert k.tx_hasil[tulis[0][3]] == "commit"

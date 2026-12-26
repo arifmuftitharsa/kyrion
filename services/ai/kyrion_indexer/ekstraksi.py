@@ -31,6 +31,8 @@ MIN_HALAMAN_HIASAN = 3
 MAKS_HURUF_DI_ATAS_GAMBAR = 150
 RESOLUSI_SALIN = 200  # dpi render gambar yang dikirim ke model
 
+type Penyalin = Callable[[bytes], str]  # PNG menjadi teks
+
 
 class EkstraksiGagal(Exception):
     """`kode` adalah kode pendek untuk failure_reason; pesan tidak memuat isi berkas atau galat mentah."""
@@ -59,9 +61,17 @@ class Baris:
 class Dokumen:
     baris: tuple[Baris, ...]
     jumlah_halaman: int
-    # Halaman yang berisi gambar tetapi hampir tanpa teks (mis. tabel berupa gambar); tidak terindeks, tidak menggagalkan.
+    # Halaman bergambar yang hampir tanpa teks (mis. tabel berupa gambar); tidak terindeks, tidak menggagalkan.
     halaman_minim_teks: tuple[int, ...]
     gambar_gagal: tuple[tuple[int, str], ...] = ()  # (halaman, kode)
+
+
+@dataclass(frozen=True, slots=True)
+class _Halaman:
+    nomor: int
+    teks: list[tuple[float, str]]  # (posisi atas, baris)
+    gambar: list[tuple[float, bytes | None]]  # (posisi atas, PNG)
+    minim_teks: bool
 
 
 def _bersih(teks: str) -> list[str]:
@@ -101,68 +111,76 @@ def _render(halaman, kotak: tuple[float, float, float, float]) -> bytes | None:
         return None
 
 
-def _salinan(nomor: int, png: bytes | None, salin: Callable[[bytes], str]) -> tuple[list[Baris], str | None]:
+def _salin_gambar(nomor: int, png: bytes | None, salin: Penyalin) -> tuple[list[Baris], str | None]:
     """(baris salinan beserta penandanya, None), atau (penanda gagal, kode)."""
-    kode = "render-gagal"
-    if png is not None:
-        try:
-            isi = [b for b in _bersih(salin(png)) if not b.startswith("```")]
-        except SalinGagal as galat:
-            kode = galat.kode
-        else:
-            if isi:
-                penanda = f"[Salinan otomatis dari gambar di halaman {nomor}]"
-                return [Baris(nomor, b, True) for b in (penanda, *isi)], None
-            kode = "salin-kosong"
-    return [Baris(nomor, f"[Gambar di halaman {nomor} belum dapat dibaca]", True)], kode
+    try:
+        if png is None:
+            raise SalinGagal("render-gagal")
+        isi = [b for b in _bersih(salin(png)) if not b.startswith("```")]
+        if not isi:
+            raise SalinGagal("salin-kosong")
+    except SalinGagal as galat:
+        return [Baris(nomor, f"[Gambar di halaman {nomor} belum dapat dibaca]", True)], galat.kode
+    penanda = f"[Salinan otomatis dari gambar di halaman {nomor}]"
+    return [Baris(nomor, b, True) for b in (penanda, *isi)], None
 
 
-def ekstrak(berkas: bytes, salin: Callable[[bytes], str] | None = None) -> Dokumen:
+def _baris_halaman(halaman, kalender: PembacaKalender | None, perlu_posisi: bool) -> list[tuple[float, str]]:
+    """(posisi atas, baris), urut dari atas."""
+    if kalender:
+        mentah = kalender.baris(halaman)
+    elif perlu_posisi:  # textmap yang sama dengan extract_text, ditambah posisi tiap baris
+        mentah = [(b["top"], b["text"]) for b in halaman.extract_text_lines(return_chars=False)]
+    else:
+        mentah = [(0.0, halaman.extract_text() or "")]
+    return [(atas, b) for atas, teks in mentah for b in _bersih(teks)]
+
+
+def _baca_halaman(pdf, dengan_gambar: bool) -> list[_Halaman]:
+    hiasan = _objek_hiasan(pdf) if dengan_gambar else set()
+    bertabel = any(PENANDA_TABEL in (h.extract_text() or "") for h in pdf.pages)
+    kalender = PembacaKalender() if bertabel else None
+    hasil: list[_Halaman] = []
+    for nomor, halaman in enumerate(pdf.pages, start=1):
+        kotak = _kotak_gambar_isi(halaman, hiasan) if dengan_gambar else []
+        teks = _baris_halaman(halaman, kalender, perlu_posisi=bool(kotak))
+        minim = bool(halaman.images) and not kotak and sum(len(b) for _, b in teks) < MIN_KARAKTER_HALAMAN
+        hasil.append(_Halaman(nomor, teks, [(k[1], _render(halaman, k)) for k in kotak], minim))
+    return hasil
+
+
+def _sisipkan_salinan(h: _Halaman, salin: Penyalin | None) -> tuple[list[Baris], list[str]]:
+    """Baris satu halaman dengan salinan di posisi vertikal gambarnya, dan kode tiap gambar yang gagal disalin."""
+    baris: list[Baris] = []
+    gagal: list[str] = []
+    i = 0
+    for atas, png in h.gambar:
+        while i < len(h.teks) and h.teks[i][0] < atas:
+            baris.append(Baris(h.nomor, h.teks[i][1]))
+            i += 1
+        salinan, kode = _salin_gambar(h.nomor, png, salin)
+        baris += salinan
+        if kode:
+            gagal.append(kode)
+    baris += [Baris(h.nomor, teks) for _, teks in h.teks[i:]]
+    return baris, gagal
+
+
+def ekstrak(berkas: bytes, salin: Penyalin | None = None) -> Dokumen:
     """Melempar EkstraksiGagal('ekstraksi-gagal') untuk PDF rusak dan ('ekstraksi-kosong') bila tanpa teks.
-    `salin` (PNG -> teks) boleh melempar SalinGagal; galat lainnya diteruskan ke pemanggil."""
-    # Per halaman: nomor, [(posisi atas, teks)], [(posisi atas, PNG)].
-    halaman_terbaca: list[tuple[int, list[tuple[float, str]], list[tuple[float, bytes | None]]]] = []
-    minim: list[int] = []
+    `salin` boleh melempar SalinGagal; galat lainnya diteruskan ke pemanggil."""
     try:
         with pdfplumber.open(io.BytesIO(berkas)) as pdf:
-            jumlah = len(pdf.pages)
-            hiasan = _objek_hiasan(pdf) if salin else set()
-            kalender = PembacaKalender() if any(PENANDA_TABEL in (h.extract_text() or "") for h in pdf.pages) else None
-            for nomor, halaman in enumerate(pdf.pages, start=1):
-                kotak = _kotak_gambar_isi(halaman, hiasan) if salin else []
-                if kalender:
-                    teks = [(atas, b) for atas, t in kalender.baris(halaman) for b in _bersih(t)]
-                elif kotak:  # textmap yang sama dengan extract_text, ditambah posisi tiap baris
-                    teks = [
-                        (l["top"], b)
-                        for l in halaman.extract_text_lines(return_chars=False)
-                        for b in _bersih(l["text"])
-                    ]
-                else:
-                    teks = [(0.0, b) for b in _bersih(halaman.extract_text() or "")]
-                halaman_terbaca.append((nomor, teks, [(k[1], _render(halaman, k)) for k in kotak]))
-                if halaman.images and not kotak and sum(len(b) for _, b in teks) < MIN_KARAKTER_HALAMAN:
-                    minim.append(nomor)
+            halaman = _baca_halaman(pdf, dengan_gambar=salin is not None)
     except Exception:  # noqa: BLE001 - parser pihak ketiga bisa melempar apa saja; hanya kode tetap yang keluar
         raise EkstraksiGagal("ekstraksi-gagal") from None
 
     baris: list[Baris] = []
     gagal: list[tuple[int, str]] = []
-    ada_isi = False
-    for nomor, teks, gambar in halaman_terbaca:
-        ada_isi = ada_isi or bool(teks)
-        i = 0
-        for atas, png in gambar:
-            while i < len(teks) and teks[i][0] < atas:
-                baris.append(Baris(nomor, teks[i][1]))
-                i += 1
-            salinan, kode = _salinan(nomor, png, salin)
-            baris.extend(salinan)
-            if kode:
-                gagal.append((nomor, kode))
-            else:
-                ada_isi = True
-        baris.extend(Baris(nomor, b) for _, b in teks[i:])
-    if not ada_isi:  # penanda gagal saja bukan isi dokumen
+    for h in halaman:
+        isi, kode_gagal = _sisipkan_salinan(h, salin)
+        baris += isi
+        gagal += [(h.nomor, kode) for kode in kode_gagal]
+    if len(baris) == len(gagal):  # hanya penanda gambar yang gagal, bukan isi dokumen
         raise EkstraksiGagal("ekstraksi-kosong")
-    return Dokumen(tuple(baris), jumlah, tuple(minim), tuple(gagal))
+    return Dokumen(tuple(baris), len(halaman), tuple(h.nomor for h in halaman if h.minim_teks), tuple(gagal))

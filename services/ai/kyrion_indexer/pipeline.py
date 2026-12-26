@@ -24,10 +24,11 @@ import asyncpg
 
 from . import antrean
 from .antrean import ALASAN_PERCOBAAN_HABIS, MAX_ATTEMPTS, Pekerjaan, PekerjaanTidakBerjalan
-from .ekstraksi import EkstraksiGagal, ekstrak
+from .ekstraksi import EkstraksiGagal, Penyalin, ekstrak
 from .embedding import EmbeddingGagal, KunciDitolak
 from .log import NAMA_LOGGER, catat, ringkas_galat
-from .potong import Potongan, potong
+from .penggalan import Potongan
+from .potong import potong
 from .verifikasi import (
     MAX_INPUT_BYTES,
     BarisKunciDb,
@@ -123,7 +124,7 @@ class Dependensi:
     muat_keyring: Callable[[], Keyring]
     embed: Callable[[Sequence[Potongan]], list[list[float]]]
     verifikasi: Callable[..., HasilVerifikasi] = verifikasi_versi
-    salin: Callable[[bytes], str] | None = None  # PNG gambar isi -> teks; None = gambar tidak disalin
+    salin: Penyalin | None = None  # None: gambar isi tidak disalin
     logger: logging.Logger = field(default_factory=lambda: logging.getLogger(NAMA_LOGGER))
 
 

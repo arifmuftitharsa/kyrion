@@ -20,7 +20,7 @@ from kyrion_indexer.embedding import (
     teks_kueri,
 )
 from kyrion_indexer.log import NAMA_LOGGER, buat_logger
-from kyrion_indexer.potong import Potongan
+from kyrion_indexer.penggalan import Potongan
 
 # Klien TIRUAN: tidak ada panggilan jaringan, tidak ada kunci API nyata. KUNCI_UJI sengaja ditanam di pesan galat.
 KUNCI_UJI = "AIzaSy-KUNCI-SINTETIS-JANGAN-BOCOR"
@@ -293,3 +293,10 @@ def test_embed_kueri_memvalidasi_vektor():
     k, _ = klien(KlienTiruan(respons(vektor(norma=2.0))))
     with pytest.raises(EmbeddingGagal):
         k.embed_kueri("x")
+
+
+def test_404_embedding_adalah_galat_permanen_bukan_kunci_ditolak():
+    """Hanya penyalin gambar yang memperlakukan 404 sebagai model tidak ditemukan."""
+    with pytest.raises(EmbeddingGagal) as g:
+        klien(KlienTiruan(galat_api(404)))[0].embed(potongan(1))
+    assert (g.value.kode, g.value.sementara) == ("embedding-tidak-valid", False)

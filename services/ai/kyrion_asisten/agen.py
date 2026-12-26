@@ -6,7 +6,6 @@ menulis log, sehingga penanda data tidak pernah tercatat.
 
 from __future__ import annotations
 
-import datetime as dt
 import secrets
 from collections.abc import Iterable
 from dataclasses import dataclass, field
@@ -16,6 +15,7 @@ from uuid import UUID
 from google.adk.agents import LlmAgent
 from google.adk.agents.invocation_context import LlmCallsLimitExceededError
 from google.adk.agents.run_config import RunConfig
+from google.adk.events import Event
 from google.adk.models.base_llm import BaseLlm
 from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
@@ -24,7 +24,7 @@ from pydantic import ValidationError
 
 from kyrion_asisten.data import HasilPencarian, PotonganTerambil
 from kyrion_asisten.kontrak import KeluaranModel, PermintaanTanya
-from kyrion_asisten.router import AMBANG_JARAK, K_POTONGAN, HasilRouter, PenyematKueri
+from kyrion_asisten.router import AMBANG_JARAK, K_POTONGAN, HasilRouter, Lanjut, PenyematKueri
 from kyrion_asisten.tanggal import format_tanggal
 
 NAMA_TOOL = "kyrion_cari_potongan"
@@ -109,6 +109,16 @@ class HasilAgen:
     kejadian: Kejadian
 
 
+@dataclass(frozen=True)
+class _Giliran:
+    """Yang sama untuk percobaan model utama dan model cadangan."""
+
+    id_sesi: str
+    lanjut: Lanjut
+    pesan: str
+    penanda: str
+
+
 @dataclass
 class _Catatan:
     """Yang dikumpulkan selama satu percobaan."""
@@ -160,6 +170,18 @@ def _susun_pesan(permintaan: PermintaanTanya, rute: HasilRouter, penanda: str) -
     return "\n\n".join(bagian)
 
 
+def _diblokir(event: Event) -> bool:
+    return str(getattr(event.error_code, "value", event.error_code)) in _ALASAN_BLOKIR
+
+
+def _keluaran_final(event: Event) -> KeluaranModel | None:
+    """None untuk event antara. Jalur set_model_response juga berakhir sebagai teks JSON pada event model final."""
+    if not (event.is_final_response() and event.content and event.content.role == "model"):
+        return None
+    teks = "".join(p.text or "" for p in event.content.parts or () if not p.thought)
+    return KeluaranModel.model_validate_json(teks)
+
+
 class Agen:
     def __init__(
         self, repo: RepoAgen, penyemat: PenyematKueri, model_utama: str | BaseLlm, model_cadangan: str | BaseLlm
@@ -174,13 +196,14 @@ class Agen:
         utama. Bila cadangan juga gagal, galat akhirnya mengikuti percobaan cadangan itu."""
         penanda = secrets.token_hex(8)  # satu per permintaan: dipakai pesan dan hasil tool, juga oleh model cadangan
         pesan = _susun_pesan(permintaan, rute, penanda)
+        giliran = _Giliran(str(permintaan.percakapan_id), rute.lanjut, pesan, penanda)
 
         panggilan_gagal = 0
         for model in (self._model_utama, self._model_cadangan):
             catatan = _Catatan()
             catatan.tambah(rute.lanjut.potongan)
             try:
-                keluaran, kejadian = await self._percobaan(model, permintaan, rute, pesan, penanda, catatan)
+                keluaran, kejadian = await self._percobaan(model, giliran, catatan)
             except errors.APIError as galat:
                 if galat.code != 429 and not isinstance(galat, errors.ServerError):
                     raise
@@ -198,32 +221,22 @@ class Agen:
         raise (GalatKuota if terakhir.code == 429 else GalatLayananSibuk) from terakhir
 
     async def _percobaan(
-        self,
-        model: str | BaseLlm,
-        permintaan: PermintaanTanya,
-        rute: HasilRouter,
-        pesan: str,
-        penanda: str,
-        catatan: _Catatan,
+        self, model: str | BaseLlm, giliran: _Giliran, catatan: _Catatan
     ) -> tuple[KeluaranModel | None, Kejadian]:
         sesi = InMemorySessionService()
-        runner = Runner(app_name=_APP, agent=self._buat_agen(model, rute, catatan, penanda), session_service=sesi)
-        id_sesi = str(permintaan.percakapan_id)
-        await sesi.create_session(app_name=_APP, user_id=_PENGGUNA, session_id=id_sesi)
+        runner = Runner(app_name=_APP, agent=self._buat_agen(model, giliran, catatan), session_service=sesi)
+        await sesi.create_session(app_name=_APP, user_id=_PENGGUNA, session_id=giliran.id_sesi)
         keluaran = None
         try:
             async for event in runner.run_async(
                 user_id=_PENGGUNA,
-                session_id=id_sesi,
-                new_message=types.Content(role="user", parts=[types.Part(text=pesan)]),
+                session_id=giliran.id_sesi,
+                new_message=types.Content(role="user", parts=[types.Part(text=giliran.pesan)]),
                 run_config=RunConfig(max_llm_calls=MAKS_PANGGILAN_MODEL),
             ):
-                if str(getattr(event.error_code, "value", event.error_code)) in _ALASAN_BLOKIR:
+                if _diblokir(event):
                     return None, "diblokir_model"
-                # Jalur set_model_response juga berakhir sebagai teks JSON pada event model final.
-                if event.is_final_response() and event.content and event.content.role == "model":
-                    teks = "".join(p.text or "" for p in event.content.parts or () if not p.thought)
-                    keluaran = KeluaranModel.model_validate_json(teks)
+                keluaran = _keluaran_final(event) or keluaran
         except LlmCallsLimitExceededError:
             catatan.panggilan_model -= 1  # callback sudah menghitung panggilan yang ditolak sebelum dikirim
             return None, "batas_langkah"
@@ -233,8 +246,8 @@ class Agen:
             return None, "json_tidak_valid"
         return keluaran, "selesai" if keluaran is not None else "json_tidak_valid"
 
-    def _buat_agen(self, model: str | BaseLlm, rute: HasilRouter, catatan: _Catatan, penanda: str) -> LlmAgent:
-        versi_ids = sorted(rute.lanjut.versi_berlaku_ids)
+    def _buat_agen(self, model: str | BaseLlm, giliran: _Giliran, catatan: _Catatan) -> LlmAgent:
+        versi_ids = sorted(giliran.lanjut.versi_berlaku_ids)
 
         async def kyrion_cari_potongan(kueri: str) -> list[dict]:
             """Cari potongan regulasi yang berlaku untuk giliran ini.
@@ -251,8 +264,8 @@ class Agen:
                 {
                     "chunk_id": str(p.chunk_id),
                     "version_id": str(p.version_id),
-                    "heading": None if p.heading is None else _blok(penanda, "heading", p.heading),
-                    "teks": _blok(penanda, "potongan", p.teks),
+                    "heading": None if p.heading is None else _blok(giliran.penanda, "heading", p.heading),
+                    "teks": _blok(giliran.penanda, "potongan", p.teks),
                 }
                 for p in relevan
             ]

@@ -9,9 +9,9 @@ from datetime import datetime
 from pathlib import Path
 
 import pytest
+from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
 from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat, load_der_public_key
-from cryptography.exceptions import InvalidSignature
 
 from kyrion_indexer.kanonis import DataTidakSah, DataVersi, kanonisasi_versi, payload_pengesahan
 from kyrion_indexer.verifikasi import (

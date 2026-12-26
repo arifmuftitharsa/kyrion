@@ -26,7 +26,7 @@ from kyrion_asisten.router import Router
 from kyrion_indexer.embedding import KlienEmbedding, KuotaEmbeddingHabis
 from kyrion_indexer.log import buat_logger, catat, ringkas_galat
 
-HOST, PORT = "0.0.0.0", 8000  # port tidak dipublikasikan ke host oleh compose (N-13)
+HOST, PORT = "0.0.0.0", 8000  # noqa: S104 - port tidak dipublikasikan ke host oleh compose (N-13)
 
 
 class PenyematGemini:

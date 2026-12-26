@@ -1,34 +1,16 @@
 """Pemotong umum: dokumen tanpa struktur Pasal atau semester.
 
-Baris hasil ekstraksi dikemas serakah di batas baris sampai MAKS_KARAKTER; baris yang melebihi batas
-dipecah di batas kalimat lalu spasi. Tanpa heading.
+Baris hasil ekstraksi dikemas di batas baris sampai MAKS_KARAKTER; baris yang melebihi batas dipecah di batas kalimat
+lalu spasi. Tanpa heading.
 """
 
 from __future__ import annotations
 
 from .ekstraksi import Baris
-from .potong import Potongan
-from .potong_peraturan import MAKS_KARAKTER, _pecah_butir
+from .penggalan import Penggalan, Potongan, kemas, pecah
+from .potong_peraturan import MAKS_KARAKTER
 
 
 def potong_umum(baris: list[Baris]) -> list[Potongan]:
-    hasil: list[Potongan] = []
-    isi: list[str] = []
-    panjang, pa, pb = 0, 0, 0
-
-    def tutup() -> None:
-        nonlocal isi, panjang, pa, pb
-        if isi:
-            hasil.append(Potongan(len(hasil), "\n".join(isi), None, pa, pb))
-        isi, panjang, pa, pb = [], 0, 0, 0
-
-    for b in baris:
-        for teks in _pecah_butir(b.teks, MAKS_KARAKTER):
-            if isi and panjang + 1 + len(teks) > MAKS_KARAKTER:
-                tutup()
-            pa = b.halaman if not isi else min(pa, b.halaman)
-            pb = b.halaman if not isi else max(pb, b.halaman)
-            panjang += len(teks) + (1 if isi else 0)
-            isi.append(teks)
-    tutup()
-    return hasil
+    penggalan = (Penggalan(teks, b.halaman, b.halaman) for b in baris for teks in pecah(b.teks, MAKS_KARAKTER))
+    return [Potongan(i, p.teks, None, p.awal, p.akhir) for i, p in enumerate(kemas(penggalan, MAKS_KARAKTER))]

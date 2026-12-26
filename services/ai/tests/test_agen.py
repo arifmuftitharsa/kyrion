@@ -267,7 +267,7 @@ def test_penanda_acak_berbeda_dan_penanda_palsu_tidak_mengubah_struktur():
         re.match(r"Kode penanda permintaan ini: ([0-9a-f]{16})\n", pesan_pengguna(m)).group(1) for m in (pertama, kedua)
     ]
     assert penanda[0] != penanda[1]
-    for pesan, p in zip((pesan_pengguna(pertama), pesan_pengguna(kedua)), penanda):
+    for pesan, p in zip((pesan_pengguna(pertama), pesan_pengguna(kedua)), penanda, strict=True):
         # tanggal_acuan, versi, potongan, riwayat, pertanyaan, pilihan_dipilih
         assert pesan.count(f"<data-{p} jenis=") == pesan.count(f"</data-{p}>") == 6
     assert palsu in pesan_pengguna(pertama)
@@ -347,7 +347,7 @@ def test_penutup_palsu_di_dalam_potongan_tidak_mengubah_struktur_hasil_tool():
     _, kedua, _ = jalankan([cari(), akhir()], repo=RepoPalsu(palsu))
     penanda = [penanda_pesan(m) for m in (pertama, kedua)]
     assert penanda[0] != penanda[1]
-    for model, p in zip((pertama, kedua), penanda):
+    for model, p in zip((pertama, kedua), penanda, strict=True):
         butir = hasil_tool(model)
         assert butir
         for b in butir:

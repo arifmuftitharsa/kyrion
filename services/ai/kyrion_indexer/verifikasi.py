@@ -159,6 +159,15 @@ def id_kunci(kunci_publik_der: bytes) -> str:
 _KUNCI_ENTRI = {"id", "kunciPublik", "status", "dibuatPada", "dirotasiPada", "dicabutPada"}
 
 
+def _daftar_kunci(akar: object) -> list:
+    # `is True` diperiksa sendiri karena di Python True == 1.
+    if not isinstance(akar, dict) or set(akar) != {"versi", "kunci"} or akar["versi"] is True or akar["versi"] != 1:
+        raise KeyringTidakValid("struktur tidak sah di (akar)")
+    if not isinstance(akar["kunci"], list):
+        raise KeyringTidakValid("struktur tidak sah di kunci")
+    return akar["kunci"]
+
+
 def _bentuk_entri(mentah: object) -> EntriKunci:
     if not isinstance(mentah, dict) or set(mentah) != _KUNCI_ENTRI:
         raise KeyringTidakValid("struktur tidak sah di kunci")
@@ -191,22 +200,8 @@ def _stempel_sesuai_status(e: EntriKunci) -> bool:
     return e.dicabut_pada is not None
 
 
-def parse_keyring(teks: str) -> Keyring:
-    try:
-        nilai = json.loads(teks)
-    except ValueError:
-        raise KeyringTidakValid("bukan JSON") from None
-    if (
-        not isinstance(nilai, dict)
-        or set(nilai) != {"versi", "kunci"}
-        or nilai["versi"] != 1
-        or isinstance(nilai["versi"], bool)
-    ):
-        raise KeyringTidakValid("struktur tidak sah di (akar)")
-    if not isinstance(nilai["kunci"], list):
-        raise KeyringTidakValid("struktur tidak sah di kunci")
-    entri = tuple(_bentuk_entri(e) for e in nilai["kunci"])
-
+def _periksa_aturan(entri: tuple[EntriKunci, ...]) -> None:
+    """Aturan di luar bentuk JSON. Gagal tertutup: galat pertama langsung dilempar."""
     terlihat: set[str] = set()
     for e in entri:
         der = _dekode_kunci_publik(e.kunci_publik)
@@ -221,6 +216,15 @@ def parse_keyring(teks: str) -> Keyring:
             raise KeyringTidakValid(f'stempel waktu tidak sesuai status "{e.status}"')
     if sum(e.status == "aktif" for e in entri) > 1:
         raise KeyringTidakValid("lebih dari satu kunci aktif")
+
+
+def parse_keyring(teks: str) -> Keyring:
+    try:
+        akar = json.loads(teks)
+    except ValueError:
+        raise KeyringTidakValid("bukan JSON") from None
+    entri = tuple(_bentuk_entri(e) for e in _daftar_kunci(akar))
+    _periksa_aturan(entri)
     return Keyring(kunci=entri)
 
 
