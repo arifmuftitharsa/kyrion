@@ -24,6 +24,8 @@ Satu produk dirilis untuk tiga mata kuliah. Tag PAW memakai `v0.x`, Kriptografi 
 - Pencarian regulasi menurut nama, dan gambar letak hari ini di antara masa berlaku versi-versinya.
 - Riwayat percakapan di bilah sisi semua halaman, dikelompokkan menurut waktu.
 - Pencatatan Web Vitals pengunjung ke log server lewat `POST /api/v1/vitals` (Praktikum Modul 14). Metrik yang tidak sah dijawab 422, seperti rute lain.
+- Evaluasi kriptografi dengan satu perintah, `npm run uji:kripto`: 16 skenario, termasuk sapuan setiap bit PDF, tag, dan tanda tangan ([EVALUASI.md](EVALUASI.md)).
+- Tabel semua mekanisme kriptografi beserta standarnya, dan keputusan penyimpanan kode masuk (K-13, [KEPUTUSAN.md](KEPUTUSAN.md) bagian 12).
 
 ### Diubah
 - Halaman audit dikirim bertahap (streaming) dan mendapat indeks urutan waktu, serta dialog hapus percakapan dimuat saat dibuka (Praktikum Modul 14).
@@ -34,6 +36,7 @@ Satu produk dirilis untuk tiga mata kuliah. Tag PAW memakai `v0.x`, Kriptografi 
 - Halaman Admin memakai tampilan baru: tabel yang bertumpuk di HP, pilihan tiap baris di menu titik tiga, dan log audit per hari dalam WIB.
 - Logo Kyrion dipakai di header, ikon tab, dan README, menggantikan teks polos dan ikon bawaan Next.js.
 - Pesan penolakan memuat contoh pertanyaan, dan ambang kemiripan dikalibrasi dari 0,60 menjadi 0,40 (#56).
+- Tanda tangan ulang sesudah pencabutan kunci tidak dibuat di v1.0 dan dicatat sebagai keterbatasan.
 
 ### Diperbaiki
 - Isian dan PDF yang sudah dipilih tidak hilang lagi saat formulir Admin ditolak atau koneksi putus.

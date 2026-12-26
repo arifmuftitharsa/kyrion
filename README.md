@@ -30,6 +30,7 @@ Kyrion, dari kata Yunani *kyrion* yang berarti "yang sah, yang berlaku", adalah 
 - [Kriptografi (Tugas 1)](#kriptografi-tugas-1)
 - [Kriptografi: krip-0.2 (F-31)](#kriptografi-krip-02-f-31)
 - [Kriptografi: krip-0.3 (F-32, F-33)](#kriptografi-krip-03-f-32-f-33)
+- [Kriptografi: v1.0](#kriptografi-v10)
 - [Dokumen Teknis Praktikum PAW](#dokumen-teknis-praktikum-paw)
 - [Penggunaan AI](#penggunaan-ai)
 
@@ -679,7 +680,7 @@ Skrip pembuat kunci tidak pernah mencetak isi kunci dan menolak menimpa berkas y
 | Hash saat unggah: `fingerprint` | `file_sha256` menjadi salah satu field yang ditandatangani | `app/admin/regulasi/[slug]/versi/actions.ts` (`bacaUnggahan`) lalu `lib/data/versions.ts` (`createVersion`, `updateDraftVersion`) dan `lib/crypto/data-terlindung.ts` (`dataTerlindungDariBaris`) | `lib/crypto/verifikasi.test.ts > periksaIntegritasVersi > meloloskan data, berkas, dan tag asli`; `lib/crypto/verifikasi.test.ts > periksaIntegritasVersi > menolak bila field fileSha256 diubah` |
 | Cek hash saat unduh: `verifyFingerprint` | Pemeriksaan tag, dijalankan setelah hash cocok | `lib/crypto/verifikasi.ts` (`periksaIntegritasVersi`) | `lib/crypto/verifikasi.test.ts > periksaIntegritasVersi > menolak bila hanya byte PDF yang diganti (langkah verifyFingerprint)`; `lib/crypto/verifikasi.test.ts > periksaIntegritasVersi > menolak bila PDF dan fileSha256 diganti bersamaan dengan tag lama` |
 | Batas ukuran: `MAX_INPUT_BYTES`, `InputTooLargeError` | Galat itu dibungkus menjadi `IntegritasGagal` | `lib/crypto/verifikasi.ts` (`periksaIntegritasVersi`) | `lib/crypto/verifikasi.test.ts > periksaIntegritasVersi > membungkus galat internal: berkas melebihi batas (InputTooLargeError)` |
-| Respons unduhan PDF | Verifikasi tag sebelum `Response` dibuat | `lib/unduhan-pdf.ts` (`responsPdf`) lalu `lib/integritas-versi.ts` (`periksaBerkasVersi`) | Belum ada uji otomatis untuk jalur ini; kerangka hasil uji manual (belum diisi) ada di [docs/kriptografi/integritas-versi.md](docs/kriptografi/integritas-versi.md) |
+| Respons unduhan PDF | Verifikasi tag sebelum `Response` dibuat | `lib/unduhan-pdf.ts` (`responsPdf`) lalu `lib/integritas-versi.ts` (`periksaBerkasVersi`) | `e2e/penerbitan.spec.ts > unduhan sama persis dengan berkas yang disahkan, dan ditolak bila isi di disk berubah (F-05, F-30)`; hasil uji manual ada di [docs/kriptografi/integritas-versi.md](docs/kriptografi/integritas-versi.md) |
 
 ### Dokumen terkait
 
@@ -784,13 +785,56 @@ Tiga uji yang dilewati: dua di `kunci.test.ts` dan satu di `penandatangan.test.t
 Ringkasan; daftar lengkap di [KEPUTUSAN.md](KEPUTUSAN.md), bagian 10.6:
 
 - Mode berkas `0o600` tidak ditegakkan di Windows; folder kunci dilindungi dengan ACL.
-- Tanda tangan ulang setelah pencabutan kunci belum ada (ditunda ke v1.0).
+- Tanda tangan ulang setelah pencabutan kunci belum ada, juga di v1.0.
 - Versi Sah dari seed tidak berberkas dan tidak bertanda tangan.
 - Tidak ada pemulihan otomatis setelah kegagalan sesudah keyring ditulis.
 
 ### Penggunaan AI
 
 Kode krip-0.3 ditulis oleh Claude Code berdasarkan rencana yang saya telaah terlebih dahulu. Saya menjalankan `tsc`, lint, uji otomatis, dan uji manual sendiri; bukti hanya berasal dari perintah yang saya jalankan. Rinciannya ada di [AI_LOG.md](AI_LOG.md), entri [KRIP] K1 sampai K7.
+
+## Kriptografi: v1.0
+
+Di v1.0 semua mekanisme kriptografi dievaluasi pada aplikasi yang sudah lengkap.
+
+### Menjalankan uji
+
+Dari klon bersih, tanpa basis data, kunci, atau `.env`:
+
+```bash
+cd apps/web
+npm ci
+npm run uji:kripto
+```
+
+Yang diharapkan: semua berkas uji lulus. Di Windows, tiga uji izin berkas dilewati karena mode berkas POSIX tidak berlaku di sana.
+
+Untuk seluruh uji unit, buat dulu Prisma Client. Perintah itu butuh `DATABASE_URL` terisi, tetapi tidak menyambung ke basis data:
+
+```bash
+npx prisma generate
+npm test
+```
+
+### Mencoba pengesahan dan Verify file
+
+1. Jalankan aplikasi dengan langkah di [Tugas 2, bagian 2](#2-menjalankan-secara-lokal).
+2. Siapkan kunci induk, yang dipakai saat PDF diunggah dan diunduh: [Menyiapkan kunci](#menyiapkan-kunci).
+3. Siapkan kunci penandatangan dan keyring, yang dipakai saat versi disahkan: [Menyiapkan kunci penandatangan](#menyiapkan-kunci-penandatangan-untuk-menjalankan-pengesahan).
+4. Mulai ulang `npm run dev` dan masuk sebagai Admin.
+5. Unggah PDF sebagai versi baru, sahkan, unduh, lalu periksa di `/admin/verifikasi`. PDF hasil unduhan dinyatakan asli dan sah bila tanggal berlakunya sudah tiba dan belum ada versi yang lebih baru. PDF yang diubah dinyatakan tidak cocok.
+
+Semua berkas kunci harus berada di luar repository.
+
+### Dokumen
+
+| Isi | Lokasi |
+|---|---|
+| Skenario, uji kritis, hasil, temuan, titik lemah integrasi, dan keterbatasan | [EVALUASI.md](EVALUASI.md) |
+| Semua mekanisme, parameter, dan standarnya | [KEPUTUSAN.md](KEPUTUSAN.md) bagian 12.1 |
+| Kunci: tujuan, tempat simpan, dan siklus hidup | [docs/kriptografi/peran-kunci.md](docs/kriptografi/peran-kunci.md) |
+| Alur pengesahan dan verifikasi | [docs/kriptografi/alur-tanda-tangan.md](docs/kriptografi/alur-tanda-tangan.md) |
+| Kebutuhan sampai hasil uji | [docs/keterlacakan.md](docs/keterlacakan.md) |
 
 ## Dokumen Teknis Praktikum PAW
 
