@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Pemantau status alert Grafana untuk simulasi D-1..D-3 (Tugas 7). Dijalankan di VM oleh
+# Pemantau status alert Grafana untuk simulasi D-1..D-3. Dijalankan di VM oleh
 # deploy/uji/10-deteksi-simulasi.ps1 (sudo). Hanya membaca.
 #   awal                              : status rule dan semua alert instance
 #   pantau <D-1|D-2|D-3> <serangan|benign> : perubahan state tiap 15 detik, detak tiap 60 detik

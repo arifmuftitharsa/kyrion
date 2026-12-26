@@ -20,8 +20,8 @@ from kyrion_asisten.kontrak import Galat, KodeGalat, PermintaanTanya, ResponsTan
 from kyrion_asisten.layanan import NAMA_LOGGER
 from kyrion_indexer.log import catat, ringkas_galat
 
-BATAS_BADAN_BYTE = 64 * 1024  # [ASUMSI]
-BATAS_WAKTU_DETIK = 40.0  # [ASUMSI]
+BATAS_BADAN_BYTE = 64 * 1024
+BATAS_WAKTU_DETIK = 40.0  # di bawah batas tunggu klien di apps/web/lib/asisten/klien.ts
 
 _GALAT: dict[KodeGalat, tuple[int, str]] = {
     "permintaan_tidak_valid": (400, "permintaan tidak sesuai kontrak"),

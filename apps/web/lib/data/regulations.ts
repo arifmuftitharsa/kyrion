@@ -16,7 +16,7 @@ import type { PelakuAudit } from "./versi-tulis";
 import type { Regulation } from "@/lib/types";
 
 // Hanya versi yang pernah disahkan yang keluar dari lapisan data (F-02), agar
-// DRAF dan DIBATALKAN tidak pernah terkirim ke halaman publik maupun browser.
+// DRAF dan DIBATALKAN tidak pernah terkirim ke halaman pembaca maupun browser.
 // Urutan createdAt desc adalah tie-break untuk tanggal berlaku yang sama.
 const withPublicVersions = {
   include: {
@@ -24,7 +24,7 @@ const withPublicVersions = {
     versions: {
       where: { status: { in: [...PERNAH_DISAHKAN] } },
       orderBy: [{ effectiveDate: "desc" }, { createdAt: "desc" }],
-      // Ringkasan perubahan hanya untuk admin; tidak boleh dibaca dari DB di jalur publik.
+      // Ringkasan perubahan hanya untuk admin; tidak boleh dibaca dari DB di jalur pembaca.
       omit: { changeSummary: true },
     },
   },
@@ -92,7 +92,7 @@ export async function getRegulationsByCategory(
   return rows.map((row) => toRegulation(row, today));
 }
 
-// ===================== Admin (Bagian B2) =====================
+// ---- Pengelolaan oleh Admin ----
 
 /** Ringkasan regulasi untuk admin; jumlah versi mencakup semua status. */
 export interface AdminRegulation {

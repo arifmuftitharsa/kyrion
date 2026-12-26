@@ -32,7 +32,7 @@ threshold:
 
 level: medium
 tags:
-  - attack.t1046  # USUL, harus diverifikasi Arif di attack.mitre.org
+  - attack.t1046  # Network Service Discovery
 related_risk:
   - R-09
   - R-15

@@ -20,16 +20,16 @@ import pdfplumber
 from .normalisasi import normalisasi
 from .tabel_kalender import PENANDA_TABEL, PembacaKalender
 
-# shortcut: ambang 50 karakter tebakan; halaman bergambar dengan teks lebih sedikit dianggap hampir tanpa teks.
+# Halaman bergambar dengan teks lebih sedikit dari ini dianggap hampir tanpa teks.
 MIN_KARAKTER_HALAMAN = 50
-# [ASUMSI] gambar isi bila lebar DAN tinggi (poin) melebihi ambang; menyingkirkan QR dan logo (mis. 81x58).
+# Gambar isi bila lebar DAN tinggi (poin) melebihi ambang; menyingkirkan QR dan logo (mis. 81x58).
 MIN_LEBAR_GAMBAR = 100
 MIN_TINGGI_GAMBAR = 30
-# [ASUMSI] objek gambar yang dipakai di sebanyak ini halaman adalah hiasan (kop, pita footer).
+# Objek gambar yang dipakai di sebanyak ini halaman adalah hiasan (kop, pita footer).
 MIN_HALAMAN_HIASAN = 3
-# [ASUMSI] gambar di bawah teks sebanyak ini adalah latar surat; longgar agar satu baris di tepi tabel tidak membuangnya.
+# Gambar di bawah teks sebanyak ini adalah latar surat; longgar agar satu baris di tepi tabel tidak membuangnya.
 MAKS_HURUF_DI_ATAS_GAMBAR = 150
-RESOLUSI_SALIN = 200  # [ASUMSI] dpi render gambar yang dikirim ke model
+RESOLUSI_SALIN = 200  # dpi render gambar yang dikirim ke model
 
 
 class EkstraksiGagal(Exception):

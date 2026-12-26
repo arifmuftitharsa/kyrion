@@ -12,7 +12,7 @@ from kyrion_asisten.validator import (
     validasi,
 )
 
-# DATA SINTETIS: disalin dari spike/tools.py, id teks diganti UUID.
+# DATA SINTETIS.
 V2024 = UUID(int=2024)
 V2025 = UUID(int=2025)
 C1, C3, C4 = UUID(int=1), UUID(int=3), UUID(int=4)
@@ -192,9 +192,9 @@ def test_gagal_validasi_mencetak_penolakan_baku():
     assert jawaban_tercetak(sah, periksa(sah)) == "Maksimal 22 SKS."
 
 
-# Putar ulang bukti nyata: spike/bukti-kriteria2-gemini-3.5-flash-lite-A.txt baris 9, pertanyaan 1, panggilan
+# Putar ulang keluaran nyata model dari percobaan ADR-0001 (bukti kriteria 2 run2), panggilan
 # set_model_response PERTAMA (tanpa 'status'; kutipan karangan "24 SKS", padahal c3 versi 2025 berisi 22 SKS).
-# Disesuaikan ke kontrak baru: "sitasi" menjadi "rujukan", "pasal" dibuang, id teks menjadi UUID.
+# Bentuknya disesuaikan ke kontrak sekarang: "rujukan" tanpa "pasal", id berupa UUID.
 ARGUMEN_PERTAMA_BUKTI = {
     "jawaban": "Menurut peraturan akademik yang berlaku hari ini, batas maksimal SKS per semester adalah 24 SKS.",
     "rujukan": [{

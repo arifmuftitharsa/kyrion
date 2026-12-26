@@ -1,5 +1,5 @@
 // Jeda permintaan OTP per alamat. Memori proses: tiap instans server punya jedanya sendiri
-// (shortcut: tidak dibagi antarproses, naikkan ke penyimpanan bersama bila server >1 instans).
+// (tidak dibagi antarproses; pindahkan ke penyimpanan bersama bila server lebih dari satu instans).
 
 export type JedaOtp = {
   /** true = diizinkan dan langsung dicatat; false = masih dalam jeda. */

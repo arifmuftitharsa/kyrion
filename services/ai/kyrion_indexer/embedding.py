@@ -41,7 +41,7 @@ TOLERANSI_NORMA = 0.01
 MAKS_PERCOBAAN = 4  # panggilan per batch: 1 awal + 3 ulang (jeda 5, 10, 20 detik tanpa retryDelay)
 JEDA_AWAL = 5.0
 MAKS_JEDA = 60.0  # retryDelay di atas ini (kuota harian habis) tidak ditunggu: pekerjaan dikembalikan ke antrean
-BATAS_WAKTU_KUERI_DETIK = 10.0  # [ASUMSI]
+BATAS_WAKTU_KUERI_DETIK = 10.0  # pengguna sedang menunggu, jadi jauh lebih pendek dari panggilan indexer
 
 _DETIK = re.compile(r"([0-9]+(?:\.[0-9]+)?)s")
 

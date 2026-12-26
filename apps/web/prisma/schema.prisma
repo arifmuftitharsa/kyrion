@@ -183,7 +183,7 @@ model AuditLog {
   // Null hanya untuk aksi sistem GAGAL_VERIFIKASI (indexer); dijaga CHECK di migrasi.
   actorId    String?     @map("actor_id") @db.Uuid
   action     AuditAction
-  // Nilai awal hanya "version".
+  // Nilai yang dikenal: ObjectTypeAudit di lib/data/audit.ts.
   objectType String      @map("object_type")
   // Sengaja tanpa foreign key: objek yang dihapus tetap punya jejak.
   objectId   String      @map("object_id") @db.Uuid
@@ -193,7 +193,7 @@ model AuditLog {
   actor      User?       @relation(fields: [actorId], references: [id], onDelete: Restrict)
 
   @@index([objectType, objectId])
-  // Halaman audit mengurutkan menurut waktu lalu id (Modul 14).
+  // Halaman audit mengurutkan menurut waktu lalu id.
   @@index([createdAt, id])
   @@map("audit_logs")
 }

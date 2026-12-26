@@ -2,7 +2,7 @@
 Description=Jadwal backup terenkripsi Kyrion
 
 [Timer]
-# [KEPUTUSAN ARIF] Jadwal harian 02:00 UTC adalah usulan awal; RPO diturunkan dari jadwal ini di Tugas 5, bukan di sini.
+# Setiap hari pukul 02.00 UTC (09.00 WIB). RPO 24 jam diturunkan dari jadwal ini (security/backup-restore.md bagian 7).
 OnCalendar=*-*-* 02:00:00 UTC
 AccuracySec=1s
 Persistent=true

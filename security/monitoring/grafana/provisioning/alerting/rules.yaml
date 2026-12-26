@@ -1,4 +1,4 @@
-# Rule alert deteksi D-1..D-3 (Tugas 7). Dokumen dan alasan ambang: security/detection/.
+# Rule alert deteksi D-1..D-3. Dokumen dan alasan ambang: security/detection/.
 # Dibaca Grafana saat start. Tanpa contact point dan notification policy (tanpa saluran eksternal).
 # Template memakai .Labels, bukan $labels, karena "$" di berkas provisioning ditafsirkan sebagai variabel lingkungan.
 apiVersion: 1

@@ -1,7 +1,6 @@
-// Aturan domain pengelolaan versi oleh admin (PRD 5.1, F-12): fungsi murni
+// Aturan domain pengelolaan versi oleh admin (F-12, F-13): fungsi murni
 // dan galat domain, tanpa akses data. lib/data menerjemahkan galat basis data
 // ke kelas di bawah ini, sehingga Server Action tidak bergantung pada Prisma.
-// Import relatif: Vitest berjalan tanpa config alias "@/".
 import { VERSION_STATUS_LABEL, type VersionStatus } from "../types";
 
 /** Hanya versi DRAF yang boleh diubah. */

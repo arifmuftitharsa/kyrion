@@ -3,7 +3,7 @@ import { buatMasalah } from "@/lib/api/masalah";
 import { petakanSesi } from "@/lib/api/sesi";
 import { daftarSesiAktif } from "@/lib/data/sesi";
 
-// Endpoint 5: sesi aktif milik sendiri. Token, ipAddress, dan userAgent tidak pernah dipilih
+// Sesi aktif milik sendiri. Token, ipAddress, dan userAgent tidak pernah dipilih
 // di query maupun dikirim.
 export async function GET(request: Request): Promise<Response> {
   const jaga = await jagaRoute("masuk", request, "problem");

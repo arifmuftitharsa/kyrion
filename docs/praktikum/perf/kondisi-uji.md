@@ -11,10 +11,10 @@ Dicatat pada 25 Desember 2026. Pengukuran "sesudah" memakai kondisi yang sama.
 | Halaman yang diukur | `/`, daftar regulasi (padanan "katalog" di modul) |
 | Commit sebelum | lokal `6aca19a`; produksi menjalankan `010d37e` (setelahnya hanya dokumen) |
 | Commit sesudah | lokal dan produksi `f060e81` |
-| Data lokal | 34 regulasi: 4 data seed dan 30 data sintetis dari `prisma/data-perf.ts` |
+| Data lokal | 34 regulasi: 4 data seed dan 30 data sintetis dari [`prisma/data-perf.ts`](https://github.com/arifmuftitharsa/kyrion/blob/0b646b507eb11c2170ac3f4d3b1dbf52e191142f/apps/web/prisma/data-perf.ts) |
 | Data produksi | 5 regulasi |
 | Perangkat | Laptop Windows 11, RAM 16 GB, GPU RTX 5060 8 GB |
-| Ulangan | 5 kali, diambil median (`scripts/ukur-lh.mjs`, `scripts/median-lh.mjs`) |
+| Ulangan | 5 kali, diambil median ([`ukur-lh.mjs`](https://github.com/arifmuftitharsa/kyrion/blob/0b646b507eb11c2170ac3f4d3b1dbf52e191142f/apps/web/scripts/ukur-lh.mjs), [`median-lh.mjs`](https://github.com/arifmuftitharsa/kyrion/blob/0b646b507eb11c2170ac3f4d3b1dbf52e191142f/apps/web/scripts/median-lh.mjs)). Ketiga skrip sudah dihapus dari `main` |
 
 Penyesuaian dari modul:
 

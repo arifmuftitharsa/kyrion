@@ -1,4 +1,4 @@
-"""Uji antrean. Bagian tanpa DB selalu jalan; bagian integrasi dilewati tanpa env DB (dijalankan Arif).
+"""Uji antrean. Bagian tanpa DB selalu jalan; bagian integrasi dilewati tanpa env DB.
 
 Integrasi memakai dua URL dari lingkungan (nilainya tidak dibaca, dicetak, atau dicari di berkas):
 - KYRION_INDEXER_DB_URL: peran kyrion_indexer, yang diuji (hak terbatas).
@@ -208,7 +208,7 @@ def test_selesaikan_melempar_di_dalam_transaksi_bila_job_tidak_berjalan():
     assert k.transaksi == 1  # lemparan keluar dari blok transaksi => asyncpg me-rollback
 
 
-# ---- integrasi DB (dijalankan Arif) ----
+# ---- integrasi DB ----
 
 URL_INDEXER = os.environ.get("KYRION_INDEXER_DB_URL")
 URL_UJI = os.environ.get("KYRION_UJI_DB_URL")

@@ -8,7 +8,7 @@ vi.mock("better-auth/cookies", () => ({ getSessionCookie: vi.fn() }));
 const cookieMock = vi.mocked(getSessionCookie);
 
 // Hanya pendekatan atas sintaks path-to-regexp Next (anchor ^...$ pada RegExp biasa).
-// Buktinya sebenarnya curl terhadap server nyata di tahap 5d.
+// Perilaku pada server nyata diuji di e2e/matriks-akses.spec.ts.
 const cocok = (path: string) => new RegExp(`^${config.matcher[0]}$`).test(path);
 
 describe("config.matcher", () => {

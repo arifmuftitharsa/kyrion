@@ -12,7 +12,7 @@ import { getPrisma } from "@/lib/prisma";
 import { isiTransaksiHapusKategoriKosong } from "./penghapusan";
 import type { PelakuAudit } from "./versi-tulis";
 
-// Repositori kategori (PRD F-10). Galat Prisma diterjemahkan ke galat domain
+// Repositori kategori (F-10). Galat Prisma diterjemahkan ke galat domain
 // sehingga Server Action tidak bergantung pada tipe Prisma.
 
 export interface PublicCategory {

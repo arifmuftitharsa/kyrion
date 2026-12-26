@@ -1,4 +1,4 @@
-# Pasang dan uji log terpusat (Tugas 6). Dijalankan Arif dari PowerShell 5.1, dua fase:
+# Pasang dan uji log terpusat (R-15). Dijalankan operator dari PowerShell 5.1, dua fase:
 #   .\deploy\uji\06-monitoring.ps1 -Fase siapkan    -> tarik image, digest, Trivy, validasi konfigurasi, bukti waktu
 #   .\deploy\uji\06-monitoring.ps1 -Fase jalankan   -> compose up, uji kesehatan dan redaksi email
 # Sebelum 'jalankan': isi LOKI_TAG di security\monitoring\versions.env dan pasang overlay journald
@@ -29,7 +29,7 @@ if ($LASTEXITCODE -ne 0) { throw 'scp keluaran gagal' }
 
 $tanggal = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd HH:mm:ss') + ' UTC'
 $kepala = @(
-  "# Bukti monitoring, fase $Fase (Tugas 6, R-15)",
+  "# Bukti monitoring, fase $Fase (R-15)",
   "# Tanggal: $tanggal",
   "# Hash commit: $hash",
   "# Perintah: .\deploy\uji\06-monitoring.ps1 -Fase $Fase (ssh -t kyrion-staging sudo bash 06-monitoring-vm.sh $Fase)",

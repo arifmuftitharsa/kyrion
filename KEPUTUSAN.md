@@ -175,7 +175,7 @@ Dua mekanisme terpisah menjaga agar tidak ada petunjuk bagi penyerang:
 | Aspek | Keputusan |
 |---|---|
 | Pembangkitan | `randomBytes(32)` oleh skrip `prisma/buat-kunci.ts`, ditulis sebagai hex |
-| Lokasi | `C:/Users/Arif/.kyrion/kyrion-master.key`, **di luar repository** |
+| Lokasi | `.kyrion/kyrion-master.key` di folder pengguna, **di luar repository** |
 | Cara diacu | Variabel `KYRION_MASTER_KEY_FILE` di `.env.local` (diabaikan Git). `.env.local` hanya menyimpan **lokasinya**, bukan kuncinya |
 | Anti-penimpaan | Dibuat dengan flag `wx`; skrip menolak bila berkas sudah ada dan menolak lokasi di dalam repository |
 | Akses | Hanya akun pemilik, SYSTEM, dan Administrators (diperiksa dengan `icacls`) |

@@ -1,4 +1,4 @@
-# Periksa sumber log untuk aturan deteksi (Tugas 7). Dijalankan Arif dari PowerShell 5.1:
+# Periksa sumber log untuk aturan deteksi. Dijalankan operator dari PowerShell 5.1:
 #   .\deploy\uji\07-deteksi-periksa.ps1
 # Urutan: lalu lintas uji dari laptop (dua port tertutup dan satu SSH gagal ke VM sendiri), lalu pemeriksaan di VM.
 # Hasil: security\bukti\07-deteksi-periksa.txt. Tinjau isinya (journal sshd memuat IP dan sidik jari kunci) sebelum
@@ -68,7 +68,7 @@ if (-not $tersalin) {
 
 $tanggal = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd HH:mm:ss') + ' UTC'
 $kepala = @(
-  '# Bukti pemeriksaan sumber log deteksi (Tugas 7)',
+  '# Bukti pemeriksaan sumber log deteksi',
   "# Tanggal: $tanggal",
   "# Hash commit: $hash",
   '# Perintah: .\deploy\uji\07-deteksi-periksa.ps1 (ssh -t kyrion-staging sudo bash 07-deteksi-periksa-vm.sh)',

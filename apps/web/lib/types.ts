@@ -53,7 +53,7 @@ export interface Regulation {
 /** Sama dengan enum change_source di database. */
 export type ChangeSource = "CHANGELOG" | "PERBANDINGAN";
 
-/** Label tampilan sumber perubahan; satu sumber untuk admin dan halaman publik. */
+/** Label tampilan sumber perubahan; satu sumber untuk semua halaman. */
 export const SUMBER_PERUBAHAN_LABEL: Record<ChangeSource, string> = {
   CHANGELOG: "Changelog",
   PERBANDINGAN: "Perbandingan",

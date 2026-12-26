@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from .ekstraksi import Baris
 from .potong import Potongan
-from .potong_peraturan import MAKS_KARAKTER, _pecah_butir  # shortcut: impor privat dipakai bersama, rapikan bila ada pemakai ketiga
+from .potong_peraturan import MAKS_KARAKTER, _pecah_butir
 
 
 def potong_umum(baris: list[Baris]) -> list[Potongan]:

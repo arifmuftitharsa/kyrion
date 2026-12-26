@@ -17,8 +17,8 @@ from google.genai import types
 from .ekstraksi import SalinGagal
 from .embedding import EmbeddingGagal, ModelTidakDitemukan, PengulangPanggilan
 
-RPM_SALIN = 5  # [ASUMSI] di bawah batas 15 per menit: kuota model dipakai bersama asisten
-MAKS_KARAKTER_SALINAN = 4000  # [ASUMSI] keluaran lebih panjang dianggap melantur
+RPM_SALIN = 5  # di bawah batas 15 per menit: kuota model dipakai bersama asisten
+MAKS_KARAKTER_SALINAN = 4000  # keluaran lebih panjang dianggap melantur
 
 INSTRUKSI = (
     "Salin isi gambar ini apa adanya sebagai teks biasa. Tabel: satu baris teks per baris tabel, antar sel "

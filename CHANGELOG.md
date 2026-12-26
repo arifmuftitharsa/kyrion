@@ -6,7 +6,7 @@ Satu produk dirilis untuk tiga mata kuliah. Tag PAW memakai `v0.x`, Kriptografi 
 
 ### Ditambahkan
 - Endpoint `/api/health` untuk memeriksa aplikasi dan basis data (Praktikum Modul 13), juga di spesifikasi API.
-- Image web memakai keluaran standalone Next.js, dengan `compose.modul13.yaml` untuk mengujinya di laptop (Praktikum Modul 13).
+- Image web memakai keluaran standalone Next.js (Praktikum Modul 13).
 - Asisten tanya-jawab yang menjawab dari versi regulasi yang berlaku, dengan sitasi dokumen, versi, dan bagiannya (F-40, F-41, #38).
 - Penolakan bila tidak ada dasar di dokumen, dan tanya balik untuk pertanyaan ambigu (F-42, F-46).
 - Indexer dokumen dengan verifikasi sidik, tag integritas, dan tanda tangan sebelum mengindeks (F-44, #33).

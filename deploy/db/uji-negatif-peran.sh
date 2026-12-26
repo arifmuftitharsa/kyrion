@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Uji peran DB terpisah (sec-0.3, R-13, T-18). Dijalankan Arif di VM kyrion-staging (butuh sudo dan Docker).
+# Uji peran DB terpisah (R-13, T-18). Dijalankan operator di VM (butuh sudo dan Docker).
 # Pemakaian:  bash uji-negatif-peran.sh [--terapkan-roles]
 #   --terapkan-roles : jalankan roles.sql (di folder yang sama) dulu, lalu uji.
 # Kata sandi dibaca dari berkas rahasia di VM (root), dikirim lewat stdin, tidak pernah lewat argumen perintah
@@ -273,7 +273,7 @@ utama() {
     "INSERT INTO audit_logs (actor_id, action, object_type, object_id) VALUES (NULL, 'PENGESAHAN', 'version', '00000000-0000-0000-0000-000000000000');" "audit_logs_actor_check"
 
   echo "== kyrion_ddl =="
-  cek_ok kyrion_ddl "CREATE EXTENSION IF NOT EXISTS vector saat ekstensi sudah ada (menjawab [CEK] rencana 4a)" \
+  cek_ok kyrion_ddl "CREATE EXTENSION IF NOT EXISTS vector saat ekstensi sudah ada" \
     "BEGIN; CREATE EXTENSION IF NOT EXISTS vector; ROLLBACK;"
   cek_ok kyrion_ddl "login dan SELECT users" "SELECT count(*) FROM users;"
   cek_ok kyrion_ddl "DDL: CREATE, ALTER (tabel yang ada), DROP (dibatalkan)" \

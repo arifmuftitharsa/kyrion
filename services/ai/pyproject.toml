@@ -1,13 +1,13 @@
-# Indexer F-44. Dijalankan dari folder ini: python -m kyrion_indexer (bukan paket yang dipasang).
-# Dependensi dikunci terpisah di requirements*.in / requirements*.lock (commit 2).
+# Bukan paket yang dipasang: dijalankan dari folder ini dengan python -m kyrion_indexer atau python -m kyrion_asisten.
+# Dependensi dikunci dengan hash di requirements*.lock.
 [project]
-name = "kyrion-indexer"
+name = "kyrion-ai"
 version = "0.1.0"
-description = "Indexer Kyrion: verifikasi versi sah, potong, embedding, simpan potongan (F-44)"
+description = "Layanan AI Kyrion: pengindeks regulasi (F-44) dan asisten tanya-jawab (F-40)"
 requires-python = ">=3.14"
+license = "Apache-2.0"
 
 [tool.pytest.ini_options]
-# testpaths membatasi ke tests/ agar kode buangan di spike/ tidak ikut terkumpul.
 testpaths = ["tests"]
 pythonpath = ["."]
 markers = ["integrasi: butuh PostgreSQL sementara (KYRION_UJI_DB_URL); dilewati bila tidak diisi"]

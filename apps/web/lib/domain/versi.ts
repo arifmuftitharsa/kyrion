@@ -9,7 +9,7 @@ interface StatusDanTanggal {
   effectiveDate: string;
 }
 
-/** Status versi yang pernah disahkan; hanya ini yang ditampilkan ke publik (F-02). */
+/** Status versi yang pernah disahkan; hanya ini yang ditampilkan ke pembaca (F-02). */
 export const PERNAH_DISAHKAN: readonly VersionStatus[] = ["SAH", "DIGANTIKAN"];
 
 /**

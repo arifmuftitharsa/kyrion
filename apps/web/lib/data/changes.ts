@@ -10,8 +10,8 @@ import { getPrisma } from "@/lib/prisma";
 import type { MasukanPerubahan } from "@/lib/skema";
 import type { ChangeSource } from "@/lib/types";
 
-// Repositori Change (F-04). Admin membaca/menulis hanya lewat versi DRAF; publik
-// hanya membaca Change milik versi yang pernah disahkan.
+// Repositori Change (F-04). Admin membaca/menulis hanya lewat versi DRAF; perbandingan
+// versi hanya membaca Change milik versi yang pernah disahkan.
 
 export interface AdminChange {
   id: string;
@@ -45,8 +45,8 @@ export async function findChange(versionId: string, changeId: string): Promise<A
 }
 
 /**
- * Versi yang pernah disahkan milik regulasi `slug` beserta Change-nya, untuk halaman
- * perbandingan publik. Draf dan Dibatalkan tidak pernah keluar dari sini.
+ * Versi yang pernah disahkan milik regulasi `slug` beserta Change-nya, untuk
+ * perbandingan versi (khusus Admin). Draf dan Dibatalkan tidak pernah keluar dari sini.
  */
 export async function getPublicVersionsForComparison(slug: string): Promise<VersiBanding[]> {
   await connection();
@@ -73,7 +73,7 @@ export async function getPublicVersionsForComparison(slug: string): Promise<Vers
 
 /**
  * Menjalankan `tulis` hanya bila versi masih DRAF dan milik regulasi tersebut. UPDATE
- * pada baris versi mengunci baris itu sampai commit, sehingga pengesahan (v0.3) tidak
+ * pada baris versi mengunci baris itu sampai commit, sehingga pengesahan tidak
  * bisa menyelip di antara cek status dan tulis Change. Filter relasi di where Change
  * saja tidak cukup: itu dijalankan sebagai baca lalu tulis tanpa mengunci induk.
  */

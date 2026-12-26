@@ -14,10 +14,11 @@ PENOLAKAN_BAKU = (
     "Jawabannya tidak ditampilkan karena tidak bisa dipastikan dari dokumen sumber. "
     f"Coba tulis pertanyaan yang lebih lengkap, misalnya {CONTOH_PERTANYAAN}"
 )
-PANJANG_KUTIPAN_MIN = 20  # [ASUMSI]
-PANJANG_JAWABAN_MAKS = 2000  # [ASUMSI]
-PANJANG_PILIHAN_MAKS = 100  # [ASUMSI]
-PANJANG_TANYA_BALIK_MAKS = 300  # [ASUMSI]
+# Dalam karakter.
+PANJANG_KUTIPAN_MIN = 20
+PANJANG_JAWABAN_MAKS = 2000
+PANJANG_PILIHAN_MAKS = 100
+PANJANG_TANYA_BALIK_MAKS = 300
 
 # Pengganti bila teks tanya balik dari model kosong atau terlalu panjang; pilihannya tetap dari model.
 TEKS_TANYA_BALIK = "Pertanyaan ini bisa berarti beberapa hal. Mana yang dimaksud?"
@@ -41,7 +42,7 @@ TEKS_TOLAK: dict[AlasanTolak, str] = {
     ),
 }
 
-# shortcut: rentang "Pasal 12-14" hanya memeriksa ujungnya (12 dan 14); angka tengah (13) tidak diverifikasi karena
+# Keterbatasan: rentang "Pasal 12-14" hanya memeriksa ujungnya (12 dan 14); angka tengah (13) tidak diverifikasi karena
 # potongan memuat satu pasal dan rentang huruf ("12A-12C") tak bisa diekspansi. "Pasal 12 dan 2 SKS" salah menangkap "2"
 # (salah tolak, fail-closed). Perluas bila evaluasi menemukan rentang yang lolos tanpa dasar.
 _NOMOR = r"\d+(?:[a-z]\b)?"

@@ -20,7 +20,7 @@ export async function cariPercakapanMilik(userId: string, percakapanId: string) 
   });
 }
 
-// shortcut: semua baris diambil tanpa paginasi; tambahkan bila daftar seorang pengguna menjadi panjang.
+// Semua baris diambil tanpa paginasi; tambahkan bila daftar seorang pengguna menjadi panjang.
 /** Yang belum dihapus pemilik, terbaru dulu; hapus oleh Admin tidak berpengaruh. */
 export async function daftarPercakapanMilik(userId: string) {
   return getPrisma().conversation.findMany({
@@ -106,7 +106,7 @@ export async function daftarPesan(userId: string, percakapanId: string) {
 
 const tampilBagiAdmin = (percakapanId: string) => ({ id: percakapanId, deletedByAdminAt: null });
 
-// shortcut: semua baris diambil tanpa paginasi; tambahkan bila daftar percakapan menjadi panjang.
+// Semua baris diambil tanpa paginasi; tambahkan bila daftar percakapan menjadi panjang.
 /** Semua percakapan yang belum dihapus Admin, termasuk yang sudah dihapus pemilik. */
 export async function daftarPercakapanAdmin() {
   return getPrisma().conversation.findMany({

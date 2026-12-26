@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Uji peran DB di kontainer SEMENTARA (data kosong), tanpa menyentuh DB dev maupun .env.
 # Urutan: roles.sql -> prisma migrate deploy sebagai kyrion_ddl -> roles.sql lagi -> uji negatif/positif.
-# Sekaligus menjawab [CEK] rencana 4a: CREATE EXTENSION IF NOT EXISTS vector oleh kyrion_ddl saat ekstensi sudah ada.
+# Ikut diuji: CREATE EXTENSION IF NOT EXISTS vector oleh kyrion_ddl saat ekstensi sudah ada.
 # Pemakaian (Git Bash, dari akar repo):  bash deploy/db/uji-kontainer-sementara.sh
 # Kata sandi keempat peran dibuat acak DI DALAM kontainer (/tmp/sandi, mode 0600) dan hilang bersama kontainer.
 # Kata sandi superuser bootstrap sementara dibuat acak di shell ini (tidak dicetak, tidak dari .env).

@@ -1,5 +1,5 @@
 // Alloy: baca journal host (container app dan nginx lewat driver journald, sshd, pesan UFW di kernel),
-// samarkan email (keputusan Arif: email tidak boleh polos di Loki), kirim ke Loki. Tanpa docker.sock.
+// samarkan email (data pribadi tidak boleh polos di Loki), kirim ke Loki. Tanpa docker.sock.
 // Waktu: journal dan Loki memakai UTC.
 
 loki.relabel "journal" {

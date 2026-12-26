@@ -1,7 +1,7 @@
 """Uji alur pekerjaan indeks dengan koneksi dan klien tiruan (tanpa DB, tanpa Gemini, tanpa GOOGLE_API_KEY).
 
 Verifikasi memakai kriptografi sungguhan dari vektor TS (tests/vektor); embedding selalu tiruan.
-Satu uji integrasi DB di akhir (dilewati tanpa env, dijalankan Arif) memakai pola test_antrean.py.
+Satu uji integrasi DB di akhir (dilewati tanpa env) memakai pola test_antrean.py.
 """
 
 import asyncio
@@ -525,7 +525,7 @@ def test_root_sehat_kunci_berkas_tidak_valid_di_db_tetap_gagal_verifikasi_dengan
     assert k.tulis()[-1][1:3] == ("audit", (VERSI, "berkas-tidak-valid"))
 
 
-# ---- integrasi DB (dijalankan Arif) ----
+# ---- integrasi DB ----
 
 
 @dengan_basis

@@ -14,7 +14,7 @@ const AKAR_REPOSITORY = path.resolve(process.cwd(), "..", "..");
  * dan, di Windows, membandingkan tanpa peka huruf besar-kecil. Hasilnya path absolut
  * bila beda drive (jelas di luar); "..", atau berawalan ".." + pemisah, berarti di luar.
  * Awalan ".." saja tidak cukup: folder bernama "..data" di dalam repository bukan di luar.
- * shortcut: symlink dari luar ke dalam repository tidak terdeteksi, naikkan ke realpath bila perlu.
+ * Keterbatasan: symlink dari luar ke dalam repository tidak terdeteksi; pakai realpath bila perlu.
  */
 function didalamRepository(lokasi: string): boolean {
   const relatif = path.relative(AKAR_REPOSITORY, lokasi);

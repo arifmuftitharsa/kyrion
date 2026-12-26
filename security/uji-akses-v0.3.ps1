@@ -1,9 +1,9 @@
 <#
 .SYNOPSIS
-  Uji akses Kyrion v0.3 terhadap dev server nyata (bukti B1/B3, Tugas 3 PAW).
+  Uji akses Kyrion v0.3 terhadap dev server nyata. Laporannya: access-tests-v0.3.md.
 
 .DESCRIPTION
-  Dijalankan ARIF di Windows PowerShell 5.1 memakai curl.exe. Satu tahap per eksekusi:
+  Dijalankan operator di Windows PowerShell 5.1 memakai curl.exe. Satu tahap per eksekusi:
     .\uji-akses-v0.3.ps1 -Peran anonim  -Slug <slug> -VersiSah <id> -VersiDraf <id>
     .\uji-akses-v0.3.ps1 -Peran sivitas -Slug <slug> -VersiDraf <id>
     .\uji-akses-v0.3.ps1 -Peran admin   -Slug <slug> -VersiSah <id> -VersiDraf <id> -VersiLain <id>
@@ -14,7 +14,7 @@
   CATATAN PENTING
   - Batas laju OTP: 3 permintaan per menit per jalur (lib/auth/index.ts:62-68). Skrip mengirim
     paling banyak 2 permintaan OTP di seluruh eksekusi, keduanya ditolak SEBELUM email dikirim.
-  - Arif login MANUAL di peramban untuk mendapat cookie (bukan dari skrip), lalu menaruhnya di
+  - Operator login MANUAL di peramban untuk mendapat cookie (bukan dari skrip), lalu menaruhnya di
     variabel lingkungan sesi PowerShell ini saja (tidak disimpan ke berkas):
       $env:KY_COOKIE_SIVITAS  = "nama=nilai"
       $env:KY_COOKIE_SIVITAS2 = "nama=nilai"   # login kedua akun Sivitas yang SAMA
@@ -30,6 +30,7 @@
   TAHAP v1.0 (asisten): -Peran asisten, lalu -Peran asisten-laju (paling akhir). Tanpa parameter lain.
   Cara menjalankan: access-tests-v0.3.md bagian v1.0. Keluaran: bukti\akses-v1.0-<peran>.txt.
   Nomor baris yang dikutip access-tests-v0.3.md bagian 4 merujuk skrip ini pada commit 5496708.
+  Nomor baris berkas aplikasi di komentar skrip ini merujuk kode pada tag v0.3.
 #>
 param(
   [Parameter(Mandatory = $true)]

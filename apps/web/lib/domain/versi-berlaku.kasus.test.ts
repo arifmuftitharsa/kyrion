@@ -1,5 +1,5 @@
 // Kesetaraan findEffectiveVersion (TS) dan versi_berlaku_pada (SQL) lewat satu berkas kasus bersama
-// (testdata/versi-berlaku.json; pytest di services/ai membaca berkas yang sama). Impor relatif: tanpa alias "@/".
+// (testdata/versi-berlaku.json; pytest di services/ai membaca berkas yang sama).
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { VersionStatus } from "../types";

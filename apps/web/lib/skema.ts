@@ -21,7 +21,7 @@ export type MasukanRegulasi = z.infer<typeof skemaRegulasi>;
 // ID dari argumen terikat (.bind) bisa dimanipulasi klien, jadi tetap divalidasi.
 export const skemaIdRegulasi = z.uuid({ error: "ID regulasi tidak valid" });
 
-// Dipakai untuk tambah dan ganti nama kategori (PRD F-10).
+// Dipakai untuk tambah dan ganti nama kategori (F-10).
 export const skemaKategori = z.object({
   name: z.string({ error: "Nama kategori wajib diisi" }).trim()
     .min(3, "Nama kategori minimal 3 karakter")
@@ -119,7 +119,7 @@ const PESAN_PILIH_VERSI = "Pilih versi lama dan versi baru.";
 const pilihanVersi = z.string({ error: PESAN_PILIH_VERSI }).min(1, PESAN_PILIH_VERSI)
   .pipe(z.uuid("Pilihan versi tidak valid."));
 
-// Query string perbandingan di halaman publik (F-04): dari = versi lama, ke = versi baru.
+// Query string perbandingan versi (F-04): dari = versi lama, ke = versi baru.
 export const skemaBanding = z.object({ dari: pilihanVersi, ke: pilihanVersi });
 
 const POLA_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;

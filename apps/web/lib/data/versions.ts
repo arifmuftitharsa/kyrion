@@ -26,7 +26,7 @@ import type { MasukanVersi } from "@/lib/skema";
 import type { BerkasTersimpan, VersionStatus } from "@/lib/types";
 
 // Repositori Version untuk admin: semua status (DRAF dan DIBATALKAN juga),
-// berbeda dengan lib/data/regulations.ts yang hanya mengeluarkan versi publik.
+// berbeda dengan lib/data/regulations.ts yang hanya mengeluarkan versi yang pernah disahkan.
 
 export interface AdminVersion {
   id: string;
@@ -79,7 +79,7 @@ function toFileData(berkas: DataBerkas) {
 
 /**
  * Kolom yang dibutuhkan unduhan dan verifikasi tag (F-31): ketujuh field terlindung,
- * kunci disk, dan tag. Dipakai bersama oleh unduhan admin dan unduhan publik.
+ * kunci disk, dan tag. Dipakai unduhan admin (F-05).
  */
 export const berkasSelect = {
   id: true,
@@ -185,7 +185,7 @@ export async function findVersionFile(
 }
 
 /**
- * Versi baru selalu berstatus DRAF (PRD 5.1); berkas opsional ditulis dalam insert yang sama.
+ * Versi baru selalu berstatus DRAF (F-12); berkas opsional ditulis dalam insert yang sama.
  * ID dibuat di sini (bukan default uuidv7 di DB) karena ID ikut ditandatangani dan harus
  * diketahui sebelum INSERT. Tag dihitung dari nilai yang ditulis; tanpa berkas, tag null.
  */

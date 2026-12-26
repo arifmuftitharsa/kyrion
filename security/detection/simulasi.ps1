@@ -1,4 +1,4 @@
-# Pembangkit lalu lintas simulasi untuk D-1..D-3 (Tugas 7). Dipakai dengan dot-source:
+# Pembangkit lalu lintas simulasi untuk D-1..D-3. Dipakai dengan dot-source:
 #   . .\security\detection\simulasi.ps1
 #   Invoke-SimulasiLaluLintas -Skenario D-1 -Mode benign
 # ETIKA: hanya ke VM milik sendiri. Target terkunci ke 192.168.56.101 dan kyrion.test; target lain ditolak.

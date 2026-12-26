@@ -1,4 +1,4 @@
-# Dockerfile naif: baseline untuk pemindaian "sebelum" (sec-0.2). Bukan untuk produksi.
+# Image tanpa pengerasan, pembanding "sebelum" di security/hardening-notes.md. Bukan untuk produksi.
 FROM node:24
 WORKDIR /app
 COPY . .

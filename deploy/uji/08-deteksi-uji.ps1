@@ -1,4 +1,4 @@
-# Uji query kandidat deteksi D-1..D-3 (Tugas 7). Dijalankan Arif dari PowerShell 5.1:
+# Uji query kandidat deteksi D-1..D-3. Dijalankan operator dari PowerShell 5.1:
 #   .\deploy\uji\08-deteksi-uji.ps1
 # Urutan: lalu lintas sintetis dari laptop ke VM sendiri (tiga request HTTPS, pindai 30 port tertutup), lalu
 # pemeriksaan di VM. Hasil: security\bukti\08-deteksi-uji.txt. ssh meminta passphrase, sudo meminta kata sandi;
@@ -108,7 +108,7 @@ if (-not $tersalin) {
 
 $tanggal = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd HH:mm:ss') + ' UTC'
 $kepala = @(
-  '# Bukti uji query deteksi (Tugas 7)',
+  '# Bukti uji query deteksi',
   "# Tanggal: $tanggal",
   "# Hash commit: $hash",
   '# Perintah: .\deploy\uji\08-deteksi-uji.ps1 (ssh -t kyrion-staging sudo bash 08-deteksi-uji-vm.sh <waktu-awal>)',

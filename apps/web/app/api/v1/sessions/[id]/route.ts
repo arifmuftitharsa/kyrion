@@ -4,7 +4,7 @@ import { periksaOrigin } from "@/lib/api/origin";
 import { cabutSesi } from "@/lib/data/sesi";
 import { skemaIdSesi } from "@/lib/skema";
 
-// Endpoint 6: mencabut sesi milik sendiri (termasuk yang sedang dipakai, sama dengan keluar).
+// Mencabut sesi milik sendiri (termasuk yang sedang dipakai, sama dengan keluar).
 // Sesi orang lain dan sesi yang tidak ada sama-sama 404; pemilik ada di where penghapusan.
 export async function DELETE(
   request: Request,

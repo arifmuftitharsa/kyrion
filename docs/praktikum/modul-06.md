@@ -295,7 +295,7 @@ DETAIL:  Key (id)=(01a16d3c-6561-70f2-b2a1-b7fa08492d8b) is referenced from tabl
 
 Kedua penghapusan ditolak oleh basis data dan jumlah baris tidak berubah. Di aplikasi, galat RESTRICT PostgreSQL ini dipetakan adapter `pg` menjadi kode Prisma **P2003** (dicatat di komentar `categories.ts` dan `regulations.ts`), lalu diterjemahkan menjadi `CategoryHasRegulationsError` atau `RegulationHasVersionsError`.
 
-**Bukti rollback.** Skrip demo `apps/web/prisma/demo-rollback.ts` (commit `3f0c9fd`) menjalankan dua perintah dalam satu `$transaction` bentuk larik pada versi Pedoman Akademik `2025/2026` yang punya 2 butir Change:
+**Bukti rollback.** Skrip demo [`apps/web/prisma/demo-rollback.ts`](https://github.com/arifmuftitharsa/kyrion/blob/3f0c9fd2c118563e6ff2b18a40f889cb4878f459/apps/web/prisma/demo-rollback.ts) (commit `3f0c9fd`, sudah dihapus dari `main`) menjalankan dua perintah dalam satu `$transaction` bentuk larik pada versi Pedoman Akademik `2025/2026` yang punya 2 butir Change:
 
 ```ts
 await prisma.$transaction([

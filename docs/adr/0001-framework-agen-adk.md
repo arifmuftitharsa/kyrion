@@ -87,7 +87,7 @@ Dampak ke mata kuliah lain:
 
 ## Bukti
 
-Berkas di `services/ai/spike/`; commit pada branch `spike/adk`.
+Berkas di [`services/ai/spike/` pada commit `0b646b5`](https://github.com/arifmuftitharsa/kyrion/tree/0b646b507eb11c2170ac3f4d3b1dbf52e191142f/services/ai/spike); commit pada branch `spike/adk`. Folder itu dihapus dari `main` pada 26 Desember 2026 karena hanya berisi kode percobaan.
 
 | Bukti | Berkas | Commit |
 |---|---|---|

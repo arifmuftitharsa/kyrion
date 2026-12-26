@@ -29,7 +29,7 @@ export async function catatAudit(tx: Prisma.TransactionClient, entri: EntriAudit
   });
 }
 
-// shortcut: hanya 200 entri terbaru, tanpa indeks created_at; tambahkan paginasi dan indeks bila entri lama perlu dibaca.
+// Hanya entri terbaru yang ditampilkan; tambahkan paginasi bila entri lama perlu dibaca di halaman.
 const BATAS_AUDIT = 200;
 
 /** Entri terbaru dulu (F-15 butir 4). actor null = aksi sistem. Pemanggil wajib sudah lolos wajibAdmin(). */
