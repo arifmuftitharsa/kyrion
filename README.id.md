@@ -184,8 +184,9 @@ Versi persisnya dikunci di `apps/web/package-lock.json` dan `services/ai/require
 | API | [docs/api/openapi.yaml](docs/api/openapi.yaml) |
 | Panduan pengembangan dan peta kode | [docs/pengembangan.md](docs/pengembangan.md) |
 | Kriptografi: keputusan dan evaluasi | [KEPUTUSAN.md](KEPUTUSAN.md), [EVALUASI.md](EVALUASI.md) |
-| Asesmen keamanan | [security/asesmen-v1.0.md](security/asesmen-v1.0.md) |
+| Keamanan: analisis risiko, kontrol, dan asesmen | [security/README.md](security/README.md) |
 | Pencatatan ciptaan | [docs/ciptaan/README.md](docs/ciptaan/README.md) |
+| Semua dokumen | [docs/README.md](docs/README.md) |
 | Tugas per milestone | [v0.1](docs/tugas-1/README.md), [v0.2](docs/tugas-2/README.md), [v0.3](docs/tugas-3/README.md) |
 | Praktikum | Modul 4 dan seterusnya di [docs/praktikum/](docs/praktikum/); modul 1 sampai 3 di [praktikum-paw](https://github.com/arifmuftitharsa/praktikum-paw/tree/main/docs/praktikum) |
 
@@ -201,7 +202,7 @@ Dokumen kampus dipakai di produksi dengan izin dan tidak disertakan di repositor
 
 ## Penggunaan AI
 
-Sebagian besar kode ditulis dengan bantuan Claude (Anthropic) dari rencana yang saya telaah. Keputusan produk, deployment, dan uji manual saya kerjakan sendiri, dan setiap perubahan saya gabungkan sesudah CI lulus. Claude tidak menerima isi `.env`, kata sandi, atau kunci. Pembagian perannya ada di [docs/penggunaan-ai.md](docs/penggunaan-ai.md), dan catatan setiap sesi di [AI_LOG.md](AI_LOG.md).
+Sebagian besar kode ditulis dengan bantuan Claude (Anthropic) dari rencana yang saya telaah. Keputusan produk, deployment, dan uji manual saya kerjakan sendiri, dan setiap perubahan saya gabungkan sesudah CI lulus. Claude tidak menerima isi `.env`, kata sandi, atau kunci. Pembagian perannya ada di [docs/penggunaan-ai.md](docs/penggunaan-ai.md), dan catatan per pekerjaan di [AI_LOG.md](AI_LOG.md).
 
 ## Pemilik produk
 
