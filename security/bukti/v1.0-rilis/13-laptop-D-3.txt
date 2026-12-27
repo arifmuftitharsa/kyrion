@@ -1,0 +1,16 @@
+# Bukti: lalu lintas D-3 serangan dari laptop
+# Waktu UTC: 2026-12-27T16:50:54Z
+# Commit di VM: 4481b18a38f829d3a0c0a1ed138d8631e8f0858c
+# Perintah: Invoke-SimulasiLaluLintas -Skenario D-3 -Mode serangan
+
+2026-12-27T16:50:48Z awal lalu lintas: D-3 serangan ke kyrion.test (192.168.56.101)
+2026-12-27T16:50:48Z koneksi ke 30 port (9001,9002,9003,9004,9005,9006,9007,9008,9009,9010,9011,9012,9013,9014,9015,9016,9017,9018,9019,9020,9021,9022,9023,9024,9025,9026,9027,9028,9029,9030) di 192.168.56.101, alat: nmap -sT -Pn -n --max-retries 0
+Starting Nmap 7.80 ( https://nmap.org ) at 2026-12-27 23:50 SE Asia Standard Time
+Warning: 192.168.56.101 giving up on port because retransmission cap hit (0).
+Nmap scan report for 192.168.56.101
+Host is up.
+All 30 scanned ports on 192.168.56.101 are filtered
+
+Nmap done: 1 IP address (1 host up) scanned in 6.22 seconds
+2026-12-27T16:50:54Z koneksi port selesai, durasi 6.3 detik
+2026-12-27T16:50:54Z akhir lalu lintas: D-3 serangan

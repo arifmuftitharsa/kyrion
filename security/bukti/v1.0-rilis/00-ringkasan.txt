@@ -1,0 +1,29 @@
+# Bukti: ringkasan uji rilis v1.0
+# Waktu UTC: 2026-12-27T16:55:26Z
+# Commit di VM: 4481b18a38f829d3a0c0a1ed138d8631e8f0858c
+# Perintah: .\deploy\uji\13-uji-rilis.ps1
+
+
+Uji                               Hasil   Berkas                  
+---                               -----   ------                  
+pemasangan v1.0                   LULUS   01-pemasangan-v1.0.txt  
+simulasi D-1                      LULUS   02-simulasi-D-1.txt     
+triase PB-01                      LULUS   03-pb01-triase.txt      
+keputusan PB-01                   SELESAI 03-pb01-keputusan.txt   
+P-2 dan penutupan                 LULUS   04-pb01-p2-penutupan.txt
+firewall                          LULUS   05-firewall.txt         
+rahasia                           LULUS   06-rahasia.txt          
+uji negatif peran DB              LULUS   07-peran-db.txt         
+cadangan                          LULUS   08-cadangan.txt         
+uji pemulihan                     LULUS   10-pemulihan.txt        
+simulasi D-2                      LULUS   12-simulasi-D-2.txt     
+simulasi D-3                      LULUS   13-simulasi-D-3.txt     
+lalu lintas D-1                   SELESAI 02-laptop-D-1.txt       
+P-2 terblokir lalu pulih (laptop) LULUS   04-laptop-p2.txt        
+TLS dan HSTS                      LULUS   11-tls.txt              
+lalu lintas D-2                   SELESAI 12-laptop-D-2.txt       
+lalu lintas D-3                   SELESAI 13-laptop-D-3.txt       
+nmap (hanya 22,80,443)            LULUS   14-nmap.txt             
+gitleaks                          LULUS   15-gitleaks.txt         
+salinan luar VM                   LULUS   09-offsite.txt
+ssh kode keluar: 0

@@ -1,0 +1,69 @@
+# Bukti: TLS 1.3, 1.2, 1.1, 1.0, HSTS, pengalihan HTTP
+# Waktu UTC: 2026-12-27T16:42:00Z
+# Commit di VM: 4481b18a38f829d3a0c0a1ed138d8631e8f0858c
+# Perintah: openssl s_client; curl.exe -I
+
+## openssl s_client -connect 192.168.56.101:443 -servername kyrion.test -CAfile C:\Projects\kyrion-ca\ca.crt -verify_return_error -verify_hostname kyrion.test -tls1_3 -brief
+CONNECTION ESTABLISHED
+Protocol version: TLSv1.3
+Ciphersuite: TLS_AES_256_GCM_SHA384
+Peer certificate: CN=kyrion.test, O=Kyrion (data sintetis)
+Hash used: SHA256
+Signature type: ecdsa_secp256r1_sha256
+Verification: OK
+Verified peername: kyrion.test
+Negotiated TLS1.3 group: X25519MLKEM768
+DONE
+
+## openssl s_client -connect 192.168.56.101:443 -servername kyrion.test -CAfile C:\Projects\kyrion-ca\ca.crt -verify_return_error -verify_hostname kyrion.test -tls1_2 -brief
+CONNECTION ESTABLISHED
+Protocol version: TLSv1.2
+Ciphersuite: ECDHE-ECDSA-AES256-GCM-SHA384
+Peer certificate: CN=kyrion.test, O=Kyrion (data sintetis)
+Hash used: SHA256
+Signature type: ecdsa_secp256r1_sha256
+Verification: OK
+Verified peername: kyrion.test
+Supported Elliptic Curve Point Formats: uncompressed:ansiX962_compressed_prime:ansiX962_compressed_char2
+Peer Temp Key: X25519, 253 bits
+DONE
+
+## openssl s_client -connect 192.168.56.101:443 -servername kyrion.test -CAfile C:\Projects\kyrion-ca\ca.crt -verify_return_error -verify_hostname kyrion.test -tls1_1 -brief -cipher DEFAULT:@SECLEVEL=0
+100000000A000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer_s3.c:910:SSL alert number 70
+
+## openssl s_client -connect 192.168.56.101:443 -servername kyrion.test -CAfile C:\Projects\kyrion-ca\ca.crt -verify_return_error -verify_hostname kyrion.test -tls1 -brief -cipher DEFAULT:@SECLEVEL=0
+100000000A000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer_s3.c:910:SSL alert number 70
+
+## curl.exe -I https://kyrion.test/masuk
+HTTP/1.1 200 OK
+Server: nginx
+Date: Sun, 27 Dec 2026 16:41:59 GMT
+Content-Type: text/html; charset=utf-8
+Connection: keep-alive
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=()
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+Link: </_next/static/media/07a39a8a4660cc7c-s.p.0r6juujl39pe6.woff2>; rel=preload; as="font"; crossorigin=""; type="font/woff2", </_next/static/media/605ce01b664af129-s.p.0wgildi0cnwt9.woff2>; rel=preload; as="font"; crossorigin=""; type="font/woff2"
+Cache-Control: private, no-cache, no-store, max-age=0, must-revalidate
+Strict-Transport-Security: max-age=300
+
+## curl.exe -I http://kyrion.test/masuk
+HTTP/1.1 301 Moved Permanently
+Server: nginx
+Date: Sun, 27 Dec 2026 16:41:59 GMT
+Content-Type: text/html
+Content-Length: 162
+Connection: keep-alive
+Location: https://kyrion.test/masuk
+
+
+## ringkasan
+HSTS = LULUS
+pengalihan HTTP = LULUS
+tls1 = LULUS
+tls1_1 = LULUS
+tls1_2 = LULUS
+tls1_3 = LULUS

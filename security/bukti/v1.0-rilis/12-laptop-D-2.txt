@@ -1,0 +1,23 @@
+# Bukti: lalu lintas D-2 serangan dari laptop
+# Waktu UTC: 2026-12-27T16:43:11Z
+# Commit di VM: 4481b18a38f829d3a0c0a1ed138d8631e8f0858c
+# Perintah: Invoke-SimulasiLaluLintas -Skenario D-2 -Mode serangan
+
+2026-12-27T16:43:10Z awal lalu lintas: D-2 serangan ke kyrion.test (192.168.56.101)
+2026-12-27T16:43:10Z [1/15] POST /api/v1/regulations/uji/versions/uji/approval -> HTTP 401
+2026-12-27T16:43:10Z [2/15] POST /api/v1/regulations/uji/versions/uji/approval -> HTTP 401
+2026-12-27T16:43:10Z [3/15] POST /api/v1/regulations/uji/versions/uji/approval -> HTTP 401
+2026-12-27T16:43:10Z [4/15] POST /api/v1/regulations/uji/versions/uji/approval -> HTTP 401
+2026-12-27T16:43:10Z [5/15] POST /api/v1/regulations/uji/versions/uji/approval -> HTTP 401
+2026-12-27T16:43:10Z [6/15] POST /api/v1/regulations/uji/versions/uji/approval -> HTTP 401
+2026-12-27T16:43:11Z [7/15] POST /api/v1/regulations/uji/versions/uji/approval -> HTTP 401
+2026-12-27T16:43:11Z [8/15] POST /api/v1/regulations/uji/versions/uji/approval -> HTTP 401
+2026-12-27T16:43:11Z [9/15] POST /api/v1/regulations/uji/versions/uji/approval -> HTTP 401
+2026-12-27T16:43:11Z [10/15] POST /api/v1/regulations/uji/versions/uji/approval -> HTTP 401
+2026-12-27T16:43:11Z [11/15] POST /api/v1/regulations/uji/versions/uji/approval -> HTTP 401
+2026-12-27T16:43:11Z [12/15] POST /api/v1/regulations/uji/versions/uji/approval -> HTTP 401
+2026-12-27T16:43:11Z [13/15] POST /api/v1/regulations/uji/versions/uji/approval -> HTTP 401
+2026-12-27T16:43:11Z [14/15] POST /api/v1/regulations/uji/versions/uji/approval -> HTTP 401
+2026-12-27T16:43:11Z [15/15] POST /api/v1/regulations/uji/versions/uji/approval -> HTTP 401
+hitungan: 15 request; per status: 401=15
+2026-12-27T16:43:11Z akhir lalu lintas: D-2 serangan

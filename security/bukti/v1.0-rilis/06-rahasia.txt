@@ -1,0 +1,60 @@
+# Bukti: rahasia
+# Waktu UTC: 2026-12-27T16:41:49Z
+# Commit di VM: 4481b18a38f829d3a0c0a1ed138d8631e8f0858c
+# Perintah: docker inspect; docker exec ls /run/secrets; docker run tanpa rahasia
+
+## image app
+sha256:51f279889d852f792ceb1b25309c571d73181984b5aed3eb346ee6e9fae5db8e
+## nama variabel lingkungan app (tanpa nilai)
+
+BETTER_AUTH_URL
+EMAIL_ADAPTER
+EMAIL_FROM
+HOSTNAME
+KYRION_AI_TOKEN_FILE
+KYRION_AI_URL
+KYRION_KEYRING_FILE
+KYRION_MASTER_KEY_FILE
+KYRION_SIGNING_KEY_FILE
+KYRION_STORAGE_DIR
+MAILTRAP_SANDBOX_ID
+NEXT_TELEMETRY_DISABLED
+NODE_ENV
+NODE_VERSION
+PATH
+PORT
+YARN_VERSION
+## /run/secrets di dalam container
+total 20
+-r--------    1 kyrion   kyrion          65 Dec 25 12:23 kyrion_ai_token
+-r--------    1 kyrion   kyrion          64 Dec 25 12:24 kyrion_better_auth_secret
+-r--------    1 kyrion   kyrion          87 Dec 25 12:24 kyrion_database_url
+-r--------    1 kyrion   kyrion          32 Dec 25 17:15 kyrion_mailtrap_api_token
+-r--------    1 kyrion   kyrion          65 Nov  1 14:33 kyrion_master_key
+## berkas rahasia di host
+total 40
+-r-------- 1   472   472 49 Nov 23 08:45 grafana_admin_password
+-r-------- 1 10001 10001 65 Dec 25 12:23 kyrion_ai_token
+-r-------- 1 10001 10001 64 Dec 25 12:24 kyrion_better_auth_secret
+-r-------- 1 10001 10001 87 Dec 25 12:24 kyrion_database_url
+-rw------- 1     0     0 49 Dec 25 12:23 kyrion_db_agent_password
+-rw------- 1     0     0 48 Dec 25 12:24 kyrion_db_app_password
+-rw------- 1     0     0 48 Dec 25 12:24 kyrion_db_ddl_password
+-rw------- 1     0     0 49 Dec 25 12:23 kyrion_db_indexer_password
+-r-------- 1 10001 10001 32 Dec 25 17:15 kyrion_mailtrap_api_token
+-r-------- 1 10001 10001 65 Nov  1 14:33 kyrion_master_key
+## nilai rahasia tampak di docker inspect?
+grafana_admin_password: tidak terlihat
+kyrion_ai_token: tidak terlihat
+kyrion_better_auth_secret: tidak terlihat
+kyrion_database_url: tidak terlihat
+kyrion_db_agent_password: tidak terlihat
+kyrion_db_app_password: tidak terlihat
+kyrion_db_ddl_password: tidak terlihat
+kyrion_db_indexer_password: tidak terlihat
+kyrion_mailtrap_api_token: tidak terlihat
+kyrion_master_key: tidak terlihat
+## uji negatif entrypoint tanpa rahasia
+FATAL: rahasia kyrion_database_url tidak terbaca
+exit=1
+[2026-12-27T16:41:50Z] LULUS: rahasia (commit VM 4481b18a38f829d3a0c0a1ed138d8631e8f0858c)

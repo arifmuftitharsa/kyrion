@@ -1,0 +1,9 @@
+# Bukti: salinan cadangan di luar VM
+# Waktu UTC: 2026-12-27T16:55:26Z
+# Commit di VM: 4481b18a38f829d3a0c0a1ed138d8631e8f0858c
+# Perintah: .\deploy\uji\13-uji-rilis.ps1 (tar lewat koneksi ssh); Get-FileHash
+
+Berkas: kyrion-backup-20261227T164157Z.tar.age
+Tujuan: C:\Projects\offsite-kyrion
+SHA-256 (VM)    : f98c85acfcd72135557cc92c300def65e76d6312381d9ca36ff896eb65cd142b
+SHA-256 (laptop): f98c85acfcd72135557cc92c300def65e76d6312381d9ca36ff896eb65cd142b
