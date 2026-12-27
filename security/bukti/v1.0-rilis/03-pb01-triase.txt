@@ -1,0 +1,25 @@
+# Bukti: triase PB-01
+# Waktu UTC: 2026-12-27T16:37:09Z
+# Commit di VM: 4481b18a38f829d3a0c0a1ed138d8631e8f0858c
+# Perintah: docker logs kyrion-vm-nginx-1; kueri sessions dan audit_logs (PB-01 bagian 2)
+
+-- sumber 192.168.56.1, 15 menit terakhir: jumlah per status, metode, jalur
+      3 400 POST /api/auth/sign-in/email-otp
+     27 429 POST /api/auth/sign-in/email-otp
+-- sign-in OTP: permintaan pertama dan terakhir (waktu, status)
+27/Dec/2026:16:34:46 400
+27/Dec/2026:16:34:47 429
+-- sign-in OTP yang dijawab 2xx (semua alamat)
+-- alamat lain yang memanggil sign-in OTP
+-- 2xx pada /admin dan /api/v1/ (selain vitals)
+-- sesi yang dibuat 1 jam terakhir
+ created_at | ip_address | role | user_id 
+------------+------------+------+---------
+(0 rows)
+
+-- log audit 1 jam terakhir
+ created_at | action | object_type | object_id | actor_id 
+------------+--------+-------------+-----------+----------
+(0 rows)
+
+[2026-12-27T16:37:09Z] LULUS: triase PB-01 (commit VM 4481b18a38f829d3a0c0a1ed138d8631e8f0858c)

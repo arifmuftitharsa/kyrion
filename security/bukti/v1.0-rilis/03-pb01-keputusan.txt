@@ -1,0 +1,10 @@
+# Bukti: keputusan PB-01
+# Waktu UTC: 2026-12-27T16:37:09Z
+# Commit di VM: 4481b18a38f829d3a0c0a1ed138d8631e8f0858c
+# Perintah: diketik operator
+
+[2026-12-27T16:38:38Z] DP-1: Ya, ini uji saya sendiri. IP 192.168.56.1 laptop saya dan waktunya cocok dengan simulasi.
+[2026-12-27T16:38:48Z] DP-2: Tidak ada akses berhasil. Semua dijawab 400 atau 429, tidak ada sesi atau audit baru.
+[2026-12-27T16:38:58Z] DP-3: Tidak berlanjut. Lalu lintas sudah berhenti saat simulasi selesai.
+[2026-12-27T16:39:05Z] Severity: S3, karena semua percobaan gagal dan tidak ada data yang terbaca.
+[2026-12-27T16:39:23Z] Persetujuan P-2: ya

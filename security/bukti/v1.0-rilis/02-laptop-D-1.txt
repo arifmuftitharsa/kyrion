@@ -1,0 +1,38 @@
+# Bukti: lalu lintas D-1 serangan dari laptop
+# Waktu UTC: 2026-12-27T16:34:48Z
+# Commit di VM: 4481b18a38f829d3a0c0a1ed138d8631e8f0858c
+# Perintah: Invoke-SimulasiLaluLintas -Skenario D-1 -Mode serangan
+
+2026-12-27T16:34:47Z awal lalu lintas: D-1 serangan ke kyrion.test (192.168.56.101)
+2026-12-27T16:34:47Z [1/30] POST /api/auth/sign-in/email-otp -> HTTP 400
+2026-12-27T16:34:47Z [2/30] POST /api/auth/sign-in/email-otp -> HTTP 400
+2026-12-27T16:34:47Z [3/30] POST /api/auth/sign-in/email-otp -> HTTP 400
+2026-12-27T16:34:47Z [4/30] POST /api/auth/sign-in/email-otp -> HTTP 429
+2026-12-27T16:34:47Z [5/30] POST /api/auth/sign-in/email-otp -> HTTP 429
+2026-12-27T16:34:47Z [6/30] POST /api/auth/sign-in/email-otp -> HTTP 429
+2026-12-27T16:34:47Z [7/30] POST /api/auth/sign-in/email-otp -> HTTP 429
+2026-12-27T16:34:47Z [8/30] POST /api/auth/sign-in/email-otp -> HTTP 429
+2026-12-27T16:34:48Z [9/30] POST /api/auth/sign-in/email-otp -> HTTP 429
+2026-12-27T16:34:48Z [10/30] POST /api/auth/sign-in/email-otp -> HTTP 429
+2026-12-27T16:34:48Z [11/30] POST /api/auth/sign-in/email-otp -> HTTP 429
+2026-12-27T16:34:48Z [12/30] POST /api/auth/sign-in/email-otp -> HTTP 429
+2026-12-27T16:34:48Z [13/30] POST /api/auth/sign-in/email-otp -> HTTP 429
+2026-12-27T16:34:48Z [14/30] POST /api/auth/sign-in/email-otp -> HTTP 429
+2026-12-27T16:34:48Z [15/30] POST /api/auth/sign-in/email-otp -> HTTP 429
+2026-12-27T16:34:48Z [16/30] POST /api/auth/sign-in/email-otp -> HTTP 429
+2026-12-27T16:34:48Z [17/30] POST /api/auth/sign-in/email-otp -> HTTP 429
+2026-12-27T16:34:48Z [18/30] POST /api/auth/sign-in/email-otp -> HTTP 429
+2026-12-27T16:34:48Z [19/30] POST /api/auth/sign-in/email-otp -> HTTP 429
+2026-12-27T16:34:48Z [20/30] POST /api/auth/sign-in/email-otp -> HTTP 429
+2026-12-27T16:34:48Z [21/30] POST /api/auth/sign-in/email-otp -> HTTP 429
+2026-12-27T16:34:48Z [22/30] POST /api/auth/sign-in/email-otp -> HTTP 429
+2026-12-27T16:34:48Z [23/30] POST /api/auth/sign-in/email-otp -> HTTP 429
+2026-12-27T16:34:48Z [24/30] POST /api/auth/sign-in/email-otp -> HTTP 429
+2026-12-27T16:34:48Z [25/30] POST /api/auth/sign-in/email-otp -> HTTP 429
+2026-12-27T16:34:48Z [26/30] POST /api/auth/sign-in/email-otp -> HTTP 429
+2026-12-27T16:34:48Z [27/30] POST /api/auth/sign-in/email-otp -> HTTP 429
+2026-12-27T16:34:48Z [28/30] POST /api/auth/sign-in/email-otp -> HTTP 429
+2026-12-27T16:34:48Z [29/30] POST /api/auth/sign-in/email-otp -> HTTP 429
+2026-12-27T16:34:48Z [30/30] POST /api/auth/sign-in/email-otp -> HTTP 429
+hitungan: 30 request; per status: 400=3, 429=27
+2026-12-27T16:34:48Z akhir lalu lintas: D-1 serangan

@@ -1,0 +1,41 @@
+# Bukti: P-2 dan penutupan
+# Waktu UTC: 2026-12-27T16:39:23Z
+# Commit di VM: 4481b18a38f829d3a0c0a1ed138d8631e8f0858c
+# Perintah: iptables -I DOCKER-USER; systemd-run --on-active=120s iptables -D
+
+[2026-12-27T16:39:23Z] P-2 dipasang, dihapus otomatis sesudah 120 detik
+Running timer as unit: run-r34f1ae45c583476f81519a92efa76a5f.timer
+Will run service as unit: run-r34f1ae45c583476f81519a92efa76a5f.service
+-N DOCKER-USER
+-A DOCKER-USER -s 192.168.56.1/32 -i enp0s8 -p tcp -m conntrack --ctorigdstport 443 -j DROP
+-A DOCKER-USER -m conntrack --ctstate RELATED,ESTABLISHED -j RETURN
+-A DOCKER-USER -s 192.168.56.0/24 -i enp0s8 -p tcp -m conntrack --ctorigdstport 80 -j RETURN
+-A DOCKER-USER -s 192.168.56.0/24 -i enp0s8 -p tcp -m conntrack --ctorigdstport 443 -j RETURN
+-A DOCKER-USER -i enp0s8 -j DROP
+-A DOCKER-USER -i enp0s3 -j DROP
+-A DOCKER-USER -j RETURN
+##LAPTOP P2##
+Sesudah laptop menulis SELESAI, ketik: lanjut (atau batal), lalu Enter:
+== Penutupan, 2026-12-27T16:41:49Z
+sisa aturan blok sementara: 0
+Keluaran ditampilkan sesudah diperiksa dari jejak rahasia.
+[2026-12-27T16:41:49Z] Keadaan awal
+  rule D-1 Tebakan kode OTP pada sign-in | state=inactive health=ok | lastEvaluation=2026-12-27T16:41:30Z
+  instance D-1 Tebakan kode OTP pada sign-in {alertname=D-1 Tebakan kode OTP pada sign-in,grafana_folder=Kyrion Deteksi,ip=192.168.56.1,risk=R-14,rule=D-1,severity=high} | state=Normal (NoData) | activeAt=2026-12-27T16:40:30Z BELUM TERBUKTI: nilai tidak ada di API
+  rule D-2 Penolakan berulang pada rute admin dan API | state=inactive health=ok | lastEvaluation=2026-12-27T16:41:30Z
+  instance D-2 Penolakan berulang pada rute admin dan API {alertname=D-2 Penolakan berulang pada rute admin dan API,grafana_folder=Kyrion Deteksi,ip=192.168.56.1,risk=R-03,R-15,rule=D-2,severity=medium} | state=Normal (NoData) | activeAt=2026-12-25T15:19:30Z BELUM TERBUKTI: nilai tidak ada di API
+  rule D-3 Pemindaian port yang diblokir UFW | state=inactive health=ok | lastEvaluation=2026-12-27T16:41:30Z
+  instance D-3 Pemindaian port yang diblokir UFW {alertname=D-3 Pemindaian port yang diblokir UFW,grafana_folder=Kyrion Deteksi,risk=R-09,R-15,rule=D-3,severity=medium,src=192.168.56.1} | state=Normal (NoData) | activeAt=2026-12-25T15:27:30Z BELUM TERBUKTI: nilai tidak ada di API
+jumlah rule: 3; jumlah alert instance: 3
+semua rule yang terbaca berstate inactive
+
+== jejak rahasia
+kata sandi tidak ditemukan di keluaran
+sign-in OTP 5 menit terakhir, per status:
+kyrion-vm-nginx-1  Up 7 minutes
+kyrion-vm-app-1  Up 7 minutes (healthy)
+kyrion-vm-db-1  Up 30 minutes (healthy)
+kyrion-mon-alloy-1  Up 30 minutes
+kyrion-mon-loki-1  Up 30 minutes
+kyrion-mon-grafana-1  Up 30 minutes
+[2026-12-27T16:41:49Z] LULUS: P-2 dan penutupan (commit VM 4481b18a38f829d3a0c0a1ed138d8631e8f0858c)

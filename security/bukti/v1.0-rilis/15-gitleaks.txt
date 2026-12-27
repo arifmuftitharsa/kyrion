@@ -1,0 +1,14 @@
+# Bukti: gitleaks pada riwayat sampai v1.0
+# Waktu UTC: 2026-12-27T16:54:12Z
+# Commit di VM: 4481b18a38f829d3a0c0a1ed138d8631e8f0858c
+# Perintah: gitleaks git --redact --log-opts=v1.0
+
+gitleaks 8.30.1
+11:54PM INF 426 commits scanned.
+11:54PM INF scanned ~10154969 bytes (10.15 MB) in 3.53s
+11:54PM INF no leaks found
+exit=0
+
+## laporan JSON (--redact)
+[]
+
