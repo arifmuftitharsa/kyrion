@@ -128,7 +128,7 @@ Pemilik seluruh tindakan: Arif Mufti Tharsa.
 
 ## 8. Perubahan sesudah asesmen
 
-Asesmen ini berlaku untuk commit `45eec74`. Staging tidak diuji ulang sesudahnya. Aplikasi v1.0 yang terpasang di produksi adalah commit `37a518b`, dengan perbedaan berikut:
+Asesmen ini (A-1 sampai A-5) berlaku untuk commit `45eec74`. Aplikasi v1.0 yang terpasang di produksi adalah commit `37a518b`; tag `v1.0` (`4481b18`) hanya menambah perubahan dokumen di atasnya. Perbedaan `37a518b` terhadap `45eec74`:
 
 | Bagian | Yang berubah |
 |---|---|
@@ -136,4 +136,6 @@ Asesmen ini berlaku untuk commit `45eec74`. Staging tidak diuji ulang sesudahnya
 | Tampilan | Bilah sisi bisa dilipat, dengan cookie pilihan tampilan `kyrion_bilah`. Rincian log audit menulis waktu WIB dan UTC |
 | Skema dan migrasi, peran basis data, Dockerfile, compose, dan Nginx | Tidak ada, selain komentar |
 
-Yang diulang pada `37a518b`: semua uji di CI, dan 19 pemeriksaan akses, header, sesi, serta batas laju di produksi (`bukti/uji-keamanan-rilis-2026-12-26.txt`). Yang tidak diulang: pemindaian port dan TLS, unggahan, serta pemindaian image. Temuan F-01 sampai F-06 dianggap tetap berlaku.
+Yang diulang pada `37a518b`: semua uji di CI, dan 19 pemeriksaan akses, header, sesi, serta batas laju di produksi (`bukti/uji-keamanan-rilis-2026-12-26.txt`). Yang diulang pada tag `v1.0` di staging pada 27 Desember 2026 (`bukti/v1.0-rilis/`): pemasangan, simulasi D-1 sampai D-3, penanganan PB-01, firewall, TLS dan HSTS, pemindaian port, rahasia, uji negatif peran basis data, cadangan, salinan luar VM, pemulihan, dan gitleaks. Semua pemeriksaannya lulus.
+
+Yang tidak diulang: uji akses per peran lewat aplikasi di staging, unggahan, pengerasan container, rotasi rahasia, dan pemindaian image. Temuan F-01 sampai F-06 dianggap tetap berlaku.

@@ -60,6 +60,7 @@ Disusun 2026-11-25. Jalur relatif terhadap `security/`. Isi tabel hanya dari ber
 | `uji-keamanan-rilis-2026-12-24.txt` | 2026-12-24 | commit server 50d98a8 | `node docs/evaluasi/alat/uji-keamanan.mjs` dari laptop, dijalankan Arif. Salinan utuh ringkasan yang ditulis skripnya |
 | `uji-keamanan-rilis-2026-12-25.txt` | 2026-12-25 | commit server 6996914 | Perintah yang sama, sesudah kedua alamat tanpa login ikut diperiksa. Dijalankan Arif |
 | `uji-keamanan-rilis-2026-12-26.txt` | 2026-12-26 | commit server 37a518b | Perintah yang sama, pada aplikasi v1.0. Dijalankan Arif |
+| `v1.0-rilis/` (21 berkas; ringkasan di `00-ringkasan.txt`) | 2026-12-27 | tag `v1.0`, commit VM `4481b18` | `.\deploy\uji\13-uji-rilis.ps1` (memanggil `13-uji-rilis-vm.sh`) di staging, dijalankan Arif. Kepala `01-pemasangan-v1.0.txt` menulis `45eec74` karena ditulis sebelum checkout; isi berkasnya menunjukkan `4481b18` |
 | `pemindaian-rilis-2026-12-24.txt` | 2026-12-24 | main 50d98a8 ditambah commit yang memuat berkas ini | gitleaks, `npm audit`, dan `pip-audit`; perintah lengkapnya tertulis di berkas. Dijalankan Arif di laptop |
 
 ## Berkas lain di `security/`

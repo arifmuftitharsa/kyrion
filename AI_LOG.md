@@ -53,6 +53,7 @@ Kyrion dikembangkan dengan bantuan Claude (Anthropic). Pembagian perannya ada di
 | 2026-12-26 sampai 2026-12-27 | Claude | [PAW] [KRIP] [KKS] Pengukuran akhir dan dokumen rilis v1.0 | Ukur ulang versi yang terpasang; tulis juga hasil yang janggal | `docs/`, `security/`, `README.md`, `CHANGELOG.md`, `EVALUASI.md` | Lighthouse, INP, uji keamanan, dan pertanyaan ke asisten saya jalankan sendiri di produksi; dokumennya disusun AI |
 | 2026-12-27 | Claude | [PAW] [KRIP] README dan gambar panduan sesudah rilis | Cocokkan setiap klaim README dengan kode; ganti contoh percakapan | `README.md`, `README.id.md`, `docs/ciptaan/`, `docs/kriptografi/README.md` | Di lingkungan AI: langkah pemasangan dijalankan dari klon bersih sampai masuk sebagai Admin |
 | 2026-12-27 | Claude | [KKS] Uji ulang kontrol dan deteksi pada rilis v1.0 di staging | Tulis skrip uji tanpa mengubah aplikasi; simpan keluaran apa adanya | `deploy/uji/`, `security/bukti/v1.0-rilis/` | Skrip saya jalankan sendiri di staging dan semua pemeriksaannya lulus; hak akses per peran dan unggahan tidak diulang; kalimat keputusan PB-01 mengikuti contoh AI |
+| 2026-12-28 | Claude | [KKS] Selaraskan asesmen dan indeks bukti dengan uji ulang rilis | Perbarui bagian 8 asesmen; catat yang tidak diulang | `security/asesmen-v1.0.md`, `security/bukti/README.md` | Saya periksa diff dokumen terhadap ringkasan bukti |
 
 ## Praktikum
 
